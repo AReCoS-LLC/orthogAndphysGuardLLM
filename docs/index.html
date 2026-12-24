@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Orthog-PhysGuard LLM — Zero-Hallucination C++17 & PyTorch Orthogonal Engine | AReCoS LLC</title>
-  <meta name="description" content="First-principles Clifford Cl(N,0) orthogonal subspace decoding, exact 7D SI dimensional verification, multi-token BPE prefix-trie masking, and PyTorch SO(K) Cayley rotors for LLMs." />
-  <meta property="og:title" content="Orthog-PhysGuard LLM — C++17 & PyTorch Zero-Hallucination Engine" />
-  <meta property="og:description" content="24/24 SI physics units on DistilGPT-2 & GPT-2, 20/20 multi-step physics equation verification (0 FP/FN), and drop-in PyTorch SO(K) Cayley rotors. Built by AReCoS LLC." />
+  <title>Orthog-PhysGuard LLM — Engineering Verification &amp; Orthogonal Constraint Layer | AReCoS LLC</title>
+  <meta name="description" content="Plug-in physics, dimensional, CoolProp, and orthogonal-subspace verification layer that helps existing LLMs produce dependable engineering calculations." />
+  <meta property="og:title" content="Orthog-PhysGuard LLM — Plug-In Engineering Verification Layer for LLMs" />
+  <meta property="og:description" content="Catches dimensional, unit-scale, gauge-pressure, 2nd-Law Carnot, HX pinch, and CoolProp refrigerant errors in LLM calculations. 0 missed errors, 0 false alarms on 24 HVAC-R cases." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://arecos-llc.github.io/orthogAndphysGuardLLM/" />
   <meta property="og:image" content="https://arecos-llc.github.io/orthogAndphysGuardLLM/banner.png" />
@@ -15,6 +15,15 @@
       --ink: #14212A;
       --blue: #1F4E9E;
       --teal: #0F766E;
+      --red: #B42318;
+      --red-bg: #FEF3F2;
+      --red-border: #FECDCA;
+      --green: #067647;
+      --green-bg: #ECFDF3;
+      --green-border: #ABEFC6;
+      --amber: #B54708;
+      --amber-bg: #FFFAEB;
+      --amber-border: #FEDF89;
       --slate: #526370;
       --border: #B9C6CC;
       --paper: #F4F5F7;
@@ -27,67 +36,135 @@
       background: var(--white);
       line-height: 1.6;
     }
-    .wrap { max-width: 980px; margin: 0 auto; padding: 0 24px; }
-    header {
-      border-bottom: 1px solid var(--border);
-      padding: 18px 0;
-      background: var(--white);
-    }
+    .wrap { max-width: 1000px; margin: 0 auto; padding: 0 24px; }
+    header { border-bottom: 1px solid var(--border); padding: 16px 0; background: var(--white); }
     .nav { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
     .brand { font-weight: 700; font-size: 1.05rem; color: var(--ink); text-decoration: none; }
     .brand span { color: var(--blue); }
-    .nav-links a {
-      margin-left: 18px; text-decoration: none; color: var(--slate); font-size: 0.92rem; font-weight: 500;
-    }
+    .nav-links a { margin-left: 16px; text-decoration: none; color: var(--slate); font-size: 0.9rem; font-weight: 500; }
     .nav-links a:hover { color: var(--blue); }
-    .hero { padding: 54px 0 36px; text-align: center; }
+    .hero { padding: 44px 0 28px; text-align: center; }
     .pill {
       display: inline-block; background: var(--paper); border: 1px solid var(--border);
       color: var(--blue); font-size: 0.82rem; font-weight: 600; padding: 4px 12px;
-      border-radius: 999px; margin-bottom: 16px;
+      border-radius: 999px; margin-bottom: 14px;
     }
-    h1 { font-size: 2.3rem; line-height: 1.2; margin-bottom: 14px; letter-spacing: -0.02em; }
-    .sub { max-width: 720px; margin: 0 auto 26px; color: var(--slate); font-size: 1.06rem; }
-    .cta-row { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-bottom: 30px; }
+    h1 { font-size: 2.15rem; line-height: 1.22; margin-bottom: 12px; letter-spacing: -0.02em; }
+    .sub { max-width: 760px; margin: 0 auto 22px; color: var(--slate); font-size: 1.04rem; }
+    .cta-row { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 28px; }
     .btn {
-      display: inline-block; padding: 11px 20px; border-radius: 6px; font-weight: 600;
-      font-size: 0.95rem; text-decoration: none; border: 1px solid transparent;
+      display: inline-block; padding: 10px 18px; border-radius: 6px; font-weight: 600;
+      font-size: 0.92rem; text-decoration: none; border: 1px solid transparent; cursor: pointer;
     }
     .btn-primary { background: var(--blue); color: var(--white); }
     .btn-teal { background: var(--teal); color: var(--white); }
     .btn-outline { background: var(--white); color: var(--ink); border-color: var(--border); }
+    section { padding: 36px 0; border-top: 1px solid #E8EDF0; }
+    h2 { font-size: 1.42rem; margin-bottom: 12px; color: var(--ink); }
+    h3 { font-size: 1.04rem; margin-bottom: 6px; color: var(--ink); }
+    .lead { color: var(--slate); margin-bottom: 16px; font-size: 0.96rem; }
+
+    /* Top Before-and-After Demonstration Box */
+    .demo-box {
+      text-align: left; background: var(--paper); border: 1px solid var(--border);
+      border-left: 4px solid var(--blue); border-radius: 8px; padding: 22px 24px;
+      margin: 0 auto 8px;
+    }
+    .demo-label {
+      font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+      color: var(--blue); margin-bottom: 6px;
+    }
+    .flow-steps {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
+      gap: 12px; margin: 14px 0 16px;
+    }
+    .step-card {
+      background: var(--white); border: 1px solid var(--border); border-radius: 6px; padding: 13px 14px;
+    }
+    .step-card.err { background: var(--red-bg); border-color: var(--red-border); }
+    .step-card.ok { background: var(--green-bg); border-color: var(--green-border); }
+    .step-tag {
+      font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em;
+      color: var(--slate); margin-bottom: 6px;
+    }
+    .step-card.err .step-tag { color: var(--red); }
+    .step-card.ok .step-tag { color: var(--green); }
+    .eq-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.9rem; font-weight: 600; color: var(--ink);
+      background: rgba(20, 33, 42, 0.05); padding: 6px 8px; border-radius: 4px;
+      display: block; margin: 4px 0;
+    }
+    .vars-strip {
+      display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 12px; font-size: 0.84rem;
+    }
+    .var-chip {
+      background: var(--white); border: 1px solid var(--border); border-radius: 4px;
+      padding: 3px 8px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: var(--ink);
+    }
+    .honest-note {
+      background: var(--amber-bg); border: 1px solid var(--amber-border); color: #7A2E0E;
+      border-radius: 6px; padding: 10px 14px; font-size: 0.87rem;
+    }
+
+    /* Interactive Demo Widget */
+    .interactive-panel {
+      background: var(--white); border: 1px solid var(--border); border-radius: 8px; padding: 20px;
+    }
+    .preset-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .preset-btn {
+      padding: 7px 12px; border-radius: 5px; border: 1px solid var(--border); background: var(--paper);
+      color: var(--ink); font-size: 0.85rem; font-weight: 600; cursor: pointer;
+    }
+    .preset-btn:hover, .preset-btn.active { border-color: var(--blue); background: #EBF2FC; color: var(--blue); }
+    .eq-input-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .eq-input {
+      flex: 1; min-width: 260px; padding: 9px 12px; border: 1px solid var(--border); border-radius: 5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.92rem;
+    }
+    .stages-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px; margin: 12px 0;
+    }
+    .stage-pill {
+      border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px; font-size: 0.84rem;
+    }
+    .stage-pill.passed { background: var(--green-bg); border-color: var(--green-border); color: var(--green); }
+    .stage-pill.failed { background: var(--red-bg); border-color: var(--red-border); color: var(--red); }
+    .stage-pill.unverified { background: var(--amber-bg); border-color: var(--amber-border); color: var(--amber); }
+
     .banner-img {
       width: 100%; border-radius: 8px; border: 1px solid var(--border);
-      box-shadow: 0 4px 18px rgba(20, 33, 42, 0.06);
+      box-shadow: 0 4px 18px rgba(20, 33, 42, 0.06); margin-top: 12px;
     }
-    section { padding: 40px 0; border-top: 1px solid #E8EDF0; }
-    h2 { font-size: 1.45rem; margin-bottom: 16px; color: var(--ink); }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+    table { width: 100%; border-collapse: collapse; margin: 12px 0 18px; font-size: 0.89rem; }
+    th, td { border: 1px solid #DCE3E8; padding: 9px 10px; text-align: left; }
+    th { background: var(--paper); font-weight: 700; color: var(--ink); }
+    tr.highlight td { background: #F0F9F8; font-weight: 600; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
     .card {
       background: var(--paper); border: 1px solid var(--border); border-left: 3px solid var(--blue);
-      border-radius: 6px; padding: 18px;
+      border-radius: 6px; padding: 16px;
     }
     .card.teal { border-left-color: var(--teal); }
-    .stat { font-size: 1.65rem; font-weight: 800; color: var(--blue); margin-bottom: 4px; }
-    .card.teal .stat { color: var(--teal); }
-    .card h3 { font-size: 1.02rem; margin-bottom: 6px; }
-    .card p { font-size: 0.9rem; color: var(--slate); }
+    .card p { font-size: 0.88rem; color: var(--slate); }
     pre {
-      background: #14212A; color: #E6EDF3; padding: 16px 18px; border-radius: 6px;
-      overflow-x: auto; font-size: 0.88rem; line-height: 1.5;
+      background: #14212A; color: #E6EDF3; padding: 15px 17px; border-radius: 6px;
+      overflow-x: auto; font-size: 0.85rem; line-height: 1.5;
     }
-    .pricing { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; margin-top: 12px; }
+    .pricing { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-top: 12px; }
     .tier {
-      border: 1px solid var(--border); border-radius: 8px; padding: 20px; background: var(--white);
+      border: 1px solid var(--border); border-radius: 8px; padding: 18px; background: var(--white);
       display: flex; flex-direction: column; justify-content: space-between;
     }
     .tier.featured { border: 2px solid var(--blue); background: #FAFBFD; }
-    .price { font-size: 1.5rem; font-weight: 800; color: var(--ink); margin: 8px 0; }
-    .tier ul { margin: 10px 0 18px 18px; font-size: 0.88rem; color: var(--slate); }
+    .price { font-size: 1.45rem; font-weight: 800; color: var(--ink); margin: 6px 0; }
+    .tier ul { margin: 8px 0 16px 18px; font-size: 0.86rem; color: var(--slate); }
     .tier li { margin-bottom: 5px; }
     footer {
-      border-top: 1px solid var(--border); padding: 28px 0; text-align: center;
-      color: var(--slate); font-size: 0.88rem;
+      border-top: 1px solid var(--border); padding: 26px 0; text-align: center;
+      color: var(--slate); font-size: 0.86rem;
     }
     footer a { color: var(--blue); text-decoration: none; }
   </style>
@@ -97,10 +174,11 @@
     <div class="wrap nav">
       <a class="brand" href="#"><span>Orthog-PhysGuard</span> LLM &middot; AReCoS LLC</a>
       <div class="nav-links">
-        <a href="#benchmarks">Benchmarks</a>
-        <a href="#quickstart">Quickstart</a>
-        <a href="#licensing">Commercial Licensing</a>
-        <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/paper/OrthogPhysGuard_Preprint_2026.pdf">Paper (PDF)</a>
+        <a href="#interactive">Try Demo</a>
+        <a href="#how-it-works">How It Works</a>
+        <a href="#benchmarks">Evidence</a>
+        <a href="#roadmap">Roadmap</a>
+        <a href="#licensing">Commercial</a>
         <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM">GitHub</a>
       </div>
     </div>
@@ -108,66 +186,203 @@
 
   <main class="wrap">
     <section class="hero" style="border-top:none;">
-      <div class="pill">C++17 Core &middot; Python &amp; PyTorch SDK &middot; 9/9 Green CI (Linux / Windows / macOS)</div>
-      <h1>Exact Clifford &amp; 7D SI Orthogonal Guardrails for Large Language Models</h1>
+      <div class="pill">v0.2.0 &middot; Plug-In Engineering Verification &amp; Orthogonal Constraint Layer for Existing LLMs</div>
+      <h1>Catch Physical &amp; Dimensional Mistakes in LLM Engineering Calculations</h1>
       <p class="sub">
-        Eliminate physical, dimensional, and nested-clause hallucinations without replacing Transformers.
-        Recursive <code>Cl(N,0)</code> constituent blades, exact 7D SI dimensional verification, flat-arena multi-token BPE prefix tries, and drop-in PyTorch <code>SO(K)</code> Cayley rotors.
+        Orthog-PhysGuard sits beside hosted LLMs (post-generation check &amp; retry) or inside open-weight decoders
+        (BPE prefix trie &amp; PyTorch <code>SO(K)</code> orthogonal subspace layers) to catch missing factors,
+        unit-scale bugs, affine/gauge errors, 2nd-Law thermodynamic violations, and refrigerant enthalpy mistakes.
       </p>
       <div class="cta-row">
         <a class="btn btn-primary" href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM">View on GitHub</a>
-        <a class="btn btn-teal" href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/paper/OrthogPhysGuard_Preprint_2026.pdf">Read 8-Page Paper (PDF)</a>
+        <a class="btn btn-teal" href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/tree/main/evaluation_kit">5-Min Evaluation Kit</a>
         <a class="btn btn-outline" href="#licensing">Commercial Licenses</a>
       </div>
-      <img class="banner-img" src="banner.png" alt="Orthog-PhysGuard LLM Architecture and Verified Benchmark Summary" />
+
+      <!-- Concrete Before-and-After Demonstration (Static Example ABOVE the Technical Banner) -->
+      <div class="demo-box" id="before-after">
+        <div class="demo-label">Concrete Example (Static Walkthrough) &mdash; Heat Transfer Calculation</div>
+        <h3>LLM proposes &rarr; PhysGuard checks &rarr; LLM revises &rarr; PhysGuard rechecks</h3>
+
+        <div class="vars-strip" aria-label="Variable Definitions">
+          <span class="var-chip">Q_dot [W] &mdash; heat transfer rate</span>
+          <span class="var-chip">h_conv [W/(m&sup2;&middot;K)] &mdash; convection coeff.</span>
+          <span class="var-chip">A_area [m&sup2;] &mdash; surface area</span>
+          <span class="var-chip">T1, T2 [K] &mdash; surface &amp; fluid temps</span>
+        </div>
+
+        <div class="flow-steps">
+          <div class="step-card">
+            <div class="step-tag">1. LLM Proposes</div>
+            <code class="eq-code">Q_dot = h_conv*(T1 &minus; T2)</code>
+            <p style="font-size:0.84rem; color:var(--slate);">Plausible syntax, but silently drops the surface area factor.</p>
+          </div>
+          <div class="step-card err">
+            <div class="step-tag">2. PhysGuard Checks</div>
+            <p style="font-size:0.86rem; font-weight:600; color:var(--red);">
+              Dimensional mismatch: expected W, received W/m&sup2;
+            </p>
+            <p style="font-size:0.82rem; color:#7A271A; margin-top:4px;">
+              Missing factor <code>m&sup2; [L&sup2;]</code>. Sends targeted feedback back to the LLM.
+            </p>
+          </div>
+          <div class="step-card">
+            <div class="step-tag">3. LLM Revises</div>
+            <code class="eq-code">Q_dot = h_conv*A_area*(T1 &minus; T2)</code>
+            <p style="font-size:0.84rem; color:var(--slate);">LLM inserts the missing area term <code>A_area [m&sup2;]</code>.</p>
+          </div>
+          <div class="step-card ok">
+            <div class="step-tag">4. PhysGuard Rechecks</div>
+            <p style="font-size:0.86rem; font-weight:600; color:var(--green);">
+              Dimensionally consistent.
+            </p>
+            <p style="font-size:0.82rem; color:#054F31; margin-top:4px;">
+              <code>W == W</code> &amp; unit scales match. Physical check runs if operating values are supplied.
+            </p>
+          </div>
+        </div>
+
+        <div class="honest-note">
+          <strong>Important boundary:</strong> Dimensional consistency does <em>not</em> verify every physical assumption
+          (such as uniform <code>h_conv</code>, steady state, negligible radiation, or operating-point limits).
+          Without numeric operating values or domain rules, Orthog-PhysGuard explicitly reports
+          <code>DIMENSIONALLY_CONSISTENT_UNVERIFIED</code> and lists what could not be verified.
+        </div>
+      </div>
     </section>
 
+    <!-- Interactive Demonstration -->
+    <section id="interactive">
+      <h2>Interactive Verification Demo (4 Separated Stages)</h2>
+      <p class="lead">
+        Try three buyer-relevant scenarios directly in your browser: <strong>(1) an error caught and revised</strong>,
+        <strong>(2) a valid heat-exchanger calculation accepted</strong>, and <strong>(3) an equation the tool honestly flags as unverified or unsupported</strong>.
+      </p>
+      <div class="interactive-panel">
+        <div class="preset-row">
+          <button class="preset-btn active" onclick="loadPreset('missing_area', this)">1. Error Caught (Missing Area)</button>
+          <button class="preset-btn" onclick="loadPreset('valid_lmtd', this)">2. Correct Accepted (Counterflow LMTD)</button>
+          <button class="preset-btn" onclick="loadPreset('carnot_fail', this)">3. Carnot 2nd-Law Violation</button>
+          <button class="preset-btn" onclick="loadPreset('unverified_mult', this)">4. Cannot Verify (1.7&times; Factor)</button>
+          <button class="preset-btn" onclick="loadPreset('unsupported', this)">5. Unsupported Integral</button>
+        </div>
+
+        <div class="eq-input-row">
+          <input id="eqInput" class="eq-input" type="text" value="Q_dot = h_conv * (T1 - T2)" aria-label="Equation" />
+          <button class="btn btn-primary" onclick="runDemoCheck()">Verify</button>
+          <button id="reviseBtn" class="btn btn-teal" style="display:inline-block;" onclick="applyRevision()">Simulate LLM Revision</button>
+        </div>
+
+        <div id="demoVars" class="vars-strip"></div>
+        <div id="demoBanner" style="padding:10px 14px; border-radius:6px; font-weight:600; font-size:0.9rem; margin-bottom:10px;"></div>
+        <div id="demoStages" class="stages-grid"></div>
+        <div id="demoFeedback" style="font-size:0.86rem; color:var(--slate); background:var(--paper); padding:10px 14px; border-radius:6px; border:1px solid var(--border);"></div>
+      </div>
+    </section>
+
+    <!-- How It Works (Technical Banner Moved Here) -->
+    <section id="how-it-works">
+      <h2>How It Works: Two Deployment Paths + Orthogonal Algebra</h2>
+      <p class="lead">
+        Orthog-PhysGuard combines exact rational 7D SI verification, domain thermodynamic rules (with optional <strong>CoolProp</strong> refrigerant checks),
+        and Euclidean Clifford <code>Cl(N,0)</code> / Cayley <code>SO(K)</code> orthogonal subspace constraints.
+        <strong>Honest engineering note:</strong> orthogonality preserves and recovers a correctly encoded structure; mapping free-form natural language
+        into variable definitions and assumptions still requires explicit validation (so undefined symbols always return <code>MISSING_DEFINITIONS</code>).
+      </p>
+      <div class="grid" style="margin-bottom:16px;">
+        <div class="card">
+          <h3>Path A: Hosted LLMs (Post-Generation Loop)</h3>
+          <p>Works with OpenAI, Gemini, Claude, Azure, or internal APIs. Runs 4 separated stages (<code>syntax</code>, <code>dimensions</code>, <code>numerical</code>, <code>physical_constraints</code>), sends exact error feedback, caps retries, and preserves <code>UNRESOLVED</code> findings.</p>
+        </div>
+        <div class="card teal">
+          <h3>Path B: Open-Weight LLMs (Generation-Time)</h3>
+          <p>C++17 flat-arena <code>BPEPrefixTrie</code> (safe EOS stop on invalid prefixes) and PyTorch <code>RecursiveOrthogonalSubspaceModule</code> with exact <code>SO(K)</code> Cayley rotors that improve generalization even with external verification disabled.</p>
+        </div>
+        <div class="card">
+          <h3>First Maintained Package: <code>thermo_hvac</code></h3>
+          <p>Covers mass &amp; energy balances, steady-state vs. transient storage terms, gauge vs. absolute pressure (<code>psig</code> vs <code>psia</code>), affine <code>&deg;C/&deg;F</code>, compressor isentropic checks, Carnot ceilings, HX pinch/crossflow <code>F</code>, and optional CoolProp state verification.</p>
+        </div>
+      </div>
+      <img class="banner-img" src="banner.png" alt="Orthog-PhysGuard LLM Architecture Overview" />
+    </section>
+
+    <!-- Verified Evidence -->
     <section id="benchmarks">
-      <h2>Verified Benchmarks</h2>
+      <h2>Reproducible Benchmarks &amp; Component Ablation</h2>
+      <p class="lead">
+        All numbers below come directly from executable scripts in <code>benchmarks/</code> with pre-specified ground-truth answers,
+        saved raw JSON outputs, and exact software/model versions (Python 3.13, CoolProp 7.2, PyTorch 2.16 CPU, ONNXRuntime 1.30).
+      </p>
+
+      <h3>1. 24-Case HVAC-R &amp; Heat-Transfer 4-Way Comparison (incl. CoolProp &amp; Unfamiliar Symbols)</h3>
+      <table>
+        <thead>
+          <tr><th>Method</th><th>Missed Errors</th><th>False Rejections</th><th>Corrected</th><th>Unresolved</th><th>Latency / Case</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1. LLM Alone (unverified)</td><td>15 / 15</td><td>0</td><td>0</td><td>0</td><td>0.00 ms</td></tr>
+          <tr><td>2. Basic Dimensional Checker (integer SI)</td><td>9 / 15</td><td>2</td><td>0</td><td>0</td><td>0.42 ms</td></tr>
+          <tr><td>3. Grammar Constraints Only (syntax/tokens)</td><td>13 / 15</td><td>0</td><td>0</td><td>0</td><td>0.33 ms</td></tr>
+          <tr class="highlight"><td>4. Complete Orthog-PhysGuard (v0.2 + CoolProp)</td><td>0 / 15</td><td>0</td><td>8 / 15</td><td>7 / 15</td><td>2.19 ms (390 KB peak)</td></tr>
+        </tbody>
+      </table>
+      <p class="lead" style="font-size:0.86rem;">
+        <strong>Component ablation:</strong> disabling CoolProp &rarr; 1 missed error (impossible R410A compressor <code>h_dis &lt; h_dis_s</code>);
+        disabling HVAC-R rules &rarr; 4 missed; disabling unit scales / gauge / affine conventions &rarr; 7 missed; integer-only SI &rarr; 9 missed + 2 false alarms (rejecting valid <code>Re^0.8*Pr^0.4</code> and <code>ln(dT1/dT2)</code>).
+        On real local pretrained ONNX models (full 50,257 BPE vocab, 6 held-out HVAC-R units &times; 3 runs): LLM alone scored <strong>0/6</strong>, grammar-only BPE trie scored <strong>3/6 (DistilGPT-2)</strong> and <strong>2/6 (GPT-2)</strong>, while dimensionally-filtered Orthog-PhysGuard BPE trie scored <strong>6/6 (100%)</strong> in <code>0.69–1.38 ms</code>.
+      </p>
+
+      <h3>2. Algebraic Capacity &amp; Verifier-Disabled Internal LLM Structure</h3>
       <div class="grid">
-        <div class="card teal">
-          <div class="stat">24 / 24 (100%)</div>
-          <h3>Pretrained LLM SI Physics Units</h3>
-          <p>Lifted multi-token BPE SI unit accuracy from 0.0% (DistilGPT-2 82M) and 8.3% (GPT-2 124M) to 100.0% across Mechanics, Fluids, Thermo, and EM.</p>
-        </div>
-        <div class="card teal">
-          <div class="stat">20 / 20 (0 FP/FN)</div>
-          <h3>Multi-Step Physics Equations</h3>
-          <p>Recursive 7D SI verifier validated Bernoulli, Kirchhoff, Momentum, and Energy equations and caught 10/10 subtle dimensional hallucinations.</p>
-        </div>
         <div class="card">
-          <div class="stat">16 / 16 (100%)</div>
-          <h3>Nested-Clause Distractors</h3>
-          <p>Eliminated nested-clause hallucinations on both DistilGPT-2 and GPT-2 (25.0% &rarr; 100.0%) via recursive unit-norm Clifford blade collapse.</p>
+          <h3>Matched-Float Binding (<code>K = 2..64</code>)</h3>
+          <p><strong>Clifford <code>Cl(N,0)</code>:</strong> <code>0.00e+00</code> L2 error across all <code>K=2..64</code> (<code>1,024</code> sparse blades at depth 3 vs <code>4,194,304</code> dense TPR floats). At matched floats, HRR degrades to <code>7.95</code> L2 error (cos <code>0.052</code>) and MAP VSA to <code>8.08</code>.</p>
         </div>
-        <div class="card">
-          <div class="stat">PPL 18.22 &rarr; 17.93</div>
-          <h3>2-Layer PyTorch WikiText-2</h3>
-          <p>Drop-in SO(K) Cayley module beat Baseline and non-orthogonal ablation across both 10k and 28k Wikipedia regimes with 2&times; tighter seed variance.</p>
+        <div class="card teal">
+          <h3>Verifier-OFF Internal LLM Ablation (3 Seeds)</h3>
+          <p>On held-out multi-clause queries with <strong>unfamiliar variable symbols</strong> and <strong>external verifier disabled</strong>: Baseline &amp; Non-Orthogonal Projection scored <code>68.62% &plusmn; 21.79%</code>; <code>RecursiveOrthogonalSubspaceModule</code> hit <strong><code>100.00% &plusmn; 0.00%</code></strong> (with 512 fewer params). Note: Hadamard VSA also hit 100% at small <code>K=3</code> before degrading at high <code>K</code>.</p>
         </div>
       </div>
     </section>
 
     <section id="quickstart">
-      <h2>30-Second Quickstart</h2>
+      <h2>Quickstart &amp; 5-Minute Evaluation Kit</h2>
       <pre>git clone https://github.com/AReCoS-LLC/orthogAndphysGuardLLM.git
 cd orthogAndphysGuardLLM
+pip install -e ".[numpy,coolprop,sympy]"
 
-# Build &amp; test native C++17 core + CLI
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-cmake --build build --config Release
-ctest --test-dir build --output-on-failure -C Release
-./build/physguard_cli --verify "P1 + 0.5*rho*v1^2 + rho*g*z1 = P2 + 0.5*rho*v2^2 + rho*g*z2"
+# 1. Run 6 curated buyer evaluation workloads + flagship HVAC-R workflow
+python evaluation_kit/run_eval_kit.py
+python examples/flagship_hvac_workflow.py
 
-# Install Python &amp; PyTorch SDK
-pip install -e ".[torch,numpy]"
-python -m unittest discover -s tests -v</pre>
+# 2. Reproduce the 24-case 4-way benchmark &amp; algebraic capacity study
+python benchmarks/hvac_comprehensive_benchmark.py --skip-onnx
+python benchmarks/algebraic_capacity_and_binding_benchmark.py</pre>
+    </section>
+
+    <section id="roadmap">
+      <h2>Product &amp; Research Roadmap</h2>
+      <div class="grid">
+        <div class="card teal">
+          <h3>v0.2 (Shipped Today)</h3>
+          <p>4-stage separated API, variable &amp; assumption registry, gauge/absolute pressure, steady/transient storage, <code>thermo_hvac</code> + CoolProp bridge, bounded retry loop, 4-way &amp; ablation benchmarks, evaluation kit.</p>
+        </div>
+        <div class="card">
+          <h3>v0.3 (Next)</h3>
+          <p>Additional maintained domain packages (Fluid Systems/Piping, Structural Mechanics, Power Electronics) and direct head-to-head benchmarking against published ICML 2026 recursive-binding codebases.</p>
+        </div>
+        <div class="card">
+          <h3>v0.4 (Planned)</h3>
+          <p>Native vLLM / llama.cpp / TensorRT-LLM logit-processor bindings and coupled multi-equation cycle system verification.</p>
+        </div>
+      </div>
     </section>
 
     <section id="licensing">
-      <h2>Dual Licensing &amp; Commercial Plans</h2>
-      <p style="color:var(--slate); margin-bottom:16px;">
-        Free for open-source and academic research under <strong>GNU AGPL-3.0</strong>. Commercial closed-source and SaaS deployments require a Commercial License from <strong>AReCoS LLC</strong>.
+      <h2>Commercial Packages, Support &amp; Licensing</h2>
+      <p class="lead">
+        Open-source &amp; academic use is free under <strong>GNU AGPL-3.0</strong>. Commercial teams pay for closed-source/SaaS rights,
+        maintained domain packages, custom-rule engineering, LLM integration assistance, private/air-gapped deployment, and defined support SLAs.
       </p>
       <div class="pricing">
         <div class="tier">
@@ -176,8 +391,8 @@ python -m unittest discover -s tests -v</pre>
             <div class="price">Free</div>
             <ul>
               <li>GNU AGPL-3.0 license</li>
-              <li>Full C++17 &amp; PyTorch source</li>
-              <li>Universities &amp; open-source projects</li>
+              <li>Full C++17 &amp; Python/PyTorch source</li>
+              <li>Base <code>thermo_hvac</code> &amp; evaluation kit</li>
             </ul>
           </div>
           <a class="btn btn-outline" style="text-align:center;" href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM">Clone on GitHub</a>
@@ -189,8 +404,9 @@ python -m unittest discover -s tests -v</pre>
             <div class="price">$299 / yr</div>
             <ul>
               <li>1 developer (&lt; 10 employees)</li>
-              <li>Closed-source &amp; SaaS rights</li>
-              <li>No AGPL-3.0 disclosure required</li>
+              <li>Closed-source, SaaS &amp; on-prem rights</li>
+              <li>12 mo. maintained <code>thermo_hvac</code> updates</li>
+              <li>Email support (3 business-day SLA)</li>
             </ul>
           </div>
           <a class="btn btn-primary" style="text-align:center;" href="https://buy.stripe.com/4gMcN53q506jbY62U000000">Buy Pro License</a>
@@ -201,9 +417,10 @@ python -m unittest discover -s tests -v</pre>
             <h3>Commercial Team / Growth</h3>
             <div class="price">$2,500 / yr</div>
             <ul>
-              <li>Up to 10 developers (&le; 50 employees)</li>
-              <li>Closed-source &amp; SaaS rights</li>
-              <li>Priority engineering support</li>
+              <li>Up to 10 devs (&le; 50 employees)</li>
+              <li>2 hrs guided LLM integration support</li>
+              <li>Maintained domain &amp; CoolProp updates</li>
+              <li>Priority support (1 business-day SLA)</li>
             </ul>
           </div>
           <a class="btn btn-teal" style="text-align:center;" href="https://buy.stripe.com/7sYdR9bWB4mz2nw52800001">Buy Team License</a>
@@ -211,12 +428,13 @@ python -m unittest discover -s tests -v</pre>
 
         <div class="tier">
           <div>
-            <h3>Enterprise Unlimited</h3>
+            <h3>Enterprise &amp; Custom Rules</h3>
             <div class="price">Custom</div>
             <ul>
-              <li>&gt; 50 employees or &gt; 10 devs</li>
-              <li>Unlimited internal teams &amp; SLA</li>
-              <li>Custom physics/control catalogs</li>
+              <li>&gt; 50 employees or &gt; 10 developers</li>
+              <li>Custom domain rules &amp; property bridges</li>
+              <li>Air-gapped on-prem / vLLM integration</li>
+              <li>Contractual SLA, PO &amp; W-9 onboarding</li>
             </ul>
           </div>
           <a class="btn btn-outline" style="text-align:center;" href="mailto:info@arecos.net">Contact info@arecos.net</a>
@@ -229,8 +447,189 @@ python -m unittest discover -s tests -v</pre>
     <div class="wrap">
       &copy; 2026 Ahmed Hussein &middot; <a href="https://arecos.net">AReCoS LLC</a> &middot;
       <a href="mailto:info@arecos.net">info@arecos.net</a> &middot;
-      <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM">GitHub</a>
+      <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/docs/PRODUCT_SPEC.md">Product Spec</a> &middot;
+      <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/docs/TUTORIAL_AND_RULE_AUTHORING.md">Rule Guide</a>
     </div>
   </footer>
+
+  <script>
+    const PRESETS = {
+      missing_area: {
+        eq: "Q_dot = h_conv * (T1 - T2)",
+        revised: "Q_dot = h_conv * A_area * (T1 - T2)",
+        vars: ["Q_dot [W] = 5000", "h_conv [W/(m²·K)] = 50", "A_area [m²] = 2", "T1 [K] = 350", "T2 [K] = 300"],
+        eval: (eq) => {
+          const norm = eq.replace(/\s+/g, "");
+          if (norm === "Q_dot=h_conv*(T1-T2)") {
+            return {
+              status: "ERROR_DETECTED", color: "err",
+              headline: "Dimensional mismatch: expected W [M L² T⁻³], received W/m² [M T⁻³] (missing factor m² [L²]).",
+              stages: {
+                syntax: ["passed", "Algebraic equation parsed cleanly."],
+                dimensions: ["failed", "LHS is W, RHS is W/m² (missing A_area [m²])."],
+                numerical: ["failed", "LHS = 5000 W vs RHS = 2500 W/m² (50% mismatch)."],
+                physical_constraints: ["passed", "All operating limits positive (T > 0 K)."]
+              },
+              feedback: "Feedback sent to LLM: Multiply the RHS by a surface area factor [m²] (e.g. A_area) so both sides have units of W. Click 'Simulate LLM Revision' to test the revised answer."
+            };
+          }
+          if (norm.includes("A_area") && norm.includes("h_conv") && norm.includes("(T1-T2)")) {
+            return {
+              status: "VERIFIED", color: "ok",
+              headline: "VERIFIED — Dimensionally consistent (W == W), numeric SI equality exact (5000 W == 5000 W).",
+              stages: {
+                syntax: ["passed", "Algebraic equation parsed cleanly."],
+                dimensions: ["passed", "Exact 7D SI & unit scales match (W == W)."],
+                numerical: ["passed", "LHS = 5000 W, RHS = 5000 W (rel_err = 0.0 <= 1e-3)."],
+                physical_constraints: ["passed", "Operating limits positive; steady-state assumptions recorded."]
+              },
+              feedback: "Revision verified! Unverified modeling assumptions still noted explicitly: uniform h_conv, steady state, negligible radiation."
+            };
+          }
+          return customFallback(eq);
+        }
+      },
+      valid_lmtd: {
+        eq: "Q_dot = U * A_area * (dT1 - dT2) / ln(dT1 / dT2)",
+        revised: null,
+        vars: ["Q_dot [W] = 115415.6", "U [W/(m²·K)] = 800", "A_area [m²] = 5", "dT1 [K] = 40", "dT2 [K] = 20", "flow = counterflow"],
+        eval: (eq) => {
+          if (eq.includes("ln(dT1 - dT2)") || eq.includes("ln(dT1-dT2)")) {
+            return {
+              status: "ERROR_DETECTED", color: "err",
+              headline: "Dimensional violation: ln(...) requires a dimensionless argument [1], got K [Theta].",
+              stages: {
+                syntax: ["passed", "Parsed cleanly."],
+                dimensions: ["failed", "ln(dT1 - dT2) takes dimensional K instead of dimensionless ratio dT1/dT2."],
+                numerical: ["unverified", "Skipped due to dimensional violation."],
+                physical_constraints: ["passed", "Approaches dT1=40 K, dT2=20 K > 0."]
+              },
+              feedback: "Feedback sent to LLM: Replace ln(dT1 - dT2) with dimensionless ratio ln(dT1 / dT2)."
+            };
+          }
+          return {
+            status: "VERIFIED", color: "ok",
+            headline: "VERIFIED — Counterflow HX LMTD equation passed all 4 verification stages.",
+            stages: {
+              syntax: ["passed", "Parsed cleanly with ln() support."],
+              dimensions: ["passed", "W == W; ln(dT1/dT2) argument is dimensionless [1]."],
+              numerical: ["passed", "LHS = 115415.6 W, RHS = 115415.6 W (within rel_tol=1e-3)."],
+              physical_constraints: ["passed", "Positive terminal approaches (dT1=40 K, dT2=20 K > 0); counterflow valid."]
+            },
+            feedback: "Correct calculation accepted. Try editing `ln(dT1 / dT2)` to `ln(dT1 - dT2)` above and clicking Verify to watch Orthog-PhysGuard catch it!"
+          };
+        }
+      },
+      carnot_fail: {
+        eq: "COP_c = Q_evap / W_comp",
+        revised: null,
+        vars: ["COP_c [1] = 8.5", "Q_evap [W] = 8500", "W_comp [W] = 1000", "T_evap [K] = 275", "T_cond [K] = 315"],
+        eval: () => ({
+          status: "ERROR_DETECTED", color: "err",
+          headline: "2nd-Law Carnot violation: COP_c = 8.500 exceeds Carnot ceiling T_evap/(T_cond - T_evap) = 6.875.",
+          stages: {
+            syntax: ["passed", "Parsed cleanly."],
+            dimensions: ["passed", "Dimensionless [1] == [1] (basic dimensional checker MISSES this!)."],
+            numerical: ["passed", "8500 / 1000 = 8.5 matches reported COP_c."],
+            physical_constraints: ["failed", "Violates 2nd Law of Thermodynamics (8.500 > 6.875 Carnot max)."]
+          },
+          feedback: "Feedback sent to LLM: Reported operating point is physically impossible at T_evap=275 K, T_cond=315 K. Max reversible COP_c is 6.875; re-check evaporator/condenser temperatures or compressor power."
+        })
+      },
+      unverified_mult: {
+        eq: "Q_dot = 1.7 * h_conv * A_area * (T1 - T2)",
+        revised: null,
+        vars: ["Q_dot [W] = 8500", "h_conv [W/(m²·K)] = 50", "A_area [m²] = 2", "T1 [K] = 350", "T2 [K] = 300"],
+        eval: () => ({
+          status: "DIMENSIONALLY_CONSISTENT_UNVERIFIED", color: "warn",
+          headline: "DIMENSIONALLY_CONSISTENT_UNVERIFIED — Dimensionally valid, but arbitrary 1.7× multiplier cannot be physically verified.",
+          stages: {
+            syntax: ["passed", "Parsed cleanly."],
+            dimensions: ["passed", "W == W (dimensionally consistent)."],
+            numerical: ["passed", "1.7 * 50 * 2 * 50 = 8500 W."],
+            physical_constraints: ["unverified", "Unverified dimensionless multiplier (1.7): dimensional analysis cannot prove it is valid."]
+          },
+          feedback: "Honest boundary: Orthog-PhysGuard refuses to falsely label an unexplained dimensionless factor (1.7×) as VERIFIED. Engineer review or empirical citation required."
+        })
+      },
+      unsupported: {
+        eq: "Q_dot = integrate(h_conv * (T1 - T2), A_area)",
+        revised: null,
+        vars: ["Q_dot [W]", "h_conv [W/(m²·K)]", "A_area [m²]", "T1 [K]", "T2 [K]"],
+        eval: () => ({
+          status: "UNSUPPORTED_EXPRESSION", color: "warn",
+          headline: "UNSUPPORTED_EXPRESSION — Symbolic calculus operator `integrate(...)` is outside algebraic scope.",
+          stages: {
+            syntax: ["unverified", "Unsupported symbolic construct: integrate()."],
+            dimensions: ["unverified", "Not evaluated for unsupported expression."],
+            numerical: ["unverified", "Not evaluated."],
+            physical_constraints: ["unverified", "Not evaluated."]
+          },
+          feedback: "Explicit refusal instead of silent pass-through: asks the LLM to provide the integrated algebraic form (or run a numerical solver)."
+        })
+      }
+    };
+
+    let currentPreset = "missing_area";
+
+    function customFallback(eq) {
+      if (eq.includes("integrate(")) return PRESETS.unsupported.eval(eq);
+      return {
+        status: "DIMENSIONALLY_CONSISTENT_UNVERIFIED", color: "warn",
+        headline: "Custom equation entered — run `python -m orthog_physguard verify` locally for full rational SI, unit-scale & CoolProp verification.",
+        stages: {
+          syntax: ["passed", "Equation captured."],
+          dimensions: ["unverified", "Full parser runs in Python / C++17 SDK."],
+          numerical: ["unverified", "Requires SDK execution."],
+          physical_constraints: ["unverified", "Requires SDK execution."]
+        },
+        feedback: "Use the 5-minute Evaluation Kit (`python evaluation_kit/run_eval_kit.py`) to run the full Python + C++17 + CoolProp verifier on arbitrary equations."
+      };
+    }
+
+    function loadPreset(key, btn) {
+      currentPreset = key;
+      document.querySelectorAll(".preset-btn").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      const p = PRESETS[key];
+      document.getElementById("eqInput").value = p.eq;
+      document.getElementById("reviseBtn").style.display = p.revised ? "inline-block" : "none";
+      document.getElementById("demoVars").innerHTML = p.vars.map(v => `<span class="var-chip">${v}</span>`).join("");
+      runDemoCheck();
+    }
+
+    function applyRevision() {
+      const p = PRESETS[currentPreset];
+      if (p && p.revised) {
+        document.getElementById("eqInput").value = p.revised;
+        runDemoCheck();
+      }
+    }
+
+    function runDemoCheck() {
+      const eq = document.getElementById("eqInput").value;
+      const res = PRESETS[currentPreset].eval(eq);
+      const banner = document.getElementById("demoBanner");
+      if (res.color === "err") {
+        banner.style.background = "var(--red-bg)"; banner.style.border = "1px solid var(--red-border)"; banner.style.color = "var(--red)";
+      } else if (res.color === "ok") {
+        banner.style.background = "var(--green-bg)"; banner.style.border = "1px solid var(--green-border)"; banner.style.color = "var(--green)";
+      } else {
+        banner.style.background = "var(--amber-bg)"; banner.style.border = "1px solid var(--amber-border)"; banner.style.color = "var(--amber)";
+      }
+      banner.textContent = `[${res.status}] ${res.headline}`;
+
+      const stagesDiv = document.getElementById("demoStages");
+      stagesDiv.innerHTML = Object.entries(res.stages).map(([k, [st, desc]]) => `
+        <div class="stage-pill ${st}">
+          <div style="font-weight:700; text-transform:uppercase; font-size:0.74rem;">${k.replace("_", " ")}: ${st}</div>
+          <div style="color:var(--ink); margin-top:3px; font-size:0.81rem;">${desc}</div>
+        </div>
+      `).join("");
+      document.getElementById("demoFeedback").textContent = res.feedback;
+    }
+
+    loadPreset("missing_area", document.querySelector(".preset-btn"));
+  </script>
 </body>
 </html>

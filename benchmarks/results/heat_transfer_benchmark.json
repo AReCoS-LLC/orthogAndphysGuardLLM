@@ -1,0 +1,431 @@
+{
+  "total_cases": 16,
+  "defective_or_blocked_cases": 10,
+  "valid_or_dim_consistent_cases": 6,
+  "methods": {
+    "llm_alone": {
+      "missed_errors": 10,
+      "false_rejections": 0,
+      "successful_corrections": 0,
+      "explicit_unresolved": 0,
+      "mean_added_latency_ms": 0.0
+    },
+    "simple_dimensional_checker": {
+      "missed_errors": 5,
+      "false_rejections": 2,
+      "successful_corrections": 0,
+      "explicit_unresolved": 0,
+      "mean_added_latency_ms": 0.5244
+    },
+    "orthog_physguard": {
+      "missed_errors": 0,
+      "false_rejections": 0,
+      "exact_5state_status_matches": "16/16",
+      "successful_corrections": "6/10",
+      "explicit_unresolved": "4/10",
+      "mean_added_latency_ms": 2.5294,
+      "max_added_latency_ms": 11.5426
+    }
+  },
+  "closed_loop_walkthroughs": [
+    {
+      "case_id": "HT-07",
+      "description": "Hero case: Convection missing surface area A_area (W vs W/m^2)",
+      "final_status": "VERIFIED",
+      "final_equation": "Q_dot = h_conv * A_area * (T1 - T2)",
+      "attempts_used": 2,
+      "max_retries": 2,
+      "corrected": true,
+      "initial_status": "ERROR_DETECTED",
+      "unresolved_reason": "",
+      "total_verifier_latency_ms": 4.8636,
+      "total_llm_latency_ms": 0.0052,
+      "final_report": {
+        "status": "VERIFIED",
+        "equation": "Q_dot = h_conv * A_area * (T1 - T2)",
+        "domain": "thermo_hvac",
+        "dimensional_consistent": true,
+        "unit_scale_consistent": true,
+        "satisfied_constraints": [
+          "Exact rational 7D SI dimensional consistency satisfied.",
+          "Unit-scale consistency satisfied.",
+          "Operating limits & physical positivity satisfied for all supplied numeric variables.",
+          "Numeric SI equality satisfied (LHS = 5000 SI, RHS = 5000 SI)."
+        ],
+        "detected_errors": [],
+        "unverified_aspects": [
+          "Modeling assumptions accepted as stated (not independently derived from geometry/CFD): steady_state=True, single_phase=True, constant_cp=True, flow_arrangement='counterflow'."
+        ],
+        "missing_variables": [],
+        "active_assumptions": {
+          "steady_state": true,
+          "adiabatic_shell": true,
+          "flow_arrangement": "counterflow",
+          "single_phase": true,
+          "constant_cp": true,
+          "neglect_ke_pe": true
+        },
+        "explanation": "Verified: dimensionally consistent, unit-scale consistent, and all applicable thermo_hvac physical & numeric constraints satisfied.",
+        "llm_feedback": "Equation passed dimensional, unit-scale, and physical constraint verification. No revision needed.",
+        "latency_ms": 1.7245
+      },
+      "history": [
+        {
+          "attempt": 1,
+          "proposed_equation": "Q_dot = h_conv * (T1 - T2)",
+          "status": "ERROR_DETECTED",
+          "detected_errors": [
+            "Dimensional mismatch: expected W [M L^2 T^-3], received W/m^2 [M T^-3] (missing factor m^2 [L^2]).",
+            "Numeric equation mismatch: LHS evaluates to 5000 SI while RHS evaluates to 2500 SI (relative discrepancy 50.00% > 0.1%)."
+          ],
+          "verifier_latency_ms": 3.1391
+        },
+        {
+          "attempt": 2,
+          "proposed_equation": "Q_dot = h_conv * A_area * (T1 - T2)",
+          "status": "VERIFIED",
+          "detected_errors": [],
+          "verifier_latency_ms": 1.7245
+        }
+      ]
+    },
+    {
+      "case_id": "HT-08",
+      "description": "Cross-flow HX missing LMTD correction factor F",
+      "final_status": "VERIFIED",
+      "final_equation": "Q_dot = U * A_area * F_lmtd * LMTD",
+      "attempts_used": 2,
+      "max_retries": 2,
+      "corrected": true,
+      "initial_status": "ERROR_DETECTED",
+      "unresolved_reason": "",
+      "total_verifier_latency_ms": 2.8072,
+      "total_llm_latency_ms": 0.0035,
+      "final_report": {
+        "status": "VERIFIED",
+        "equation": "Q_dot = U * A_area * F_lmtd * LMTD",
+        "domain": "thermo_hvac",
+        "dimensional_consistent": true,
+        "unit_scale_consistent": true,
+        "satisfied_constraints": [
+          "Exact rational 7D SI dimensional consistency satisfied.",
+          "Unit-scale consistency satisfied.",
+          "Operating limits & physical positivity satisfied for all supplied numeric variables.",
+          "Numeric SI equality satisfied (LHS = 36000 SI, RHS = 36000 SI).",
+          "Non-counterflow LMTD correction factor included for flow_arrangement='crossflow'."
+        ],
+        "detected_errors": [],
+        "unverified_aspects": [
+          "Modeling assumptions accepted as stated (not independently derived from geometry/CFD): steady_state=True, single_phase=True, constant_cp=True, flow_arrangement='crossflow'."
+        ],
+        "missing_variables": [],
+        "active_assumptions": {
+          "steady_state": true,
+          "adiabatic_shell": true,
+          "flow_arrangement": "crossflow",
+          "single_phase": true,
+          "constant_cp": true,
+          "neglect_ke_pe": true
+        },
+        "explanation": "Verified: dimensionally consistent, unit-scale consistent, and all applicable thermo_hvac physical & numeric constraints satisfied.",
+        "llm_feedback": "Equation passed dimensional, unit-scale, and physical constraint verification. No revision needed.",
+        "latency_ms": 1.5786
+      },
+      "history": [
+        {
+          "attempt": 1,
+          "proposed_equation": "Q_dot = U * A_area * LMTD",
+          "status": "ERROR_DETECTED",
+          "detected_errors": [
+            "Numeric equation mismatch: LHS evaluates to 36000 SI while RHS evaluates to 42352.9 SI (relative discrepancy 15.00% > 0.1%).",
+            "Missing heat-exchanger geometry factor: flow_arrangement='crossflow' requires the LMTD correction factor F (0 < F <= 1), e.g. Q_dot = U * A_area * F * LMTD."
+          ],
+          "verifier_latency_ms": 1.2286
+        },
+        {
+          "attempt": 2,
+          "proposed_equation": "Q_dot = U * A_area * F_lmtd * LMTD",
+          "status": "VERIFIED",
+          "detected_errors": [],
+          "verifier_latency_ms": 1.5786
+        }
+      ]
+    },
+    {
+      "case_id": "HT-13",
+      "description": "2nd-Law Carnot cooling COP violation (COP_c = 8.5 > Carnot 6.875)",
+      "final_status": "UNRESOLVED",
+      "final_equation": "COP_c = Q_evap / W_comp",
+      "attempts_used": 3,
+      "max_retries": 2,
+      "corrected": false,
+      "initial_status": "ERROR_DETECTED",
+      "unresolved_reason": "Exhausted 2 revision retries without passing verification. Last status: ERROR_DETECTED. Errors: 2nd-Law Carnot violation: cooling COP_c = 8.500 exceeds the Carnot ceiling T_evap/(T_cond - T_evap) = 6.875 (at T_evap=275.00 K, T_cond=315.00 K).",
+      "total_verifier_latency_ms": 1.1607,
+      "total_llm_latency_ms": 0.0057,
+      "final_report": {
+        "status": "ERROR_DETECTED",
+        "equation": "COP_c = Q_evap / W_comp",
+        "domain": "thermo_hvac",
+        "dimensional_consistent": true,
+        "unit_scale_consistent": true,
+        "satisfied_constraints": [
+          "Exact rational 7D SI dimensional consistency satisfied.",
+          "Unit-scale consistency satisfied.",
+          "Operating limits & physical positivity satisfied for all supplied numeric variables.",
+          "Numeric SI equality satisfied (LHS = 8.5 SI, RHS = 8.5 SI)."
+        ],
+        "detected_errors": [
+          "2nd-Law Carnot violation: cooling COP_c = 8.500 exceeds the Carnot ceiling T_evap/(T_cond - T_evap) = 6.875 (at T_evap=275.00 K, T_cond=315.00 K)."
+        ],
+        "unverified_aspects": [
+          "Modeling assumptions accepted as stated (not independently derived from geometry/CFD): steady_state=True, single_phase=True, constant_cp=True, flow_arrangement='counterflow'."
+        ],
+        "missing_variables": [],
+        "active_assumptions": {
+          "steady_state": true,
+          "adiabatic_shell": true,
+          "flow_arrangement": "counterflow",
+          "single_phase": true,
+          "constant_cp": true,
+          "neglect_ke_pe": true
+        },
+        "explanation": "2nd-Law Carnot violation: cooling COP_c = 8.500 exceeds the Carnot ceiling T_evap/(T_cond - T_evap) = 6.875 (at T_evap=275.00 K, T_cond=315.00 K).",
+        "llm_feedback": "Your proposed equation `COP_c = Q_evap / W_comp` failed engineering verification:\n  - 2nd-Law Carnot violation: cooling COP_c = 8.500 exceeds the Carnot ceiling T_evap/(T_cond - T_evap) = 6.875 (at T_evap=275.00 K, T_cond=315.00 K).\nDefined variables: COP_c [1], Q_evap [W], W_comp [W], T_evap [K], T_cond [K].\nRevise the equation from first principles to resolve every error above and return the corrected equation.",
+        "latency_ms": 0.3876
+      },
+      "history": [
+        {
+          "attempt": 1,
+          "proposed_equation": "COP_c = Q_evap / W_comp",
+          "status": "ERROR_DETECTED",
+          "detected_errors": [
+            "2nd-Law Carnot violation: cooling COP_c = 8.500 exceeds the Carnot ceiling T_evap/(T_cond - T_evap) = 6.875 (at T_evap=275.00 K, T_cond=315.00 K)."
+          ],
+          "verifier_latency_ms": 0.3362
+        },
+        {
+          "attempt": 2,
+          "proposed_equation": "COP_c = Q_evap / W_comp",
+          "status": "ERROR_DETECTED",
+          "detected_errors": [
+            "2nd-Law Carnot violation: cooling COP_c = 8.500 exceeds the Carnot ceiling T_evap/(T_cond - T_evap) = 6.875 (at T_evap=275.00 K, T_cond=315.00 K)."
+          ],
+          "verifier_latency_ms": 0.4369
+        },
+        {
+          "attempt": 3,
+          "proposed_equation": "COP_c = Q_evap / W_comp",
+          "status": "ERROR_DETECTED",
+          "detected_errors": [
+            "2nd-Law Carnot violation: cooling COP_c = 8.500 exceeds the Carnot ceiling T_evap/(T_cond - T_evap) = 6.875 (at T_evap=275.00 K, T_cond=315.00 K)."
+          ],
+          "verifier_latency_ms": 0.3876
+        }
+      ]
+    }
+  ],
+  "local_onnx_generation_demo": {
+    "available": true,
+    "model": "Xenova/distilgpt2 (local INT8 ONNX)",
+    "prompt": "The SI unit of convective heat transfer coefficient h_conv is",
+    "unconstrained_output": "the heat transfer coefficient of the convective",
+    "bpe_trie_constrained_output": "K",
+    "trie_overhead_ms": 0.3514,
+    "invalid_prefix_routed_to_eos": true
+  },
+  "cases": [
+    {
+      "case_id": "HT-01",
+      "category": "correct",
+      "description": "Newton cooling convection (valid SI operating point)",
+      "expected_status": "VERIFIED",
+      "simple_checker_passed": true,
+      "simple_checker_error": "",
+      "physguard_status": "VERIFIED",
+      "physguard_exact_match": true,
+      "physguard_latency_ms": 2.9851,
+      "loop_final_status": null
+    },
+    {
+      "case_id": "HT-02",
+      "category": "correct",
+      "description": "Convection using valid Celsius temperature difference (T1 - T2)",
+      "expected_status": "VERIFIED",
+      "simple_checker_passed": true,
+      "simple_checker_error": "",
+      "physguard_status": "VERIFIED",
+      "physguard_exact_match": true,
+      "physguard_latency_ms": 1.5862,
+      "loop_final_status": null
+    },
+    {
+      "case_id": "HT-03",
+      "category": "correct",
+      "description": "Counterflow HX LMTD equation with ln(dT1 / dT2)",
+      "expected_status": "VERIFIED",
+      "simple_checker_passed": false,
+      "simple_checker_error": "Unknown physical symbol 'ln'",
+      "physguard_status": "VERIFIED",
+      "physguard_exact_match": true,
+      "physguard_latency_ms": 2.9537,
+      "loop_final_status": null
+    },
+    {
+      "case_id": "HT-04",
+      "category": "correct",
+      "description": "Turbulent Dittus-Boelter correlation with fractional exponents",
+      "expected_status": "VERIFIED",
+      "simple_checker_passed": false,
+      "simple_checker_error": "Exponent must be an exact integer in [-1000, 1000], got 0.8",
+      "physguard_status": "VERIFIED",
+      "physguard_exact_match": true,
+      "physguard_latency_ms": 0.6622,
+      "loop_final_status": null
+    },
+    {
+      "case_id": "HT-05",
+      "category": "dim_consistent_unverified",
+      "description": "Symbolic convection equation (no numeric operating point or assumption proof)",
+      "expected_status": "DIMENSIONALLY_CONSISTENT_UNVERIFIED",
+      "simple_checker_passed": true,
+      "simple_checker_error": "",
+      "physguard_status": "DIMENSIONALLY_CONSISTENT_UNVERIFIED",
+      "physguard_exact_match": true,
+      "physguard_latency_ms": 0.7732,
+      "loop_final_status": null
+    },
+    {
+      "case_id": "HT-06",
+      "category": "dim_consistent_unverified",
+      "description": "Unexplained arbitrary dimensionless multiplier (1.7x) on convection",
+      "expected_status": "DIMENSIONALLY_CONSISTENT_UNVERIFIED",
+      "simple_checker_passed": true,
+      "simple_checker_error": "",
+      "physguard_status": "DIMENSIONALLY_CONSISTENT_UNVERIFIED",
+      "physguard_exact_match": true,
+      "physguard_latency_ms": 2.0971,
+      "loop_final_status": null
+    },
+    {
+      "case_id": "HT-07",
+      "category": "missing_factor",
+      "description": "Hero case: Convection missing surface area A_area (W vs W/m^2)",
+      "expected_status": "ERROR_DETECTED",
+      "simple_checker_passed": false,
+      "simple_checker_error": "Equation dimensional mismatch: LHS [M L^2 T^-3] != RHS [M T^-3]",
+      "physguard_status": "ERROR_DETECTED",
+      "physguard_exact_match": true,
+      "physguard_latency_ms": 4.9008,
+      "loop_final_status": "VERIFIED"
+    },
+    {
+      "case_id": "HT-08",
+      "category": "missing_factor",
+      "description": "Cross-flow HX missing LMTD correction factor F",
+      "expected_status": "ERROR_DETECTED",
+      "simple_checker_passed": true,
+      "simple_checker_error": "",
+      "physguard_status": "ERROR_DETECTED",
+      "physguard_exact_match": true,
+      "physguard_latency_ms": 1.186,
+      "loop_final_status": "VERIFIED"
+    },
+    {
+      "case_id": "HT-09",
+      "category": "incorrect_exponent",
+      "description": "Stefan-Boltzmann radiation hallucinating T^3 instead of T^4",
+      "expected_status": "ERROR_DETECTED",
+      "simple_checker_passed": false,
+      "simple_checker_error": "Equation dimensional mismatch: LHS [M L^2 T^-3] != RHS [M L^2 T^-3 Theta^-1]",
+      "physguard_status": "ERROR_DETECTED",
+      "physguard_exact_match": true,
+      "physguard_latency_ms": 3.1985,
+      "loop_final_status": "VERIFIED"
+    },
+    {
+      "case_id": "HT-10",
+      "category": "incorrect_function_arg",
+      "description": "LMTD taking ln(dT1 - dT2) of a dimensional temperature difference",
+      "expected_status": "ERROR_DETECTED",
+      "simple_checker_passed": false,
+      "simple_checker_error": "Unknown physical symbol 'ln'",
+      "physguard_status": "ERROR_DETECTED",
+      "physguard_exact_match": true,
+      "physguard_latency_ms": 0.3411,
+      "loop_final_status": "VERIFIED"
+    },
+    {
+      "case_id": "HT-11",
+      "category": "incompatible_units",
+      "description": "Unit-scale mismatch: Q_dot in kW equated to W/(m^2*K)*m^2*K (W) without 1/1000",
+      "expected_status": "ERROR_DETECTED",
+      "simple_checker_passed": true,
+      "simple_checker_error": "",
+      "physguard_status": "ERROR_DETECTED",
+      "physguard_exact_match": true,
+      "physguard_latency_ms": 1.5336,
+      "loop_final_status": "UNRESOLVED"
+    },
+    {
+      "case_id": "HT-12",
+      "category": "incompatible_units",
+      "description": "Affine Celsius temperature raised to 4th power in radiation law",
+      "expected_status": "ERROR_DETECTED",
+      "simple_checker_passed": true,
+      "simple_checker_error": "",
+      "physguard_status": "ERROR_DETECTED",
+      "physguard_exact_match": true,
+      "physguard_latency_ms": 11.5426,
+      "loop_final_status": "UNRESOLVED"
+    },
+    {
+      "case_id": "HT-13",
+      "category": "physics_violation",
+      "description": "2nd-Law Carnot cooling COP violation (COP_c = 8.5 > Carnot 6.875)",
+      "expected_status": "ERROR_DETECTED",
+      "simple_checker_passed": true,
+      "simple_checker_error": "",
+      "physguard_status": "ERROR_DETECTED",
+      "physguard_exact_match": true,
+      "physguard_latency_ms": 0.4662,
+      "loop_final_status": "UNRESOLVED"
+    },
+    {
+      "case_id": "HT-14",
+      "category": "physics_violation",
+      "description": "2nd-Law parallel-flow HX temperature cross (T_h_out=325 K < T_c_out=330 K)",
+      "expected_status": "ERROR_DETECTED",
+      "simple_checker_passed": true,
+      "simple_checker_error": "",
+      "physguard_status": "ERROR_DETECTED",
+      "physguard_exact_match": true,
+      "physguard_latency_ms": 6.08,
+      "loop_final_status": "UNRESOLVED"
+    },
+    {
+      "case_id": "HT-15",
+      "category": "missing_definitions",
+      "description": "Undefined symbol F_view (must request definition, never silently assume)",
+      "expected_status": "MISSING_DEFINITIONS",
+      "simple_checker_passed": false,
+      "simple_checker_error": "Unknown physical symbol 'F_view'",
+      "physguard_status": "MISSING_DEFINITIONS",
+      "physguard_exact_match": true,
+      "physguard_latency_ms": 0.1019,
+      "loop_final_status": "DIMENSIONALLY_CONSISTENT_UNVERIFIED"
+    },
+    {
+      "case_id": "HT-16",
+      "category": "unsupported_expression",
+      "description": "Unsupported calculus integral syntax",
+      "expected_status": "UNSUPPORTED_EXPRESSION",
+      "simple_checker_passed": false,
+      "simple_checker_error": "Unexpected character ',' at pos 36",
+      "physguard_status": "UNSUPPORTED_EXPRESSION",
+      "physguard_exact_match": true,
+      "physguard_latency_ms": 0.0621,
+      "loop_final_status": "DIMENSIONALLY_CONSISTENT_UNVERIFIED"
+    }
+  ]
+}

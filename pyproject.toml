@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "orthog-physguard"
-version = "0.1.0"
-description = "First-principles Clifford Cl(N,0) orthogonal subspace decoding and exact 7D SI dimensional verification engine for LLMs."
+version = "0.2.0"
+description = "First-principles engineering verification, HVAC-R physical invariants, and orthogonal subspace guardrails for Large Language Models."
 readme = "README.md"
 requires-python = ">=3.9"
 license = {text = "AGPL-3.0-only OR Commercial"}
@@ -42,7 +42,13 @@ dependencies = []
 [project.optional-dependencies]
 torch = ["torch>=2.0"]
 numpy = ["numpy>=1.23"]
+coolprop = ["CoolProp>=6.4"]
+sympy = ["sympy>=1.12"]
+onnx = ["onnxruntime>=1.16", "tokenizers>=0.15", "huggingface_hub>=0.20"]
 dev = ["numpy>=1.23", "torch>=2.0", "pytest>=7.0"]
+
+[project.scripts]
+orthog-physguard = "orthog_physguard.__main__:main"
 
 [project.urls]
 Homepage = "https://github.com/AReCoS-LLC/orthogAndphysGuardLLM"

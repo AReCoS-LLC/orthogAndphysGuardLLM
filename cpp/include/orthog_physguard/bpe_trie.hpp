@@ -38,6 +38,7 @@ public:
     int32_t num_nodes() const noexcept { return static_cast<int32_t>(nodes_.size()); }
     int32_t cursor() const noexcept { return cursor_; }
     bool is_dead() const noexcept { return cursor_ < 0; }
+    bool has_valid_continuation() const { return !allowed_next_tokens().empty(); }
 
     void insert(const std::vector<int32_t>& token_seq) {
         if (token_seq.empty()) {
@@ -118,7 +119,11 @@ public:
     // In-place orthogonal subspace logit projection (double precision).
     // - hard == true or lambda == +inf: disallowed logits set to -1e9.
     // - finite lambda >= 0: allowed logits shifted by +lambda.
-    // Returns the number of allowed tokens at the current cursor.
+    // Safe invalid-prefix handling: when no valid continuation exists at the
+    // current cursor (dead state / invalid prefix), if eos_token_id >= 0 we
+    // mask all non-EOS tokens to -1e9 and preserve/set EOS so generation stops
+    // safely instead of emitting arbitrary argmax(-1e9) garbage tokens.
+    // Returns the number of valid trie continuations (0 signals stop/invalid).
     int32_t apply_logit_mask(
         double* logits,
         int32_t size,
@@ -136,6 +141,21 @@ public:
         }
         const bool use_hard = hard || (std::isinf(lambda) && lambda > 0.0);
         const std::vector<int32_t> allowed = allowed_next_tokens();
+        if (allowed.empty()) {
+            // Safe stop on invalid prefix / dead state: never leave all logits equal
+            // to -1e9 (which silently selects token 0). Route strictly to EOS if set.
+            if (use_hard && eos_token_id_ >= 0) {
+                const std::vector<int32_t> stop_only = {eos_token_id_};
+                apply_hard_impl(logits, size, stop_only, kHardMaskValue);
+                if (logits[eos_token_id_] <= kHardMaskValue) {
+                    logits[eos_token_id_] = 0.0;
+                }
+            } else if (use_hard) {
+                throw std::runtime_error(
+                    "BPEPrefixTrie has no valid continuation at current cursor and no eos_token_id is configured to stop generation safely");
+            }
+            return 0;
+        }
         if (use_hard) {
             apply_hard_impl(logits, size, allowed, kHardMaskValue);
         } else {
@@ -164,6 +184,19 @@ public:
         }
         const bool use_hard = hard || (std::isinf(lambda) && lambda > 0.0f);
         const std::vector<int32_t> allowed = allowed_next_tokens();
+        if (allowed.empty()) {
+            if (use_hard && eos_token_id_ >= 0) {
+                const std::vector<int32_t> stop_only = {eos_token_id_};
+                apply_hard_impl(logits, size, stop_only, kHardMaskValueF32);
+                if (logits[eos_token_id_] <= kHardMaskValueF32) {
+                    logits[eos_token_id_] = 0.0f;
+                }
+            } else if (use_hard) {
+                throw std::runtime_error(
+                    "BPEPrefixTrie has no valid continuation at current cursor and no eos_token_id is configured to stop generation safely");
+            }
+            return 0;
+        }
         if (use_hard) {
             apply_hard_impl(logits, size, allowed, kHardMaskValueF32);
         } else {

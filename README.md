@@ -1,160 +1,142 @@
 # Orthog-PhysGuard LLM (`orthogAndphysGuardLLM`)
 
-**First-principles Clifford `Cl(N,0)` orthogonal subspace decoding and exact 7D SI dimensional verification engine for Large Language Models.**
+**Plug-in engineering verification, physical-invariant, and orthogonal-subspace constraint layer that helps existing Large Language Models produce dependable engineering calculations.**
 
 Developed by **Ahmed Hussein — [AReCoS LLC](https://arecos.net)** (`info@arecos.net`).
 
 [![CI](https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/actions/workflows/ci.yml/badge.svg)](https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/actions/workflows/ci.yml)
 [![Dual License: AGPL-3.0 OR Commercial](https://img.shields.io/badge/license-AGPL--3.0%20OR%20Commercial-1F4E9E.svg)](COMMERCIAL_LICENSE.md)
-[![Technical Paper (PDF)](https://img.shields.io/badge/Paper-PDF%20(8%20pages)-0F766E.svg)](paper/OrthogPhysGuard_Preprint_2026.pdf)
-[![Landing Page](https://img.shields.io/badge/Website-Live%20Docs-14212A.svg)](https://arecos-llc.github.io/orthogAndphysGuardLLM/)
+[![Interactive Demo & Docs](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-0F766E.svg)](https://arecos-llc.github.io/orthogAndphysGuardLLM/)
+[![Product Spec](https://img.shields.io/badge/Docs-Product%20Spec-14212A.svg)](docs/PRODUCT_SPEC.md)
 [![C++17](https://img.shields.io/badge/C%2B%2B-17-blue.svg)](CMakeLists.txt)
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-blue.svg)](pyproject.toml)
 
-![Orthog-PhysGuard LLM Architecture and Verified Benchmarks](docs/banner.png)
+---
+
+## Concrete Example: LLM Proposes → PhysGuard Checks → LLM Revises → PhysGuard Rechecks
+
+**Variable definitions:** `Q_dot [W]` (heat transfer rate), `h_conv [W/(m²·K)]` (convective heat transfer coefficient), `A_area [m²]` (surface area), `T1, T2 [K]` (surface & fluid temperatures).
+
+| Step | Actor | Content / Result |
+| :---: | :--- | :--- |
+| **1** | **LLM proposes** | `Q_dot = h_conv*(T1 − T2)` |
+| **2** | **PhysGuard checks** | **Dimensional mismatch: expected W, received W/m²** *(missing factor `m² [L²]`)* |
+| **3** | **LLM revises** | `Q_dot = h_conv*A_area*(T1 − T2)` *(adds missing surface area)* |
+| **4** | **PhysGuard rechecks** | **Dimensionally consistent.** *(Passes all 4 stages when operating values are provided)* |
+
+> **Honest boundary:** Dimensional consistency does **not** verify every physical assumption (such as uniform `h_conv`, steady state, negligible radiation, or operating-point limits). When numeric values or physical proofs are absent—or when an arbitrary dimensionless factor like `1.7 * h_conv * A_area * (T1 - T2)` appears—Orthog-PhysGuard explicitly returns `DIMENSIONALLY_CONSISTENT_UNVERIFIED` and lists every unverified aspect rather than falsely claiming full verification.
 
 ---
 
-## Why Orthog-PhysGuard?
+## What It Does (Two Deployment Paths)
 
-Standard LLMs emit physically plausible-looking text that silently drops exponents (`v` vs `v²`, `T³` vs `T⁴`), mixes incompatible quantities (momentum + energy), or leaks interference across bound symbolic slots. Prompting and soft reward models reduce mistakes statistically; **they do not enforce exact conservation or dimensional laws**.
-
-Orthog-PhysGuard provides **zero-patch, exact mathematical and physical guardrails** across both representation space and token decoding space:
-
-1. **Clifford Algebra `Cl(N,0)` Subspace Engine (`clifford.hpp` / `clifford.py`)**
-   - Exact Euclidean geometric product ($e_i^2 = +1$, $e_i e_j = -e_j e_i$ for $i \neq j$), wedge product, inner product, reversion $M^\dagger$, and grade-$k$ projection $\langle M \rangle_k$.
-   - 2-level and arbitrary-depth recursive constituent blade collapse.
-   - Closed-form grade-1 back-product recovery $\langle K^\dagger S \rangle_1$ and 2-stage inner-clause recovery with **zero orthogonal crosstalk** (unmatched terms reside strictly at higher grades).
-2. **Exact 7D SI Dimensional Verifier (`si_dimensions.hpp` / `si_verifier.py`)**
-   - Orthogonal integer exponent vector basis `[M, L, T, Theta, I, N, J]` = `[kg, m, s, K, A, mol, cd]`.
-   - Comprehensive physical catalog covering Mechanics, Fluids, Thermodynamics (including heat-exchanger/HVAC terms), Electromagnetism, and Chemistry/Radiation.
-   - Recursive-descent expression parser & verifier for arbitrarily nested parenthesized equations supporting `+`, `-`, `*`, `/`, `=`, chained equalities, additive-identity `0`, and integer exponents `^k`.
-3. **High-Speed Multi-Token BPE Prefix Trie (`bpe_trie.hpp` / `bpe_trie.py`)**
-   - Cache-friendly flat-arena C++17 prefix trie with sorted edge arrays and optional EOS completion.
-   - Supports both **Hard orthogonal projection** ($\lambda = +\infty \Rightarrow -10^9$ on disallowed tokens) and **Soft orthogonal coupling** (finite $\lambda \ge 0 \Rightarrow +\lambda$ logit boost on allowed tokens, preserving exact relative log-odds).
-   - Drop-in `ctypes` acceleration for Python/NumPy/PyTorch and HuggingFace `LogitsProcessor`.
-4. **Drop-In PyTorch Modules (`torch_module.py`)**
-   - `CayleyCliffordRotor`: exact $SO(K)$ rotation via $R(A) = (I - A)(I + A)^{-1}$ for skew-symmetric $A = -A^\top$ (unconditionally invertible, $\|R^\top R - I\|_F < 10^{-6}$ in float32 / $< 10^{-12}$ in float64, $\det R = +1$).
-   - `RecursiveOrthogonalSubspaceModule`: dictionary-anchored or learned multi-role orthogonal basis with column-orthogonality regularizer $\|B^\top B - I_K\|_F^2$ and Soft/Hard $\lambda$ role coupling.
+1. **Post-Generation Verification & Correction Loop (Hosted or Local LLMs):**
+   - One stable API (`verify_engineering_answer(...)` + `EngineeringContext`) separating four explicit check stages: **`syntax`**, **`dimensions`**, **`numerical`** (with exposed `rel_tol` / `abs_tol`), and **`physical_constraints`** (each reported as `passed`, `failed`, or `unverified`).
+   - Exact rational 7D SI dimensions (`Re^0.8 * Pr^0.4`, `sqrt`, `cbrt`, `ln`, `exp`, scientific notation), unit conversions, **unit-scale mismatch detection** (`kW` vs `W`), **affine temperature checks** (`degC^4` caught; `degC - degC` allowed), and **gauge vs. absolute pressure conventions** (`psig/psig` caught; `psig - psig` allowed).
+   - **First maintained domain package (`thermo_hvac`):** mass & 1st-Law energy balances, steady-state vs. transient storage terms, compressor shaft power & isentropic efficiency, 2nd-Law Carnot ceilings, heat-exchanger LMTD/pinch/temperature-cross & crossflow `F`-factor, operating limits, and **optional `CoolProp` refrigerant property verification** (R410A, R134a, R32, CO2, Water, etc.).
+   - **Bounded closed-loop correction (`EngineeringVerificationLoop`):** feeds specific errors back to OpenAI/Gemini/Claude/local LLMs, caps retries (`max_retries`) and wall-clock time (`timeout_s`), and preserves explicit `UNRESOLVED` findings when correction fails.
+   - **Zero silent guessing:** undefined symbols return `MISSING_DEFINITIONS`; calculus/unsupported syntax returns `UNSUPPORTED_EXPRESSION`.
+2. **Generation-Time Constraints & Orthogonal Subspace Layers (Local / Open-Weight Models):**
+   - C++17 & Python `BPEPrefixTrie` with **safe invalid-prefix EOS termination** (never emits arbitrary `argmax(-1e9) == token 0`).
+   - Euclidean Clifford `Cl(N,0)` sparse role–filler recovery and drop-in PyTorch `RecursiveOrthogonalSubspaceModule` (`SO(K)` Cayley rotor + validated multi-role masks).
 
 ---
 
-## Verified Benchmark Results
+## Reproducible Benchmarks & Ablations
 
-| Evaluation Track | Result | Notes |
-| :--- | :--- | :--- |
-| **Track A — SI Physics Units (DistilGPT-2 & GPT-2)** | **24 / 24** | Exact unit consistency under orthogonal subspace constraints |
-| **Track A — Multi-Step Equations (DistilGPT-2 & GPT-2)** | **20 / 20** | Full Bernoulli, Kirchhoff, Momentum, Energy, Ideal Gas/Thermal vs. subtle hallucinations |
-| **Track A — Nested Clauses (DistilGPT-2 & GPT-2)** | **16 / 16** | Multi-level recursive constituent collapse & recovery |
-| **Structured 5-Seed Evaluation** | **97.8% exact, 0% hallucinations** | Across 5 independent random seeds |
-| **Track C — 2-Layer PyTorch `WikiText-2` (2-Seed Mean)** | **PPL `21.13` (10k) / `17.93` (28k)** | Drop-in `RecursiveOrthogonalSubspaceModule` beats both Baseline (`21.77` / `18.22`) and Non-Orth Ablation (`21.65` / `18.07`) across both regimes with 2$\times$ lower seed variance |
-| **Open-Domain TinyStories (Low-Data Regime)** | **PPL `33.38 -> 30.00` (-10.1%)** | -55% POS violations (`0.60% -> 0.27%`) using 5.2% fewer parameters |
+All results below are generated directly from runnable scripts in [`benchmarks/`](benchmarks/) with pre-specified ground-truth answers, saved raw JSON reports in `benchmarks/results/`, and software/model manifests.
+
+### 1. 24-Case HVAC-R & Heat-Transfer 4-Way Comparison (incl. CoolProp & Unfamiliar Symbols)
+Run: `python benchmarks/hvac_comprehensive_benchmark.py`
+
+| Method | Missed Errors | False Rejections | Corrected | Unresolved | Latency / Case |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **1. LLM Alone (unverified)** | 15 / 15 | 0 | 0 | 0 | 0.00 ms |
+| **2. Basic Dimensional Checker (integer SI)** | 9 / 15 | 2 | 0 | 0 | 0.42 ms |
+| **3. Grammar Constraints Only (syntax/tokens)** | 13 / 15 | 0 | 0 | 0 | 0.33 ms |
+| **4. Complete Orthog-PhysGuard (`v0.2` + CoolProp)** | **0 / 15** | **0** | **8 / 15** | **7 / 15** | **2.19 ms** *(390 KB peak)* |
+
+**Component Ablation (24 cases):**
+- Full Orthog-PhysGuard: `0` missed, `0` false rejections (`2.19 ms`)
+- Minus CoolProp property bridge: `1` missed (R410A impossible `h_dis < h_dis_s` compressor)
+- Minus `thermo_hvac` domain rules: `4` missed (Carnot, HX pinch, crossflow `F`, transient storage, 2-phase)
+- Minus unit-scale / gauge / affine conventions & domain: `7` missed (`kW` vs `W`, `degC^4`, `psig/psig`)
+- Basic integer-only SI checker: `9` missed, **`2` false rejections** (rejects valid `Re^0.8 * Pr^0.4` and `ln(dT1/dT2)`)
+
+**Held-Out Realistic Local ONNX Models (Full 50,257-Token BPE Tokenizer, 6 HVAC-R Units × 3 Runs):**
+- `Xenova/distilgpt2` (INT8 ONNX): LLM alone **`0/6` (0%)** → Grammar-only BPE trie **`3/6` (50.0%)** → Orthog-PhysGuard dimensionally-filtered trie **`6/6` (100.0%)** (`0.69 ms`)
+- `Xenova/gpt2` (Quantized ONNX): LLM alone **`0/6` (0%)** → Grammar-only BPE trie **`2/6` (33.3%)** → Orthog-PhysGuard dimensionally-filtered trie **`6/6` (100.0%)** (`1.38 ms`)
+
+### 2. Algebraic Capacity & Matched-Resource Binding (`Cl(N,0)` vs HRR / MAP VSA / TPR)
+Run: `python benchmarks/algebraic_capacity_and_binding_benchmark.py`
+
+| Superposed Bindings `K` | Matched Floats | Clifford `Cl(N,0)` L2 Err | HRR L2 Err (Cos) | MAP VSA L2 Err | Non-Orth L2 Err | Dense TPR Depth-3 Floats |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| 2 | 32 | **0.00e+00** | 1.367 (0.622) | 1.000 | 0.155 | 128 |
+| 8 | 128 | **0.00e+00** | 2.938 (0.205) | 2.653 | 0.867 | 8,192 |
+| 32 | 512 | **0.00e+00** | 5.489 (0.112) | 5.749 | 0.980 | 524,288 |
+| 64 | 1,024 | **0.00e+00** | 7.950 (0.052) | 8.076 | 0.997 | **4,194,304** *(vs 1,024 sparse blades)* |
+
+### 3. Verifier-DISABLED Internal LLM Structure Ablation (3 Seeds, Unfamiliar Symbols)
+Run: `python benchmarks/llm_internal_structure_ablation.py`
+
+| Architecture (**External Verifier OFF**) | Trainable Params | Held-Out ID Acc | Unfamiliar Variable Symbols Acc | Unfamiliar CE Loss |
+| :--- | :---: | :---: | :---: | :---: |
+| Standard Transformer Baseline | 44,840 | 68.42% ± 20.72% | 68.62% ± 21.79% | 0.7234 |
+| Non-Orthogonal Subspace Projection | 44,840 | 68.42% ± 20.72% | 68.62% ± 21.79% | 0.7234 |
+| Hadamard / MAP VSA Binding *(at small K=3)* | 44,264 | 100.00% ± 0.00% | 100.00% ± 0.00% | 0.0001 |
+| **Orthog-PhysGuard `SO(K)` Subspace Module** | **44,328** | **100.00% ± 0.00%** | **100.00% ± 0.00%** | **0.0001** |
+
+*(Honest note: at small `K=3` clauses, Hadamard VSA also separates 3 roles cleanly; the advantage of exact orthogonal `Cl(N,0)` / `SO(K)` structure over VSA appears at higher capacity `K=16..64` in Benchmark #2 and in exact Cayley orthogonality preservation $\|R^\top R - I\|_F \le 1.6 \times 10^{-14}$ in float64.)*
 
 ---
 
-## Repository Layout
+## How It Works
 
-```text
-orthogAndphysGuardLLM/
-├── CMakeLists.txt
-├── pyproject.toml
-├── LICENSE                          # Full GNU AGPL-3.0 license text
-├── COMMERCIAL_LICENSE.md            # AReCoS LLC commercial tiers & Stripe checkout
-├── paper/
-│   └── OrthogPhysGuard_Preprint_2026.pdf  # Full 8-page technical paper (VCPM figures + all benchmarks)
-├── .github/
-│   ├── FUNDING.yml                  # GitHub Sponsors & Stripe checkout config
-│   └── workflows/ci.yml             # Ubuntu / Windows / macOS C++17 + Python/PyTorch CI
-├── cpp/
-│   ├── include/orthog_physguard/
-│   │   ├── clifford.hpp             # Exact Cl(N,0) engine & recursive collapse
-│   │   ├── si_dimensions.hpp        # 7D SI basis, catalog & recursive-descent parser
-│   │   └── bpe_trie.hpp             # High-speed multi-token BPE prefix trie
-│   ├── src/
-│   │   ├── c_api.cpp                # extern "C" shared-library ABI for ctypes
-│   │   └── cli_main.cpp             # Standalone physguard_cli executable
-│   └── tests/test_core.cpp          # Zero-dependency C++17 unit test suite
-├── python/orthog_physguard/
-│   ├── __init__.py
-│   ├── clifford.py
-│   ├── si_verifier.py
-│   ├── bpe_trie.py
-│   ├── torch_module.py              # CayleyCliffordRotor & RecursiveOrthogonalSubspaceModule
-│   └── native_bridge.py             # Automatic ctypes loader with pure-Python fallback
-└── tests/test_python_sdk.py         # Full Python + NumPy + PyTorch test suite
-```
+![Orthog-PhysGuard LLM Architecture Overview](docs/banner.png)
+
+For exact mathematical guarantees, honest limitations (including the natural-language-to-structure mapping boundary), and literature positioning (`XGrammar`, ICML 2026 *Recursive Binding on a Budget*, HRR/MAP/TPR), see **[`docs/PRODUCT_SPEC.md`](docs/PRODUCT_SPEC.md)** and the **[8-Page Technical Paper (PDF)](paper/OrthogPhysGuard_Preprint_2026.pdf)**.
 
 ---
 
-## Quickstart
-
-### Build & Test Native C++17 Core
+## 5-Minute Installation & Evaluation Kit
 
 ```bash
+git clone https://github.com/AReCoS-LLC/orthogAndphysGuardLLM.git
+cd orthogAndphysGuardLLM
+
+# Install Python SDK (+ optional CoolProp refrigerant verifier & SymPy algebraic equivalence)
+pip install -e ".[numpy,coolprop,sympy]"
+
+# Run the buyer evaluation kit & flagship HVAC-R workflow
+python evaluation_kit/run_eval_kit.py
+python examples/flagship_hvac_workflow.py
+
+# Run CLI verifier on any equation
+python -m orthog_physguard verify \
+  --equation "Q_dot = h_conv*A_area*(T1 - T2)" \
+  --vars '{"Q_dot":{"unit":"W","value":5000},"h_conv":{"unit":"W/(m^2*K)","value":50},"A_area":{"unit":"m^2","value":2},"T1":{"unit":"K","value":350},"T2":{"unit":"K","value":300}}'
+
+# Build & test native C++17 core + CLI
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build --config Release
 ctest --test-dir build --output-on-failure -C Release
-
-# Run standalone CLI demo or verify any physics equation
-./build/physguard_cli --demo
-./build/physguard_cli --verify "P1 + 0.5*rho*v1^2 + rho*g*z1 = P2 + 0.5*rho*v2^2 + rho*g*z2"
 ```
 
-*(On Windows MSVC multi-config generators, executables live under `build/Release/physguard_cli.exe`.)*
-
-### Python & PyTorch SDK
-
-```bash
-pip install -e ".[torch,numpy]"
-python -m unittest discover -s tests -v
-```
-
-```python
-import math
-import torch
-from orthog_physguard import (
-    BPEPrefixTrie,
-    Multivector,
-    RecursiveOrthogonalSubspaceModule,
-    recover_two_stage,
-    verify_equation,
-)
-
-# 1. Exact 7D SI equation verification (uses native C++17 DLL/.so/.dylib if built)
-res = verify_equation("Q_dot = h_conv*A_area*(T1 - T2) + sigma_SB*A_area*(T1^4 - T2^4)")
-assert res.valid, res.error
-
-# 2. Exact Cl(N,0) two-stage orthogonal subspace recovery
-O0, r0 = Multivector.basis(0), Multivector.basis(2)
-v = Multivector.basis(4, 0.6) + Multivector.basis(5, 0.8)
-recovered = recover_two_stage(O0, r0, O0 * (r0 * v))
-assert recovered.distance_to(v) < 1e-13
-
-# 3. Multi-token BPE prefix-trie logit masking
-trie = BPEPrefixTrie(vocab_size=50257, eos_token_id=50256)
-trie.insert([123, 456])
-logits = torch.zeros(50257)
-masked = trie.apply_logit_mask(logits, lam=math.inf)  # hard mask -> -1e9 outside allowed
-
-# 4. Drop-in PyTorch orthogonal subspace layer with exact SO(K) Cayley rotor
-layer = RecursiveOrthogonalSubspaceModule(d_model=64, num_roles=4, subspace_dim=4)
-y = layer(torch.randn(2, 10, 64))
-```
+See **[`docs/TUTORIAL_AND_RULE_AUTHORING.md`](docs/TUTORIAL_AND_RULE_AUTHORING.md)** for hosted LLM wiring (`make_openai_compatible_adapter`), CoolProp usage, and custom `DomainPackage` authoring, and **[`evaluation_kit/`](evaluation_kit/)** for sample workloads and the pilot feedback form.
 
 ---
 
-## Dual Licensing & Commercial Support
+## Commercial Licensing, Domain Packages & Integration Support
 
-`orthogAndphysGuardLLM` is **dual-licensed** by **[AReCoS LLC](https://arecos.net)**:
+`orthogAndphysGuardLLM` is **dual-licensed** by **[AReCoS LLC](https://arecos.net)**. Full terms, SLA response times, and fulfillment steps are in **[`COMMERCIAL_LICENSE.md`](COMMERCIAL_LICENSE.md)**.
 
-| Tier | License & Scope | Price | Direct Checkout |
-| :--- | :--- | :---: | :--- |
-| **Open-Source / Academic** | **[GNU AGPL-3.0](LICENSE)** — open-source & non-commercial research | **Free** | Full source (copyleft disclosure applies to network/SaaS derivatives) |
-| **Commercial Developer Pro** | **[AReCoS Commercial License](COMMERCIAL_LICENSE.md)** — **1 developer** (< 10 employees) | **$299 / year** | **[Buy Pro License (Stripe)](https://buy.stripe.com/4gMcN53q506jbY62U000000)** |
-| **Commercial Team / Growth** | **[AReCoS Team License](COMMERCIAL_LICENSE.md)** — **up to 10 developers** (≤ 50 employees) | **$2,500 / year** | **[Buy Team License (Stripe)](https://buy.stripe.com/7sYdR9bWB4mz2nw52800001)** |
-| **Enterprise Unlimited** | **[AReCoS Enterprise License + SLA](COMMERCIAL_LICENSE.md)** — **> 50 employees or > 10 developers**, custom physics/thermal/control verification | **Custom Pricing** | **[Contact `info@arecos.net`](mailto:info@arecos.net)** |
-
-For purchase orders, W-9 forms, or custom physics/thermal/control verification integrations, contact **[`info@arecos.net`](mailto:info@arecos.net)**.
+| Tier | Scope | Includes | Price / Checkout |
+| :--- | :--- | :--- | :---: |
+| **Open-Source / Academic** | GNU AGPL-3.0 (`LICENSE`) | Full source, base `thermo_hvac`, benchmarks & eval kit | **Free** |
+| **Commercial Developer Pro** | **1 developer** (< 10 employees) | Closed-source/SaaS/on-prem rights, 12 mo. `thermo_hvac` updates, email support (3-day SLA) | **[$299 / yr (Stripe)](https://buy.stripe.com/4gMcN53q506jbY62U000000)** |
+| **Commercial Team / Growth** | **≤ 10 developers** (≤ 50 employees) | Pro + **2 hrs guided LLM integration support**, maintained domain & CoolProp updates, 1-day SLA | **[$2,500 / yr (Stripe)](https://buy.stripe.com/7sYdR9bWB4mz2nw52800001)** |
+| **Enterprise & Custom Rules** | **> 50 employees or > 10 devs** | Unlimited teams, **custom domain rule authoring**, air-gapped on-prem/vLLM integration, PO/W-9 & SLA | **[Contact `info@arecos.net`](mailto:info@arecos.net)** |
 
 ---
 

@@ -10,9 +10,24 @@ the compiled C++17 native library when available.
 from __future__ import annotations
 
 import math
+from dataclasses import dataclass
 from typing import Any, Callable, Dict, Iterable, List, Optional, Sequence, Tuple
 
 HARD_MASK_VALUE = -1e9
+
+
+class InvalidPrefixError(RuntimeError):
+    """Raised when a BPE prefix has no valid continuation and cannot stop safely via EOS."""
+
+
+@dataclass(frozen=True)
+class TrieMaskStepResult:
+    """Explicit outcome of applying a BPE prefix-trie mask at a generation step."""
+    masked_logits: Any
+    allowed_count: int
+    has_valid_continuation: bool
+    should_stop: bool
+    reason: str = ""
 
 
 class _TrieNode:
@@ -151,6 +166,10 @@ class BPEPrefixTrie:
         node = self._walk(seq)
         return node is not None and node.is_terminal
 
+    def has_valid_continuation(self, prefix: Optional[Sequence[int]] = None) -> bool:
+        allowed = self.allowed_after_prefix(prefix) if prefix is not None else self.allowed_next_tokens()
+        return len(allowed) > 0
+
     def apply_logit_mask(
         self,
         logits: Any,
@@ -158,17 +177,41 @@ class BPEPrefixTrie:
         *,
         hard: bool = False,
         prefix: Optional[Sequence[int]] = None,
+        on_invalid_prefix: str = "stop_eos",
     ) -> Any:
         """Apply Hard (``hard=True`` or ``lam=+inf`` -> ``-1e9``) or Soft (``+lam``) mask.
+
+        Safe invalid-prefix handling (``on_invalid_prefix``):
+          - ``"stop_eos"`` (default): when no valid continuation exists in hard mode,
+            route generation strictly to ``eos_token_id`` so decoding halts cleanly
+            instead of emitting arbitrary ``argmax(-1e9) == token 0`` garbage. If
+            ``eos_token_id < 0``, raises :class:`InvalidPrefixError`.
+          - ``"raise"``: always raise :class:`InvalidPrefixError` on any invalid/dead prefix.
 
         Supports Python lists (returns new list), NumPy 1D arrays (returns copy),
         and PyTorch 1D tensors (returns copy, preserving dtype/device/grad).
         """
+        if on_invalid_prefix not in ("stop_eos", "raise"):
+            raise ValueError("on_invalid_prefix must be 'stop_eos' or 'raise'")
         lam_f = float(lam)
         if math.isnan(lam_f) or lam_f < 0.0:
             raise ValueError("lam must be non-negative (or +inf for hard masking)")
         use_hard = hard or (math.isinf(lam_f) and lam_f > 0.0)
         allowed = self.allowed_after_prefix(prefix) if prefix is not None else self.allowed_next_tokens()
+
+        if not allowed:
+            if on_invalid_prefix == "raise":
+                raise InvalidPrefixError(
+                    "No valid continuation exists in BPEPrefixTrie for the current prefix."
+                )
+            if use_hard:
+                if self.eos_token_id < 0:
+                    raise InvalidPrefixError(
+                        "No valid continuation exists in BPEPrefixTrie and no eos_token_id is "
+                        "configured to stop generation safely."
+                    )
+                # Force safe immediate stop by allowing strictly EOS
+                allowed = [self.eos_token_id]
 
         # PyTorch tensor support without hard import dependency
         if type(logits).__module__.startswith("torch"):
@@ -181,6 +224,8 @@ class BPEPrefixTrie:
                 if allowed:
                     idx = torch.tensor(allowed, dtype=torch.long, device=logits.device)
                     mask.index_copy_(0, idx, logits.index_select(0, idx))
+                    if len(allowed) == 1 and allowed[0] == self.eos_token_id and float(mask[self.eos_token_id]) <= HARD_MASK_VALUE:
+                        mask[self.eos_token_id] = 0.0
                 return mask
             out = logits.clone()
             if allowed and lam_f > 0.0:
@@ -199,6 +244,8 @@ class BPEPrefixTrie:
                 if allowed:
                     idx = np.asarray(allowed, dtype=np.intp)
                     out[idx] = logits[idx]
+                    if len(allowed) == 1 and allowed[0] == self.eos_token_id and float(out[self.eos_token_id]) <= HARD_MASK_VALUE:
+                        out[self.eos_token_id] = 0.0
                 return out
             out = np.array(logits, copy=True)
             if allowed and lam_f > 0.0:
@@ -210,12 +257,48 @@ class BPEPrefixTrie:
             raise ValueError(f"Expected logits of length {self.vocab_size}, got {len(logits)}")
         if use_hard:
             allowed_set = set(allowed)
-            return [float(logits[i]) if i in allowed_set else float(HARD_MASK_VALUE) for i in range(self.vocab_size)]
+            out_hard = [float(logits[i]) if i in allowed_set else float(HARD_MASK_VALUE) for i in range(self.vocab_size)]
+            if len(allowed) == 1 and allowed[0] == self.eos_token_id and out_hard[self.eos_token_id] <= HARD_MASK_VALUE:
+                out_hard[self.eos_token_id] = 0.0
+            return out_hard
         out_list = [float(v) for v in logits]
         if lam_f > 0.0:
             for tok in allowed:
                 out_list[tok] += lam_f
         return out_list
+
+    def apply_logit_mask_checked(
+        self,
+        logits: Any,
+        lam: float = math.inf,
+        *,
+        hard: bool = False,
+        prefix: Optional[Sequence[int]] = None,
+        on_invalid_prefix: str = "stop_eos",
+    ) -> TrieMaskStepResult:
+        """Apply logit mask and return explicit continuation / safe-stop diagnostics."""
+        raw_allowed = self.allowed_after_prefix(prefix) if prefix is not None else self.allowed_next_tokens()
+        if not raw_allowed:
+            masked = self.apply_logit_mask(
+                logits, lam=lam, hard=hard, prefix=prefix, on_invalid_prefix=on_invalid_prefix
+            )
+            return TrieMaskStepResult(
+                masked_logits=masked,
+                allowed_count=0,
+                has_valid_continuation=False,
+                should_stop=True,
+                reason="Invalid or dead prefix: no valid trie continuation; routed safely to EOS.",
+            )
+        masked = self.apply_logit_mask(
+            logits, lam=lam, hard=hard, prefix=prefix, on_invalid_prefix=on_invalid_prefix
+        )
+        return TrieMaskStepResult(
+            masked_logits=masked,
+            allowed_count=len(raw_allowed),
+            has_valid_continuation=True,
+            should_stop=False,
+            reason="",
+        )
 
     def make_logits_processor(
         self,

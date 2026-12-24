@@ -1,0 +1,158 @@
+{
+  "description": "Verifier-disabled internal LLM structure ablation on multi-clause engineering role-variable-unit binding with strictly unfamiliar held-out variable symbols.",
+  "external_verifier_enabled": false,
+  "config": {
+    "seeds": 3,
+    "steps": 220,
+    "batch_size": 64,
+    "eval_samples": 512
+  },
+  "summary": {
+    "baseline": {
+      "trainable_params": 44840,
+      "mean_id_acc_pct": 68.42,
+      "std_id_acc_pct": 20.72,
+      "mean_unfamiliar_acc_pct": 68.62,
+      "std_unfamiliar_acc_pct": 21.79,
+      "mean_unfamiliar_ce_loss": 0.7234,
+      "mean_train_s": 116.54
+    },
+    "non_orth_projection": {
+      "trainable_params": 44840,
+      "mean_id_acc_pct": 68.42,
+      "std_id_acc_pct": 20.72,
+      "mean_unfamiliar_acc_pct": 68.62,
+      "std_unfamiliar_acc_pct": 21.79,
+      "mean_unfamiliar_ce_loss": 0.7234,
+      "mean_train_s": 37.33
+    },
+    "hrr_hadamard_vsa": {
+      "trainable_params": 44264,
+      "mean_id_acc_pct": 100.0,
+      "std_id_acc_pct": 0.0,
+      "mean_unfamiliar_acc_pct": 100.0,
+      "std_unfamiliar_acc_pct": 0.0,
+      "mean_unfamiliar_ce_loss": 0.0001,
+      "mean_train_s": 399.58
+    },
+    "orthog_subspace": {
+      "trainable_params": 44328,
+      "mean_id_acc_pct": 100.0,
+      "std_id_acc_pct": 0.0,
+      "mean_unfamiliar_acc_pct": 100.0,
+      "std_unfamiliar_acc_pct": 0.0,
+      "mean_unfamiliar_ce_loss": 0.0001,
+      "mean_train_s": 144.0
+    }
+  },
+  "raw_runs": [
+    {
+      "variant": "baseline",
+      "seed": 10,
+      "trainable_params": 44840,
+      "train_time_s": 234.764,
+      "held_out_id_acc": 52.34,
+      "held_out_unfamiliar_vars_acc": 51.56,
+      "held_out_unfamiliar_ce_loss": 1.019
+    },
+    {
+      "variant": "baseline",
+      "seed": 11,
+      "trainable_params": 44840,
+      "train_time_s": 53.955,
+      "held_out_id_acc": 61.13,
+      "held_out_unfamiliar_vars_acc": 61.13,
+      "held_out_unfamiliar_ce_loss": 0.8975
+    },
+    {
+      "variant": "baseline",
+      "seed": 12,
+      "trainable_params": 44840,
+      "train_time_s": 60.907,
+      "held_out_id_acc": 91.8,
+      "held_out_unfamiliar_vars_acc": 93.16,
+      "held_out_unfamiliar_ce_loss": 0.2536
+    },
+    {
+      "variant": "non_orth_projection",
+      "seed": 10,
+      "trainable_params": 44840,
+      "train_time_s": 33.565,
+      "held_out_id_acc": 52.34,
+      "held_out_unfamiliar_vars_acc": 51.56,
+      "held_out_unfamiliar_ce_loss": 1.019
+    },
+    {
+      "variant": "non_orth_projection",
+      "seed": 11,
+      "trainable_params": 44840,
+      "train_time_s": 38.12,
+      "held_out_id_acc": 61.13,
+      "held_out_unfamiliar_vars_acc": 61.13,
+      "held_out_unfamiliar_ce_loss": 0.8975
+    },
+    {
+      "variant": "non_orth_projection",
+      "seed": 12,
+      "trainable_params": 44840,
+      "train_time_s": 40.313,
+      "held_out_id_acc": 91.8,
+      "held_out_unfamiliar_vars_acc": 93.16,
+      "held_out_unfamiliar_ce_loss": 0.2536
+    },
+    {
+      "variant": "hrr_hadamard_vsa",
+      "seed": 10,
+      "trainable_params": 44264,
+      "train_time_s": 29.049,
+      "held_out_id_acc": 100.0,
+      "held_out_unfamiliar_vars_acc": 100.0,
+      "held_out_unfamiliar_ce_loss": 0.0001
+    },
+    {
+      "variant": "hrr_hadamard_vsa",
+      "seed": 11,
+      "trainable_params": 44264,
+      "train_time_s": 869.847,
+      "held_out_id_acc": 100.0,
+      "held_out_unfamiliar_vars_acc": 100.0,
+      "held_out_unfamiliar_ce_loss": 0.0001
+    },
+    {
+      "variant": "hrr_hadamard_vsa",
+      "seed": 12,
+      "trainable_params": 44264,
+      "train_time_s": 299.856,
+      "held_out_id_acc": 100.0,
+      "held_out_unfamiliar_vars_acc": 100.0,
+      "held_out_unfamiliar_ce_loss": 0.0002
+    },
+    {
+      "variant": "orthog_subspace",
+      "seed": 10,
+      "trainable_params": 44328,
+      "train_time_s": 329.811,
+      "held_out_id_acc": 100.0,
+      "held_out_unfamiliar_vars_acc": 100.0,
+      "held_out_unfamiliar_ce_loss": 0.0
+    },
+    {
+      "variant": "orthog_subspace",
+      "seed": 11,
+      "trainable_params": 44328,
+      "train_time_s": 46.312,
+      "held_out_id_acc": 100.0,
+      "held_out_unfamiliar_vars_acc": 100.0,
+      "held_out_unfamiliar_ce_loss": 0.0001
+    },
+    {
+      "variant": "orthog_subspace",
+      "seed": 12,
+      "trainable_params": 44328,
+      "train_time_s": 55.871,
+      "held_out_id_acc": 100.0,
+      "held_out_unfamiliar_vars_acc": 100.0,
+      "held_out_unfamiliar_ce_loss": 0.0001
+    }
+  ]
+}

@@ -1,0 +1,84 @@
+[
+  {
+    "id": "EVAL-01",
+    "name": "Convection Missing Surface Area (Error Caught)",
+    "equation": "Q_dot = h_conv * (T1 - T2)",
+    "variables": {
+      "Q_dot": {"unit": "W", "value": 5000.0},
+      "h_conv": {"unit": "W/(m^2*K)", "value": 50.0},
+      "A_area": {"unit": "m^2", "value": 2.0},
+      "T1": {"unit": "K", "value": 350.0},
+      "T2": {"unit": "K", "value": 300.0}
+    },
+    "assumptions": {},
+    "expected_status": "ERROR_DETECTED"
+  },
+  {
+    "id": "EVAL-02",
+    "name": "Counterflow Heat Exchanger LMTD (Correct Answer Accepted)",
+    "equation": "Q_dot = U * A_area * (dT1 - dT2) / ln(dT1 / dT2)",
+    "variables": {
+      "Q_dot": {"unit": "W", "value": 115415.603271},
+      "U": {"unit": "W/(m^2*K)", "value": 800.0},
+      "A_area": {"unit": "m^2", "value": 5.0},
+      "dT1": {"unit": "K", "value": 40.0},
+      "dT2": {"unit": "K", "value": 20.0}
+    },
+    "assumptions": {"flow_arrangement": "counterflow"},
+    "expected_status": "VERIFIED"
+  },
+  {
+    "id": "EVAL-03",
+    "name": "2nd-Law Carnot COP Violation (Dimensionally Valid, Physically Impossible)",
+    "equation": "COP_c = Q_evap / W_comp",
+    "variables": {
+      "COP_c": {"unit": "1", "value": 8.5},
+      "Q_evap": {"unit": "W", "value": 8500.0},
+      "W_comp": {"unit": "W", "value": 1000.0},
+      "T_evap": {"unit": "K", "value": 275.0},
+      "T_cond": {"unit": "K", "value": 315.0}
+    },
+    "assumptions": {},
+    "expected_status": "ERROR_DETECTED"
+  },
+  {
+    "id": "EVAL-04",
+    "name": "Gauge Pressure Ratio Misuse (psig/psig Caught)",
+    "equation": "r_p = P_dis / P_suc",
+    "variables": {
+      "r_p": {"unit": "1", "value": 3.0},
+      "P_dis": {"unit": "psig", "value": 300.0},
+      "P_suc": {"unit": "psig", "value": 100.0}
+    },
+    "assumptions": {},
+    "expected_status": "ERROR_DETECTED"
+  },
+  {
+    "id": "EVAL-05",
+    "name": "Unverified Arbitrary Dimensionless Multiplier (Honestly Flagged UNVERIFIED)",
+    "equation": "Q_dot = 1.7 * h_conv * A_area * (T1 - T2)",
+    "variables": {
+      "Q_dot": {"unit": "W", "value": 8500.0},
+      "h_conv": {"unit": "W/(m^2*K)", "value": 50.0},
+      "A_area": {"unit": "m^2", "value": 2.0},
+      "T1": {"unit": "K", "value": 350.0},
+      "T2": {"unit": "K", "value": 300.0}
+    },
+    "assumptions": {},
+    "expected_status": "DIMENSIONALLY_CONSISTENT_UNVERIFIED"
+  },
+  {
+    "id": "EVAL-06",
+    "name": "Unsupported Calculus Integral (Explicitly Reported Unsupported)",
+    "equation": "Q_dot = integrate(h_conv * (T1 - T2), A_area)",
+    "variables": {
+      "Q_dot": {"unit": "W"},
+      "h_conv": {"unit": "W/(m^2*K)"},
+      "A_area": {"unit": "m^2"},
+      "T1": {"unit": "K"},
+      "T2": {"unit": "K"}
+    },
+    "assumptions": {},
+    "expected_status": "UNSUPPORTED_EXPRESSION"
+  }
+]

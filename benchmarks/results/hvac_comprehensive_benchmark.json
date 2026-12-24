@@ -1,0 +1,733 @@
+{
+  "config": {
+    "n_cases": 24,
+    "n_defective": 15,
+    "n_unfamiliar": 2,
+    "n_runs": 3,
+    "max_retries": 2
+  },
+  "software_versions": {
+    "python": "3.13.2",
+    "os": "Windows 11",
+    "orthog_physguard": "0.2.0",
+    "numpy": "2.5.1",
+    "torch": "2.16.0+cpu",
+    "onnxruntime": "1.30.0",
+    "tokenizers": "0.23.2",
+    "CoolProp": "7.2.0",
+    "sympy": "1.14.0"
+  },
+  "four_way_comparison": {
+    "llm_alone": {
+      "missed_errors": 15,
+      "false_rejections": 0,
+      "corrected": 0,
+      "unresolved": 0,
+      "additional_llm_calls": 0,
+      "mean_latency_ms": 0.0
+    },
+    "basic_dimensional_checker": {
+      "missed_errors": 9,
+      "false_rejections": 2,
+      "corrected": 0,
+      "unresolved": 0,
+      "additional_llm_calls": 0,
+      "mean_latency_ms": 0.4208
+    },
+    "grammar_constraints_only": {
+      "missed_errors": 13,
+      "false_rejections": 0,
+      "corrected": 0,
+      "unresolved": 0,
+      "additional_llm_calls": 0,
+      "mean_latency_ms": 0.33
+    },
+    "complete_orthog_physguard": {
+      "missed_errors": 0,
+      "false_rejections": 0,
+      "exact_status_match": "24/24",
+      "corrected": "8/15",
+      "unresolved": "7/15",
+      "additional_llm_calls": 22,
+      "mean_latency_ms": 6.1587,
+      "std_latency_ms": 0.0694,
+      "peak_python_memory_kb": 389.78
+    }
+  },
+  "component_ablation": {
+    "full_orthog_physguard": {
+      "missed_errors": 0,
+      "false_rejections": 0,
+      "mean_latency_ms": 2.1866
+    },
+    "minus_coolprop": {
+      "missed_errors": 1,
+      "false_rejections": 0,
+      "mean_latency_ms": 1.6312
+    },
+    "minus_hvac_domain_rules": {
+      "missed_errors": 4,
+      "false_rejections": 0,
+      "mean_latency_ms": 1.4044
+    },
+    "minus_unit_scales_gauge_affine_and_domain": {
+      "missed_errors": 7,
+      "false_rejections": 0,
+      "mean_latency_ms": 0.825
+    },
+    "basic_integer_si_only": {
+      "missed_errors": 9,
+      "false_rejections": 2,
+      "mean_latency_ms": 0.4208
+    }
+  },
+  "realistic_onnx_orthogonal_study": {
+    "available": true,
+    "models": [
+      {
+        "model": "Xenova/distilgpt2",
+        "onnx_file": "onnx/decoder_model_int8.onnx",
+        "vocab_size": 50257,
+        "held_out_prompts": 6,
+        "n_runs": 3,
+        "modes": {
+          "llm_alone": {
+            "exact_unit_accuracy": "0/6",
+            "mean_accuracy_pct": 0.0,
+            "mean_guard_overhead_ms": 0.0,
+            "std_guard_overhead_ms": 0.0,
+            "sample_outputs": [
+              {
+                "expected": "W/(m^2*K)",
+                "got": "the heat transfer coefficient of the convective"
+              },
+              {
+                "expected": "J/(kg*K)",
+                "got": "the heat source of the unit. The"
+              },
+              {
+                "expected": "W/(m*K)",
+                "got": "a unit of thermal conductivity k_"
+              },
+              {
+                "expected": "W",
+                "got": "a non-linear linear linear linear linear"
+              },
+              {
+                "expected": "J/kg",
+                "got": "the name of the unit of the unit"
+              },
+              {
+                "expected": "Pa",
+                "got": "the most important factor in the field of"
+              }
+            ]
+          },
+          "grammar_trie": {
+            "exact_unit_accuracy": "3/6",
+            "mean_accuracy_pct": 50.0,
+            "mean_guard_overhead_ms": 0.4738,
+            "std_guard_overhead_ms": 0.0142,
+            "sample_outputs": [
+              {
+                "expected": "W/(m^2*K)",
+                "got": "W/(m^2*K)"
+              },
+              {
+                "expected": "J/(kg*K)",
+                "got": "W"
+              },
+              {
+                "expected": "W/(m*K)",
+                "got": "W"
+              },
+              {
+                "expected": "W",
+                "got": "W"
+              },
+              {
+                "expected": "J/kg",
+                "got": "J/kg"
+              },
+              {
+                "expected": "Pa",
+                "got": "W"
+              }
+            ]
+          },
+          "orthog_physguard_trie": {
+            "exact_unit_accuracy": "6/6",
+            "mean_accuracy_pct": 100.0,
+            "mean_guard_overhead_ms": 0.6874,
+            "std_guard_overhead_ms": 0.0297,
+            "sample_outputs": [
+              {
+                "expected": "W/(m^2*K)",
+                "got": "W/(m^2*K)"
+              },
+              {
+                "expected": "J/(kg*K)",
+                "got": "J/(kg*K)"
+              },
+              {
+                "expected": "W/(m*K)",
+                "got": "W/(m*K)"
+              },
+              {
+                "expected": "W",
+                "got": "W"
+              },
+              {
+                "expected": "J/kg",
+                "got": "J/kg"
+              },
+              {
+                "expected": "Pa",
+                "got": "Pa"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "model": "Xenova/gpt2",
+        "onnx_file": "onnx/decoder_model_quantized.onnx",
+        "vocab_size": 50257,
+        "held_out_prompts": 6,
+        "n_runs": 3,
+        "modes": {
+          "llm_alone": {
+            "exact_unit_accuracy": "0/6",
+            "mean_accuracy_pct": 0.0,
+            "mean_guard_overhead_ms": 0.0,
+            "std_guard_overhead_ms": 0.0,
+            "sample_outputs": [
+              {
+                "expected": "W/(m^2*K)",
+                "got": "a function of the coefficient of the heat"
+              },
+              {
+                "expected": "J/(kg*K)",
+                "got": "the unit of specific heat capacity c_"
+              },
+              {
+                "expected": "W/(m*K)",
+                "got": "the unit of thermal conductivity of the"
+              },
+              {
+                "expected": "W",
+                "got": "a function that takes a heat transfer rate"
+              },
+              {
+                "expected": "J/kg",
+                "got": "the unit of specific enthalpy h"
+              },
+              {
+                "expected": "Pa",
+                "got": "the unit of absolute pressure P is the"
+              }
+            ]
+          },
+          "grammar_trie": {
+            "exact_unit_accuracy": "2/6",
+            "mean_accuracy_pct": 33.3,
+            "mean_guard_overhead_ms": 1.6295,
+            "std_guard_overhead_ms": 0.7559,
+            "sample_outputs": [
+              {
+                "expected": "W/(m^2*K)",
+                "got": "W/(m^2*K)"
+              },
+              {
+                "expected": "J/(kg*K)",
+                "got": "W/(m^2*K)"
+              },
+              {
+                "expected": "W/(m*K)",
+                "got": "W/(m^2*K)"
+              },
+              {
+                "expected": "W",
+                "got": "W/(m^2*K)"
+              },
+              {
+                "expected": "J/kg",
+                "got": "J/kg"
+              },
+              {
+                "expected": "Pa",
+                "got": "W/(m^2*K)"
+              }
+            ]
+          },
+          "orthog_physguard_trie": {
+            "exact_unit_accuracy": "6/6",
+            "mean_accuracy_pct": 100.0,
+            "mean_guard_overhead_ms": 1.3805,
+            "std_guard_overhead_ms": 1.0199,
+            "sample_outputs": [
+              {
+                "expected": "W/(m^2*K)",
+                "got": "W/(m^2*K)"
+              },
+              {
+                "expected": "J/(kg*K)",
+                "got": "J/(kg*K)"
+              },
+              {
+                "expected": "W/(m*K)",
+                "got": "W/(m*K)"
+              },
+              {
+                "expected": "W",
+                "got": "W"
+              },
+              {
+                "expected": "J/kg",
+                "got": "J/kg"
+              },
+              {
+                "expected": "Pa",
+                "got": "Pa"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "cases": [
+    {
+      "case_id": "HT-01",
+      "category": "correct",
+      "unfamiliar_symbols": false,
+      "expected_status": "VERIFIED",
+      "basic_dim_passed": true,
+      "grammar_only_passed": true,
+      "physguard_status": "VERIFIED",
+      "stages": {
+        "syntax": "passed",
+        "dimensions": "passed",
+        "numerical": "passed",
+        "physical_constraints": "passed"
+      },
+      "exact_match": true,
+      "loop_final_status": null,
+      "latency_ms": 1.5039
+    },
+    {
+      "case_id": "HT-02",
+      "category": "correct",
+      "unfamiliar_symbols": false,
+      "expected_status": "VERIFIED",
+      "basic_dim_passed": true,
+      "grammar_only_passed": true,
+      "physguard_status": "VERIFIED",
+      "stages": {
+        "syntax": "passed",
+        "dimensions": "passed",
+        "numerical": "passed",
+        "physical_constraints": "passed"
+      },
+      "exact_match": true,
+      "loop_final_status": null,
+      "latency_ms": 2.3827
+    },
+    {
+      "case_id": "HT-03",
+      "category": "correct",
+      "unfamiliar_symbols": false,
+      "expected_status": "VERIFIED",
+      "basic_dim_passed": false,
+      "grammar_only_passed": true,
+      "physguard_status": "VERIFIED",
+      "stages": {
+        "syntax": "passed",
+        "dimensions": "passed",
+        "numerical": "passed",
+        "physical_constraints": "passed"
+      },
+      "exact_match": true,
+      "loop_final_status": null,
+      "latency_ms": 1.7974
+    },
+    {
+      "case_id": "HT-04",
+      "category": "correct",
+      "unfamiliar_symbols": false,
+      "expected_status": "VERIFIED",
+      "basic_dim_passed": false,
+      "grammar_only_passed": true,
+      "physguard_status": "VERIFIED",
+      "stages": {
+        "syntax": "passed",
+        "dimensions": "passed",
+        "numerical": "passed",
+        "physical_constraints": "passed"
+      },
+      "exact_match": true,
+      "loop_final_status": null,
+      "latency_ms": 0.6359
+    },
+    {
+      "case_id": "HT-05",
+      "category": "correct_coolprop",
+      "unfamiliar_symbols": false,
+      "expected_status": "VERIFIED",
+      "basic_dim_passed": true,
+      "grammar_only_passed": true,
+      "physguard_status": "VERIFIED",
+      "stages": {
+        "syntax": "passed",
+        "dimensions": "passed",
+        "numerical": "passed",
+        "physical_constraints": "passed"
+      },
+      "exact_match": true,
+      "loop_final_status": null,
+      "latency_ms": 5.8242
+    },
+    {
+      "case_id": "HT-06",
+      "category": "correct_transient",
+      "unfamiliar_symbols": false,
+      "expected_status": "VERIFIED",
+      "basic_dim_passed": true,
+      "grammar_only_passed": true,
+      "physguard_status": "VERIFIED",
+      "stages": {
+        "syntax": "passed",
+        "dimensions": "passed",
+        "numerical": "passed",
+        "physical_constraints": "passed"
+      },
+      "exact_match": true,
+      "loop_final_status": null,
+      "latency_ms": 0.3946
+    },
+    {
+      "case_id": "HT-07",
+      "category": "correct_unfamiliar",
+      "unfamiliar_symbols": true,
+      "expected_status": "VERIFIED",
+      "basic_dim_passed": true,
+      "grammar_only_passed": true,
+      "physguard_status": "VERIFIED",
+      "stages": {
+        "syntax": "passed",
+        "dimensions": "passed",
+        "numerical": "passed",
+        "physical_constraints": "passed"
+      },
+      "exact_match": true,
+      "loop_final_status": null,
+      "latency_ms": 2.3188
+    },
+    {
+      "case_id": "HT-08",
+      "category": "dim_consistent_unverified",
+      "unfamiliar_symbols": false,
+      "expected_status": "DIMENSIONALLY_CONSISTENT_UNVERIFIED",
+      "basic_dim_passed": true,
+      "grammar_only_passed": true,
+      "physguard_status": "DIMENSIONALLY_CONSISTENT_UNVERIFIED",
+      "stages": {
+        "syntax": "passed",
+        "dimensions": "passed",
+        "numerical": "unverified",
+        "physical_constraints": "unverified"
+      },
+      "exact_match": true,
+      "loop_final_status": null,
+      "latency_ms": 0.5816
+    },
+    {
+      "case_id": "HT-09",
+      "category": "dim_consistent_unverified",
+      "unfamiliar_symbols": false,
+      "expected_status": "DIMENSIONALLY_CONSISTENT_UNVERIFIED",
+      "basic_dim_passed": true,
+      "grammar_only_passed": true,
+      "physguard_status": "DIMENSIONALLY_CONSISTENT_UNVERIFIED",
+      "stages": {
+        "syntax": "passed",
+        "dimensions": "passed",
+        "numerical": "passed",
+        "physical_constraints": "unverified"
+      },
+      "exact_match": true,
+      "loop_final_status": null,
+      "latency_ms": 1.4219
+    },
+    {
+      "case_id": "HT-10",
+      "category": "missing_factor",
+      "unfamiliar_symbols": false,
+      "expected_status": "ERROR_DETECTED",
+      "basic_dim_passed": false,
+      "grammar_only_passed": true,
+      "physguard_status": "ERROR_DETECTED",
+      "stages": {
+        "syntax": "passed",
+        "dimensions": "failed",
+        "numerical": "failed",
+        "physical_constraints": "passed"
+      },
+      "exact_match": true,
+      "loop_final_status": "VERIFIED",
+      "latency_ms": 4.683
+    },
+    {
+      "case_id": "HT-11",
+      "category": "missing_factor",
+      "unfamiliar_symbols": false,
+      "expected_status": "ERROR_DETECTED",
+      "basic_dim_passed": true,
+      "grammar_only_passed": true,
+      "physguard_status": "ERROR_DETECTED",
+      "stages": {
+        "syntax": "passed",
+        "dimensions": "passed",
+        "numerical": "failed",
+        "physical_constraints": "failed"
+      },
+      "exact_match": true,
+      "loop_final_status": "VERIFIED",
+      "latency_ms": 3.8892
+    },
+    {
+      "case_id": "HT-12",
+      "category": "incorrect_exponent",
+      "unfamiliar_symbols": false,
+      "expected_status": "ERROR_DETECTED",
+      "basic_dim_passed": false,
+      "grammar_only_passed": true,
+      "physguard_status": "ERROR_DETECTED",
+      "stages": {
+        "syntax": "passed",
+        "dimensions": "failed",
+        "numerical": "failed",
+        "physical_constraints": "passed"
+      },
+      "exact_match": true,
+      "loop_final_status": "VERIFIED",
+      "latency_ms": 2.6918
+    },
+    {
+      "case_id": "HT-13",
+      "category": "incorrect_function_arg",
+      "unfamiliar_symbols": false,
+      "expected_status": "ERROR_DETECTED",
+      "basic_dim_passed": false,
+      "grammar_only_passed": true,
+      "physguard_status": "ERROR_DETECTED",
+      "stages": {
+        "syntax": "passed",
+        "dimensions": "failed",
+        "numerical": "unverified",
+        "physical_constraints": "passed"
+      },
+      "exact_match": true,
+      "loop_final_status": "VERIFIED",
+      "latency_ms": 0.489
+    },
+    {
+      "case_id": "HT-14",
+      "category": "unit_scale_mismatch",
+      "unfamiliar_symbols": false,
+      "expected_status": "ERROR_DETECTED",
+      "basic_dim_passed": true,
+      "grammar_only_passed": true,
+      "physguard_status": "ERROR_DETECTED",
+      "stages": {
+        "syntax": "passed",
+        "dimensions": "failed",
+        "numerical": "passed",
+        "physical_constraints": "passed"
+      },
+      "exact_match": true,
+      "loop_final_status": "UNRESOLVED",
+      "latency_ms": 1.5342
+    },
+    {
+      "case_id": "HT-15",
+      "category": "affine_temperature",
+      "unfamiliar_symbols": false,
+      "expected_status": "ERROR_DETECTED",
+      "basic_dim_passed": true,
+      "grammar_only_passed": true,
+      "physguard_status": "ERROR_DETECTED",
+      "stages": {
+        "syntax": "passed",
+        "dimensions": "failed",
+        "numerical": "failed",
+        "physical_constraints": "passed"
+      },
+      "exact_match": true,
+      "loop_final_status": "UNRESOLVED",
+      "latency_ms": 2.8159
+    },
+    {
+      "case_id": "HT-16",
+      "category": "gauge_pressure_misuse",
+      "unfamiliar_symbols": false,
+      "expected_status": "ERROR_DETECTED",
+      "basic_dim_passed": true,
+      "grammar_only_passed": true,
+      "physguard_status": "ERROR_DETECTED",
+      "stages": {
+        "syntax": "passed",
+        "dimensions": "failed",
+        "numerical": "unverified",
+        "physical_constraints": "passed"
+      },
+      "exact_match": true,
+      "loop_final_status": "UNRESOLVED",
+      "latency_ms": 1.4071
+    },
+    {
+      "case_id": "HT-17",
+      "category": "second_law_carnot",
+      "unfamiliar_symbols": false,
+      "expected_status": "ERROR_DETECTED",
+      "basic_dim_passed": true,
+      "grammar_only_passed": true,
+      "physguard_status": "ERROR_DETECTED",
+      "stages": {
+        "syntax": "passed",
+        "dimensions": "passed",
+        "numerical": "passed",
+        "physical_constraints": "failed"
+      },
+      "exact_match": true,
+      "loop_final_status": "UNRESOLVED",
+      "latency_ms": 0.5052
+    },
+    {
+      "case_id": "HT-18",
+      "category": "hx_pinch_violation",
+      "unfamiliar_symbols": false,
+      "expected_status": "ERROR_DETECTED",
+      "basic_dim_passed": true,
+      "grammar_only_passed": true,
+      "physguard_status": "ERROR_DETECTED",
+      "stages": {
+        "syntax": "passed",
+        "dimensions": "passed",
+        "numerical": "passed",
+        "physical_constraints": "failed"
+      },
+      "exact_match": true,
+      "loop_final_status": "UNRESOLVED",
+      "latency_ms": 1.1372
+    },
+    {
+      "case_id": "HT-19",
+      "category": "transient_missing_storage",
+      "unfamiliar_symbols": false,
+      "expected_status": "ERROR_DETECTED",
+      "basic_dim_passed": true,
+      "grammar_only_passed": true,
+      "physguard_status": "ERROR_DETECTED",
+      "stages": {
+        "syntax": "passed",
+        "dimensions": "passed",
+        "numerical": "failed",
+        "physical_constraints": "failed"
+      },
+      "exact_match": true,
+      "loop_final_status": "VERIFIED",
+      "latency_ms": 0.3084
+    },
+    {
+      "case_id": "HT-20",
+      "category": "coolprop_compressor_2nd_law",
+      "unfamiliar_symbols": false,
+      "expected_status": "ERROR_DETECTED",
+      "basic_dim_passed": true,
+      "grammar_only_passed": true,
+      "physguard_status": "ERROR_DETECTED",
+      "stages": {
+        "syntax": "passed",
+        "dimensions": "passed",
+        "numerical": "passed",
+        "physical_constraints": "failed"
+      },
+      "exact_match": true,
+      "loop_final_status": "UNRESOLVED",
+      "latency_ms": 5.9786
+    },
+    {
+      "case_id": "HT-21",
+      "category": "two_phase_sensible_error",
+      "unfamiliar_symbols": false,
+      "expected_status": "ERROR_DETECTED",
+      "basic_dim_passed": true,
+      "grammar_only_passed": true,
+      "physguard_status": "ERROR_DETECTED",
+      "stages": {
+        "syntax": "passed",
+        "dimensions": "passed",
+        "numerical": "passed",
+        "physical_constraints": "failed"
+      },
+      "exact_match": true,
+      "loop_final_status": "UNRESOLVED",
+      "latency_ms": 1.1939
+    },
+    {
+      "case_id": "HT-22",
+      "category": "unfamiliar_dim_error",
+      "unfamiliar_symbols": true,
+      "expected_status": "ERROR_DETECTED",
+      "basic_dim_passed": false,
+      "grammar_only_passed": true,
+      "physguard_status": "ERROR_DETECTED",
+      "stages": {
+        "syntax": "passed",
+        "dimensions": "failed",
+        "numerical": "failed",
+        "physical_constraints": "passed"
+      },
+      "exact_match": true,
+      "loop_final_status": "VERIFIED",
+      "latency_ms": 2.809
+    },
+    {
+      "case_id": "HT-23",
+      "category": "missing_definitions",
+      "unfamiliar_symbols": false,
+      "expected_status": "MISSING_DEFINITIONS",
+      "basic_dim_passed": false,
+      "grammar_only_passed": false,
+      "physguard_status": "MISSING_DEFINITIONS",
+      "stages": {
+        "syntax": "passed",
+        "dimensions": "unverified",
+        "numerical": "unverified",
+        "physical_constraints": "unverified"
+      },
+      "exact_match": true,
+      "loop_final_status": "DIMENSIONALLY_CONSISTENT_UNVERIFIED",
+      "latency_ms": 0.082
+    },
+    {
+      "case_id": "HT-24",
+      "category": "unsupported_expression",
+      "unfamiliar_symbols": false,
+      "expected_status": "UNSUPPORTED_EXPRESSION",
+      "basic_dim_passed": false,
+      "grammar_only_passed": false,
+      "physguard_status": "UNSUPPORTED_EXPRESSION",
+      "stages": {
+        "syntax": "unverified",
+        "dimensions": "unverified",
+        "numerical": "unverified",
+        "physical_constraints": "unverified"
+      },
+      "exact_match": true,
+      "loop_final_status": "DIMENSIONALLY_CONSISTENT_UNVERIFIED",
+      "latency_ms": 0.0636
+    }
+  ]
+}

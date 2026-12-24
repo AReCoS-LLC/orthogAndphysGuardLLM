@@ -66,3 +66,9 @@ jobs:
 
       - name: Run unit tests (native bridge active)
         run: python -m unittest discover -s tests -v
+
+      - name: Smoke-test evaluation kit & reproducible benchmarks
+        run: |
+          python evaluation_kit/run_eval_kit.py
+          python benchmarks/hvac_comprehensive_benchmark.py --skip-onnx --n-runs 1
+          python benchmarks/algebraic_capacity_and_binding_benchmark.py

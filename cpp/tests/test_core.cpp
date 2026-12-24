@@ -270,10 +270,34 @@ void test_bpe_trie() {
     expect_true(trie.is_dead(), "cursor completed after EOS");
     expect_true(trie.allowed_next_tokens().empty(), "no tokens after EOS");
 
-    // Reset & invalid transition -> dead state
+    // Reset & invalid transition -> dead state; hard mask must safely stop on EOS
     trie.reset();
     expect_true(!trie.advance(9), "invalid token 9 fails");
     expect_true(trie.is_dead(), "invalid token moves cursor to dead");
+    expect_true(!trie.has_valid_continuation(), "dead cursor has no valid continuation");
+    {
+        std::vector<double> dead_logits(kVocab, 3.0);
+        dead_logits[kEos] = -2.0;
+        const int32_t dead_cnt = trie.apply_logit_mask(dead_logits.data(), kVocab, 0.0, true);
+        expect_true(dead_cnt == 0, "dead hard mask returns 0 valid continuations");
+        expect_near(dead_logits[kEos], -2.0, 1e-12, "dead hard mask keeps EOS unmasked");
+        expect_near(dead_logits[0], -1e9, 1e-3, "dead hard mask suppresses token 0");
+    }
+
+    // Invalid prefix with no EOS configured must throw explicitly under hard mask
+    {
+        BPEPrefixTrie no_eos_trie(kVocab, -1);
+        no_eos_trie.insert({1, 2});
+        no_eos_trie.advance(9);
+        bool threw_dead = false;
+        try {
+            std::vector<double> dl(kVocab, 1.0);
+            no_eos_trie.apply_logit_mask(dl.data(), kVocab, 0.0, true);
+        } catch (const std::runtime_error&) {
+            threw_dead = true;
+        }
+        expect_true(threw_dead, "invalid prefix without EOS throws under hard mask");
+    }
 
     // Negative lambda must throw (no silent fallback)
     trie.reset();

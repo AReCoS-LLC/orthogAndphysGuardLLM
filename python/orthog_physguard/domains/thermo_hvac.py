@@ -1,0 +1,744 @@
+# SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+# Copyright (c) 2026 Ahmed Hussein (AReCoS LLC)
+"""Thermodynamics, Heat Transfer, and HVAC-R Domain Verification Package.
+
+Checks first-principles physical constraints under explicitly stated modeling
+assumptions and equipment context:
+  1. Operating limits & physical positivity (T > 0 K, P > 0 Pa, 0 <= eps <= 1,
+     positive geometry/transport properties, caller-defined min_si/max_si bounds)
+  2. Numeric equality / algebraic residual verification with exposed tolerances
+  3. 1st-Law mass & energy balances + Steady-state vs Transient storage terms
+  4. Compressor power, pressure ratio, and isentropic/mechanical efficiency rules
+  5. 2nd-Law Carnot ceilings (COP_c, COP_h, COP_h == COP_c + 1, eta_th)
+  6. Heat-exchanger LMTD, pinch, temperature-cross, and non-counterflow F-factor
+  7. Empirical convection correlation validity ranges (Dittus-Boelter Re/Pr)
+  8. Optional CoolProp refrigerant state-point & compressor isentropic checks
+  9. Honest reporting of unverified aspects (arbitrary dimensionless multipliers,
+     unverified assumptions, missing numeric operating points)
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+import math
+import re
+from typing import Any, Dict, List, Mapping, Optional, Sequence, Set, Tuple
+
+from ..expr_engine import ExpressionAnalysis, VariableSpec
+from ..properties.coolprop_bridge import verify_compressor_coolprop, verify_state_points_coolprop
+from ..registry import EquipmentContext, StatePointSpec
+from ..units import RationalDimVec
+
+
+@dataclass
+class DomainCheckResult:
+    satisfied_constraints: List[str] = field(default_factory=list)
+    detected_errors: List[str] = field(default_factory=list)
+    unverified_aspects: List[str] = field(default_factory=list)
+    active_assumptions: Dict[str, Any] = field(default_factory=dict)
+    rules_applied: List[str] = field(default_factory=list)
+    numerical_status: str = "unverified"  # passed | failed | unverified
+    numerical_details: List[str] = field(default_factory=list)
+    coolprop_properties: Dict[str, Dict[str, float]] = field(default_factory=dict)
+
+
+class DomainPackage:
+    """Base interface for plug-in engineering domain verification packages."""
+
+    name: str = "base"
+    description: str = ""
+    default_assumptions: Dict[str, Any] = {}
+    available_rules: Tuple[str, ...] = ()
+
+    def check(
+        self,
+        equation: str,
+        analysis: ExpressionAnalysis,
+        variables: Mapping[str, VariableSpec],
+        assumptions: Optional[Mapping[str, Any]] = None,
+        rules: Optional[Sequence[str]] = None,
+        *,
+        equipment: Optional[EquipmentContext] = None,
+        state_points: Optional[Mapping[str, StatePointSpec]] = None,
+        rel_tol: float = 1e-3,
+        abs_tol: float = 1e-9,
+    ) -> DomainCheckResult:
+        raise NotImplementedError
+
+
+_TEMP_DIM = RationalDimVec.from_ints(0, 0, 0, 1, 0, 0, 0)
+_PRESS_DIM = RationalDimVec.from_ints(1, -1, -2, 0, 0, 0, 0)
+_AREA_DIM = RationalDimVec.from_ints(0, 2, 0, 0, 0, 0, 0)
+_MASS_FLOW_DIM = RationalDimVec.from_ints(1, 0, -1, 0, 0, 0, 0)
+_HTC_DIM = RationalDimVec.from_ints(1, 0, -3, -1, 0, 0, 0)
+_KTH_DIM = RationalDimVec.from_ints(1, 1, -3, -1, 0, 0, 0)
+_CP_DIM = RationalDimVec.from_ints(0, 2, -2, -1, 0, 0, 0)
+
+_POSITIVE_SYMBOLS: Set[str] = {
+    "a", "a_area", "area", "u", "u_overall", "h_conv", "h_c", "k_th", "k",
+    "l", "l_char", "d", "d_h", "r_pipe", "c_p", "cp", "cv", "c_v",
+    "rho", "mu", "nu", "sigma_sb",
+}
+_UNIT_INTERVAL_SYMBOLS: Set[str] = {
+    "eps_rad", "emissivity", "epsilon", "eps_hx", "eta", "eta_is", "eta_mech",
+    "eta_th", "eta_vol", "f_lmtd", "f_corr", "x_quality",
+}
+_STORAGE_SYMBOLS: Set[str] = {
+    "de_dt", "du_dt", "dm_dt", "dt_dt", "dq_storage", "m_cv", "c_th", "d_e_dt", "d_u_dt",
+}
+_DIFF_TEMP_PREFIXES = ("dt", "delta_t", "lmtd", "mtd")
+_DIFF_PRESS_PREFIXES = ("dp", "delta_p")
+_KNOWN_EXACT_CONSTANTS = (0.5, 2.0, 4.0, math.pi, 2.0 * math.pi, 4.0 * math.pi)
+
+
+def _get_val_si(variables: Mapping[str, VariableSpec], *names: str) -> Optional[float]:
+    for n in names:
+        if n in variables:
+            v = variables[n].value_si()
+            if v is not None:
+                return v
+    return None
+
+
+def _lhs_symbol(equation: str) -> Optional[str]:
+    if "=" not in equation:
+        return None
+    lhs = equation.split("=", 1)[0].strip()
+    if re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", lhs):
+        return lhs
+    return None
+
+
+class ThermoHVACDomain(DomainPackage):
+    """Thermodynamics, Heat Transfer, and HVAC-R physical verification package."""
+
+    name = "thermo_hvac"
+    description = (
+        "Thermodynamics, Heat Transfer, and HVAC-R physical invariant checker "
+        "(1st/2nd Law, steady-state vs transient storage, compressor efficiency, "
+        "Carnot COP ceilings, HX LMTD/pinch/F-factor, operating limits, correlation "
+        "ranges, and optional CoolProp refrigerant verification)."
+    )
+    default_assumptions: Dict[str, Any] = {
+        "steady_state": True,
+        "regime": "steady_state",  # steady_state | transient
+        "adiabatic_shell": True,
+        "flow_arrangement": "counterflow",  # counterflow | parallel | crossflow | shell_and_tube | unspecified
+        "single_phase": True,
+        "constant_cp": True,
+        "neglect_ke_pe": True,
+    }
+    available_rules = (
+        "operating_limits",
+        "numeric_consistency",
+        "energy_balance",
+        "transient_regime",
+        "compressor",
+        "second_law_carnot",
+        "hx_thermodynamics",
+        "correlations",
+        "coolprop_properties",
+    )
+
+    def check(
+        self,
+        equation: str,
+        analysis: ExpressionAnalysis,
+        variables: Mapping[str, VariableSpec],
+        assumptions: Optional[Mapping[str, Any]] = None,
+        rules: Optional[Sequence[str]] = None,
+        *,
+        equipment: Optional[EquipmentContext] = None,
+        state_points: Optional[Mapping[str, StatePointSpec]] = None,
+        rel_tol: float = 1e-3,
+        abs_tol: float = 1e-9,
+    ) -> DomainCheckResult:
+        res = DomainCheckResult()
+        merged = dict(self.default_assumptions)
+        if assumptions:
+            merged.update(assumptions)
+        if equipment is not None:
+            merged["regime"] = equipment.regime
+            merged["steady_state"] = (equipment.regime == "steady_state")
+            if equipment.refrigerant and "refrigerant" not in merged:
+                merged["refrigerant"] = equipment.refrigerant
+        else:
+            # Synchronize steady_state and regime consistently
+            if "regime" in (assumptions or {}):
+                merged["steady_state"] = (str(merged["regime"]).lower() == "steady_state")
+            elif "steady_state" in (assumptions or {}):
+                merged["regime"] = "steady_state" if bool(merged["steady_state"]) else "transient"
+
+        res.active_assumptions = merged
+
+        enabled: Set[str] = set(self.available_rules) if rules is None else set(rules)
+        unknown_rules = enabled - set(self.available_rules)
+        if unknown_rules:
+            res.detected_errors.append(
+                f"Unknown thermo_hvac rule(s): {', '.join(sorted(unknown_rules))}. "
+                f"Available rules: {', '.join(self.available_rules)}."
+            )
+            return res
+        res.rules_applied = sorted(enabled)
+
+        if "operating_limits" in enabled:
+            self._check_operating_limits(variables, res)
+        if "numeric_consistency" in enabled:
+            self._check_numeric_consistency(equation, analysis, rel_tol, abs_tol, res)
+        if "energy_balance" in enabled:
+            self._check_energy_and_mass_balances(equation, analysis, variables, merged, rel_tol, res)
+        if "transient_regime" in enabled:
+            self._check_transient_regime(equation, analysis, variables, merged, equipment, res)
+        if "compressor" in enabled:
+            self._check_compressor(variables, rel_tol, res)
+        if "second_law_carnot" in enabled:
+            self._check_second_law_carnot(equation, analysis, variables, res)
+        if "hx_thermodynamics" in enabled:
+            self._check_hx_thermodynamics(equation, analysis, variables, merged, res)
+        if "correlations" in enabled:
+            self._check_correlations(equation, analysis, variables, res)
+        if "coolprop_properties" in enabled:
+            self._check_coolprop(variables, merged, equipment, state_points, max(rel_tol, 1e-2), abs_tol, res)
+
+        self._collect_unverified_aspects(equation, analysis, variables, merged, res)
+        return res
+
+    def _check_operating_limits(
+        self, variables: Mapping[str, VariableSpec], res: DomainCheckResult
+    ) -> None:
+        checked_any = False
+        err_before = len(res.detected_errors)
+        for sym, spec in variables.items():
+            val_si = spec.value_si()
+            if val_si is None:
+                continue
+            checked_any = True
+            uspec = spec.unit_spec()
+            low = sym.lower()
+
+            if spec.min_si is not None and val_si < spec.min_si:
+                res.detected_errors.append(
+                    f"Operating limit violation: '{sym}' = {val_si:g} SI is below min_si = {spec.min_si:g} SI."
+                )
+            if spec.max_si is not None and val_si > spec.max_si:
+                res.detected_errors.append(
+                    f"Operating limit violation: '{sym}' = {val_si:g} SI exceeds max_si = {spec.max_si:g} SI."
+                )
+
+            if uspec.dims == _TEMP_DIM and not low.startswith(_DIFF_TEMP_PREFIXES) and uspec.symbol not in ("dK", "dC", "dF"):
+                if val_si <= 0.0:
+                    res.detected_errors.append(
+                        f"3rd-Law / absolute temperature violation: '{sym}' = {spec.value:g} {spec.unit} "
+                        f"({val_si:g} K) must be strictly > 0 K."
+                    )
+
+            if uspec.dims == _PRESS_DIM and not low.startswith(_DIFF_PRESS_PREFIXES):
+                if val_si <= 0.0:
+                    res.detected_errors.append(
+                        f"Physical limit violation: absolute pressure '{sym}' = {val_si:g} Pa must be > 0 Pa."
+                    )
+
+            if low in _POSITIVE_SYMBOLS or uspec.dims in (_AREA_DIM, _HTC_DIM, _KTH_DIM, _CP_DIM):
+                if val_si <= 0.0:
+                    res.detected_errors.append(
+                        f"Physical limit violation: '{sym}' = {val_si:g} SI must be strictly positive (> 0)."
+                    )
+
+            if uspec.dims == _MASS_FLOW_DIM and val_si < 0.0:
+                res.detected_errors.append(
+                    f"Physical limit violation: mass flow rate '{sym}' = {val_si:g} kg/s cannot be negative."
+                )
+
+            if low in _UNIT_INTERVAL_SYMBOLS:
+                if val_si < 0.0 or val_si > 1.0:
+                    res.detected_errors.append(
+                        f"Physical bound violation: '{sym}' = {val_si:g} must lie in [0, 1]."
+                    )
+
+        if checked_any and len(res.detected_errors) == err_before:
+            res.satisfied_constraints.append(
+                "Operating limits & physical positivity satisfied for all supplied numeric variables."
+            )
+
+    def _check_numeric_consistency(
+        self,
+        equation: str,
+        analysis: ExpressionAnalysis,
+        rel_tol: float,
+        abs_tol: float,
+        res: DomainCheckResult,
+    ) -> None:
+        if "=" not in equation or analysis.lhs_value_si is None or analysis.rhs_value_si is None:
+            res.numerical_status = "unverified"
+            res.numerical_details.append(
+                "Numeric recomputation skipped: one or more equation variables lack numeric values."
+            )
+            return
+
+        lhs = analysis.lhs_value_si
+        rhs = analysis.rhs_value_si
+        diff = abs(lhs - rhs)
+        scale = max(abs(lhs), abs(rhs), 1e-12)
+        if diff > max(abs_tol, rel_tol * scale):
+            res.numerical_status = "failed"
+            msg = (
+                f"Numeric equation mismatch: LHS evaluates to {lhs:.6g} SI while RHS evaluates to "
+                f"{rhs:.6g} SI (residual {diff:.4g} SI, relative error {diff / scale * 100.0:.2f}% > "
+                f"rel_tol {rel_tol * 100.0:.2f}%)."
+            )
+            res.numerical_details.append(msg)
+            res.detected_errors.append(msg)
+        else:
+            res.numerical_status = "passed"
+            msg = (
+                f"Independent SI recomputation passed (LHS = {lhs:.6g} SI, RHS = {rhs:.6g} SI, "
+                f"rel_err = {diff / scale:.2e} <= {rel_tol:g})."
+            )
+            res.numerical_details.append(msg)
+            res.satisfied_constraints.append(msg)
+
+    def _check_energy_and_mass_balances(
+        self,
+        equation: str,
+        analysis: ExpressionAnalysis,
+        variables: Mapping[str, VariableSpec],
+        assumptions: Mapping[str, Any],
+        rel_tol: float,
+        res: DomainCheckResult,
+    ) -> None:
+        steady = bool(assumptions.get("steady_state", True))
+        adiabatic = bool(assumptions.get("adiabatic_shell", True))
+        single_phase = bool(assumptions.get("single_phase", True))
+
+        used_low = {s.lower() for s in analysis.used_variables}
+        if not single_phase and ("c_p" in used_low or "cp" in used_low):
+            has_latent = bool(used_low & {"h_fg", "h_in", "h_out", "dh", "delta_h", "x_quality"})
+            if not has_latent:
+                res.detected_errors.append(
+                    "Thermodynamic model error under single_phase=False: sensible heat formula using 'c_p' "
+                    "cannot describe two-phase boiling/condensation without latent enthalpy ('h_fg' or 'h_out - h_in')."
+                )
+
+        if steady and adiabatic:
+            q_hot = _get_val_si(variables, "Q_hot", "Q_dot_hot", "Q_h")
+            q_cold = _get_val_si(variables, "Q_cold", "Q_dot_cold", "Q_c")
+            if q_hot is not None and q_cold is not None:
+                denom = max(abs(q_hot), abs(q_cold), 1e-12)
+                rel = abs(q_hot - q_cold) / denom
+                if rel > rel_tol:
+                    res.detected_errors.append(
+                        f"1st-Law HX energy balance violation (steady_state=True, adiabatic_shell=True): "
+                        f"Q_hot = {q_hot:g} W != Q_cold = {q_cold:g} W ({rel * 100.0:.2f}% imbalance)."
+                    )
+                else:
+                    res.satisfied_constraints.append(
+                        f"1st-Law adiabatic HX energy balance satisfied (Q_hot = Q_cold = {q_hot:g} W)."
+                    )
+
+        if steady:
+            q_cond = _get_val_si(variables, "Q_cond", "Q_dot_cond", "Q_H")
+            q_evap = _get_val_si(variables, "Q_evap", "Q_dot_evap", "Q_L")
+            w_comp = _get_val_si(variables, "W_comp", "W_dot_comp", "W_in", "W_dot")
+            if q_cond is not None and q_evap is not None and w_comp is not None:
+                expected = q_evap + w_comp
+                denom = max(abs(q_cond), abs(expected), 1e-12)
+                rel = abs(q_cond - expected) / denom
+                if rel > rel_tol:
+                    res.detected_errors.append(
+                        f"1st-Law cycle energy balance violation: Q_cond ({q_cond:g} W) must equal "
+                        f"Q_evap + W_comp ({q_evap:g} + {w_comp:g} = {expected:g} W)."
+                    )
+                else:
+                    res.satisfied_constraints.append(
+                        f"1st-Law cycle energy balance satisfied (Q_cond = Q_evap + W_comp = {q_cond:g} W)."
+                    )
+
+            m_in = _get_val_si(variables, "m_dot_in", "m_in")
+            m_out = _get_val_si(variables, "m_dot_out", "m_out")
+            if m_in is not None and m_out is not None:
+                denom = max(abs(m_in), abs(m_out), 1e-12)
+                if abs(m_in - m_out) / denom > rel_tol:
+                    res.detected_errors.append(
+                        f"Steady-state mass conservation violation: m_dot_in ({m_in:g} kg/s) != m_dot_out ({m_out:g} kg/s)."
+                    )
+                else:
+                    res.satisfied_constraints.append(
+                        f"Steady-state mass conservation satisfied (m_dot_in = m_dot_out = {m_in:g} kg/s)."
+                    )
+
+    def _check_transient_regime(
+        self,
+        equation: str,
+        analysis: ExpressionAnalysis,
+        variables: Mapping[str, VariableSpec],
+        assumptions: Mapping[str, Any],
+        equipment: Optional[EquipmentContext],
+        res: DomainCheckResult,
+    ) -> None:
+        regime = str(assumptions.get("regime", "steady_state")).lower()
+        used_low = {s.lower() for s in analysis.used_variables}
+        has_storage = bool(used_low & _STORAGE_SYMBOLS)
+
+        if regime == "transient":
+            if not has_storage:
+                res.detected_errors.append(
+                    "Transient control-volume error (regime='transient'): energy/mass balance equation omits "
+                    "a storage/accumulation term (e.g. dE_dt, dU_dt, dm_dt, or C_th * dT_dt)."
+                )
+            else:
+                res.satisfied_constraints.append(
+                    "Transient storage term present in control-volume balance (regime='transient')."
+                )
+            if equipment is not None and not equipment.control_volume:
+                res.unverified_aspects.append(
+                    "Transient problem declared without an explicit control_volume boundary specification."
+                )
+        else:
+            # Steady state: any explicitly supplied nonzero storage rate violates steady_state=True
+            for sym in ("dE_dt", "dU_dt", "dm_dt", "dT_dt"):
+                val = _get_val_si(variables, sym)
+                if val is not None and abs(val) > 1e-12:
+                    res.detected_errors.append(
+                        f"Steady-state assumption violation: '{sym}' = {val:g} SI is nonzero under regime='steady_state'."
+                    )
+
+    def _check_compressor(
+        self,
+        variables: Mapping[str, VariableSpec],
+        rel_tol: float,
+        res: DomainCheckResult,
+    ) -> None:
+        p_suc = _get_val_si(variables, "P_suc", "P_1", "P_in")
+        p_dis = _get_val_si(variables, "P_dis", "P_2", "P_out")
+        h_suc = _get_val_si(variables, "h_suc", "h_1")
+        h_dis = _get_val_si(variables, "h_dis", "h_2")
+        h_dis_s = _get_val_si(variables, "h_dis_s", "h_2s")
+        eta_is = _get_val_si(variables, "eta_is")
+        eta_mech = _get_val_si(variables, "eta_mech")
+        m_dot = _get_val_si(variables, "m_dot", "m_dot_ref")
+        w_comp = _get_val_si(variables, "W_comp", "W_dot_comp")
+
+        if p_suc is not None and p_dis is not None:
+            if p_dis <= p_suc:
+                res.detected_errors.append(
+                    f"Compressor pressure-ratio error: discharge P_dis ({p_dis:g} Pa) must exceed suction P_suc ({p_suc:g} Pa)."
+                )
+            else:
+                res.satisfied_constraints.append(
+                    f"Compressor pressure rise satisfied (P_dis / P_suc = {p_dis / p_suc:.3f} > 1)."
+                )
+
+        if h_suc is not None and h_dis is not None:
+            if h_dis <= h_suc:
+                res.detected_errors.append(
+                    f"Compressor enthalpy error: discharge enthalpy h_dis ({h_dis:g} J/kg) must exceed suction h_suc ({h_suc:g} J/kg)."
+                )
+            if h_dis_s is not None:
+                if h_dis < h_dis_s - 1e-6:
+                    res.detected_errors.append(
+                        f"2nd-Law compressor violation: actual discharge enthalpy h_dis ({h_dis:g} J/kg) "
+                        f"< isentropic h_dis_s ({h_dis_s:g} J/kg)."
+                    )
+                elif eta_is is not None and h_dis > h_suc:
+                    eta_calc = (h_dis_s - h_suc) / (h_dis - h_suc)
+                    if abs(eta_is - eta_calc) > max(1e-3, rel_tol * abs(eta_calc)):
+                        res.detected_errors.append(
+                            f"Compressor isentropic efficiency mismatch: reported eta_is = {eta_is:.4f}, "
+                            f"but (h_dis_s - h_suc)/(h_dis - h_suc) = {eta_calc:.4f}."
+                        )
+                    else:
+                        res.satisfied_constraints.append(
+                            f"Compressor isentropic efficiency verified (eta_is = {eta_is:.4f})."
+                        )
+
+            if m_dot is not None and w_comp is not None:
+                mech = 1.0 if eta_mech is None else eta_mech
+                if mech > 0.0:
+                    w_expected = m_dot * (h_dis - h_suc) / mech
+                    denom = max(abs(w_comp), abs(w_expected), 1e-12)
+                    if abs(w_comp - w_expected) / denom > rel_tol:
+                        res.detected_errors.append(
+                            f"Compressor power balance mismatch: W_comp = {w_comp:g} W != "
+                            f"m_dot*(h_dis - h_suc)/eta_mech = {w_expected:g} W."
+                        )
+                    else:
+                        res.satisfied_constraints.append(
+                            f"Compressor shaft power balance satisfied (W_comp = {w_comp:g} W)."
+                        )
+
+    def _check_second_law_carnot(
+        self,
+        equation: str,
+        analysis: ExpressionAnalysis,
+        variables: Mapping[str, VariableSpec],
+        res: DomainCheckResult,
+    ) -> None:
+        t_evap = _get_val_si(variables, "T_evap", "T_L", "T_cold")
+        t_cond = _get_val_si(variables, "T_cond", "T_H", "T_hot")
+
+        lhs_sym = _lhs_symbol(equation)
+        cop_c = _get_val_si(variables, "COP_c", "COP_cooling", "COP_R")
+        if cop_c is None and lhs_sym in ("COP_c", "COP_cooling", "COP_R") and analysis.rhs_value_si is not None:
+            cop_c = analysis.rhs_value_si
+
+        cop_h = _get_val_si(variables, "COP_h", "COP_heating", "COP_HP")
+        if cop_h is None and lhs_sym in ("COP_h", "COP_heating", "COP_HP") and analysis.rhs_value_si is not None:
+            cop_h = analysis.rhs_value_si
+
+        eta_th = _get_val_si(variables, "eta_th")
+        if eta_th is None and lhs_sym == "eta_th" and analysis.rhs_value_si is not None:
+            eta_th = analysis.rhs_value_si
+
+        if cop_c is not None and cop_h is not None:
+            if abs(cop_h - (cop_c + 1.0)) > 1e-2:
+                res.detected_errors.append(
+                    f"1st-Law heat-pump identity violation: COP_h ({cop_h:.3f}) must equal COP_c + 1 ({cop_c + 1.0:.3f})."
+                )
+            else:
+                res.satisfied_constraints.append(
+                    f"Heat-pump cycle identity satisfied (COP_h = COP_c + 1 = {cop_h:.3f})."
+                )
+
+        if t_evap is not None and t_cond is not None:
+            if t_evap <= 0.0 or t_cond <= 0.0:
+                return
+            if t_cond <= t_evap:
+                res.detected_errors.append(
+                    f"2nd-Law reservoir ordering error: T_cond ({t_cond:.2f} K) must exceed T_evap ({t_evap:.2f} K)."
+                )
+                return
+
+            carnot_c = t_evap / (t_cond - t_evap)
+            carnot_h = t_cond / (t_cond - t_evap)
+            carnot_eta = 1.0 - (t_evap / t_cond)
+
+            if cop_c is not None:
+                if cop_c <= 0.0 or cop_c > carnot_c * (1.0 + 1e-6):
+                    res.detected_errors.append(
+                        f"2nd-Law Carnot violation: cooling COP_c = {cop_c:.3f} exceeds the Carnot ceiling "
+                        f"T_evap/(T_cond - T_evap) = {carnot_c:.3f} (at T_evap={t_evap:.2f} K, T_cond={t_cond:.2f} K)."
+                    )
+                else:
+                    res.satisfied_constraints.append(
+                        f"2nd-Law cooling Carnot bound satisfied (COP_c = {cop_c:.3f} <= Carnot {carnot_c:.3f})."
+                    )
+
+            if cop_h is not None:
+                if cop_h < 1.0 - 1e-6 or cop_h > carnot_h * (1.0 + 1e-6):
+                    res.detected_errors.append(
+                        f"2nd-Law Carnot violation: heating COP_h = {cop_h:.3f} violates [1.0, Carnot={carnot_h:.3f}] "
+                        f"(at T_evap={t_evap:.2f} K, T_cond={t_cond:.2f} K)."
+                    )
+                else:
+                    res.satisfied_constraints.append(
+                        f"2nd-Law heating Carnot bound satisfied (1.0 <= COP_h = {cop_h:.3f} <= Carnot {carnot_h:.3f})."
+                    )
+
+            if eta_th is not None:
+                if eta_th <= 0.0 or eta_th > carnot_eta * (1.0 + 1e-6):
+                    res.detected_errors.append(
+                        f"2nd-Law Carnot violation: thermal efficiency eta_th = {eta_th:.4f} exceeds "
+                        f"Carnot limit 1 - T_L/T_H = {carnot_eta:.4f}."
+                    )
+                else:
+                    res.satisfied_constraints.append(
+                        f"2nd-Law heat-engine Carnot bound satisfied (eta_th = {eta_th:.4f} <= {carnot_eta:.4f})."
+                    )
+
+    def _check_hx_thermodynamics(
+        self,
+        equation: str,
+        analysis: ExpressionAnalysis,
+        variables: Mapping[str, VariableSpec],
+        assumptions: Mapping[str, Any],
+        res: DomainCheckResult,
+    ) -> None:
+        flow = str(assumptions.get("flow_arrangement", "counterflow")).lower()
+
+        t_h_in = _get_val_si(variables, "T_h_in", "T_hot_in")
+        t_h_out = _get_val_si(variables, "T_h_out", "T_hot_out")
+        t_c_in = _get_val_si(variables, "T_c_in", "T_cold_in")
+        t_c_out = _get_val_si(variables, "T_c_out", "T_cold_out")
+
+        if all(t is not None for t in (t_h_in, t_h_out, t_c_in, t_c_out)):
+            assert t_h_in is not None and t_h_out is not None and t_c_in is not None and t_c_out is not None
+            hx_err = False
+            if t_h_out > t_h_in:
+                res.detected_errors.append(
+                    f"2nd-Law HX error: hot stream outlet T_h_out ({t_h_out:.2f} K) > inlet T_h_in ({t_h_in:.2f} K)."
+                )
+                hx_err = True
+            if t_c_out < t_c_in:
+                res.detected_errors.append(
+                    f"2nd-Law HX error: cold stream outlet T_c_out ({t_c_out:.2f} K) < inlet T_c_in ({t_c_in:.2f} K)."
+                )
+                hx_err = True
+            if t_c_out >= t_h_in:
+                res.detected_errors.append(
+                    f"2nd-Law HX temperature cross: cold outlet T_c_out ({t_c_out:.2f} K) >= hot inlet T_h_in ({t_h_in:.2f} K)."
+                )
+                hx_err = True
+            if t_h_out <= t_c_in:
+                res.detected_errors.append(
+                    f"2nd-Law HX temperature cross: hot outlet T_h_out ({t_h_out:.2f} K) <= cold inlet T_c_in ({t_c_in:.2f} K)."
+                )
+                hx_err = True
+            if flow == "parallel" and t_h_out < t_c_out:
+                res.detected_errors.append(
+                    f"2nd-Law parallel-flow HX temperature cross: T_h_out ({t_h_out:.2f} K) < T_c_out ({t_c_out:.2f} K) "
+                    f"is physically impossible in parallel flow."
+                )
+                hx_err = True
+            if not hx_err:
+                res.satisfied_constraints.append(
+                    f"2nd-Law HX terminal temperature ordering & pinch satisfied ({flow})."
+                )
+
+        dt1 = _get_val_si(variables, "dT1", "delta_T1")
+        dt2 = _get_val_si(variables, "dT2", "delta_T2")
+        if dt1 is not None and dt1 <= 0.0:
+            res.detected_errors.append(
+                f"2nd-Law LMTD pinch violation: terminal temperature approach dT1 = {dt1:g} K must be > 0 K."
+            )
+        if dt2 is not None and dt2 <= 0.0:
+            res.detected_errors.append(
+                f"2nd-Law LMTD pinch violation: terminal temperature approach dT2 = {dt2:g} K must be > 0 K."
+            )
+        if dt1 is not None and dt2 is not None and dt1 > 0.0 and dt2 > 0.0:
+            if math.isclose(dt1, dt2, rel_tol=1e-9) and ("ln" in analysis.used_functions or "log" in analysis.used_functions):
+                res.detected_errors.append(
+                    "LMTD removable singularity: dT1 == dT2 causes 0/0 in (dT1 - dT2)/ln(dT1/dT2); use LMTD = dT1 directly."
+                )
+            else:
+                res.satisfied_constraints.append(
+                    f"Positive HX terminal temperature approaches satisfied (dT1 = {dt1:g} K, dT2 = {dt2:g} K)."
+                )
+
+        used_low = {s.lower() for s in analysis.used_variables}
+        is_lmtd_eq = (
+            ("u" in used_low or "u_overall" in used_low)
+            and bool(used_low & {"a", "a_area", "area"})
+            and (bool(used_low & {"lmtd", "dt_lm"}) or ("dt1" in used_low and "dt2" in used_low and "ln" in analysis.used_functions))
+        )
+        if is_lmtd_eq and flow in ("crossflow", "shell_and_tube"):
+            has_f = bool(used_low & {"f", "f_lmtd", "f_corr"})
+            if not has_f:
+                res.detected_errors.append(
+                    f"Missing heat-exchanger geometry factor: flow_arrangement='{flow}' requires the "
+                    f"LMTD correction factor F (0 < F <= 1), e.g. Q_dot = U * A_area * F * LMTD."
+                )
+            else:
+                res.satisfied_constraints.append(
+                    f"Non-counterflow LMTD correction factor included for flow_arrangement='{flow}'."
+                )
+
+    def _check_correlations(
+        self,
+        equation: str,
+        analysis: ExpressionAnalysis,
+        variables: Mapping[str, VariableSpec],
+        res: DomainCheckResult,
+    ) -> None:
+        used_low = {s.lower() for s in analysis.used_variables}
+        if "re" in used_low and "pr" in used_low and ("nu" in used_low or "0.8" in equation):
+            re_val = _get_val_si(variables, "Re")
+            pr_val = _get_val_si(variables, "Pr")
+            if re_val is not None:
+                if re_val < 10000.0:
+                    res.detected_errors.append(
+                        f"Correlation validity violation: turbulent Dittus-Boelter (Re^0.8) requires "
+                        f"Re >= 10,000, got Re = {re_val:g} (laminar/transitional regime)."
+                    )
+                else:
+                    res.satisfied_constraints.append(
+                        f"Turbulent Reynolds number range satisfied (Re = {re_val:g} >= 10,000)."
+                    )
+            if pr_val is not None:
+                if pr_val < 0.6 or pr_val > 160.0:
+                    res.detected_errors.append(
+                        f"Correlation validity violation: Dittus-Boelter requires 0.6 <= Pr <= 160, got Pr = {pr_val:g}."
+                    )
+                else:
+                    res.satisfied_constraints.append(
+                        f"Prandtl number correlation range satisfied (0.6 <= Pr = {pr_val:g} <= 160)."
+                    )
+
+    def _check_coolprop(
+        self,
+        variables: Mapping[str, VariableSpec],
+        assumptions: Mapping[str, Any],
+        equipment: Optional[EquipmentContext],
+        state_points: Optional[Mapping[str, StatePointSpec]],
+        rel_tol: float,
+        abs_tol: float,
+        res: DomainCheckResult,
+    ) -> None:
+        p_atm = 101325.0 if equipment is None else equipment.p_atm_pa
+        if state_points:
+            cp_res = verify_state_points_coolprop(
+                state_points, p_atm_pa=p_atm, rel_tol=rel_tol, abs_tol=abs_tol
+            )
+            res.satisfied_constraints.extend(cp_res.satisfied)
+            res.detected_errors.extend(cp_res.errors)
+            res.unverified_aspects.extend(cp_res.unverified)
+            res.coolprop_properties.update(cp_res.computed_properties)
+
+        # Automatic compressor isentropic check via CoolProp when refrigerant & state variables exist
+        refrigerant = assumptions.get("refrigerant") or (equipment.refrigerant if equipment else None)
+        if refrigerant:
+            p_suc = _get_val_si(variables, "P_suc", "P_1")
+            t_suc = _get_val_si(variables, "T_suc", "T_1")
+            p_dis = _get_val_si(variables, "P_dis", "P_2")
+            h_dis = _get_val_si(variables, "h_dis", "h_2")
+            eta_is = _get_val_si(variables, "eta_is")
+            if p_suc is not None and t_suc is not None and p_dis is not None and p_dis > p_suc and t_suc > 0:
+                comp_res = verify_compressor_coolprop(
+                    refrigerant=str(refrigerant),
+                    p_suc_pa=p_suc,
+                    t_suc_k=t_suc,
+                    p_dis_pa=p_dis,
+                    h_dis_j_kg=h_dis,
+                    eta_is=eta_is,
+                    rel_tol=rel_tol,
+                )
+                res.satisfied_constraints.extend(comp_res.satisfied)
+                res.detected_errors.extend(comp_res.errors)
+                res.unverified_aspects.extend(comp_res.unverified)
+                res.coolprop_properties.update(comp_res.computed_properties)
+
+    def _collect_unverified_aspects(
+        self,
+        equation: str,
+        analysis: ExpressionAnalysis,
+        variables: Mapping[str, VariableSpec],
+        assumptions: Mapping[str, Any],
+        res: DomainCheckResult,
+    ) -> None:
+        used_low = {s.lower() for s in analysis.used_variables}
+        is_dittus = ("nu" in used_low and "re" in used_low and "pr" in used_low)
+        unexplained: List[float] = []
+        for mult in analysis.dimensionless_multipliers:
+            if any(math.isclose(abs(mult), c, rel_tol=1e-4) for c in _KNOWN_EXACT_CONSTANTS):
+                continue
+            if is_dittus and math.isclose(mult, 0.023, rel_tol=1e-3):
+                continue
+            unexplained.append(mult)
+        if unexplained:
+            vals = ", ".join(f"{m:g}" for m in unexplained)
+            res.unverified_aspects.append(
+                f"Unverified dimensionless multiplier(s) ({vals}): dimensional analysis cannot confirm "
+                f"whether an arbitrary dimensionless coefficient is physically correct."
+            )
+
+        numeric_used = [s for s in analysis.used_variables if variables[s].value is not None]
+        if not numeric_used:
+            res.unverified_aspects.append(
+                "No numeric operating-point values supplied: dimensional and unit-scale consistency were checked, "
+                "but numeric equality, Carnot/pinch limits, and correlation validity ranges remain unverified."
+            )
+
+        res.unverified_aspects.append(
+            f"Modeling assumptions accepted as stated (not independently derived from geometry/CFD): "
+            f"regime='{assumptions.get('regime')}', single_phase={assumptions.get('single_phase')}, "
+            f"constant_cp={assumptions.get('constant_cp')}, flow_arrangement='{assumptions.get('flow_arrangement')}'."
+        )

@@ -150,11 +150,50 @@ class RecursiveOrthogonalSubspaceModule(nn.Module):
         *,
         lam: float,
         hard: bool,
+        allow_empty_hard: bool = False,
     ) -> Optional[torch.Tensor]:
+        """Validate and convert ``active_role_mask`` into per-role subspace gains.
+
+        Requirements on ``active_role_mask``:
+          - Must have last dimension equal to ``self.num_roles``.
+          - Leading dimensions must be broadcast-compatible with ``x.shape[:-1]``
+            (e.g., ``(num_roles,)``, ``(B, num_roles)``, or ``(B, T, num_roles)``).
+          - Entries must be finite values in ``[0, 1]`` (or boolean).
+          - Under hard coupling (``hard=True`` or ``lam=+inf``), every position must
+            activate at least one role (sum > 0) unless ``allow_empty_hard=True``;
+            otherwise a ``ValueError`` is raised instead of silently zeroing the subspace.
+        """
         if active_role_mask is None:
             return None
+        if active_role_mask.ndim == 0 or active_role_mask.shape[-1] != self.num_roles:
+            raise ValueError(
+                f"active_role_mask must have last dimension num_roles={self.num_roles}, "
+                f"got shape {tuple(active_role_mask.shape)}"
+            )
+        # Verify broadcast compatibility with x.shape[:-1]
+        expected_prefix = ref.shape[:-1]
+        try:
+            torch.broadcast_shapes(expected_prefix, active_role_mask.shape[:-1])
+        except RuntimeError as exc:
+            raise ValueError(
+                f"active_role_mask leading shape {tuple(active_role_mask.shape[:-1])} is not "
+                f"broadcast-compatible with input leading shape {tuple(expected_prefix)}"
+            ) from exc
+
         mask = active_role_mask.to(dtype=ref.dtype, device=ref.device)
-        if hard or (math.isinf(lam) and lam > 0.0):
+        if not torch.isfinite(mask).all():
+            raise ValueError("active_role_mask must contain only finite values")
+        if (mask < 0.0).any() or (mask > 1.0).any():
+            raise ValueError("active_role_mask entries must lie in [0, 1] (or be boolean)")
+
+        is_hard = hard or (math.isinf(lam) and lam > 0.0)
+        if is_hard and not allow_empty_hard:
+            if (mask.sum(dim=-1) <= 0.0).any():
+                raise ValueError(
+                    "active_role_mask has an all-zero row under hard coupling (no active role). "
+                    "Provide at least one active role per token or pass allow_empty_hard=True."
+                )
+        if is_hard:
             return mask
         # Soft coupling: active roles retain gain 1.0, inactive roles attenuate by exp(-lam).
         atten = math.exp(-lam)
@@ -167,6 +206,7 @@ class RecursiveOrthogonalSubspaceModule(nn.Module):
         active_role_mask: Optional[torch.Tensor] = None,
         coupling_lambda: Optional[float] = None,
         hard: Optional[bool] = None,
+        allow_empty_hard: bool = False,
         return_diagnostics: bool = False,
     ) -> Union[torch.Tensor, Tuple[torch.Tensor, Dict[str, torch.Tensor]]]:
         """Project ``x`` through the orthogonal multi-role subspace and SO(K) rotor."""
@@ -182,7 +222,9 @@ class RecursiveOrthogonalSubspaceModule(nn.Module):
         coeffs = x @ b_eff  # (..., K)
         full_proj = coeffs @ b_eff.transpose(-1, -2)
 
-        gates = self._compute_role_gates(active_role_mask, coeffs, lam=lam, hard=use_hard)
+        gates = self._compute_role_gates(
+            active_role_mask, coeffs, lam=lam, hard=use_hard, allow_empty_hard=allow_empty_hard
+        )
         if gates is not None:
             role_view = coeffs.reshape(*coeffs.shape[:-1], self.num_roles, self.subspace_dim)
             gated_view = role_view * gates.unsqueeze(-1)
@@ -211,12 +253,35 @@ class RecursiveOrthogonalSubspaceModule(nn.Module):
         *,
         lam: float = math.inf,
         hard: bool = False,
+        eos_token_id: Optional[int] = None,
     ) -> torch.Tensor:
-        """Apply exact Soft (``+lam`` on allowed) or Hard (``-1e9`` on disallowed) logit projection."""
+        """Apply exact Soft (``+lam`` on allowed) or Hard (``-1e9`` on disallowed) logit projection.
+
+        Requirements on ``allowed_mask``:
+          - Must match ``logits.shape`` (last dimension ``V``) and be boolean or 0/1.
+          - Under hard masking, if any row has zero allowed tokens:
+            * When ``eos_token_id`` is provided, routes that row strictly to ``eos_token_id``
+              so generation halts safely rather than picking arbitrary token 0.
+            * When ``eos_token_id`` is ``None``, raises ``ValueError`` explicitly.
+        """
         lam_f = float(lam)
         if math.isnan(lam_f) or lam_f < 0.0:
             raise ValueError("lam must be non-negative (or +inf for hard masking)")
+        if allowed_mask.shape != logits.shape:
+            raise ValueError(
+                f"allowed_mask shape {tuple(allowed_mask.shape)} must match logits shape {tuple(logits.shape)}"
+            )
         allowed = allowed_mask.to(dtype=torch.bool, device=logits.device)
-        if hard or (math.isinf(lam_f) and lam_f > 0.0):
+        is_hard = hard or (math.isinf(lam_f) and lam_f > 0.0)
+        if is_hard:
+            empty_rows = ~allowed.any(dim=-1)
+            if empty_rows.any():
+                if eos_token_id is None or eos_token_id < 0 or eos_token_id >= logits.shape[-1]:
+                    raise ValueError(
+                        "allowed_mask has an all-False row under hard projection and no valid "
+                        "eos_token_id was provided to stop generation safely."
+                    )
+                allowed = allowed.clone()
+                allowed[empty_rows, eos_token_id] = True
             return torch.where(allowed, logits, torch.full_like(logits, float(HARD_MASK_VALUE)))
         return logits + allowed.to(dtype=logits.dtype) * lam_f

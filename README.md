@@ -2,7 +2,7 @@
 
 **First-principles Clifford `Cl(N,0)` orthogonal subspace decoding and exact 7D SI dimensional verification engine for Large Language Models.**
 
-Developed by **Ahmed Hussein — [AReCoS LLC](https://arecos.net)** (`ahmed.hussein@arecos.net`).
+Developed by **Ahmed Hussein — [AReCoS LLC](https://arecos.net)** (`info@arecos.net`).
 
 [![Dual License: AGPL-3.0 OR Commercial](https://img.shields.io/badge/license-AGPL--3.0%20OR%20Commercial-1F4E9E.svg)](COMMERCIAL_LICENSE.md)
 [![C++17](https://img.shields.io/badge/C%2B%2B-17-blue.svg)](CMakeLists.txt)
@@ -145,7 +145,7 @@ y = layer(torch.randn(2, 10, 64))
 | **Commercial Developer Pro** | **[AReCoS Commercial License](COMMERCIAL_LICENSE.md)** | **$299 / year** | **[Buy Pro License (Stripe)](https://buy.stripe.com/4gMcN53q506jbY62U000000)** |
 | **Enterprise Site License & Custom Verification** | **[AReCoS Enterprise License](COMMERCIAL_LICENSE.md)** | **$2,500 / year** | **[Buy Enterprise License (Stripe)](https://buy.stripe.com/7sYdR9bWB4mz2nw52800001)** |
 
-For purchase orders, W-9 forms, or custom physics/thermal/control verification integrations, contact **[`ahmed.hussein@arecos.net`](mailto:ahmed.hussein@arecos.net)**.
+For purchase orders, W-9 forms, or custom physics/thermal/control verification integrations, contact **[`info@arecos.net`](mailto:info@arecos.net)**.
 
 ---
 

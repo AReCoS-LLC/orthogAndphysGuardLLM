@@ -14,7 +14,7 @@
 | **Commercial Developer Pro** | **AReCoS Commercial License** | Individual commercial developers and startups shipping closed-source products, proprietary AI pipelines, or commercial SaaS APIs without AGPL-3.0 copyleft disclosure obligations. | **$299 / year** — [Purchase Pro License (Stripe)](https://buy.stripe.com/4gMcN53q506jbY62U000000) |
 | **Enterprise Site License & Custom Verification** | **AReCoS Enterprise License + SLA** | Organization-wide closed-source deployment across unlimited internal teams/products, priority SLA support, custom physics/control/thermal dimensional catalogs, and bespoke C++/PyTorch/ONNX integration. | **$2,500 / year** — [Purchase Enterprise License (Stripe)](https://buy.stripe.com/7sYdR9bWB4mz2nw52800001) *(or invoice via email below)* |
 
-> **Commercial Sales & Invoicing Contact:** [`ahmed.hussein@arecos.net`](mailto:ahmed.hussein@arecos.net) | **Website:** [https://arecos.net](https://arecos.net)
+> **Commercial Sales & Invoicing Contact:** [`info@arecos.net`](mailto:info@arecos.net) | **Website:** [https://arecos.net](https://arecos.net)
 
 ---
 
@@ -34,7 +34,7 @@ Upon full payment of the applicable tier fee (or execution of a countersigned En
 
 After completing checkout via Stripe:
 1. Save your **Stripe Receipt ID** and confirmation email.
-2. Email your **Stripe Receipt ID** and **legal entity / company name** to [`ahmed.hussein@arecos.net`](mailto:ahmed.hussein@arecos.net).
+2. Email your **Stripe Receipt ID** and **legal entity / company name** to [`info@arecos.net`](mailto:info@arecos.net).
 3. AReCoS LLC will issue a countersigned **PDF Commercial License Certificate** (and W-9 / Enterprise Order Form upon request for corporate procurement).
 
 ---

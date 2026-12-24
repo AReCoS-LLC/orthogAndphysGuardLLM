@@ -252,7 +252,7 @@ Script: [`benchmarks/unseen_240_benchmark.py`](benchmarks/unseen_240_benchmark.p
 
 - **Product Spec, Guarantees & Honest Limits:** [`docs/PRODUCT_SPEC.md`](docs/PRODUCT_SPEC.md)
 - **Tutorial & Custom Rule-Authoring Guide:** [`docs/TUTORIAL_AND_RULE_AUTHORING.md`](docs/TUTORIAL_AND_RULE_AUTHORING.md)
-- **Preprint PDF (v0.1 baseline paper — see raw JSONs above for v0.2 updates):** [`paper/OrthogPhysGuard_Preprint_2026.pdf`](paper/OrthogPhysGuard_Preprint_2026.pdf)
+- **Technical Preprint PDF (`v0.2.2` — 8 pages, 7 figures, 4-discipline visual worked examples & all 6 benchmark suites):** [`paper/OrthogPhysGuard_Preprint_2026.pdf`](paper/OrthogPhysGuard_Preprint_2026.pdf)
 
 ---
 

@@ -1,0 +1,301 @@
+\documentclass[10.5pt,letterpaper]{article}
+
+\usepackage[margin=0.78in,headheight=19pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{xurl}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{fancyhdr}
+
+% AReCoS Corporate Typography & Colors
+\definecolor{arecosNavy}{HTML}{0F2744}
+\definecolor{arecosBlue}{HTML}{1F4E9E}
+\definecolor{arecosTeal}{HTML}{0F766E}
+\definecolor{arecosSlate}{HTML}{526370}
+\definecolor{arecosPaper}{HTML}{F7FAFC}
+\definecolor{arecosBorder}{HTML}{CBD5E1}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=arecosBlue,
+  urlcolor=arecosTeal,
+  citecolor=arecosBlue,
+  pdftitle={Orthog-PhysGuard v0.2.2: Orthogonal Mathematical Representations, Five-Stage Physical Verification, and Exact Symbolic Governing-Law Guardrails for Engineering AI},
+  pdfauthor={Ahmed Hussein (AReCoS LLC)}
+}
+
+\captionsetup{
+  font=small,
+  labelfont={bf,color=arecosNavy},
+  textfont={color=arecosSlate}
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\footnotesize\color{arecosSlate}\textbf{Orthog-PhysGuard v0.2.2} --- Engineering AI Verification \& Orthogonal Architecture}
+\rhead{\footnotesize\color{arecosSlate}AReCoS LLC}
+\cfoot{\footnotesize\color{arecosSlate}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{arecosBorder}\leaders\hrule height \headrulewidth\hfill}}
+
+\newtheorem{proposition}{Proposition}
+
+\newcommand{\sectionhead}[1]{\section{\color{arecosNavy}#1}}
+\newcommand{\subsectionhead}[1]{\subsection{\color{arecosBlue}#1}}
+
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{0pt}
+
+\begin{document}
+
+% =============================================================================
+% TITLE & FRONT MATTER
+% =============================================================================
+\begin{center}
+  {\LARGE\bfseries\color{arecosNavy} Orthog-PhysGuard: Orthogonal Mathematical Representations, Five-Stage Physical Verification, and Exact Symbolic Governing-Law Guardrails for Engineering AI\par}
+  \vspace{8pt}
+  {\large\bfseries Ahmed Hussein\par}
+  \vspace{2pt}
+  {\normalsize\color{arecosSlate} AReCoS LLC \quad$\cdot$\quad \href{mailto:info@arecos.net}{info@arecos.net} \quad$\cdot$\quad \href{https://arecos.net}{https://arecos.net}\par}
+  \vspace{2pt}
+  {\small\color{arecosTeal}
+    Release \texttt{v0.2.2} \quad$\cdot$\quad December 24, 2026 \quad$\cdot$\quad
+    \href{https://github.com/AReCoS-LLC/orthogAndphysGuardLLM}{GitHub Repository} \quad$\cdot$\quad
+    \href{https://arecos-llc.github.io/orthogAndphysGuardLLM/}{Interactive Studio \& Free MCP Plugin}
+  \par}
+\end{center}
+
+\vspace{4pt}
+\noindent\fcolorbox{arecosBorder}{arecosPaper}{%
+\begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}
+\small
+\textbf{\color{arecosNavy}Abstract.}
+Large Language Models (LLMs) increasingly draft engineering calculations across thermodynamics, structural mechanics, electrical circuits, and fluid systems, yet unconstrained next-token generation remains prone to missing geometric factors, unit-scale and gauge/affine conventions, swapped same-unit component variables, omitted physical terms, and wrong rational prefactors (e.g., $E_k = mv^2$ missing $\tfrac{1}{2}$). We present \textbf{Orthog-PhysGuard} (\texttt{v0.2.2}), a dual-track engineering guardrail framework organized around one shared mathematical principle---exact orthogonality---delivered across two clearly separated paths: (1)~an \textbf{External Five-Stage Verifier} (drop-in Python/C++17 SDK, standardized REST API, Docker, printable SHA-256 Verification Certificates, and a free zero-dependency MCP plugin for Claude, Gemini, and OpenAI Codex) that augments any hosted or local LLM immediately; and (2)~an \textbf{Internal Differentiable Architecture} combining Euclidean Clifford algebra $\mathrm{Cl}(N,0)$ sparse blades, exact Cayley $\mathrm{SO}(K)$ rotors, and multi-token BPE prefix-trie constrained decoding for open-weight model builders.
+
+Across six reproducible benchmark suites backed by committed raw JSON reports, Orthog-PhysGuard achieves: (i)~\textbf{48/48 (100.0\%)} across four standalone domain evaluation kits (\textbf{7/7} same-unit component swaps caught where dimensional checking alone missed 7/7); (ii)~\textbf{64/64 (100.0\%)} on an unseen cross-domain suite vs.\ \textbf{44/64 (68.8\%)} for a genuine SymPy~1.14 CAS baseline and a role-set dictionary baseline, at $1.96\times$ faster warm latency than SymPy ($\text{p50} = 1.07\text{ ms}$); (iii)~\textbf{240/240 (100.0\%)} on an expanded unseen multi-domain benchmark ($0/168$ missed, $0$ false rejections, $32/32$ both-variables-present AST swaps, $24/24$ zero-numeric governing-law defects, estimated retry overhead $\$0.00127/\text{problem}$), with an explicit \textbf{Clifford vs.\ conventional AST isolation} proving that deterministic CPU accuracy is driven by the 5-stage AST/symbolic engine while $\mathrm{Cl}(N,0)$ supplies differentiable algebraic superposition ($0.00\text{e+00}$ L2 error at $K=64$ vs.\ $1.008$ HRR / $1.032$ MAP VSA); (iv)~\textbf{40/40 (100.0\%)} on zero-numeric Stage~5 symbolic governing-law verification across 32 curated canonical laws vs.\ \textbf{10/40 (25.0\%)} for dimensional analysis alone; (v)~\textbf{8/8} coupled 3-equation engineering chains, \textbf{0/500} adversarial fuzz crashes ($331.1\text{ KB}$ peak RAM), and \textbf{12/12 (100.0\%)} zero-oracle 7D SI dimensional accuracy on live local DistilGPT-2 and GPT-2 ONNX decoding ($0.72$--$0.81\text{ ms}$ guard overhead vs.\ $0/12$ unconstrained). Finally, confound-free verifier-off neural ablations ($K=3,6$ with identical \texttt{role\_masks}) transparently document both the $10\times$ tighter seed variance over the baseline ($93.23\% \pm 1.48\%$ vs.\ $84.51\% \pm 15.41\%$ at $K=6$) and the current boundary where non-orthogonal/Hadamard twins converge faster and all neural variants drop to $33\%$--$47\%$ under unseen clause reordering.
+\end{minipage}%
+}
+
+\vspace{6pt}
+
+% =============================================================================
+% SECTION 1: INTRODUCTION & TWO-TRACK ARCHITECTURE
+% =============================================================================
+\sectionhead{Introduction: Why Engineering AI Requires Five Separated Verification Stages}
+
+General-purpose LLMs excel at drafting engineering workflows, deriving candidate equations, and explaining physical systems, but fail silently on five distinct classes of engineering defects:
+\begin{enumerate}[leftmargin=1.4em,itemsep=2pt,topsep=2pt]
+  \item \textbf{Syntax and unsupported calculus constructs:} malformed algebra or symbolic integrals (\texttt{integrate(...)}) silently treated as valid formulas.
+  \item \textbf{Dimensional, unit-scale, affine, and gauge errors:} missing geometric factors ($\dot{Q} = h(T_1 - T_2)$ equating $\mathrm{W}$ to $\mathrm{W/m^2}$), unscaled prefixes ($\mathrm{kW}$ vs.\ $\mathrm{W}$, $\mathrm{mA}$ vs.\ $\mathrm{A}$, $\mathrm{GPa}$ vs.\ $\mathrm{Pa}$), raising affine Celsius to a power ($\text{degC}^4$), or computing pressure ratios from gauge pressures ($\mathrm{bar_g}/\mathrm{bar_g}$).
+  \item \textbf{Numerical arithmetic errors:} dimensionally valid formulas whose numeric evaluation disagrees with stated operating values.
+  \item \textbf{Domain physics violations and same-unit component-role swaps:} Second-Law Carnot or pump-efficiency breaches ($\eta_p > 1$), yield-stress violations ($\mathrm{SF} < 1$), or swapping two variables that share identical SI units (e.g., applying a $12\text{ kN}$ flange bolt force $F_{\text{bolt}}\;[\mathrm{N}]$ to a cantilever beam tip expecting $F_{\text{tip}} = 4\text{ kN}\;[\mathrm{N}]$, or swapping terms when \emph{both} variables appear in the same equation).
+  \item \textbf{Zero-numeric symbolic governing-law errors:} dimensionally valid equations with no numbers provided that omit exact rational prefactors ($E_k = mv^2$ missing $\tfrac{1}{2}$, $\delta = FL^3/(EI)$ missing $\tfrac{1}{3}$, $P_{\text{cr}} = EI/L^2$ missing $\pi^2$), flip signs ($\dot{Q} = hA(T_1 + T_2)$), omit physical terms (steady Bernoulli without $\tfrac{1}{2}\rho v^2$), or substitute an arithmetic mean for logarithmic mean temperature difference (LMTD).
+\end{enumerate}
+
+Crucially, engineering organizations do \textbf{not} want to discard frontier LLMs (Claude, Gemini, GPT/Codex) to obtain reliability. Orthog-PhysGuard therefore separates into two complementary tracks illustrated in Figure~\ref{fig:arch}: an immediately deployable \textbf{External Verification Layer} (with a free MCP plugin, REST API, Docker image, and printable Verification Certificates) and a \textbf{Differentiable Internal Architecture} for open-weight model developers.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig1_architecture_5stage.png}
+  \caption{Orthog-PhysGuard \texttt{v0.2.2} architecture. \textbf{Top:} clear separation between Track~1 (drop-in external verification for existing LLMs via MCP/REST/SDK) and Track~2 (differentiable $\mathrm{Cl}(N,0)$/$\mathrm{SO}(K)$ internal layers and BPE prefix-trie decoding for open-weight models). \textbf{Bottom:} five separated verification stages returning explicit \texttt{passed}, \texttt{failed}, or \texttt{unverified} verdicts.}
+  \label{fig:arch}
+\end{figure}
+
+% =============================================================================
+% SECTION 2: MATHEMATICAL FORMULATION
+% =============================================================================
+\sectionhead{Mathematical Formulation}
+
+\subsectionhead{Euclidean Clifford Algebra $\mathrm{Cl}(N,0)$ Nested Component--Role Binding}
+Let $\{e_1, \dots, e_N\}$ be mutually orthogonal unit basis vectors generating the Euclidean Clifford algebra $\mathrm{Cl}(N,0)$ under the associative geometric product
+\begin{equation}
+  e_i^2 = +1 \quad \forall i, \qquad e_i e_j = -e_j e_i \quad (i \neq j).
+\end{equation}
+Every ordered product of $k$ distinct basis vectors forms a unit $k$-blade $B = e_{i_1} e_{i_2} \cdots e_{i_k}$ whose reversion $B^\dagger = e_{i_k} \cdots e_{i_1} = (-1)^{k(k-1)/2} B$ satisfies exact unit-norm self-cancellation $B^\dagger B = +1$. To preserve hierarchical engineering assemblies without interference, we partition basis indices into disjoint component, role, and filler blocks and form the multivector superposition
+\begin{equation}
+  S = \sum_{m=1}^{K} e_{c(m)} \bigl(e_{r(m)} v_m\bigr), \qquad v_m = \sum_{j=1}^{d} v_{m,j} e_{f_j}.
+\end{equation}
+Querying any target $(c^*, r^*)$ applies exact two-stage grade-filtered back-projection:
+\begin{equation}
+  \hat{v}_{c^*, r^*} = \bigl\langle e_{r^*}^\dagger \bigl\langle e_{c^*}^\dagger S \bigr\rangle_2 \bigr\rangle_1 = v_{c^*, r^*},
+\end{equation}
+eliminating all cross-terms with exact $0.00\text{e+00}$ algebraic crosstalk (up to IEEE-754 floating-point precision) across arbitrary $K$ bindings. To catch swaps even when \emph{both} same-unit variables appear in one equation (e.g., $M_{\text{net}} = F_{\text{bolt}} L_{\text{beam}} + F_{\text{tip}} d_{\text{bolt}}$), \texttt{verify\_equation\_role\_tree} checks AST-level positional constraints (\texttt{lhs}, \texttt{rhs}, \texttt{numerator}, \texttt{denominator}, \texttt{paired\_with}, \texttt{positive\_term}, \texttt{negative\_term}). Furthermore, our hardened MCP server (\texttt{v0.2.2}) refuses to emit an unrestricted \texttt{VERIFIED} status when explicit \texttt{role\_slot\_constraints} are omitted, reporting \texttt{PARTIAL\_VERIFICATION} with explicit \texttt{unverified\_aspects}.
+
+\subsectionhead{Exact Rational 7D SI Basis and Dimensional-Before-Numerical Gating}
+Every physical quantity maps to an exact rational exponent vector $\mathbf{d} \in \mathbb{Q}^7$ over the seven orthogonal SI base dimensions $[\mathrm{M}, \mathrm{L}, \mathrm{T}, \Theta, \mathrm{I}, \mathrm{N}, \mathrm{J}]$, paired with an exact SI conversion scale $s \in \mathbb{R}_{>0}$ and flags for affine temperature (\texttt{degC}/\texttt{degF}) and gauge pressure (\texttt{bar\_g}/\texttt{psig}). Multiplication adds exponent vectors ($\mathbf{d}_1 + \mathbf{d}_2$), rational powers scale them ($q \mathbf{d}$), and transcendental functions ($\ln, \exp, \sin, \cos, \tan$) strictly enforce $\mathbf{d} = \mathbf{0}$. Crucially, we enforce a hard \textbf{Dimensional-Before-Numerical Invariant}: whenever $\mathbf{d}_{\text{LHS}} \neq \mathbf{d}_{\text{RHS}}$ or $s_{\text{LHS}} \neq s_{\text{RHS}}$, Stage~3 is marked \texttt{unverified} rather than computing a meaningless percentage discrepancy between incompatible physical quantities. Arbitrary non-analytical numeric multipliers (e.g., $1.37\times$ or $1.18\times$ on dimensional or dimensionless symbols) are explicitly reported as \texttt{DIMENSIONALLY\_CONSISTENT\_UNVERIFIED}.
+
+\subsectionhead{Stage 5: Exact Symbolic Governing-Equation \& Term-Level Verification}
+Dimensional consistency cannot detect missing dimensionless prefactors ($E_k = mv^2$ vs.\ $\tfrac{1}{2}mv^2$), sign inversions ($\dot{Q} = hA(T_1 + T_2)$), missing physical terms (steady Bernoulli without $\tfrac{1}{2}\rho v^2$), or substituted functional forms (arithmetic mean vs.\ counterflow LMTD) when numeric values are absent. Stage~5 (\texttt{law\_verifier.py}) curates \textbf{32 canonical governing laws} across mechanics/structures (10), thermo/HVAC-R (9), electrical circuits (6), and fluid systems (7), extensible via \texttt{register\_governing\_law}.
+
+A safe recursive-descent parser builds exact SymPy expressions without \texttt{eval()}, converting decimal literals via \texttt{sp.Rational(raw)} so $0.5 \equiv \tfrac{1}{2}$ exactly while $0.33 = \tfrac{33}{100} \neq \tfrac{1}{3}$ (zero rounding patches). User symbols map via simultaneous alias substitution or injective bipartite role matching from an \texttt{OrthogonalStructureStore} (refusing ambiguous ties). Given proposed and canonical residuals $R_p = L_p - R'_p$ and $R_c = L_c - R'_c$ with cleared numerators $N_p, N_c$ under declared positive physical assumptions:
+\begin{equation}
+  \frac{N_p}{N_c} = c \in \mathbb{R}\setminus\{0\} \quad \text{or} \quad y_p^{\text{sol}} - y_c^{\text{sol}} \equiv 0 \;\Longrightarrow\; \text{Algebraically Equivalent (\texttt{passed})},
+\end{equation}
+accepting all rearrangements ($F = ma \iff a = F/m \iff m = F/a \iff 2E_k = mv^2 \iff \omega_n^2 = k/m$). Non-equivalent equations are classified from first principles using modal shared-term rescaling ($\alpha = p_k / c_k$) into \texttt{constant\_factor}, \texttt{sign\_inversion}, \texttt{missing\_term}, \texttt{spurious\_term}, or \texttt{functional\_form\_or\_exponent}.
+
+\subsectionhead{Internal Cayley $\mathrm{SO}(K)$ Rotors, Graded Coupling, and Multi-Token BPE Trie}
+Inside open-weight Transformers, \texttt{RecursiveOrthogonalSubspaceModule} parameterizes orthogonal transformations via the exact Cayley transform $Q = (I - A)(I + A)^{-1} \in \mathrm{SO}(K)$ for skew-symmetric $A = -A^\top$, ensuring $Q^\top Q = I$ to machine precision under backpropagation. To prevent unbounded cross-entropy gradient divergence during training whenever a polysemous target lies outside a hard mask, logit coupling uses graded modulation $\mathbf{z}_{\text{eff}} = \mathbf{z}_{\text{LLM}} + \lambda \mathbf{m}_{\text{orth}}$ during training and multi-token BPE prefix-trie projection (\texttt{BPEPrefixTrie} in C++17 and Python) with safe invalid-prefix EOS termination at inference.
+
+% =============================================================================
+% SECTION 3: VISUAL WORKED EXAMPLES ACROSS FOUR ENGINEERING DISCIPLINES
+% =============================================================================
+\sectionhead{Visual Worked Examples Across Four Engineering Disciplines}
+
+Every domain package executes on the exact same rational 7D SI, Clifford $\mathrm{Cl}(N,0)$ AST, and Stage~5 governing-law engine. Figures~\ref{fig:hvac}--\ref{fig:fluids} illustrate concrete error-detection and revision examples across all four reference disciplines.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig2_domain_hvac.png}
+  \caption{\textbf{HVAC-R \& Heat Transfer (\texttt{thermo\_hvac}).} (a)~Vapor-compression cycle catching a same-unit swap ($Q_{\text{cond}}\;[\mathrm{W}]$ placed in the evaporator slot expecting $Q_{\text{evap}}\;[\mathrm{W}]$) plus a Second-Law Carnot violation ($\mathrm{COP}_c = 8.50 > 6.88$). (b)~Generate--revise--recheck loop for missing surface area ($A_{\text{area}}$), coupled 3-equation chain catching an upstream $\mathrm{kW}/\mathrm{W}$ scale mismatch at Step~2, and Stage~5 catching $\dot{Q} = hA(T_1 + T_2)$ sign inversion with zero numbers.}
+  \label{fig:hvac}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig3_domain_mechanics.png}
+  \caption{\textbf{Mechanics \& Structures (\texttt{mechanics\_structures}).} (a)~Exact analytical Euler--Bernoulli cantilever deflection $w(\xi) = -\delta(\tfrac{3}{2}\xi^2 - \tfrac{1}{2}\xi^3)$ comparing normal tip load ($F_{\text{tip}} = 4\text{ kN}$, $\delta = 10.7\text{ mm}$) against a $3\times$ over-deflection ($\delta = 32.0\text{ mm}$) when flange bolt force ($F_{\text{bolt}} = 12\text{ kN}$) is swapped in $M_{\text{net}} = F_{\text{bolt}} L_{\text{beam}} + F_{\text{tip}} d_{\text{bolt}}$; both $[\mathrm{N}]$ variables appear so unit checking and set-membership dicts pass while $\mathrm{Cl}(N,0)$ AST catches it. (b)~Stage~5 zero-numeric detection of missing $\tfrac{1}{2}$, $\tfrac{1}{3}$, and $\pi^2$ factors plus elastic yield safety-factor enforcement ($\mathrm{SF} \ge 1.0$).}
+  \label{fig:mech}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig4_domain_electrical.png}
+  \caption{\textbf{Electrical Circuits (\texttt{electrical\_circuits}).} (a)~DC parallel resistor network where $P_{\text{tot}} = I_{b2} V_{b1} + I_{b1} V_{b2}$ swaps branch currents and voltages while retaining all four symbols and valid $[\mathrm{W}]$ units---missed by dimensional and set-membership checks, caught by $\mathrm{Cl}(N,0)$ AST term-pairing. (b)~Unit-scale trapping ($\mathrm{mA}$ vs.\ $\mathrm{A}$), Stage~5 KCL/voltage-divider sign inversions with zero numbers, and passive resistance positivity ($R > 0$).}
+  \label{fig:elec}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig5_domain_fluids.png}
+  \caption{\textbf{Fluid Systems (\texttt{fluid\_systems}).} (a)~Centrifugal pump and tapered continuity piping ($A_1 v_1 = A_2 v_2$): catches swapped station pairs in $Q_{\text{check}} = A_1 v_2 - A_2 v_1$ plus Second-Law pump efficiency breaches ($\eta_p = 1.15 > 1.0$). (b)~Stage~5 zero-numeric detection of omitted kinetic-head terms ($\tfrac{1}{2}\rho v_1^2, \tfrac{1}{2}\rho v_2^2$) in steady Bernoulli, Darcy--Weisbach missing factors, and honest \texttt{UNVERIFIED} flagging of an arbitrary $1.18\times$ minor-loss multiplier.}
+  \label{fig:fluids}
+\end{figure}
+
+% =============================================================================
+% SECTION 4: REPRODUCIBLE BENCHMARKS & TRANSPARENT ABLATIONS
+% =============================================================================
+\sectionhead{Reproducible Benchmarks, Strong Baselines, and Transparent Ablations}
+
+All numbers reported below are read verbatim from committed raw JSON outputs in \texttt{benchmarks/results/} and \texttt{evaluation\_kit/} (Python~3.13.2, NumPy~2.5.1, PyTorch~2.16.0+cpu, ONNXRuntime~1.30.0, CoolProp~7.2.0, SymPy~1.14.0, Orthog-PhysGuard~\texttt{v0.2.2}) and continuously enforced by the automated CI gate \texttt{checks/publish\_gate.py} (\texttt{P1}--\texttt{P5}).
+
+\subsectionhead{$N = 240$ Unseen Cross-Domain Suite, Clifford vs.\ AST Isolation, and Retry Cost}
+To evaluate generalization on independently generated problems with zero overlap against the 24-case HVAC suite, 48-case domain kits, or 64-case cross-domain suite, we constructed \texttt{benchmarks/unseen\_240\_benchmark.py} ($60$ problems/domain $\times 4$ domains, deterministic seed \texttt{20261224}: $64$ valid, $168$ defective including $32$ both-variables-present AST swaps and $24$ zero-numeric governing-law defects, and $8$ honest-boundary unverified cases). We compare six methods---including a genuine \textbf{SymPy 1.14 CAS baseline}, an \textbf{ordinary role-set dict + 7D SI baseline}, and an explicit \textbf{Clifford-OFF isolation baseline} running identical 7D SI, domain laws, AST role-tree checks (backed by a plain Python \texttt{dict}), and Stage~5 laws.
+
+\begin{table}[H]
+\centering
+\caption{$N = 240$ unseen 4-domain benchmark (6-way comparison incl.\ SymPy~1.14 CAS, Clifford-vs-AST isolation, unresolved counts, and estimated 1-retry LLM API cost at $\$3/\text{1M}$ in, $\$15/\text{1M}$ out; local verifier cost is $\$0.00$).}
+\label{tab:u240}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcccccccc@{}}
+\toprule
+\textbf{Method ($N = 240$ Unseen)} & \textbf{Exact Acc} & \textbf{Missed} & \textbf{False Rej} & \textbf{Unres.} & \textbf{AST Swaps} & \textbf{0-Num Laws} & \textbf{p50 ms} & \textbf{Est.\ Cost/Prob} \\
+\midrule
+1. Unverified LLM Output & 64/240 (26.7\%) & 168/168 & 0 & 0 & 0/32 & 0/24 & 0.00 & \$0.00000 \\
+2. Basic Integer-SI Checker & 76/240 (31.7\%) & 124/168 & 24 & 0 & 0/32 & 2/24 & 0.27 & \$0.00045 \\
+3. SymPy 1.14 CAS Baseline & 155/240 (64.6\%) & 77/168 & 0 & 8 & 0/32 & 0/24 & 4.35 & \$0.00055 \\
+4. Role-Set Dict + 7D SI & 155/240 (64.6\%) & 77/168 & 0 & 8 & 0/32 & 0/24 & 0.54 & \$0.00056 \\
+5. AST Dict + All Rules (Clifford OFF) & 240/240 (100.0\%) & 0/168 & 0 & 16 & 32/32 & 24/24 & 1.39 & \$0.00122 \\
+\textbf{6. Orthog-PhysGuard Complete} & \textbf{240/240 (100.0\%)} & \textbf{0/168} & \textbf{0} & \textbf{16} & \textbf{32/32} & \textbf{24/24} & \textbf{1.81} & \textbf{\$0.00127} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\textbf{Key Scientific Isolation Finding (Rows 5 vs.\ 6):} On deterministic CPU checking with identical domain rules, AST role-tree constraints, and Stage~5 laws, a plain dict-backed AST checker matches 240/240 slightly faster ($1.39\text{ ms}$ vs.\ $1.81\text{ ms}$). The leap from $64.6\%$ (SymPy CAS / role-set dict, missing $77/168$ defects) to $100.0\%$ ($0/168$ missed) is driven by the 5-stage engineering verifier, AST role-tree, and governing-law engine; Clifford $\mathrm{Cl}(N,0)$ and Cayley $\mathrm{SO}(K)$ contribute continuous, differentiable algebraic superposition ($0.00\text{e+00}$ crosstalk) for open-weight neural models where discrete hash tables cannot backpropagate.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig6_benchmarks_240_and_law.png}
+  \caption{(a)~$N=240$ unseen 4-domain accuracy and defect recall across all 6 baselines including explicit Clifford-vs-AST isolation. (b)~Stage~5 zero-numeric governing-law accuracy ($N=40$, 30/30 defects passing 7D SI) alongside live local GPT-2 ONNX decoding across 12 unseen cross-domain prompts.}
+  \label{fig:bench240}
+\end{figure}
+
+\subsectionhead{Complementary Suites: 64-Case Cross-Domain, 40-Case Stage~5 Laws, Coupled Chains, Fuzz, Kits, and ONNX}
+Table~\ref{tab:suites} summarizes the full verification portfolio across all six benchmark scripts.
+
+\begin{table}[H]
+\centering
+\caption{Consolidated summary across all reproducible benchmark suites in \texttt{Orthog-PhysGuard v0.2.2}.}
+\label{tab:suites}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Suite \& Raw JSON Artifact} & \textbf{Orthog-PhysGuard} & \textbf{Strongest Baseline} & \textbf{Key Measured Tradeoffs \& Latency / Memory} \\
+\midrule
+\textbf{4-Domain Kits ($N=48$)} \newline \texttt{consolidated\_report.json} & 48/48 (100\%) \newline 7/7 swaps caught & Dim-only: 0/7 swaps \newline missed & 0 missed, 0 false rej; $\mathrm{Cl}(N,0)$ L2 $= 0.00\text{e+00}$ vs.\ HRR $0.927$--$1.002$; 6.2--12.0\,ms/kit. \\
+\textbf{HVAC 24-Case + CoolProp} \newline \texttt{hvac\_comprehensive.json} & 0/15 missed \newline 0 false rej & Integer-SI: 9/15 missed, \newline 2 false rej & Warm verifier 2.74\,ms (388.2\,KB peak); ablation proves CoolProp (1), domain (4), scales (7). \\
+\textbf{64-Case Unseen + Chains + Fuzz} \newline \texttt{independent\_cross\_domain.json} & 64/64 (100\%) \newline 8/8 AST swaps & SymPy 1.14 CAS: 44/64 \newline (16/44 missed, 0/8 swaps) & $1.96\times$ faster than SymPy ($\text{p50}=1.07\text{ ms}$ vs.\ $4.01\text{ ms}$); \textbf{8/8} coupled 3-eq chains; \textbf{0/500} fuzz crashes ($331.1\text{ KB}$ peak). \\
+\textbf{Stage 5 Symbolic Laws ($N=40$)} \newline \texttt{exact\_governing\_law.json} & 40/40 (100\%) \newline 30/30 defect class & 7D SI / 4-Stage (no nums): \newline 10/40 (30/30 missed) & Zero numeric values; 6/6 per defect class; opt-in SymPy cost $\text{p50}=444.6\text{ ms}$, $\text{p95}=3592\text{ ms}$. \\
+\textbf{Live Local ONNX Decoding} \newline \texttt{hvac\_comp.} \& \texttt{indep.\ JSON} & 6/6 HVAC \& \newline 12/12 4-Domain & Unconstrained: 0/6, 0/12 \newline Grammar trie: 3/6, 1/12 & Zero-oracle 7D SI trie on DistilGPT-2 \& GPT-2: $0.72$--$1.59\text{ ms}$ guard vs.\ $234$--$1521\text{ ms}$ total LLM latency. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsectionhead{Identical-Payload Algebraic Capacity and Confound-Free Neural Ablation}
+Figure~\ref{fig:clifford} and Table~\ref{tab:capacity_ablation} report our identical-payload ($d=16$) algebraic binding benchmark with real byte accounting (including sparse indices and role tables) alongside our confound-free Verifier-OFF neural ablation where \emph{all four} neural variants receive identical explicit \texttt{role\_masks} (verified live logit sensitivity deltas $0.35$--$1.79$).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig7_clifford_and_ablation.png}
+  \caption{(a)~Identical 16D payload recovery L2 error across $K=2..64$: $\mathrm{Cl}(N,0)$ maintains $0.00\text{e+00}$ error while HRR ($1.008$) and MAP VSA ($1.032$) saturate under crosstalk. (b)~Confound-free Verifier-OFF neural ablation with identical \texttt{role\_masks}: \texttt{orthog\_subspace} improves over \texttt{baseline} at $K=6$ with $10\times$ tighter seed variance, while non-orthogonal and Hadamard twins converge faster in 120 steps and all variants drop to $33\%$--$47\%$ under unseen clause reordering.}
+  \label{fig:clifford}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{\textbf{Top:} Identical 16D payload algebraic binding ($K=64$) with real byte accounting. \textbf{Bottom:} Verifier-OFF neural ablation (3 seeds, 120 steps, identical \texttt{role\_masks} for all variants).}
+\label{tab:capacity_ablation}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Algebraic Binding ($K=64$, $d=16$)} & \textbf{Recovery L2 Err} & \textbf{Min Cosine} & \textbf{Total Bytes (incl.\ Indices/Roles)} & \textbf{Engineering Role} \\
+\midrule
+\textbf{Clifford $\mathrm{Cl}(N,0)$ Sparse Blades (Ours)} & \textbf{0.00e+00} & \textbf{1.0000} & 16,896 B (depth-3: 16,384 B) & Differentiable algebraic superposition \\
+Sparse TPR (exact CPU baseline) & 0.00e+00 & 1.0000 & 9,216 B & Exact on CPU; discrete sparse keys \\
+Direct Role-Indexed Array (exact CPU) & 0.00e+00 & 1.0000 & 8,192 B & Smallest on CPU; non-differentiable \\
+HRR Circular Conv (matched floats) & 1.0083 & 0.3313 & 532,480 B (8,192 B superpos.) & High crosstalk interference \\
+MAP Bipolar VSA (matched floats) & 1.0323 & 0.2559 & 73,728 B (8,192 B superpos.) & High crosstalk interference \\
+Non-Orthogonal Linear Projection & 0.9324 & 0.4398 & 40,960 B & Cross-role interference \\
+\midrule
+\textbf{Neural Variant (Verifier OFF, Identical Masks)} & \textbf{Params} & \textbf{$K=3$ Unfam.} & \textbf{$K=6$ Unfam.} & \textbf{$K=6$ Reordered Unfam.} \\
+\midrule
+\texttt{baseline} (role-conditioned FFN) & 46,968 & $98.57\% \pm 1.25\%$ & $84.51\% \pm 15.41\%$ & $46.88\% \pm 11.27\%$ \\
+\texttt{non\_orth\_projection} (role-gated twin) & 47,736 & $100.00\% \pm 0.00\%$ & $96.62\% \pm 3.63\%$ & $33.72\% \pm 5.33\%$ \\
+\texttt{hrr\_hadamard\_vsa} (multiplicative keys) & 46,328 & $99.74\% \pm 0.23\%$ & $99.22\% \pm 1.35\%$ & $34.37\% \pm 8.73\%$ \\
+\textbf{\texttt{orthog\_subspace} (Orthonormal + $\mathrm{SO}(32)$)} & \textbf{46,200} & $96.88\% \pm 0.79\%$ & $\mathbf{93.23\% \pm 1.48\%}$ & $33.85\% \pm 6.99\%$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+% =============================================================================
+% SECTION 5: ECOSYSTEM, FREE MCP PLUGIN, CERTIFICATES & SCOPE BOUNDARIES
+% =============================================================================
+\sectionhead{Software Ecosystem, Free MCP Plugin, and Honest Scope Boundaries}
+
+\subsectionhead{Production Interfaces \& Free MCP Plugin (Claude, Gemini, Codex)}
+Orthog-PhysGuard \texttt{v0.2.2} ships with 60 passing unit tests, C++17 CTest checks, cross-platform GitHub Actions CI, and a 5-gate pre-publish integrity check (\texttt{checks/publish\_gate.py}). Engineers can deploy immediately via:
+\begin{itemize}[leftmargin=1.4em,itemsep=1pt,topsep=1pt]
+  \item \textbf{Free Zero-Dependency MCP Plugin (\texttt{python -m orthog\_physguard mcp}):} Exposes five tools---equation verification, Stage~5 governing-law verification, Clifford $\mathrm{Cl}(N,0)$ role-binding checks, batch auditing, and domain/unit discovery---over newline-delimited and \texttt{Content-Length} JSON-RPC~2.0 \texttt{stdio}, packaged with native manifests and a 5-minute onboarding tutorial for \textbf{Claude Code / Desktop}, \textbf{Google Antigravity / Gemini CLI}, and \textbf{OpenAI Codex CLI}.
+  \item \textbf{Standardized REST API \& Air-Gapped Docker (\texttt{orthog-physguard:0.2.2}):} Pure-stdlib HTTP endpoints (\texttt{/v1/verify}, \texttt{/v1/verify/batch}, \texttt{/openapi.json}) plus declarative JSON custom rules and live adapters for OpenAI, Anthropic Claude, and Google Gemini.
+  \item \textbf{Downloadable Verification Certificates:} \texttt{report.to\_certificate\_html()} and the browser studio's \textbf{Export Certificate} button emit print-to-PDF HTML audit records carrying a SHA-256 digest, UTC timestamp, stage-by-stage pass/fail/unverified statuses, declared units/bindings, and explicit unverified scope boundaries.
+  \item \textbf{Dual Licensing:} Free under GNU AGPL-3.0 for open-source, academic, and individual plugin use; commercial licenses (Developer Pro, Team, and Confidential Enterprise Evaluation Pilots under NDA) cover closed-source/SaaS embedding, custom domain rules, and private deployments via \href{mailto:info@arecos.net}{info@arecos.net}.
+\end{itemize}
+
+\subsectionhead{Honest Scope Boundaries and Ongoing Research}
+To maintain rigorous scientific integrity, we state four explicit boundaries of \texttt{v0.2.2}:
+\begin{enumerate}[leftmargin=1.4em,itemsep=1pt,topsep=1pt]
+  \item \textbf{Algebraic grammar scope:} Supported expressions cover arithmetic, rational powers, and elementary functions; differential/integral operators (\texttt{integrate}, \texttt{diff}) are explicitly refused (\texttt{UNSUPPORTED\_EXPRESSION}), and undefined symbols return \texttt{MISSING\_DEFINITIONS} rather than being guessed.
+  \item \textbf{Opt-in Stage 5 latency:} Exact SymPy symbolic law verification runs at $\text{p50} = 444.6\text{ ms}$ ($\text{p95} = 3592\text{ ms}$ on transcendental LMTD/conduction), compared to $\text{p50} = 1.07\text{ ms}$ for Stages~1--4; Stage~5 is therefore opt-in when checking canonical laws.
+  \item \textbf{Classical CPU dict vs.\ differentiable Clifford algebra:} For deterministic CPU-only lookup, plain role-indexed dictionaries match $\mathrm{Cl}(N,0)$ accuracy at lower memory and latency; $\mathrm{Cl}(N,0)$ and Cayley $\mathrm{SO}(K)$ are designed for continuous, differentiable composition inside neural architectures.
+  \item \textbf{Open-domain natural language generalization:} In confound-free neural ablations, all four neural variants degrade to $33\%$--$47\%$ under unseen token/clause reordering. Investigating why orthogonal discrete subspaces struggle to generalize to open-domain English (polysemy, latent role routing, continuous semantic superposition) remains active ongoing research separate from the deterministic engineering verifier.
+\end{enumerate}
+
+\sectionhead{Reproducibility \& Availability}
+All source code (Python/PyTorch, C++17, REST API, MCP plugin), evaluation kits, benchmark scripts, raw JSON outputs, and pre-publish CI gates are openly available at \url{https://github.com/AReCoS-LLC/orthogAndphysGuardLLM}, with an interactive 5-stage browser studio and downloadable plugin bundle at \url{https://arecos-llc.github.io/orthogAndphysGuardLLM/}.
+
+\end{document}

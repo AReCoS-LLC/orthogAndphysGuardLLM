@@ -4,7 +4,7 @@
   "title": "HVAC-R & Heat Transfer",
   "evaluation_mode": "deterministic_verification_and_scripted_fixtures_no_live_llm",
   "software_manifest": {
-    "orthog_physguard": "0.2.0",
+    "orthog_physguard": "0.2.1",
     "python": "3.13.2",
     "os": "Windows 11",
     "numpy": "2.5.1",
@@ -120,7 +120,7 @@
     "same_unit_role_swaps_total": 1,
     "same_unit_role_swaps_caught": 1,
     "same_unit_swaps_missed_by_dim_check_alone": 1,
-    "mean_verifier_latency_ms": 7.6207,
+    "mean_verifier_latency_ms": 8.6901,
     "peak_python_memory_kb": 230.07
   },
   "live_llm_evaluation": {
@@ -146,7 +146,7 @@
         "physical_constraints": "passed"
       },
       "scripted_fixture_loop_status": null,
-      "verifier_latency_ms": 25.859,
+      "verifier_latency_ms": 37.4427,
       "detected_errors": []
     },
     {
@@ -167,7 +167,7 @@
         "physical_constraints": "passed"
       },
       "scripted_fixture_loop_status": null,
-      "verifier_latency_ms": 6.5241,
+      "verifier_latency_ms": 6.5119,
       "detected_errors": []
     },
     {
@@ -188,7 +188,7 @@
         "physical_constraints": "passed"
       },
       "scripted_fixture_loop_status": null,
-      "verifier_latency_ms": 6.9287,
+      "verifier_latency_ms": 6.0032,
       "detected_errors": []
     },
     {
@@ -209,7 +209,7 @@
         "physical_constraints": "passed"
       },
       "scripted_fixture_loop_status": "VERIFIED",
-      "verifier_latency_ms": 12.2609,
+      "verifier_latency_ms": 12.779,
       "detected_errors": [
         "Dimensional mismatch: expected W [M L^2 T^-3], received W/m^2 [M T^-3] (missing factor m^2 [L^2])."
       ]
@@ -232,7 +232,7 @@
         "physical_constraints": "passed"
       },
       "scripted_fixture_loop_status": "VERIFIED",
-      "verifier_latency_ms": 6.4819,
+      "verifier_latency_ms": 6.9191,
       "detected_errors": [
         "Numeric equation mismatch: LHS evaluates to 115416 SI while RHS evaluates to 230831 SI (residual 1.154e+05 SI, relative error 50.00% > rel_tol 0.10%)."
       ]
@@ -255,7 +255,7 @@
         "physical_constraints": "failed"
       },
       "scripted_fixture_loop_status": "UNRESOLVED",
-      "verifier_latency_ms": 7.5298,
+      "verifier_latency_ms": 7.1844,
       "detected_errors": [
         "Orthogonal role mismatch (same-unit swap): required 'Q_evap' for (evaporator.heat_rate) [W], but equation used 'Q_cond' from (condenser.heat_rate) [W]. Dimensional analysis alone cannot catch this."
       ]
@@ -278,7 +278,7 @@
         "physical_constraints": "passed"
       },
       "scripted_fixture_loop_status": "UNRESOLVED",
-      "verifier_latency_ms": 7.4265,
+      "verifier_latency_ms": 15.2505,
       "detected_errors": [
         "Unit-scale mismatch across '=': LHS unit scale is 1000 while RHS unit scale is 1 (factor of 1000x missing \u2014 explicit unit conversion required, e.g. kW vs W or BTU/h vs W)."
       ]
@@ -301,7 +301,7 @@
         "physical_constraints": "failed"
       },
       "scripted_fixture_loop_status": "UNRESOLVED",
-      "verifier_latency_ms": 4.4138,
+      "verifier_latency_ms": 2.4063,
       "detected_errors": [
         "2nd-Law Carnot violation: cooling COP_c = 8.500 exceeds the Carnot ceiling T_evap/(T_cond - T_evap) = 6.875 (at T_evap=275.00 K, T_cond=315.00 K)."
       ]
@@ -324,7 +324,7 @@
         "physical_constraints": "failed"
       },
       "scripted_fixture_loop_status": "VERIFIED",
-      "verifier_latency_ms": 6.0113,
+      "verifier_latency_ms": 1.6706,
       "detected_errors": [
         "Numeric equation mismatch: LHS evaluates to 5000 SI while RHS evaluates to 1000 SI (residual 4000 SI, relative error 80.00% > rel_tol 0.10%).",
         "Transient control-volume error (regime='transient'): energy/mass balance equation omits a storage/accumulation term (e.g. dE_dt, dU_dt, dm_dt, or C_th * dT_dt)."
@@ -348,7 +348,7 @@
         "physical_constraints": "unverified"
       },
       "scripted_fixture_loop_status": null,
-      "verifier_latency_ms": 6.4368,
+      "verifier_latency_ms": 6.2443,
       "detected_errors": []
     },
     {
@@ -369,7 +369,7 @@
         "physical_constraints": "unverified"
       },
       "scripted_fixture_loop_status": "DIMENSIONALLY_CONSISTENT_UNVERIFIED",
-      "verifier_latency_ms": 0.8197,
+      "verifier_latency_ms": 0.6911,
       "detected_errors": [
         "Missing variable definitions/units for: F_view. Explicit units are required (undefined symbols are never guessed)."
       ]
@@ -392,7 +392,7 @@
         "physical_constraints": "unverified"
       },
       "scripted_fixture_loop_status": "DIMENSIONALLY_CONSISTENT_UNVERIFIED",
-      "verifier_latency_ms": 0.7561,
+      "verifier_latency_ms": 1.1775,
       "detected_errors": [
         "Unsupported function or symbolic construct(s): integrate. Supported functions: abs, cbrt, cos, exp, ln, log, log10, max, min, sin, sqrt, tan."
       ]

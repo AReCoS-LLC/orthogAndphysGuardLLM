@@ -4,7 +4,7 @@
   "title": "Electrical Circuits",
   "evaluation_mode": "deterministic_verification_and_scripted_fixtures_no_live_llm",
   "software_manifest": {
-    "orthog_physguard": "0.2.0",
+    "orthog_physguard": "0.2.1",
     "python": "3.13.2",
     "os": "Windows 11",
     "numpy": "2.5.1",
@@ -150,7 +150,7 @@
     "same_unit_role_swaps_total": 2,
     "same_unit_role_swaps_caught": 2,
     "same_unit_swaps_missed_by_dim_check_alone": 2,
-    "mean_verifier_latency_ms": 4.9351,
+    "mean_verifier_latency_ms": 5.8782,
     "peak_python_memory_kb": 101.33
   },
   "live_llm_evaluation": {
@@ -176,7 +176,7 @@
         "physical_constraints": "passed"
       },
       "scripted_fixture_loop_status": null,
-      "verifier_latency_ms": 7.2218,
+      "verifier_latency_ms": 11.3227,
       "detected_errors": []
     },
     {
@@ -197,7 +197,7 @@
         "physical_constraints": "passed"
       },
       "scripted_fixture_loop_status": null,
-      "verifier_latency_ms": 8.0688,
+      "verifier_latency_ms": 9.937,
       "detected_errors": []
     },
     {
@@ -218,7 +218,7 @@
         "physical_constraints": "passed"
       },
       "scripted_fixture_loop_status": null,
-      "verifier_latency_ms": 7.9599,
+      "verifier_latency_ms": 15.1842,
       "detected_errors": []
     },
     {
@@ -239,7 +239,7 @@
         "physical_constraints": "passed"
       },
       "scripted_fixture_loop_status": null,
-      "verifier_latency_ms": 1.7529,
+      "verifier_latency_ms": 1.568,
       "detected_errors": []
     },
     {
@@ -260,7 +260,7 @@
         "physical_constraints": "passed"
       },
       "scripted_fixture_loop_status": "VERIFIED",
-      "verifier_latency_ms": 4.2122,
+      "verifier_latency_ms": 3.9806,
       "detected_errors": [
         "Dimensional mismatch: expected W [M L^2 T^-3], received [M L^2 T^-3 I^-1] (missing factor [I])."
       ]
@@ -283,7 +283,7 @@
         "physical_constraints": "passed"
       },
       "scripted_fixture_loop_status": "UNRESOLVED",
-      "verifier_latency_ms": 2.2561,
+      "verifier_latency_ms": 1.6398,
       "detected_errors": [
         "Unit-scale mismatch across '=': LHS unit scale is 1 while RHS unit scale is 0.001 (factor of 1000x missing \u2014 explicit unit conversion required, e.g. kW vs W or BTU/h vs W)."
       ]
@@ -306,7 +306,7 @@
         "physical_constraints": "failed"
       },
       "scripted_fixture_loop_status": "UNRESOLVED",
-      "verifier_latency_ms": 1.8415,
+      "verifier_latency_ms": 1.5381,
       "detected_errors": [
         "Numeric equation mismatch: LHS evaluates to 12 SI while RHS evaluates to 14 SI (residual 2 SI, relative error 14.29% > rel_tol 0.10%).",
         "Kirchhoff Voltage Law (KVL) violation: V_src (12 V) != V_R1 + V_nodeA (14 V)."
@@ -330,7 +330,7 @@
         "physical_constraints": "failed"
       },
       "scripted_fixture_loop_status": "UNRESOLVED",
-      "verifier_latency_ms": 14.9613,
+      "verifier_latency_ms": 11.182,
       "detected_errors": [
         "Orthogonal role mismatch (same-unit swap): required 'I_b1' for (branch_1.current) [A], but equation used 'I_b2' from (branch_2.current) [A]. Dimensional analysis alone cannot catch this."
       ]
@@ -353,7 +353,7 @@
         "physical_constraints": "failed"
       },
       "scripted_fixture_loop_status": "UNRESOLVED",
-      "verifier_latency_ms": 7.5174,
+      "verifier_latency_ms": 11.5282,
       "detected_errors": [
         "Orthogonal role mismatch (same-unit swap): required 'V_nodeA' for (node_A.voltage) [V], but equation used 'V_src' from (source.voltage) [V]. Dimensional analysis alone cannot catch this."
       ]
@@ -376,7 +376,7 @@
         "physical_constraints": "failed"
       },
       "scripted_fixture_loop_status": "UNRESOLVED",
-      "verifier_latency_ms": 2.1725,
+      "verifier_latency_ms": 1.6506,
       "detected_errors": [
         "Linear DC assumption violation: constant-resistance Ohm's law V = I*R cannot be applied when linear_dc=False (nonlinear device/diode regime)."
       ]
@@ -399,7 +399,7 @@
         "physical_constraints": "unverified"
       },
       "scripted_fixture_loop_status": "DIMENSIONALLY_CONSISTENT_UNVERIFIED",
-      "verifier_latency_ms": 0.6868,
+      "verifier_latency_ms": 0.5006,
       "detected_errors": [
         "Missing variable definitions/units for: k_temp. Explicit units are required (undefined symbols are never guessed)."
       ]
@@ -422,7 +422,7 @@
         "physical_constraints": "unverified"
       },
       "scripted_fixture_loop_status": "UNRESOLVED",
-      "verifier_latency_ms": 0.5699,
+      "verifier_latency_ms": 0.5064,
       "detected_errors": [
         "Unsupported function or symbolic construct(s): diff. Supported functions: abs, cbrt, cos, exp, ln, log, log10, max, min, sin, sqrt, tan."
       ]

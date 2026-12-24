@@ -20,13 +20,106 @@ engineering domain:
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+import ast
 import math
-from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
+from typing import Any, Dict, List, Mapping, Optional, Sequence, Set, Tuple
 
 import numpy as np
 
 from .clifford import Multivector, recover_two_stage
+
+
+@dataclass(frozen=True)
+class RoleSlotConstraint:
+    """Expression-tree positional & relational role constraint.
+
+    Enforces NOT just that a role's bound symbol appears somewhere in the
+    equation, but WHERE and HOW it participates in the AST — catching swaps
+    even when BOTH same-unit variables appear in the same equation!
+
+    Supported ``position`` values:
+      - ``"lhs"``: symbol must appear on the left-hand side of ``=``
+      - ``"rhs"``: symbol must appear on the right-hand side of ``=``
+      - ``"numerator"``: symbol must appear in the numerator (positive exponent) on RHS
+      - ``"denominator"``: symbol must appear in the denominator (negative exponent) on RHS
+      - ``"paired_with"``: symbol must appear in the same multiplicative product term
+        as the variable bound to ``partner_role`` (e.g. ``F_tip * L_beam`` catches
+        ``M_wall = F_bolt * L_beam + F_tip * d_bolt`` even though both ``F_tip``
+        and ``F_bolt`` are present!)
+      - ``"positive_term"`` / ``"negative_term"``: additive sign polarity on RHS
+        (e.g. ``dE_dt = Q_in - Q_loss`` catches ``dE_dt = Q_loss - Q_in``!)
+    """
+
+    component: str
+    role: str
+    position: str = "any"  # any | lhs | rhs | numerator | denominator | paired_with | positive_term | negative_term
+    partner_role: Optional[Tuple[str, str]] = None
+
+
+def _parse_equation_sides_ast(equation: str) -> Tuple[Optional[ast.AST], Optional[ast.AST], Optional[str]]:
+    cleaned = equation.strip().replace("^", "**").replace("·", "*").replace("−", "-")
+    if "=" in cleaned:
+        lhs_s, rhs_s = cleaned.split("=", 1)
+    else:
+        lhs_s, rhs_s = "", cleaned
+    try:
+        lhs_tree = ast.parse(lhs_s.strip(), mode="eval").body if lhs_s.strip() else None
+        rhs_tree = ast.parse(rhs_s.strip(), mode="eval").body if rhs_s.strip() else None
+        return lhs_tree, rhs_tree, None
+    except SyntaxError as exc:
+        return None, None, f"AST parse failed for role-tree check: {exc}"
+
+
+def _collect_ast_symbols(node: Optional[ast.AST]) -> Set[str]:
+    if node is None:
+        return set()
+    return {n.id for n in ast.walk(node) if isinstance(n, ast.Name)}
+
+
+def _extract_signed_additive_terms(node: ast.AST, sign: int = 1) -> List[Tuple[int, ast.AST]]:
+    if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Add):
+        return _extract_signed_additive_terms(node.left, sign) + _extract_signed_additive_terms(node.right, sign)
+    if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Sub):
+        return _extract_signed_additive_terms(node.left, sign) + _extract_signed_additive_terms(node.right, -sign)
+    if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.USub):
+        return _extract_signed_additive_terms(node.operand, -sign)
+    if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.UAdd):
+        return _extract_signed_additive_terms(node.operand, sign)
+    return [(sign, node)]
+
+
+def _extract_num_den_factors(node: ast.AST, in_den: bool = False) -> Tuple[Set[str], Set[str]]:
+    """Collect symbols appearing in numerator vs denominator positions of an AST subtree."""
+    if isinstance(node, ast.Name):
+        return (set(), {node.id}) if in_den else ({node.id}, set())
+    if isinstance(node, ast.BinOp):
+        if isinstance(node.op, ast.Mult):
+            ln, ld = _extract_num_den_factors(node.left, in_den)
+            rn, rd = _extract_num_den_factors(node.right, in_den)
+            return ln | rn, ld | rd
+        if isinstance(node.op, ast.Div):
+            ln, ld = _extract_num_den_factors(node.left, in_den)
+            rn, rd = _extract_num_den_factors(node.right, not in_den)
+            return ln | rn, ld | rd
+        if isinstance(node.op, ast.Pow):
+            # Negative numeric exponent flips numerator/denominator role
+            neg_exp = (
+                isinstance(node.right, ast.UnaryOp)
+                and isinstance(node.right.op, ast.USub)
+            )
+            return _extract_num_den_factors(node.left, (not in_den) if neg_exp else in_den)
+    # For additive subexpressions or function calls, propagate current num/den side
+    syms = _collect_ast_symbols(node)
+    return (set(), syms) if in_den else (syms, set())
+
+
+def _extract_product_clusters(node: ast.AST) -> List[Set[str]]:
+    """Return symbol sets for each additive term's multiplicative cluster."""
+    clusters: List[Set[str]] = []
+    for _, term in _extract_signed_additive_terms(node):
+        clusters.append(_collect_ast_symbols(term))
+    return clusters
 
 
 @dataclass(frozen=True)
@@ -216,6 +309,94 @@ class OrthogonalStructureStore:
                     )
         return (len(errors) == 0), errors
 
+    def verify_equation_role_tree(
+        self,
+        equation: str,
+        slot_constraints: Sequence[RoleSlotConstraint],
+    ) -> Tuple[bool, List[str]]:
+        """Verify component-role bindings directly on the equation's AST.
+
+        Unlike set-membership checks, catches positional, numerator/denominator,
+        sign-polarity, and multiplicative-pairing swaps EVEN WHEN both same-unit
+        variables appear in the same equation (e.g. ``M_wall = F_bolt*L_beam + F_tip*d_bolt``
+        or ``COP_c = W_comp / Q_evap`` or ``dE_dt = Q_loss - Q_in``).
+        """
+        lhs_tree, rhs_tree, parse_err = _parse_equation_sides_ast(equation)
+        if parse_err is not None:
+            return False, [parse_err]
+
+        lhs_syms = _collect_ast_symbols(lhs_tree)
+        rhs_syms = _collect_ast_symbols(rhs_tree)
+        all_syms = lhs_syms | rhs_syms
+
+        rhs_num, rhs_den = _extract_num_den_factors(rhs_tree) if rhs_tree is not None else (set(), set())
+        rhs_terms = _extract_signed_additive_terms(rhs_tree) if rhs_tree is not None else []
+        rhs_clusters = _extract_product_clusters(rhs_tree) if rhs_tree is not None else []
+        lhs_clusters = _extract_product_clusters(lhs_tree) if lhs_tree is not None else []
+        all_clusters = lhs_clusters + rhs_clusters
+
+        errors: List[str] = []
+        for slot in slot_constraints:
+            rec = self.query(slot.component, slot.role)
+            sym = rec.recovered_symbol
+            pos = slot.position.lower()
+
+            if pos == "any":
+                if sym not in all_syms:
+                    errors.append(
+                        f"AST role error: expected '{sym}' for ({slot.component}.{slot.role}) [{rec.unit}] in equation."
+                    )
+            elif pos == "lhs":
+                if sym not in lhs_syms:
+                    errors.append(
+                        f"AST role position error: '{sym}' ({slot.component}.{slot.role}) [{rec.unit}] "
+                        f"must be on the LHS of '=' (found LHS={sorted(lhs_syms)})."
+                    )
+            elif pos == "rhs":
+                if sym not in rhs_syms:
+                    errors.append(
+                        f"AST role position error: '{sym}' ({slot.component}.{slot.role}) [{rec.unit}] "
+                        f"must appear on the RHS of '='."
+                    )
+            elif pos == "numerator":
+                if sym not in rhs_num or sym in rhs_den:
+                    errors.append(
+                        f"AST numerator/denominator swap: '{sym}' ({slot.component}.{slot.role}) [{rec.unit}] "
+                        f"must be in the RHS numerator, not denominator (num={sorted(rhs_num)}, den={sorted(rhs_den)})."
+                    )
+            elif pos == "denominator":
+                if sym not in rhs_den:
+                    errors.append(
+                        f"AST numerator/denominator swap: '{sym}' ({slot.component}.{slot.role}) [{rec.unit}] "
+                        f"must be in the RHS denominator (num={sorted(rhs_num)}, den={sorted(rhs_den)})."
+                    )
+            elif pos == "paired_with":
+                if slot.partner_role is None:
+                    errors.append(f"RoleSlotConstraint for ({slot.component}.{slot.role}) with position='paired_with' requires partner_role.")
+                    continue
+                p_rec = self.query(slot.partner_role[0], slot.partner_role[1])
+                p_sym = p_rec.recovered_symbol
+                paired = any((sym in cl and p_sym in cl) for cl in all_clusters)
+                if not paired:
+                    errors.append(
+                        f"AST term-pairing role swap: '{sym}' ({slot.component}.{slot.role}) [{rec.unit}] "
+                        f"must be paired in the same product term as '{p_sym}' ({slot.partner_role[0]}.{slot.partner_role[1]}) [{p_rec.unit}]. "
+                        f"Both symbols may be present in the equation, but in swapped structural positions."
+                    )
+            elif pos in ("positive_term", "negative_term"):
+                want_sign = 1 if pos == "positive_term" else -1
+                matched = any((sgn == want_sign and sym in _collect_ast_symbols(t)) for sgn, t in rhs_terms)
+                if not matched:
+                    label = "positive (+)" if want_sign == 1 else "negative (-)"
+                    errors.append(
+                        f"AST sign-polarity role swap: '{sym}' ({slot.component}.{slot.role}) [{rec.unit}] "
+                        f"must appear in a {label} additive term on the RHS."
+                    )
+            else:
+                errors.append(f"Unknown RoleSlotConstraint position '{slot.position}'.")
+
+        return (len(errors) == 0), errors
+
     def compare_matched_payload_interference(self, seed: int = 7) -> Dict[str, Any]:
         """Compare exact Cl(N,0) recovery vs matched-payload HRR & MAP VSA on this exact assembly."""
         results = self.query_all()
@@ -291,4 +472,5 @@ __all__ = [
     "BoundRoleEntry",
     "OrthogonalStructureStore",
     "RoleRecoveryResult",
+    "RoleSlotConstraint",
 ]

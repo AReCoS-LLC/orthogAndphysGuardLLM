@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Orthog-PhysGuard LLM — Orthogonal Subspace &amp; 7D SI Verification Engine | AReCoS LLC</title>
-  <meta name="description" content="General-purpose Clifford Cl(N,0) / SO(K) orthogonal subspace and exact rational 7D SI physical-invariant guardrail engine for LLMs, demonstrated across HVAC-R, Mechanics, Electrical Circuits, and Fluid Systems." />
-  <meta property="og:title" content="Orthog-PhysGuard LLM — Orthogonal Algebra + 7D SI Verification for LLMs" />
-  <meta property="og:description" content="One orthogonal backbone connecting internal Cl(N,0)/SO(K) role-filler subspaces with exact rational 7D SI dimensional checks and pluggable engineering domain rules." />
+  <title>Orthog-PhysGuard — Mathematical and Physical Guardrails for Engineering AI | AReCoS LLC</title>
+  <meta name="description" content="Catch same-unit component-role swaps, dimensional errors, and physical law violations that conventional unit checkers miss. REST API, Docker, Python/PyTorch SDK & C++17 core." />
+  <meta property="og:title" content="Orthog-PhysGuard — Mathematical and Physical Guardrails for Engineering AI" />
+  <meta property="og:description" content="Catch errors dimensional checkers alone miss: Clifford Cl(N,0) AST component-role binding, exact rational 7D SI verification, and 4 maintained engineering domain packages." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://arecos-llc.github.io/orthogAndphysGuardLLM/" />
   <meta property="og:image" content="https://arecos-llc.github.io/orthogAndphysGuardLLM/banner.png" />
@@ -187,29 +187,30 @@
 
   <main class="wrap">
     <section class="hero" style="border-top:none;">
-      <div class="pill">v0.2.0 &middot; Domain-Agnostic Orthogonal Subspace &amp; 7D SI Verification Engine for LLMs</div>
-      <h1>One Orthogonal Backbone for Dependable Scientific &amp; Engineering LLMs</h1>
+      <div class="pill">v0.2.1 &middot; REST API &middot; Docker &middot; Python / PyTorch SDK &middot; C++17 Core &middot; 4 Domain Kits</div>
+      <h1>Mathematical and Physical Guardrails for Engineering AI</h1>
       <p class="sub">
-        A general-purpose engine for engineering disciplines governed by SI dimensions, role structure, and conservation laws &mdash;
-        combining internal Clifford <code>Cl(N,0)</code> / Cayley <code>SO(K)</code> orthogonal subspaces with exact rational 7D SI checks and pluggable domain rule packages
-        (demonstrated across HVAC-R, Mechanics &amp; Structures, Electrical Circuits, and Fluid Systems).
+        Catch consequential mistakes in LLM-generated calculations that <strong>conventional dimensional checkers alone miss</strong> &mdash;
+        including <strong>same-unit component-role swaps</strong> (e.g. substituting flange bolt force <code>F_bolt [N]</code> for beam tip load <code>F_tip [N]</code>, or condenser duty <code>Q_cond [W]</code> for evaporator duty <code>Q_evap [W]</code>),
+        AST term-pairing swaps, unit-scale &amp; gauge-pressure bugs, and 2nd-Law thermodynamic, yield, KCL, and pump-efficiency violations.
       </p>
       <div class="cta-row">
-        <a class="btn btn-primary" href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM">View on GitHub</a>
-        <a class="btn btn-teal" href="#domain-kits">4 Domain Evaluation Kits</a>
-        <a class="btn btn-outline" href="#licensing">Commercial Licenses</a>
+        <a class="btn btn-primary" href="#orthogonal-core">Try Same-Unit Swap Demo</a>
+        <a class="btn btn-teal" href="#licensing">Enterprise Pilot &amp; Licenses</a>
+        <a class="btn btn-outline" href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM">View on GitHub</a>
       </div>
 
-      <!-- Top Static Before-and-After Walkthrough (ABOVE Technical Banner) -->
+      <!-- Flagship Demonstration Above the Fold: What Dimensional Checkers Alone Miss -->
       <div class="demo-box" id="before-after">
-        <div class="demo-label">Concrete Example (Worked Domain: Heat Transfer) &mdash; Static Walkthrough</div>
-        <h3>LLM proposes &rarr; PhysGuard checks &rarr; LLM revises &rarr; PhysGuard rechecks</h3>
+        <div class="demo-label">Flagship Capability &mdash; Catching Both Same-Unit Role Swaps &amp; Dimensional Errors</div>
+        <h3>LLM proposes &rarr; PhysGuard checks (<code>Cl(N,0)</code> AST Roles + 7D SI + Physics) &rarr; LLM revises &rarr; PhysGuard rechecks</h3>
 
         <div class="vars-strip" aria-label="Variable Definitions">
           <span class="var-chip">Q_dot [W] &mdash; heat transfer rate</span>
           <span class="var-chip">h_conv [W/(m&sup2;&middot;K)] &mdash; convection coeff.</span>
           <span class="var-chip">A_area [m&sup2;] &mdash; surface area</span>
           <span class="var-chip">T1, T2 [K] &mdash; surface &amp; fluid temps</span>
+          <span class="var-chip">Q_evap, Q_cond [W] &mdash; distinct roles, identical unit [W]</span>
         </div>
 
         <div class="flow-steps">
@@ -330,6 +331,8 @@
           <input id="eqInput" class="eq-input" type="text" value="Q_dot = h_conv * (T1 - T2)" aria-label="Equation" />
           <button class="btn btn-primary" onclick="runDemoCheck()">Verify</button>
           <button id="reviseBtn" class="btn btn-teal" style="display:inline-block;" onclick="applyRevision()">Simulate LLM Revision</button>
+          <button class="btn btn-outline" onclick="downloadDemoReport('json')">Download JSON</button>
+          <button class="btn btn-outline" onclick="downloadDemoReport('md')">Download Markdown</button>
         </div>
 
         <div id="demoVars" class="vars-strip"></div>
@@ -496,50 +499,39 @@
     </section>
 
     <section id="quickstart">
-      <h2>5-Minute Installation &amp; Reproducible Commands</h2>
+      <h2>5-Minute Installation, REST API &amp; Private Docker Deployment</h2>
       <pre>git clone https://github.com/AReCoS-LLC/orthogAndphysGuardLLM.git
 cd orthogAndphysGuardLLM
 pip install -e ".[numpy,coolprop,sympy]"
 
-# 1. Run all 4 domain evaluation kits (48 cases + Cl(N,0) swap detection)
+# 1. Start standardized local REST API (/v1/verify, /v1/verify/batch, /openapi.json)
+python -m orthog_physguard serve --host 127.0.0.1 --port 8080
+
+# 2. Or build &amp; run air-gapped private Docker container
+docker build -t orthog-physguard:0.2.1 .
+docker run -p 8080:8080 orthog-physguard:0.2.1
+
+# 3. Run all 4 domain kits (48 cases) &amp; pre-publish gate (P1-P5)
 python evaluation_kit/run_all_kits.py
-
-# 2. Run the automated pre-publish scientific &amp; browser-demo gate (P1-P5)
-python checks/publish_gate.py
-
-# 3. Reproduce benchmarks
-python benchmarks/hvac_comprehensive_benchmark.py --skip-onnx
-python benchmarks/algebraic_capacity_and_binding_benchmark.py</pre>
+python checks/publish_gate.py</pre>
     </section>
 
     <section id="licensing">
-      <h2>Commercial Packages, Support &amp; Licensing</h2>
+      <h2>Commercial Licenses, Paid Enterprise Pilot &amp; Custom Engineering</h2>
       <p class="lead">
         Open-source &amp; academic use is free under <strong>GNU AGPL-3.0</strong>. Commercial teams license closed-source/SaaS rights,
-        maintained domain packages, custom-rule engineering, LLM integration assistance, private/air-gapped deployment, and support SLAs.
+        all 4 maintained domain packages (<code>thermo_hvac</code>, <code>mechanics_structures</code>, <code>electrical_circuits</code>, <code>fluid_systems</code>),
+        batch audit reports, declarative JSON custom rules, private Docker deployment, and integration engineering.
       </p>
       <div class="pricing">
         <div class="tier">
-          <div>
-            <h3>Open-Source / Academic</h3>
-            <div class="price">Free</div>
-            <ul>
-              <li>GNU AGPL-3.0 license</li>
-              <li>Full C++17 &amp; Python/PyTorch source</li>
-              <li>All 4 reference evaluation kits</li>
-            </ul>
-          </div>
-          <a class="btn btn-outline" style="text-align:center;" href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM">Clone on GitHub</a>
-        </div>
-
-        <div class="tier featured">
           <div>
             <h3>Commercial Developer Pro</h3>
             <div class="price">$299 / yr</div>
             <ul>
               <li>1 developer (&lt; 10 employees)</li>
-              <li>Closed-source, SaaS &amp; on-prem rights</li>
-              <li>12 mo. maintained domain updates</li>
+              <li>Closed-source, SaaS &amp; private Docker rights</li>
+              <li>All 4 maintained domain packages (12 mo.)</li>
               <li>Email support (3 business-day SLA)</li>
             </ul>
           </div>
@@ -552,26 +544,40 @@ python benchmarks/algebraic_capacity_and_binding_benchmark.py</pre>
             <div class="price">$2,500 / yr</div>
             <ul>
               <li>Up to 10 devs (&le; 50 employees)</li>
-              <li>2 hrs guided LLM integration support</li>
-              <li>Maintained domain &amp; CoolProp updates</li>
+              <li>2 hrs guided LLM / REST API integration</li>
+              <li>All 4 domain packages + CoolProp updates</li>
               <li>Priority support (1 business-day SLA)</li>
             </ul>
           </div>
           <a class="btn btn-teal" style="text-align:center;" href="https://buy.stripe.com/7sYdR9bWB4mz2nw52800001">Buy Team License</a>
         </div>
 
+        <div class="tier featured">
+          <div>
+            <h3>Enterprise Evaluation Pilot</h3>
+            <div class="price">$5,000&ndash;$10,000</div>
+            <ul>
+              <li>Fixed-scope 2&ndash;4 week integration pilot</li>
+              <li>AReCoS integrates into your LLM workflow</li>
+              <li>Custom domain rules &amp; AST role specs</li>
+              <li>Measured benchmark report on your cases</li>
+            </ul>
+          </div>
+          <a class="btn btn-primary" style="text-align:center;" href="mailto:info@arecos.net?subject=Orthog-PhysGuard%20Enterprise%20Evaluation%20Pilot">Book Evaluation Pilot</a>
+        </div>
+
         <div class="tier">
           <div>
-            <h3>Enterprise &amp; Custom Rules</h3>
+            <h3>Enterprise Unlimited</h3>
             <div class="price">Custom</div>
             <ul>
               <li>&gt; 50 employees or &gt; 10 developers</li>
-              <li>Custom domain rules &amp; property bridges</li>
-              <li>Air-gapped on-prem / vLLM integration</li>
+              <li>Custom rules, REFPROP/CoolProp bridges</li>
+              <li>Air-gapped on-prem / vLLM deployment</li>
               <li>Contractual SLA, PO &amp; W-9 onboarding</li>
             </ul>
           </div>
-          <a class="btn btn-outline" style="text-align:center;" href="mailto:info@arecos.net">Contact info@arecos.net</a>
+          <a class="btn btn-outline" style="text-align:center;" href="mailto:info@arecos.net?subject=Orthog-PhysGuard%20Enterprise%20License">Contact info@arecos.net</a>
         </div>
       </div>
     </section>
@@ -1311,6 +1317,29 @@ python benchmarks/algebraic_capacity_and_binding_benchmark.py</pre>
         </div>
       `).join("");
       document.getElementById("demoFeedback").textContent = res.feedback;
+    }
+
+    function downloadDemoReport(fmt) {
+      const eq = document.getElementById("eqInput").value;
+      const preset = PRESETS[currentPreset];
+      const res = evaluateDemoEquation(eq, preset);
+      let content, mime, ext;
+      if (fmt === "json") {
+        content = JSON.stringify({ equation: eq, preset: currentPreset, variables: preset.vars, result: res }, null, 2);
+        mime = "application/json"; ext = "json";
+      } else {
+        const rows = Object.entries(res.stages).map(([k, [s, d]]) => `| \`${k}\` | **${s.toUpperCase()}** | ${d} |`).join("\n");
+        content = `# Orthog-PhysGuard Verification Report — \`${res.status}\`\n\n- **Equation:** \`${eq}\`\n- **Headline:** ${res.headline}\n\n| Stage | Status | Summary |\n| :--- | :---: | :--- |\n${rows}\n\n**Feedback:** ${res.feedback}\n`;
+        mime = "text/markdown"; ext = "md";
+      }
+      if (typeof Blob !== "undefined" && typeof URL !== "undefined" && document.createElement) {
+        const blob = new Blob([content], { type: mime });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `orthog_physguard_report.${ext}`;
+        a.click();
+      }
+      return content;
     }
 
     function onOrthDomainChange() {

@@ -22,6 +22,7 @@ from typing import Any, Dict, List, Mapping, Optional, Sequence, Union
 from .domains import get_domain_package
 from .expr_engine import ExpressionAnalysis, VariableSpec, analyze_expression
 from .registry import EngineeringContext, EquipmentContext, StatePointSpec
+from .role_binding import OrthogonalStructureStore, RoleSlotConstraint
 
 
 VariableInput = Union[VariableSpec, str, Mapping[str, Any]]
@@ -236,6 +237,8 @@ def verify_engineering_answer(
     rel_tol: Optional[float] = None,
     abs_tol: Optional[float] = None,
     timeout_ms: Optional[float] = None,
+    custom_rules: Optional[Sequence[Any]] = None,
+    role_slot_constraints: Optional[Sequence[RoleSlotConstraint]] = None,
 ) -> VerificationReport:
     """Stable single-entry API to verify an LLM-proposed engineering equation.
 
@@ -360,6 +363,30 @@ def verify_engineering_answer(
         rel_tol=eff_rel_tol,
         abs_tol=eff_abs_tol,
     )
+
+    # AST expression-tree role-slot verification (catches positional/pairing/polarity swaps
+    # even when both same-unit variables appear in the same equation!)
+    slot_list = role_slot_constraints or merged_assumptions.get("role_slot_constraints")
+    orth_store = merged_assumptions.get("orthogonal_store")
+    if isinstance(orth_store, OrthogonalStructureStore) and slot_list:
+        ast_ok, ast_errs = orth_store.verify_equation_role_tree(equation, slot_list)
+        if ast_ok:
+            dom_res.satisfied_constraints.append(
+                f"AST expression-tree Cl(N,0) role-slot verification passed ({len(slot_list)} constraint(s))."
+            )
+        else:
+            dom_res.detected_errors.extend(ast_errs)
+
+    # Declarative customer-defined engineering rules (JSON/CustomRule)
+    if custom_rules:
+        from .batch import evaluate_custom_rules, load_custom_rules
+
+        c_objs = load_custom_rules(custom_rules)
+        c_sat, c_err, c_unv = evaluate_custom_rules(c_objs, merged_vars)
+        dom_res.satisfied_constraints.extend(c_sat)
+        dom_res.detected_errors.extend(c_err)
+        dom_res.unverified_aspects.extend(c_unv)
+        dom_res.rules_applied.extend(f"custom:{r.rule_id}" for r in c_objs)
 
     all_errors = list(analysis.errors) + list(dom_res.detected_errors)
     satisfied = list(dom_res.satisfied_constraints)

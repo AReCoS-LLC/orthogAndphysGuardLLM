@@ -2,6 +2,16 @@
 # Copyright (c) 2026 Ahmed Hussein (AReCoS LLC)
 """Orthog-PhysGuard: First-principles engineering verification & orthogonal subspace guardrails."""
 
+__version__ = "0.2.1"
+
+from .batch import (
+    BatchItemResult,
+    BatchVerificationReport,
+    CustomRule,
+    evaluate_custom_rules,
+    load_custom_rules,
+    verify_batch,
+)
 from .bpe_trie import (
     BPEPrefixTrie,
     HARD_MASK_VALUE,
@@ -36,6 +46,13 @@ from .role_binding import (
     BoundRoleEntry,
     OrthogonalStructureStore,
     RoleRecoveryResult,
+    RoleSlotConstraint,
+)
+from .server import (
+    build_openapi_spec,
+    create_server,
+    dispatch_api_request,
+    serve_forever,
 )
 from .expr_engine import (
     ExpressionAnalysis,
@@ -84,15 +101,16 @@ from .verifier import (
     verify_engineering_answer,
 )
 
-__version__ = "0.2.0"
-
 __all__ = [
     "__version__",
     "ATOMIC_UNITS",
     "AttemptRecord",
     "BPEPrefixTrie",
+    "BatchItemResult",
+    "BatchVerificationReport",
     "BoundRoleEntry",
     "CoolPropCheckResult",
+    "CustomRule",
     "DEFAULT_CATALOG",
     "DOMAIN_REGISTRY",
     "DimVec",
@@ -114,6 +132,7 @@ __all__ = [
     "OrthogonalStructureStore",
     "RationalDimVec",
     "RoleRecoveryResult",
+    "RoleSlotConstraint",
     "SI_BASIS_NAMES",
     "SUPPORTED_FUNCTIONS",
     "StageCheckResult",
@@ -129,15 +148,20 @@ __all__ = [
     "back_product",
     "blade_grade",
     "blade_product",
+    "build_openapi_spec",
     "collapse_recursive",
     "collapse_sequence",
     "collapse_two_level",
     "convert_value",
+    "create_server",
+    "dispatch_api_request",
+    "evaluate_custom_rules",
     "extract_equation",
     "format_dim_human",
     "get_domain_package",
     "get_native_library",
     "is_native_available",
+    "load_custom_rules",
     "make_openai_compatible_adapter",
     "parse_unit",
     "recover_between",
@@ -145,6 +169,8 @@ __all__ = [
     "recover_two_stage",
     "register_domain_package",
     "reversion_sign",
+    "serve_forever",
+    "verify_batch",
     "verify_compressor_coolprop",
     "verify_engineering_answer",
     "verify_equation",

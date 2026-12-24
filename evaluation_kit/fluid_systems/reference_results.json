@@ -4,7 +4,7 @@
   "title": "Fluid Systems",
   "evaluation_mode": "deterministic_verification_and_scripted_fixtures_no_live_llm",
   "software_manifest": {
-    "orthog_physguard": "0.2.0",
+    "orthog_physguard": "0.2.1",
     "python": "3.13.2",
     "os": "Windows 11",
     "numpy": "2.5.1",
@@ -150,7 +150,7 @@
     "same_unit_role_swaps_total": 2,
     "same_unit_role_swaps_caught": 2,
     "same_unit_swaps_missed_by_dim_check_alone": 2,
-    "mean_verifier_latency_ms": 8.9447,
+    "mean_verifier_latency_ms": 9.5489,
     "peak_python_memory_kb": 277.28
   },
   "live_llm_evaluation": {
@@ -176,7 +176,7 @@
         "physical_constraints": "passed"
       },
       "scripted_fixture_loop_status": null,
-      "verifier_latency_ms": 30.7597,
+      "verifier_latency_ms": 31.1512,
       "detected_errors": []
     },
     {
@@ -197,7 +197,7 @@
         "physical_constraints": "passed"
       },
       "scripted_fixture_loop_status": null,
-      "verifier_latency_ms": 9.163,
+      "verifier_latency_ms": 10.4982,
       "detected_errors": []
     },
     {
@@ -218,7 +218,7 @@
         "physical_constraints": "passed"
       },
       "scripted_fixture_loop_status": null,
-      "verifier_latency_ms": 12.9435,
+      "verifier_latency_ms": 16.6561,
       "detected_errors": []
     },
     {
@@ -239,7 +239,7 @@
         "physical_constraints": "passed"
       },
       "scripted_fixture_loop_status": null,
-      "verifier_latency_ms": 4.8111,
+      "verifier_latency_ms": 4.9353,
       "detected_errors": []
     },
     {
@@ -260,7 +260,7 @@
         "physical_constraints": "passed"
       },
       "scripted_fixture_loop_status": "VERIFIED",
-      "verifier_latency_ms": 6.0466,
+      "verifier_latency_ms": 6.6357,
       "detected_errors": [
         "Dimensional mismatch: expected m [L], received J/kg [L^2 T^-2] (missing factor [L^-1 T^2])."
       ]
@@ -283,7 +283,7 @@
         "physical_constraints": "failed"
       },
       "scripted_fixture_loop_status": "UNRESOLVED",
-      "verifier_latency_ms": 5.5802,
+      "verifier_latency_ms": 11.9946,
       "detected_errors": [
         "2nd-Law pump power violation: shaft power P_shaft (10987.2 W) < hydraulic power P_hyd (13734 W), implying eta_pump > 100%."
       ]
@@ -306,7 +306,7 @@
         "physical_constraints": "failed"
       },
       "scripted_fixture_loop_status": "UNRESOLVED",
-      "verifier_latency_ms": 15.4408,
+      "verifier_latency_ms": 11.3047,
       "detected_errors": [
         "Orthogonal role mismatch (same-unit swap): required 'v_1' for (pipe_1.velocity) [m/s], but equation used 'v_2' from (pipe_2.velocity) [m/s]. Dimensional analysis alone cannot catch this."
       ]
@@ -329,7 +329,7 @@
         "physical_constraints": "failed"
       },
       "scripted_fixture_loop_status": "UNRESOLVED",
-      "verifier_latency_ms": 7.6988,
+      "verifier_latency_ms": 8.4143,
       "detected_errors": [
         "Orthogonal role mismatch (same-unit swap): required 'P_suc' for (pump_suction.pressure) [Pa], but equation used 'P_dis' from (pump_discharge.pressure) [Pa]. Dimensional analysis alone cannot catch this."
       ]
@@ -352,7 +352,7 @@
         "physical_constraints": "failed"
       },
       "scripted_fixture_loop_status": "UNRESOLVED",
-      "verifier_latency_ms": 3.5468,
+      "verifier_latency_ms": 1.5161,
       "detected_errors": [
         "Flow-regime assumption violation: laminar Hagen-Poiseuille relation f = 64/Re applied in turbulent regime (Re = 3.2e+05 > 4000)."
       ]
@@ -375,7 +375,7 @@
         "physical_constraints": "failed"
       },
       "scripted_fixture_loop_status": "UNRESOLVED",
-      "verifier_latency_ms": 10.22,
+      "verifier_latency_ms": 10.4374,
       "detected_errors": [
         "Viscous head-loss omission: Bernoulli energy balance omits head loss term h_f = 2.548 m despite inviscid=False."
       ]
@@ -398,7 +398,7 @@
         "physical_constraints": "unverified"
       },
       "scripted_fixture_loop_status": "UNRESOLVED",
-      "verifier_latency_ms": 0.5074,
+      "verifier_latency_ms": 0.6305,
       "detected_errors": [
         "Missing variable definitions/units for: K_elbow. Explicit units are required (undefined symbols are never guessed)."
       ]
@@ -421,7 +421,7 @@
         "physical_constraints": "unverified"
       },
       "scripted_fixture_loop_status": "UNRESOLVED",
-      "verifier_latency_ms": 0.618,
+      "verifier_latency_ms": 0.413,
       "detected_errors": [
         "Unsupported function or symbolic construct(s): diff. Supported functions: abs, cbrt, cos, exp, ln, log, log10, max, min, sin, sqrt, tan."
       ]

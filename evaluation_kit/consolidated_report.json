@@ -3,7 +3,7 @@
   "evaluation_mode": "deterministic_verification_and_scripted_fixtures_no_live_llm",
   "live_llm_requested": false,
   "software_manifest": {
-    "orthog_physguard": "0.2.0",
+    "orthog_physguard": "0.2.1",
     "python": "3.13.2",
     "os": "Windows 11",
     "numpy": "2.5.1",
@@ -40,7 +40,7 @@
         "same_unit_role_swaps_total": 1,
         "same_unit_role_swaps_caught": 1,
         "same_unit_swaps_missed_by_dim_check_alone": 1,
-        "mean_verifier_latency_ms": 7.6207,
+        "mean_verifier_latency_ms": 8.6901,
         "peak_python_memory_kb": 230.07
       },
       "orthogonal_recovery": {
@@ -68,7 +68,7 @@
         "same_unit_role_swaps_total": 2,
         "same_unit_role_swaps_caught": 2,
         "same_unit_swaps_missed_by_dim_check_alone": 2,
-        "mean_verifier_latency_ms": 8.7772,
+        "mean_verifier_latency_ms": 8.956,
         "peak_python_memory_kb": 248.84
       },
       "orthogonal_recovery": {
@@ -96,7 +96,7 @@
         "same_unit_role_swaps_total": 2,
         "same_unit_role_swaps_caught": 2,
         "same_unit_swaps_missed_by_dim_check_alone": 2,
-        "mean_verifier_latency_ms": 4.9351,
+        "mean_verifier_latency_ms": 5.8782,
         "peak_python_memory_kb": 101.33
       },
       "orthogonal_recovery": {
@@ -124,7 +124,7 @@
         "same_unit_role_swaps_total": 2,
         "same_unit_role_swaps_caught": 2,
         "same_unit_swaps_missed_by_dim_check_alone": 2,
-        "mean_verifier_latency_ms": 8.9447,
+        "mean_verifier_latency_ms": 9.5489,
         "peak_python_memory_kb": 277.28
       },
       "orthogonal_recovery": {

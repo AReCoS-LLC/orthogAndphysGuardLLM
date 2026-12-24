@@ -1,6 +1,6 @@
-# AReCoS LLC Commercial License, Domain Packages & Enterprise Support
+# AReCoS LLC Commercial License, Enterprise Pilot & Support Agreement
 
-**Effective Software:** `orthogAndphysGuardLLM` (`orthog-physguard` v0.2+ — C++17 Core, CLI, C ABI, Python/PyTorch SDK, Verification API, and Maintained Domain Packages)  
+**Effective Software:** `orthogAndphysGuardLLM` (`orthog-physguard` v0.2.1+ — C++17 Core, CLI, C ABI, REST API Server, Docker Deployment Image, Python/PyTorch SDK, Batch Audit Engine, Declarative Custom Rules, and All Four Maintained Domain Packages)  
 **Licensor:** AReCoS LLC (Ahmed Hussein) · [https://arecos.net](https://arecos.net) · [`info@arecos.net`](mailto:info@arecos.net)  
 **License Model:** Dual License — `AGPL-3.0-only OR Commercial`
 
@@ -10,40 +10,29 @@
 
 | Tier | Eligibility & License Scope | What Is Included | Price & Checkout |
 | :--- | :--- | :--- | :--- |
-| **Open-Source / Academic** | GNU AGPL-3.0 (`LICENSE`) — universities, research, and AGPL-compliant open-source projects | Full C++17 & Python/PyTorch source, core 4-stage verifier, base `thermo_hvac` package, benchmarks, and evaluation kit (AGPL-3.0 source-disclosure applies to network/SaaS derivatives). | **Free** |
-| **Commercial Developer Pro** | **1 developer** at a solo practice or company with **< 10 employees** | Closed-source & commercial SaaS deployment rights (no AGPL-3.0 disclosure), maintained `thermo_hvac` domain package updates (12 months), email support (3 business-day response), and private/on-prem C++17 & Python deployment rights. | **$299 / year** — [Buy Pro License (Stripe)](https://buy.stripe.com/4gMcN53q506jbY62U000000) |
-| **Commercial Team / Growth** | **Up to 10 developers** within an organization of **≤ 50 total employees** | Everything in Pro, plus: multi-developer internal & commercial SaaS/product rights, **2 hours of guided LLM integration assistance** (hosted retry loop or local BPE-trie/PyTorch wiring), maintained domain package & CoolProp bridge updates, and priority engineering support (1 business-day response). | **$2,500 / year** — [Buy Team License (Stripe)](https://buy.stripe.com/7sYdR9bWB4mz2nw52800001) |
-| **Enterprise Unlimited & Custom Engineering** | Organizations with **> 50 employees or > 10 developers** | Unlimited internal teams & products, **custom domain rule & equipment-model authoring**, bespoke unit ontologies & CoolProp/REFPROP property integration, air-gapped private/on-prem C++17/ONNX/vLLM deployment support, version-pinned releases, and contractual SLA. | **Custom Pricing** — [Contact `info@arecos.net`](mailto:info@arecos.net) |
+| **Open-Source / Academic** | GNU AGPL-3.0 (`LICENSE`) — universities, research, and AGPL-compliant open-source projects | Full C++17 & Python/PyTorch source, REST API, Dockerfile, 4 reference domain kits, benchmarks, and pre-publish gate (AGPL-3.0 source-disclosure applies to network/SaaS derivatives). | **Free** |
+| **Commercial Developer Pro** | **1 developer** at a solo practice or company with **< 10 employees** | Closed-source, SaaS, and private Docker deployment rights (no AGPL-3.0 disclosure), 12 months of updates for **all 4 maintained domain packages** (`thermo_hvac`, `mechanics_structures`, `electrical_circuits`, `fluid_systems`), batch audit reports, declarative JSON custom rules, and email support (3 business-day response). | **$299 / year** — [Buy Pro License (Stripe)](https://buy.stripe.com/4gMcN53q506jbY62U000000) |
+| **Commercial Team / Growth** | **Up to 10 developers** within an organization of **≤ 50 total employees** | Everything in Pro, plus: multi-developer internal & commercial SaaS/product rights, **2 hours of guided LLM / REST API integration assistance** (OpenAI / Claude / Gemini retry loop or local BPE-trie/PyTorch wiring), maintained CoolProp bridge & domain updates, and priority engineering support (1 business-day response). | **$2,500 / year** — [Buy Team License (Stripe)](https://buy.stripe.com/7sYdR9bWB4mz2nw52800001) |
+| **Enterprise Evaluation Pilot** | **Fixed-scope 2–4 week engineering pilot** for commercial AI/engineering teams | AReCoS LLC integrates `orthog-physguard` directly into your existing engineering AI workflow, authors custom domain rules & AST component-role specs for your equipment, deploys a private Docker container, and delivers a measured before-and-after accuracy & error-reduction benchmark on your own internal problems. | **$5,000–$10,000** — [Book Pilot via `info@arecos.net`](mailto:info@arecos.net?subject=Orthog-PhysGuard%20Enterprise%20Evaluation%20Pilot) |
+| **Enterprise Unlimited & Custom Engineering** | Organizations with **> 50 employees or > 10 developers** | Unlimited internal teams & products, ongoing custom domain rule & property-bridge engineering (CoolProp / REFPROP / internal tables), air-gapped private/on-prem C++17 / Docker / vLLM deployment, version-pinned releases, and contractual SLA. | **Custom Pricing** — [Contact `info@arecos.net`](mailto:info@arecos.net?subject=Orthog-PhysGuard%20Enterprise%20License) |
 
 ---
 
-## 2. What Commercial Buyers Receive
+## 2. Four Maintained Domain Packages Included in Commercial Licenses
 
-1. **Maintained Engineering Domain Packages:** Ongoing updates, regression tests, and versioned releases for `thermo_hvac` (heat transfer, heat exchangers, vapor-compression / heat-pump cycles, compressor isentropic/mechanical checks, steady-state vs. transient storage rules, gauge/absolute pressure conventions, and optional CoolProp verification), plus priority access to upcoming domain packages.
-2. **Custom-Rule Engineering Services (Team Add-On / Enterprise):** AReCoS LLC engineers author, verify from first principles (zero ad-hoc patches), and unit-test custom rules matching your proprietary equipment correlations, operating envelopes, and corporate unit conventions.
-3. **LLM Integration Assistance:** Concrete help wiring either **(a)** post-generation verification + bounded retry loops into hosted LLM gateways (OpenAI, Gemini, Claude, Azure, internal APIs) or **(b)** generation-time `BPEPrefixTrie` / PyTorch `RecursiveOrthogonalSubspaceModule` constraints into local open-weight models.
-4. **Private & Air-Gapped Deployment Options:** Zero external telemetry, zero cloud phone-home, pure local C++17 shared library + Python SDK suitable for confidential OEM, R&D, and regulated engineering environments.
-5. **Updates & Support Commitments:**
-   - **Pro ($299/yr):** 12 months of minor/patch releases (`0.2.x` – `1.x`) and email support within 3 business days.
-   - **Team ($2,500/yr):** 12 months of releases, 2 hours of onboarding/integration assistance, and priority email/video support within 1 business day.
-   - **Enterprise (Custom):** Dedicated Slack/email channel, contractual response SLA, custom milestone deliverables, and W-9 / PO / corporate procurement onboarding.
+1. **`thermo_hvac` (HVAC-R & Heat Transfer):** Mass & 1st-Law energy balances, steady-state vs. transient storage terms, compressor shaft power & isentropic efficiency, 2nd-Law Carnot ceilings, HX LMTD/pinch/crossflow `F`-factor, gauge/absolute pressure, affine temperature guards, AST component-role checks, and optional **CoolProp** refrigerant state verification.
+2. **`mechanics_structures` (Mechanics & Structures):** Static vs. dynamic equilibrium, axial/bending stress & safety-factor yield limits, elastic vs. plastic regime guards, and AST `Cl(N,0)` component-role verification (catching same-unit force/moment/length swaps).
+3. **`electrical_circuits` (DC Electrical Circuits):** Ohm's law, KCL/KVL node & loop balances, passive Joule power conservation, linear DC vs. nonlinear/reactive guards, mA/kOhm/mV/kV unit conversions, and AST node/branch role verification.
+4. **`fluid_systems` (Fluid Systems & Pump-Pipe Networks):** Extended Bernoulli + Darcy-Weisbach head loss, incompressible continuity, pump hydraulic vs. shaft 2nd-Law efficiency, Reynolds laminar/turbulent friction guards, gauge vs. absolute pressure, and AST pipe/pump role verification.
+
+Plus **Customer-Defined Declarative JSON Rules** (`CustomRule` / `load_custom_rules`), **Batch Equation Verification & Downloadable Audit Reports** (`verify_batch` -> JSON/Markdown), **Standardized HTTP REST API** (`python -m orthog_physguard serve`), and **Air-Gapped Private Docker Image** (`Dockerfile`).
 
 ---
 
-## 3. Key Legal Terms (Summary)
+## 3. Purchase & Automated License Delivery
 
-Upon full payment of the applicable tier fee (or execution of a countersigned Enterprise Order Form referencing this agreement), AReCoS LLC grants Licensee a non-exclusive, non-transferable, worldwide license under the selected tier to:
-1. Embed, compile, link, modify, distribute, and operate `orthog-physguard` inside proprietary software, on-premise engineering appliances, and hosted SaaS products **free of GNU AGPL-3.0 copyleft obligations**.
-2. Retain AReCoS LLC copyright notices in source distributions and build documentation; do not resell or sublicense `orthog-physguard` as a standalone competing verification/orthogonal-subspace SDK.
-3. All core patents, trademarks, physical formulations, and underlying IP remain owned by AReCoS LLC. Unless modified by an Enterprise SLA Order Form, software is provided *"AS IS"* with liability capped at fees paid in the preceding 12 months.
-
----
-
-## 4. Purchase, Verification & Delivery Process
-
-1. **Checkout:** Complete payment via the verified Stripe Checkout link above (**Pro $299/yr** or **Team $2,500/yr**), or email [`info@arecos.net`](mailto:info@arecos.net) for an Enterprise Order Form, W-9, or Purchase Order invoice.
-2. **Activation:** Email your **Stripe Receipt ID** and **legal entity / organization name** to [`info@arecos.net`](mailto:info@arecos.net).
-3. **Delivery (within 1 business day):** AReCoS LLC delivers your countersigned **PDF Commercial License Certificate**, commercial release tag access, and (for Team/Enterprise) schedules your integration kickoff session.
+1. **Instant Stripe Checkout:** Purchase **Pro ($299/yr)** or **Team ($2,500/yr)** via Stripe, or contact [`info@arecos.net`](mailto:info@arecos.net) for an **Enterprise Evaluation Pilot ($5,000–$10,000)** SOW, W-9, or Purchase Order.
+2. **Automated Webhook Fulfillment:** Our reference HMAC-SHA256 Stripe webhook handler ([`deploy/stripe_webhook_fulfillment.py`](deploy/stripe_webhook_fulfillment.py)) issues signed JSON commercial license certificates automatically upon `checkout.session.completed` (with direct email backup via [`info@arecos.net`](mailto:info@arecos.net) within 1 business day for PDF certificates, W-9s, and Team/Pilot kickoff scheduling).
 
 ---
 

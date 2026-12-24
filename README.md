@@ -1,8 +1,8 @@
-# Orthog-PhysGuard LLM (`orthogAndphysGuardLLM`)
+# Orthog-PhysGuard (`orthogAndphysGuardLLM` v0.2.1)
 
-**General-purpose orthogonal-subspace and exact rational 7D SI physical-invariant guardrail engine for Large Language Models — across disciplines governed by SI dimensions, component–role structure, and conservation laws.**
+**Mathematical and physical guardrails for Engineering AI — catching same-unit component-role swaps, AST term-pairing swaps, dimensional/unit-scale bugs, and domain physics violations that conventional unit checkers miss.**
 
-*Demonstrated across four reference domain evaluation kits (`hvac_r`, `mechanics_structures`, `electrical_circuits`, `fluid_systems`) built on one shared Clifford `Cl(N,0)` + 7D SI core and pluggable `DomainPackage` plugin API.*
+*Ships with a standardized REST API, air-gapped Docker image, Python/PyTorch SDK, C++17 core, declarative JSON custom rules, batch audit reports, and four reference domain evaluation kits (`thermo_hvac`, `mechanics_structures`, `electrical_circuits`, `fluid_systems`).*
 
 Developed by **Ahmed Hussein — [AReCoS LLC](https://arecos.net)** (`info@arecos.net`).
 
@@ -12,6 +12,49 @@ Developed by **Ahmed Hussein — [AReCoS LLC](https://arecos.net)** (`info@areco
 [![Product Spec](https://img.shields.io/badge/Docs-Product%20Spec-14212A.svg)](docs/PRODUCT_SPEC.md)
 [![C++17](https://img.shields.io/badge/C%2B%2B-17-blue.svg)](CMakeLists.txt)
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-blue.svg)](pyproject.toml)
+
+---
+
+## 30-Second Install & Minimal Python / REST Integration
+
+```bash
+git clone https://github.com/AReCoS-LLC/orthogAndphysGuardLLM.git
+cd orthogAndphysGuardLLM
+pip install -e ".[numpy,coolprop,sympy]"
+```
+
+```python
+from orthog_physguard import (
+    OrthogonalStructureStore, RoleSlotConstraint, VariableSpec, verify_engineering_answer
+)
+
+# 1. Bind component roles in Clifford Cl(N,0) — catches same-unit & AST pairing swaps
+store = OrthogonalStructureStore()
+store.bind("beam_tip", "force", "F_tip", "N", 4000.0)
+store.bind("flange_bolt", "force", "F_bolt", "N", 12000.0)  # same unit [N]!
+store.bind("beam", "length", "L_beam", "m", 2.0)
+store.bind("beam_root", "moment", "M_wall", "N*m", 8000.0)
+store.build_superposition()
+
+# Catches F_bolt swapped into F_tip's product slot EVEN IF both F_bolt and F_tip appear!
+rep = verify_engineering_answer(
+    "M_wall = F_bolt * L_beam",
+    {"M_wall": VariableSpec("N*m", 8000.0), "F_bolt": VariableSpec("N", 12000.0), "L_beam": VariableSpec("m", 2.0)},
+    domain="mechanics_structures",
+    assumptions={"orthogonal_store": store},
+    role_slot_constraints=[RoleSlotConstraint("beam_tip", "force", position="paired_with", partner_role=("beam", "length"))],
+)
+print(rep.status)            # "ERROR_DETECTED"
+print(rep.to_markdown())     # Downloadable reviewable audit report
+```
+
+```bash
+# Or start the zero-dependency REST API (OpenAI / Claude / Gemini / MATLAB / TypeScript clients)
+python -m orthog_physguard serve --host 127.0.0.1 --port 8080
+# Or deploy air-gapped via Docker: docker build -t orthog-physguard:0.2.1 . && docker run -p 8080:8080 orthog-physguard:0.2.1
+```
+
+*Provider adapters for OpenAI, Anthropic Claude, and Google Gemini live in [`examples/llm_providers.py`](examples/llm_providers.py). Batch auditing & declarative JSON custom rules live in [`python/orthog_physguard/batch.py`](python/orthog_physguard/batch.py).*
 
 ---
 
@@ -175,10 +218,11 @@ ctest --test-dir build --output-on-failure -C Release
 
 | Tier | Scope | Includes | Price / Checkout |
 | :--- | :--- | :--- | :---: |
-| **Open-Source / Academic** | GNU AGPL-3.0 (`LICENSE`) | Full source, 4 reference domain kits, benchmarks & eval kit | **Free** |
-| **Commercial Developer Pro** | **1 developer** (< 10 employees) | Closed-source/SaaS/on-prem rights, 12 mo. domain updates, email support (3-day SLA) | **[$299 / yr (Stripe)](https://buy.stripe.com/4gMcN53q506jbY62U000000)** |
-| **Commercial Team / Growth** | **≤ 10 developers** (≤ 50 employees) | Pro + **2 hrs guided LLM integration support**, maintained domain & CoolProp updates, 1-day SLA | **[$2,500 / yr (Stripe)](https://buy.stripe.com/7sYdR9bWB4mz2nw52800001)** |
-| **Enterprise & Custom Rules** | **> 50 employees or > 10 devs** | Unlimited teams, **custom domain rule authoring**, air-gapped on-prem/vLLM integration, PO/W-9 & SLA | **[Contact `info@arecos.net`](mailto:info@arecos.net)** |
+| **Open-Source / Academic** | GNU AGPL-3.0 (`LICENSE`) | Full source, REST API, Dockerfile, 4 reference domain kits & eval suite | **Free** |
+| **Commercial Developer Pro** | **1 developer** (< 10 employees) | Closed-source/SaaS/private Docker rights, all 4 maintained domain packages, 3-day SLA | **[$299 / yr (Stripe)](https://buy.stripe.com/4gMcN53q506jbY62U000000)** |
+| **Commercial Team / Growth** | **≤ 10 developers** (≤ 50 employees) | Pro + **2 hrs guided LLM/REST integration**, all 4 domain packages + CoolProp updates, 1-day SLA | **[$2,500 / yr (Stripe)](https://buy.stripe.com/7sYdR9bWB4mz2nw52800001)** |
+| **Enterprise Evaluation Pilot** | **Fixed-scope 2–4 week pilot** | AReCoS integrates into your engineering AI workflow, builds custom rules, & benchmarks on your own problems | **$5,000–$10,000** — [Contact `info@arecos.net`](mailto:info@arecos.net) |
+| **Enterprise Unlimited** | **> 50 employees or > 10 devs** | Unlimited teams, custom rules & property bridges, air-gapped on-prem/vLLM, PO/W-9 & SLA | **[Contact `info@arecos.net`](mailto:info@arecos.net)** |
 
 ---
 

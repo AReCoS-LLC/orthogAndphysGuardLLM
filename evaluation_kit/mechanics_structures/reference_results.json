@@ -4,7 +4,7 @@
   "title": "Mechanics & Structures",
   "evaluation_mode": "deterministic_verification_and_scripted_fixtures_no_live_llm",
   "software_manifest": {
-    "orthog_physguard": "0.2.0",
+    "orthog_physguard": "0.2.1",
     "python": "3.13.2",
     "os": "Windows 11",
     "numpy": "2.5.1",
@@ -140,7 +140,7 @@
     "same_unit_role_swaps_total": 2,
     "same_unit_role_swaps_caught": 2,
     "same_unit_swaps_missed_by_dim_check_alone": 2,
-    "mean_verifier_latency_ms": 8.7772,
+    "mean_verifier_latency_ms": 8.956,
     "peak_python_memory_kb": 248.84
   },
   "live_llm_evaluation": {
@@ -166,7 +166,7 @@
         "physical_constraints": "passed"
       },
       "scripted_fixture_loop_status": null,
-      "verifier_latency_ms": 9.5481,
+      "verifier_latency_ms": 14.1987,
       "detected_errors": []
     },
     {
@@ -187,7 +187,7 @@
         "physical_constraints": "passed"
       },
       "scripted_fixture_loop_status": null,
-      "verifier_latency_ms": 18.0505,
+      "verifier_latency_ms": 20.1664,
       "detected_errors": []
     },
     {
@@ -208,7 +208,7 @@
         "physical_constraints": "passed"
       },
       "scripted_fixture_loop_status": null,
-      "verifier_latency_ms": 9.6594,
+      "verifier_latency_ms": 8.9699,
       "detected_errors": []
     },
     {
@@ -229,7 +229,7 @@
         "physical_constraints": "passed"
       },
       "scripted_fixture_loop_status": null,
-      "verifier_latency_ms": 5.909,
+      "verifier_latency_ms": 3.5222,
       "detected_errors": []
     },
     {
@@ -250,7 +250,7 @@
         "physical_constraints": "passed"
       },
       "scripted_fixture_loop_status": "VERIFIED",
-      "verifier_latency_ms": 10.1306,
+      "verifier_latency_ms": 6.7633,
       "detected_errors": [
         "Dimensional mismatch: expected Pa [M L^-1 T^-2], received [M L^-2 T^-2] (missing factor m [L])."
       ]
@@ -273,7 +273,7 @@
         "physical_constraints": "passed"
       },
       "scripted_fixture_loop_status": "VERIFIED",
-      "verifier_latency_ms": 4.6321,
+      "verifier_latency_ms": 6.3318,
       "detected_errors": [
         "Dimensional mismatch: expected J [M L^2 T^-2], received [M L T^-1] (missing factor m/s [L T^-1])."
       ]
@@ -296,7 +296,7 @@
         "physical_constraints": "passed"
       },
       "scripted_fixture_loop_status": "VERIFIED",
-      "verifier_latency_ms": 2.4933,
+      "verifier_latency_ms": 2.8751,
       "detected_errors": [
         "Numeric equation mismatch: LHS evaluates to 25 SI while RHS evaluates to 50 SI (residual 25 SI, relative error 50.00% > rel_tol 0.10%)."
       ]
@@ -319,7 +319,7 @@
         "physical_constraints": "failed"
       },
       "scripted_fixture_loop_status": "UNRESOLVED",
-      "verifier_latency_ms": 15.2435,
+      "verifier_latency_ms": 18.609,
       "detected_errors": [
         "Static cantilever root moment violation: M_wall = 2.4e+04 N*m != F_tip*L_beam = 8000 N*m.",
         "Orthogonal role mismatch (same-unit swap): required 'F_tip' for (cantilever_beam.tip_force) [N], but equation used 'F_bolt' from (bolted_flange.clamp_force) [N]. Dimensional analysis alone cannot catch this."
@@ -343,7 +343,7 @@
         "physical_constraints": "failed"
       },
       "scripted_fixture_loop_status": "UNRESOLVED",
-      "verifier_latency_ms": 23.9509,
+      "verifier_latency_ms": 20.4746,
       "detected_errors": [
         "Orthogonal role mismatch (same-unit swap): required 'M_wall' for (cantilever_beam.root_moment) [N*m], but equation used 'M_bracket' from (pinned_bracket.local_moment) [N*m]. Dimensional analysis alone cannot catch this."
       ]
@@ -366,7 +366,7 @@
         "physical_constraints": "failed"
       },
       "scripted_fixture_loop_status": "UNRESOLVED",
-      "verifier_latency_ms": 4.9186,
+      "verifier_latency_ms": 4.128,
       "detected_errors": [
         "Elasticity assumption violation: linear elastic stress/stiffness relation applied while elastic_regime=False (plastic/yielding regime requires elastoplastic model)."
       ]
@@ -389,7 +389,7 @@
         "physical_constraints": "unverified"
       },
       "scripted_fixture_loop_status": "DIMENSIONALLY_CONSISTENT_UNVERIFIED",
-      "verifier_latency_ms": 0.4063,
+      "verifier_latency_ms": 0.5978,
       "detected_errors": [
         "Missing variable definitions/units for: K_t. Explicit units are required (undefined symbols are never guessed)."
       ]
@@ -412,7 +412,7 @@
         "physical_constraints": "unverified"
       },
       "scripted_fixture_loop_status": "UNRESOLVED",
-      "verifier_latency_ms": 0.3841,
+      "verifier_latency_ms": 0.8354,
       "detected_errors": [
         "Unsupported function or symbolic construct(s): diff. Supported functions: abs, cbrt, cos, exp, ln, log, log10, max, min, sin, sqrt, tan."
       ]

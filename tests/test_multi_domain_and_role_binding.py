@@ -8,7 +8,9 @@ invariant across all 4 domains.
 
 from __future__ import annotations
 
+import json
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -18,8 +20,13 @@ if str(PY_SRC) not in sys.path:
     sys.path.insert(0, str(PY_SRC))
 
 from orthog_physguard import (
+    CustomRule,
     OrthogonalStructureStore,
+    RoleSlotConstraint,
     VariableSpec,
+    __version__,
+    dispatch_api_request,
+    verify_batch,
     verify_engineering_answer,
 )
 
@@ -60,6 +67,131 @@ class TestOrthogonalStructureStore(unittest.TestCase):
         )
         self.assertFalse(ok_swap)
         self.assertTrue(any("same-unit swap" in e.lower() for e in errs_swap))
+
+    def test_ast_expression_tree_role_verification_when_both_vars_present(self) -> None:
+        # Both F_tip [N] and F_bolt [N] appear in the SAME equation — set membership misses it,
+        # but AST term-pairing catches F_bolt paired with L_beam instead of F_tip * L_beam!
+        store = OrthogonalStructureStore(payload_dim=8, seed=99)
+        store.bind("beam_tip", "force", "F_tip", "N", 4000.0)
+        store.bind("flange_bolt", "force", "F_bolt", "N", 12000.0)
+        store.bind("beam", "length", "L_beam", "m", 2.0)
+        store.bind("flange", "lever", "d_bolt", "m", 0.1)
+        store.bind("beam_root", "moment", "M_tot", "N*m", 9200.0)
+        store.build_superposition()
+
+        slots = [
+            RoleSlotConstraint("beam_root", "moment", position="lhs"),
+            RoleSlotConstraint("beam_tip", "force", position="paired_with", partner_role=("beam", "length")),
+            RoleSlotConstraint("flange_bolt", "force", position="paired_with", partner_role=("flange", "lever")),
+        ]
+        # Correct pairing passes
+        ok_good, errs_good = store.verify_equation_role_tree("M_tot = F_tip * L_beam + F_bolt * d_bolt", slots)
+        self.assertTrue(ok_good, errs_good)
+
+        # Swapped pairing with BOTH variables still present in equation -> CAUGHT by AST check!
+        ok_bad, errs_bad = store.verify_equation_role_tree("M_tot = F_bolt * L_beam + F_tip * d_bolt", slots)
+        self.assertFalse(ok_bad)
+        self.assertTrue(any("term-pairing" in e.lower() for e in errs_bad))
+
+        # Numerator/denominator swap with BOTH variables present: COP_c = W_comp / Q_evap -> CAUGHT!
+        hstore = OrthogonalStructureStore(payload_dim=8, seed=101)
+        hstore.bind("evap", "heat", "Q_evap", "W", 8000.0)
+        hstore.bind("comp", "power", "W_comp", "W", 2000.0)
+        hstore.bind("tank", "inflow", "Q_in", "W", 5000.0)
+        hstore.bind("tank", "outflow", "Q_loss", "W", 1000.0)
+        hstore.build_superposition()
+
+        cop_slots = [
+            RoleSlotConstraint("evap", "heat", position="numerator"),
+            RoleSlotConstraint("comp", "power", position="denominator"),
+        ]
+        self.assertTrue(hstore.verify_equation_role_tree("COP_c = Q_evap / W_comp", cop_slots)[0])
+        ok_inv, errs_inv = hstore.verify_equation_role_tree("COP_c = W_comp / Q_evap", cop_slots)
+        self.assertFalse(ok_inv)
+        self.assertTrue(any("numerator/denominator" in e.lower() for e in errs_inv))
+
+        # Sign-polarity swap with BOTH variables present: dE_dt = Q_loss - Q_in -> CAUGHT!
+        pol_slots = [
+            RoleSlotConstraint("tank", "inflow", position="positive_term"),
+            RoleSlotConstraint("tank", "outflow", position="negative_term"),
+        ]
+        self.assertTrue(hstore.verify_equation_role_tree("dE_dt = Q_in - Q_loss", pol_slots)[0])
+        ok_pol, errs_pol = hstore.verify_equation_role_tree("dE_dt = Q_loss - Q_in", pol_slots)
+        self.assertFalse(ok_pol)
+        self.assertTrue(any("sign-polarity" in e.lower() for e in errs_pol))
+
+
+class TestBatchCustomRulesAndRestAPI(unittest.TestCase):
+    def test_custom_rules_and_batch_downloadable_report(self) -> None:
+        rule = CustomRule(
+            rule_id="max_pressure_ratio",
+            description="Single-stage compressor pressure ratio <= 5.0",
+            lhs="P_dis / P_suc",
+            operator="<=",
+            rhs="5.0",
+        )
+        batch = verify_batch(
+            [
+                {
+                    "id": "B-01",
+                    "domain": "thermo_hvac",
+                    "equation": "Q_dot = h_conv * A_area * (T1 - T2)",
+                    "variables": {
+                        "Q_dot": {"unit": "W", "value": 5000.0},
+                        "h_conv": {"unit": "W/(m^2*K)", "value": 50.0},
+                        "A_area": {"unit": "m^2", "value": 2.0},
+                        "T1": {"unit": "K", "value": 350.0},
+                        "T2": {"unit": "K", "value": 300.0},
+                    },
+                },
+                {
+                    "id": "B-02",
+                    "domain": "thermo_hvac",
+                    "equation": "r_p = P_dis / P_suc",
+                    "variables": {
+                        "r_p": {"unit": "1", "value": 6.0},
+                        "P_dis": {"unit": "kPa", "value": 2400.0},
+                        "P_suc": {"unit": "kPa", "value": 400.0},
+                    },
+                },
+            ],
+            custom_rules=[rule],
+        )
+        self.assertEqual(batch.counts["VERIFIED"], 1)
+        self.assertEqual(batch.counts["ERROR_DETECTED"], 1)
+        self.assertIn("max_pressure_ratio", batch.items[1].report.explanation)
+        with tempfile.TemporaryDirectory() as tmp:
+            p = batch.save_report(Path(tmp) / "audit.md", fmt="markdown")
+            self.assertTrue(p.is_file())
+            self.assertIn("Batch Verification Audit Report", p.read_text(encoding="utf-8"))
+
+    def test_standardized_rest_api_routes(self) -> None:
+        code, _, data = dispatch_api_request("GET", "/health")
+        self.assertEqual(code, 200)
+        self.assertEqual(json.loads(data)["version"], __version__)
+
+        code_d, _, data_d = dispatch_api_request("GET", "/v1/domains")
+        self.assertEqual(code_d, 200)
+        doms = json.loads(data_d)["domains"]
+        for expected in ("thermo_hvac", "mechanics_structures", "electrical_circuits", "fluid_systems"):
+            self.assertIn(expected, doms)
+
+        payload = json.dumps({
+            "equation": "Q_dot = h_conv * A_area * (T1 - T2)",
+            "variables": {
+                "Q_dot": {"unit": "W", "value": 5000.0},
+                "h_conv": {"unit": "W/(m^2*K)", "value": 50.0},
+                "A_area": {"unit": "m^2", "value": 2.0},
+                "T1": {"unit": "K", "value": 350.0},
+                "T2": {"unit": "K", "value": 300.0},
+            },
+        }).encode("utf-8")
+        code_v, _, data_v = dispatch_api_request("POST", "/v1/verify", payload)
+        self.assertEqual(code_v, 200)
+        self.assertEqual(json.loads(data_v)["status"], "VERIFIED")
+
+        code_404, _, _ = dispatch_api_request("GET", "/v1/nonexistent")
+        self.assertEqual(code_404, 404)
 
 
 class TestThreeNewDomainPackages(unittest.TestCase):

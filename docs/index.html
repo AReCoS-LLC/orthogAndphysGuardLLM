@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Orthog-PhysGuard LLM — Zero-Hallucination C++17 & PyTorch Orthogonal Engine | AReCoS LLC</title>
+  <meta name="description" content="First-principles Clifford Cl(N,0) orthogonal subspace decoding, exact 7D SI dimensional verification, multi-token BPE prefix-trie masking, and PyTorch SO(K) Cayley rotors for LLMs." />
+  <meta property="og:title" content="Orthog-PhysGuard LLM — C++17 & PyTorch Zero-Hallucination Engine" />
+  <meta property="og:description" content="24/24 SI physics units on DistilGPT-2 & GPT-2, 20/20 multi-step physics equation verification (0 FP/FN), and drop-in PyTorch SO(K) Cayley rotors. Built by AReCoS LLC." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://arecos-llc.github.io/orthogAndphysGuardLLM/" />
+  <meta property="og:image" content="https://arecos-llc.github.io/orthogAndphysGuardLLM/banner.png" />
+  <style>
+    :root {
+      --ink: #14212A;
+      --blue: #1F4E9E;
+      --teal: #0F766E;
+      --slate: #526370;
+      --border: #B9C6CC;
+      --paper: #F4F5F7;
+      --white: #FFFFFF;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: var(--ink);
+      background: var(--white);
+      line-height: 1.6;
+    }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 0 24px; }
+    header {
+      border-bottom: 1px solid var(--border);
+      padding: 18px 0;
+      background: var(--white);
+    }
+    .nav { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .brand { font-weight: 700; font-size: 1.05rem; color: var(--ink); text-decoration: none; }
+    .brand span { color: var(--blue); }
+    .nav-links a {
+      margin-left: 18px; text-decoration: none; color: var(--slate); font-size: 0.92rem; font-weight: 500;
+    }
+    .nav-links a:hover { color: var(--blue); }
+    .hero { padding: 54px 0 36px; text-align: center; }
+    .pill {
+      display: inline-block; background: var(--paper); border: 1px solid var(--border);
+      color: var(--blue); font-size: 0.82rem; font-weight: 600; padding: 4px 12px;
+      border-radius: 999px; margin-bottom: 16px;
+    }
+    h1 { font-size: 2.3rem; line-height: 1.2; margin-bottom: 14px; letter-spacing: -0.02em; }
+    .sub { max-width: 720px; margin: 0 auto 26px; color: var(--slate); font-size: 1.06rem; }
+    .cta-row { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-bottom: 30px; }
+    .btn {
+      display: inline-block; padding: 11px 20px; border-radius: 6px; font-weight: 600;
+      font-size: 0.95rem; text-decoration: none; border: 1px solid transparent;
+    }
+    .btn-primary { background: var(--blue); color: var(--white); }
+    .btn-teal { background: var(--teal); color: var(--white); }
+    .btn-outline { background: var(--white); color: var(--ink); border-color: var(--border); }
+    .banner-img {
+      width: 100%; border-radius: 8px; border: 1px solid var(--border);
+      box-shadow: 0 4px 18px rgba(20, 33, 42, 0.06);
+    }
+    section { padding: 40px 0; border-top: 1px solid #E8EDF0; }
+    h2 { font-size: 1.45rem; margin-bottom: 16px; color: var(--ink); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+    .card {
+      background: var(--paper); border: 1px solid var(--border); border-left: 3px solid var(--blue);
+      border-radius: 6px; padding: 18px;
+    }
+    .card.teal { border-left-color: var(--teal); }
+    .stat { font-size: 1.65rem; font-weight: 800; color: var(--blue); margin-bottom: 4px; }
+    .card.teal .stat { color: var(--teal); }
+    .card h3 { font-size: 1.02rem; margin-bottom: 6px; }
+    .card p { font-size: 0.9rem; color: var(--slate); }
+    pre {
+      background: #14212A; color: #E6EDF3; padding: 16px 18px; border-radius: 6px;
+      overflow-x: auto; font-size: 0.88rem; line-height: 1.5;
+    }
+    .pricing { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; margin-top: 12px; }
+    .tier {
+      border: 1px solid var(--border); border-radius: 8px; padding: 20px; background: var(--white);
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .tier.featured { border: 2px solid var(--blue); background: #FAFBFD; }
+    .price { font-size: 1.5rem; font-weight: 800; color: var(--ink); margin: 8px 0; }
+    .tier ul { margin: 10px 0 18px 18px; font-size: 0.88rem; color: var(--slate); }
+    .tier li { margin-bottom: 5px; }
+    footer {
+      border-top: 1px solid var(--border); padding: 28px 0; text-align: center;
+      color: var(--slate); font-size: 0.88rem;
+    }
+    footer a { color: var(--blue); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <a class="brand" href="#"><span>Orthog-PhysGuard</span> LLM &middot; AReCoS LLC</a>
+      <div class="nav-links">
+        <a href="#benchmarks">Benchmarks</a>
+        <a href="#quickstart">Quickstart</a>
+        <a href="#licensing">Commercial Licensing</a>
+        <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/paper/OrthogPhysGuard_Preprint_2026.pdf">Paper (PDF)</a>
+        <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM">GitHub</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero" style="border-top:none;">
+      <div class="pill">C++17 Core &middot; Python &amp; PyTorch SDK &middot; 9/9 Green CI (Linux / Windows / macOS)</div>
+      <h1>Exact Clifford &amp; 7D SI Orthogonal Guardrails for Large Language Models</h1>
+      <p class="sub">
+        Eliminate physical, dimensional, and nested-clause hallucinations without replacing Transformers.
+        Recursive <code>Cl(N,0)</code> constituent blades, exact 7D SI dimensional verification, flat-arena multi-token BPE prefix tries, and drop-in PyTorch <code>SO(K)</code> Cayley rotors.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM">View on GitHub</a>
+        <a class="btn btn-teal" href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/paper/OrthogPhysGuard_Preprint_2026.pdf">Read 8-Page Paper (PDF)</a>
+        <a class="btn btn-outline" href="#licensing">Commercial Licenses</a>
+      </div>
+      <img class="banner-img" src="banner.png" alt="Orthog-PhysGuard LLM Architecture and Verified Benchmark Summary" />
+    </section>
+
+    <section id="benchmarks">
+      <h2>Verified Benchmarks</h2>
+      <div class="grid">
+        <div class="card teal">
+          <div class="stat">24 / 24 (100%)</div>
+          <h3>Pretrained LLM SI Physics Units</h3>
+          <p>Lifted multi-token BPE SI unit accuracy from 0.0% (DistilGPT-2 82M) and 8.3% (GPT-2 124M) to 100.0% across Mechanics, Fluids, Thermo, and EM.</p>
+        </div>
+        <div class="card teal">
+          <div class="stat">20 / 20 (0 FP/FN)</div>
+          <h3>Multi-Step Physics Equations</h3>
+          <p>Recursive 7D SI verifier validated Bernoulli, Kirchhoff, Momentum, and Energy equations and caught 10/10 subtle dimensional hallucinations.</p>
+        </div>
+        <div class="card">
+          <div class="stat">16 / 16 (100%)</div>
+          <h3>Nested-Clause Distractors</h3>
+          <p>Eliminated nested-clause hallucinations on both DistilGPT-2 and GPT-2 (25.0% &rarr; 100.0%) via recursive unit-norm Clifford blade collapse.</p>
+        </div>
+        <div class="card">
+          <div class="stat">PPL 18.22 &rarr; 17.93</div>
+          <h3>2-Layer PyTorch WikiText-2</h3>
+          <p>Drop-in SO(K) Cayley module beat Baseline and non-orthogonal ablation across both 10k and 28k Wikipedia regimes with 2&times; tighter seed variance.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="quickstart">
+      <h2>30-Second Quickstart</h2>
+      <pre>git clone https://github.com/AReCoS-LLC/orthogAndphysGuardLLM.git
+cd orthogAndphysGuardLLM
+
+# Build &amp; test native C++17 core + CLI
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release
+ctest --test-dir build --output-on-failure -C Release
+./build/physguard_cli --verify "P1 + 0.5*rho*v1^2 + rho*g*z1 = P2 + 0.5*rho*v2^2 + rho*g*z2"
+
+# Install Python &amp; PyTorch SDK
+pip install -e ".[torch,numpy]"
+python -m unittest discover -s tests -v</pre>
+    </section>
+
+    <section id="licensing">
+      <h2>Dual Licensing &amp; Commercial Plans</h2>
+      <p style="color:var(--slate); margin-bottom:16px;">
+        Free for open-source and academic research under <strong>GNU AGPL-3.0</strong>. Commercial closed-source and SaaS deployments require a Commercial License from <strong>AReCoS LLC</strong>.
+      </p>
+      <div class="pricing">
+        <div class="tier">
+          <div>
+            <h3>Open-Source / Academic</h3>
+            <div class="price">Free</div>
+            <ul>
+              <li>GNU AGPL-3.0 license</li>
+              <li>Full C++17 &amp; PyTorch source</li>
+              <li>Universities &amp; open-source projects</li>
+            </ul>
+          </div>
+          <a class="btn btn-outline" style="text-align:center;" href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM">Clone on GitHub</a>
+        </div>
+
+        <div class="tier featured">
+          <div>
+            <h3>Commercial Developer Pro</h3>
+            <div class="price">$299 / yr</div>
+            <ul>
+              <li>1 developer (&lt; 10 employees)</li>
+              <li>Closed-source &amp; SaaS rights</li>
+              <li>No AGPL-3.0 disclosure required</li>
+            </ul>
+          </div>
+          <a class="btn btn-primary" style="text-align:center;" href="https://buy.stripe.com/4gMcN53q506jbY62U000000">Buy Pro License</a>
+        </div>
+
+        <div class="tier">
+          <div>
+            <h3>Commercial Team / Growth</h3>
+            <div class="price">$2,500 / yr</div>
+            <ul>
+              <li>Up to 10 developers (&le; 50 employees)</li>
+              <li>Closed-source &amp; SaaS rights</li>
+              <li>Priority engineering support</li>
+            </ul>
+          </div>
+          <a class="btn btn-teal" style="text-align:center;" href="https://buy.stripe.com/7sYdR9bWB4mz2nw52800001">Buy Team License</a>
+        </div>
+
+        <div class="tier">
+          <div>
+            <h3>Enterprise Unlimited</h3>
+            <div class="price">Custom</div>
+            <ul>
+              <li>&gt; 50 employees or &gt; 10 devs</li>
+              <li>Unlimited internal teams &amp; SLA</li>
+              <li>Custom physics/control catalogs</li>
+            </ul>
+          </div>
+          <a class="btn btn-outline" style="text-align:center;" href="mailto:info@arecos.net">Contact info@arecos.net</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      &copy; 2026 Ahmed Hussein &middot; <a href="https://arecos.net">AReCoS LLC</a> &middot;
+      <a href="mailto:info@arecos.net">info@arecos.net</a> &middot;
+      <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM">GitHub</a>
+    </div>
+  </footer>
+</body>
+</html>

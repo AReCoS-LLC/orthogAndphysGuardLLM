@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+title: "Orthog-PhysGuard LLM: Recursive Orthogonal-Basis Structural Co-Processor and 7D SI Dimensional Verifier"
+message: "If you use Orthog-PhysGuard in academic research or software, please cite this work."
+type: software
+authors:
+  - family-names: "Hussein"
+    given-names: "Ahmed"
+    affiliation: "AReCoS LLC"
+    email: "info@arecos.net"
+repository-code: "https://github.com/AReCoS-LLC/orthogAndphysGuardLLM"
+url: "https://arecos.net"
+license: "AGPL-3.0-only"
+version: "0.1.0"
+date-released: "2026-12-23"
+keywords:
+  - large-language-models
+  - clifford-algebra
+  - hallucination-mitigation
+  - dimensional-analysis
+  - pytorch
+  - cpp17
+  - scientific-computing

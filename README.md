@@ -4,10 +4,14 @@
 
 Developed by **Ahmed Hussein — [AReCoS LLC](https://arecos.net)** (`info@arecos.net`).
 
+[![CI](https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/actions/workflows/ci.yml/badge.svg)](https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/actions/workflows/ci.yml)
 [![Dual License: AGPL-3.0 OR Commercial](https://img.shields.io/badge/license-AGPL--3.0%20OR%20Commercial-1F4E9E.svg)](COMMERCIAL_LICENSE.md)
 [![Technical Paper (PDF)](https://img.shields.io/badge/Paper-PDF%20(8%20pages)-0F766E.svg)](paper/OrthogPhysGuard_Preprint_2026.pdf)
+[![Landing Page](https://img.shields.io/badge/Website-Live%20Docs-14212A.svg)](https://arecos-llc.github.io/orthogAndphysGuardLLM/)
 [![C++17](https://img.shields.io/badge/C%2B%2B-17-blue.svg)](CMakeLists.txt)
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-blue.svg)](pyproject.toml)
+
+![Orthog-PhysGuard LLM Architecture and Verified Benchmarks](docs/banner.png)
 
 ---
 

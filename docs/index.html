@@ -3,585 +3,882 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Orthog-PhysGuard — Mathematical and Physical Guardrails for Engineering AI | AReCoS LLC</title>
-  <meta name="description" content="Catch same-unit component-role swaps, dimensional errors, and physical law violations that conventional unit checkers miss. REST API, Docker, Python/PyTorch SDK & C++17 core." />
-  <meta property="og:title" content="Orthog-PhysGuard — Mathematical and Physical Guardrails for Engineering AI" />
-  <meta property="og:description" content="Catch errors dimensional checkers alone miss: Clifford Cl(N,0) AST component-role binding, exact rational 7D SI verification, and 4 maintained engineering domain packages." />
+  <title>Orthog-PhysGuard — Reliable Engineering AI, Built on Mathematics and Physics | AReCoS LLC</title>
+  <meta name="description" content="Orthog-PhysGuard supports existing LLMs through orthogonal representations, physical constraints, and deterministic verification across engineering disciplines." />
+  <meta property="og:title" content="Orthog-PhysGuard — Reliable Engineering AI, Built on Mathematics and Physics" />
+  <meta property="og:description" content="Orthogonal Clifford Cl(N,0) role preservation, exact rational 7D SI verification, and 4 maintained engineering domain packages. REST API, Docker, Python/PyTorch & C++17." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://arecos-llc.github.io/orthogAndphysGuardLLM/" />
   <meta property="og:image" content="https://arecos-llc.github.io/orthogAndphysGuardLLM/banner.png" />
   <style>
     :root {
-      --ink: #14212A;
+      --navy: #0F2744;
       --blue: #1F4E9E;
+      --blue-soft: #EEF4FC;
       --teal: #0F766E;
+      --teal-soft: #ECFDF8;
+      --ink: #14212A;
+      --slate: #526370;
+      --muted: #6E808E;
+      --line: #E2E8EE;
+      --surface: #F7FAFC;
+      --white: #FFFFFF;
       --red: #B42318;
       --red-bg: #FEF3F2;
-      --red-border: #FECDCA;
+      --red-line: #FECDCA;
       --green: #067647;
       --green-bg: #ECFDF3;
-      --green-border: #ABEFC6;
+      --green-line: #ABEFC6;
       --amber: #B54708;
       --amber-bg: #FFFAEB;
-      --amber-border: #FEDF89;
-      --slate: #526370;
-      --border: #B9C6CC;
-      --paper: #F4F5F7;
-      --white: #FFFFFF;
+      --amber-line: #FEDF89;
+      --shadow-sm: 0 2px 10px rgba(15, 39, 68, 0.05);
+      --shadow-md: 0 12px 32px rgba(15, 39, 68, 0.08);
+      --radius: 12px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       color: var(--ink);
       background: var(--white);
-      line-height: 1.6;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
     }
-    .wrap { max-width: 1020px; margin: 0 auto; padding: 0 24px; }
-    header { border-bottom: 1px solid var(--border); padding: 16px 0; background: var(--white); }
-    .nav { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
-    .brand { font-weight: 700; font-size: 1.05rem; color: var(--ink); text-decoration: none; }
-    .brand span { color: var(--blue); }
-    .nav-links a { margin-left: 15px; text-decoration: none; color: var(--slate); font-size: 0.9rem; font-weight: 500; }
-    .nav-links a:hover { color: var(--blue); }
-    .hero { padding: 42px 0 26px; text-align: center; }
-    .pill {
-      display: inline-block; background: var(--paper); border: 1px solid var(--border);
-      color: var(--blue); font-size: 0.82rem; font-weight: 600; padding: 4px 12px;
-      border-radius: 999px; margin-bottom: 14px;
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 28px; }
+
+    /* Sticky Frosted Header */
+    header {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
     }
-    h1 { font-size: 2.12rem; line-height: 1.22; margin-bottom: 12px; letter-spacing: -0.02em; }
-    .sub { max-width: 780px; margin: 0 auto 22px; color: var(--slate); font-size: 1.02rem; }
-    .cta-row { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 26px; }
+    .nav {
+      display: flex; justify-content: space-between; align-items: center;
+      height: 66px; gap: 16px;
+    }
+    .brand { font-weight: 700; font-size: 1.05rem; letter-spacing: -0.01em; display: flex; align-items: center; gap: 8px; }
+    .brand-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--blue), var(--teal));
+      display: inline-block;
+    }
+    .brand a { text-decoration: none; }
+    .brand .prod { color: var(--navy); }
+    .brand .org { color: var(--slate); font-weight: 500; }
+    .brand .org:hover { color: var(--blue); }
+    .nav-links { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
+    .nav-links a {
+      text-decoration: none; color: var(--slate); font-size: 0.92rem; font-weight: 500;
+      transition: color 0.15s ease;
+    }
+    .nav-links a:hover { color: var(--navy); }
+
+    /* Buttons */
     .btn {
-      display: inline-block; padding: 9px 17px; border-radius: 6px; font-weight: 600;
-      font-size: 0.9rem; text-decoration: none; border: 1px solid transparent; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 12px 22px; border-radius: 8px; font-weight: 600; font-size: 0.95rem;
+      text-decoration: none; border: 1px solid transparent; cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
     }
-    .btn-primary { background: var(--blue); color: var(--white); }
-    .btn-teal { background: var(--teal); color: var(--white); }
-    .btn-outline { background: var(--white); color: var(--ink); border-color: var(--border); }
-    section { padding: 34px 0; border-top: 1px solid #E8EDF0; }
-    h2 { font-size: 1.4rem; margin-bottom: 10px; color: var(--ink); }
-    h3 { font-size: 1.03rem; margin-bottom: 6px; color: var(--ink); }
-    .lead { color: var(--slate); margin-bottom: 14px; font-size: 0.94rem; }
-    .meta-note { font-size: 0.83rem; color: var(--slate); margin-top: 6px; }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary { background: var(--navy); color: var(--white); box-shadow: 0 6px 18px rgba(15, 39, 68, 0.18); }
+    .btn-primary:hover { background: var(--blue); }
+    .btn-teal { background: var(--teal); color: var(--white); box-shadow: 0 6px 18px rgba(15, 118, 110, 0.18); }
+    .btn-teal:hover { background: #0D635C; }
+    .btn-outline { background: var(--white); color: var(--navy); border-color: #CBD5E1; }
+    .btn-outline:hover { border-color: var(--navy); background: var(--surface); }
+    .btn-sm { padding: 8px 14px; font-size: 0.86rem; border-radius: 6px; }
 
-    .demo-box {
-      text-align: left; background: var(--paper); border: 1px solid var(--border);
-      border-left: 4px solid var(--blue); border-radius: 8px; padding: 20px 22px;
-      margin: 0 auto 8px;
+    /* Hero */
+    .hero {
+      background: linear-gradient(180deg, #F5F9FD 0%, #FFFFFF 100%);
+      padding: 76px 0 64px;
+      text-align: center;
     }
-    .demo-label {
-      font-size: 0.77rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
-      color: var(--blue); margin-bottom: 6px;
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--white); border: 1px solid var(--line);
+      color: var(--teal); font-size: 0.8rem; font-weight: 700; letter-spacing: 0.04em;
+      text-transform: uppercase; padding: 5px 14px; border-radius: 999px;
+      margin-bottom: 22px; box-shadow: var(--shadow-sm);
     }
-    .flow-steps {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
-      gap: 12px; margin: 12px 0 14px;
+    h1 {
+      font-size: clamp(2.15rem, 4.4vw, 3.1rem);
+      line-height: 1.14; color: var(--navy); letter-spacing: -0.03em;
+      max-width: 820px; margin: 0 auto 18px; font-weight: 800;
     }
-    .step-card {
-      background: var(--white); border: 1px solid var(--border); border-radius: 6px; padding: 12px 13px;
+    .hero-sub {
+      max-width: 720px; margin: 0 auto 38px;
+      font-size: 1.14rem; color: var(--slate); line-height: 1.6;
     }
-    .step-card.err { background: var(--red-bg); border-color: var(--red-border); }
-    .step-card.ok { background: var(--green-bg); border-color: var(--green-border); }
-    .step-tag {
-      font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em;
-      color: var(--slate); margin-bottom: 5px;
+    .hero-diagram-card {
+      max-width: 980px; margin: 0 auto 34px;
+      background: var(--white); border-radius: 16px;
+      box-shadow: var(--shadow-md); padding: 26px 24px 20px;
+      border: 1px solid rgba(15, 39, 68, 0.07);
     }
-    .step-card.err .step-tag { color: var(--red); }
-    .step-card.ok .step-tag { color: var(--green); }
-    .eq-code {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.89rem; font-weight: 600; color: var(--ink);
-      background: rgba(20, 33, 42, 0.05); padding: 5px 8px; border-radius: 4px;
-      display: block; margin: 4px 0;
+    .cta-row { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; }
+
+    /* Subtle Hero Diagram Animations */
+    @keyframes flowDash {
+      to { stroke-dashoffset: -24; }
     }
-    .vars-strip { display: flex; flex-wrap: wrap; gap: 7px; margin: 8px 0 11px; font-size: 0.82rem; }
-    .var-chip {
-      background: var(--white); border: 1px solid var(--border); border-radius: 4px;
-      padding: 3px 8px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      color: var(--ink);
+    @keyframes softPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.62; }
     }
-    .honest-note {
-      background: var(--amber-bg); border: 1px solid var(--amber-border); color: #7A2E0E;
-      border-radius: 6px; padding: 10px 14px; font-size: 0.86rem;
+    .flow-line { stroke-dasharray: 6 6; animation: flowDash 1.4s linear infinite; }
+    .pulse-badge { animation: softPulse 2.8s ease-in-out infinite; }
+    @media (prefers-reduced-motion: reduce) {
+      .flow-line, .pulse-badge { animation: none; }
     }
 
-    .interactive-panel {
-      background: var(--white); border: 1px solid var(--border); border-radius: 8px; padding: 18px 20px;
+    /* Sections */
+    section.band { padding: 74px 0; }
+    section.band.alt { background: var(--surface); }
+    .section-head { max-width: 740px; margin-bottom: 36px; }
+    .section-kicker {
+      font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--teal); margin-bottom: 8px;
     }
-    .preset-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    h2 {
+      font-size: clamp(1.55rem, 2.6vw, 2.05rem); line-height: 1.22;
+      color: var(--navy); letter-spacing: -0.02em; margin-bottom: 12px; font-weight: 750;
+    }
+    h3 { font-size: 1.08rem; color: var(--navy); margin-bottom: 6px; font-weight: 700; }
+    .lead { color: var(--slate); font-size: 1rem; }
+
+    /* Interactive Demo Surfaces */
+    .studio-card {
+      background: var(--white); border-radius: 16px; padding: 28px;
+      box-shadow: var(--shadow-md); border: 1px solid rgba(15, 39, 68, 0.07);
+    }
+    .preset-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
     .preset-btn {
-      padding: 6px 11px; border-radius: 5px; border: 1px solid var(--border); background: var(--paper);
-      color: var(--ink); font-size: 0.84rem; font-weight: 600; cursor: pointer;
+      padding: 8px 14px; border-radius: 999px; border: 1px solid #D5DFE8;
+      background: var(--white); color: var(--slate); font-size: 0.85rem; font-weight: 600;
+      cursor: pointer; transition: all 0.15s ease;
     }
-    .preset-btn:hover, .preset-btn.active { border-color: var(--blue); background: #EBF2FC; color: var(--blue); }
-    .eq-input-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; align-items: center; }
-    .eq-input, select.eq-select {
-      flex: 1; min-width: 220px; padding: 8px 11px; border: 1px solid var(--border); border-radius: 5px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.9rem; background: var(--white);
+    .preset-btn:hover { border-color: var(--blue); color: var(--navy); }
+    .preset-btn.active { background: var(--navy); color: var(--white); border-color: var(--navy); }
+
+    .eq-bar {
+      display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 16px;
     }
+    .eq-input {
+      flex: 1; min-width: 280px; padding: 14px 16px; border-radius: 10px;
+      border: 1.5px solid #CBD5E1; font-family: var(--mono); font-size: 1.12rem;
+      font-weight: 600; color: var(--navy); background: #FAFBFD;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .eq-input:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(31, 78, 158, 0.12); }
+    select.eq-select {
+      flex: 1; min-width: 230px; padding: 11px 14px; border-radius: 8px;
+      border: 1.5px solid #CBD5E1; font-size: 0.92rem; font-weight: 600;
+      color: var(--navy); background: var(--white);
+    }
+
+    .vars-strip { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+    .var-chip {
+      background: var(--surface); border-radius: 6px; padding: 5px 10px;
+      font-family: var(--mono); font-size: 0.82rem; color: var(--navy);
+      border: 1px solid #E2E8EE;
+    }
+
+    /* Side-by-Side Unverified vs Verified Comparison */
+    .compare-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 18px; margin-bottom: 18px;
+    }
+    .compare-col {
+      border-radius: 12px; padding: 18px 20px; background: var(--surface);
+      border: 1px solid var(--line);
+    }
+    .compare-col.verified-pane { background: var(--white); border: 1.5px solid #CBD5E1; }
+    .pane-kicker {
+      font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+      color: var(--muted); margin-bottom: 8px;
+    }
+    .status-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 12px; border-radius: 999px; font-size: 0.82rem; font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .status-badge.ok { background: var(--green-bg); color: var(--green); }
+    .status-badge.err { background: var(--red-bg); color: var(--red); }
+    .status-badge.warn { background: var(--amber-bg); color: var(--amber); }
+
     .stages-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 10px; margin: 11px 0;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px; margin: 14px 0;
     }
     .stage-pill {
-      border: 1px solid var(--border); border-radius: 6px; padding: 9px 11px; font-size: 0.83rem;
+      border-radius: 10px; padding: 11px 13px; font-size: 0.83rem;
     }
-    .stage-pill.passed { background: var(--green-bg); border-color: var(--green-border); color: var(--green); }
-    .stage-pill.failed { background: var(--red-bg); border-color: var(--red-border); color: var(--red); }
-    .stage-pill.unverified { background: var(--amber-bg); border-color: var(--amber-border); color: var(--amber); }
+    .stage-pill.passed { background: var(--green-bg); color: var(--green); }
+    .stage-pill.failed { background: var(--red-bg); color: var(--red); }
+    .stage-pill.unverified { background: var(--amber-bg); color: var(--amber); }
 
-    .banner-img {
-      width: 100%; border-radius: 8px; border: 1px solid var(--border);
-      box-shadow: 0 4px 18px rgba(20, 33, 42, 0.06); margin-top: 12px;
+    /* Orthogonal Visual Layout */
+    .orth-layout {
+      display: grid; grid-template-columns: minmax(270px, 1fr) minmax(300px, 1.25fr);
+      gap: 24px; align-items: center; margin-top: 16px;
     }
-    table { width: 100%; border-collapse: collapse; margin: 10px 0 14px; font-size: 0.86rem; }
-    th, td { border: 1px solid #DCE3E8; padding: 8px 9px; text-align: left; }
-    th { background: var(--paper); font-weight: 700; color: var(--ink); }
-    tr.highlight td { background: #F0F9F8; font-weight: 600; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 13px; }
-    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 13px; }
-    .card {
-      background: var(--paper); border: 1px solid var(--border); border-left: 3px solid var(--blue);
-      border-radius: 6px; padding: 15px;
+    @media (max-width: 820px) { .orth-layout { grid-template-columns: 1fr; } }
+    .orth-svg-box {
+      background: linear-gradient(145deg, #F6FAFE 0%, #F1F8F7 100%);
+      border-radius: 12px; padding: 18px; border: 1px solid #DCE7F2;
     }
-    .card.teal { border-left-color: var(--teal); }
-    .card p { font-size: 0.86rem; color: var(--slate); }
-    .kit-links { margin-top: 8px; font-size: 0.81rem; }
-    .kit-links a { color: var(--blue); text-decoration: none; font-weight: 600; margin-right: 10px; }
+
+    /* 4 Domain Kit Cards with Illustrations */
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; }
+    .domain-card {
+      background: var(--white); border-radius: 14px; padding: 22px;
+      box-shadow: var(--shadow-sm); border: 1px solid rgba(15, 39, 68, 0.06);
+      display: flex; flex-direction: column; justify-content: space-between;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .domain-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
+    .domain-art {
+      height: 76px; display: flex; align-items: center; justify-content: center;
+      background: var(--surface); border-radius: 10px; margin-bottom: 16px;
+    }
+    .domain-stat {
+      display: inline-block; font-size: 0.78rem; font-weight: 700; color: var(--teal);
+      background: var(--teal-soft); padding: 3px 9px; border-radius: 999px; margin-bottom: 10px;
+    }
+    .domain-card p { font-size: 0.89rem; color: var(--slate); margin-bottom: 14px; }
+    .kit-links { display: flex; gap: 14px; font-size: 0.84rem; font-weight: 600; }
+    .kit-links a { color: var(--blue); text-decoration: none; }
     .kit-links a:hover { text-decoration: underline; }
-    pre {
-      background: #14212A; color: #E6EDF3; padding: 14px 16px; border-radius: 6px;
-      overflow-x: auto; font-size: 0.83rem; line-height: 1.48;
+
+    /* Highlight Metrics (4 clean visual cards) */
+    .metric-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px; margin-bottom: 28px; }
+    .metric-card {
+      background: var(--white); border-radius: 14px; padding: 24px 22px;
+      box-shadow: var(--shadow-sm); border: 1px solid rgba(15, 39, 68, 0.06);
     }
-    .pricing { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-top: 12px; }
+    .metric-val { font-size: 2.05rem; font-weight: 800; color: var(--navy); letter-spacing: -0.03em; line-height: 1.1; margin-bottom: 6px; }
+    .metric-card.teal .metric-val { color: var(--teal); }
+    .metric-title { font-size: 0.94rem; font-weight: 700; color: var(--ink); margin-bottom: 6px; }
+    .metric-cond { font-size: 0.82rem; color: var(--slate); line-height: 1.5; }
+
+    /* Expandable Technical Evidence Accordions */
+    details.tech-drawer {
+      background: var(--white); border-radius: 12px; margin-bottom: 12px;
+      border: 1px solid var(--line); box-shadow: var(--shadow-sm); overflow: hidden;
+    }
+    details.tech-drawer summary {
+      padding: 16px 20px; font-weight: 700; font-size: 0.96rem; color: var(--navy);
+      cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center;
+    }
+    details.tech-drawer summary::after { content: "+"; font-size: 1.25rem; color: var(--teal); font-weight: 700; }
+    details.tech-drawer[open] summary::after { content: "−"; }
+    details.tech-drawer[open] summary { border-bottom: 1px solid var(--line); background: #FAFBFD; }
+    .drawer-body { padding: 18px 20px; overflow-x: auto; }
+
+    table { width: 100%; border-collapse: collapse; margin: 10px 0 14px; font-size: 0.85rem; }
+    th, td { border-bottom: 1px solid var(--line); padding: 9px 10px; text-align: left; }
+    th { background: var(--surface); font-weight: 700; color: var(--navy); }
+    tr.highlight td { background: var(--teal-soft); font-weight: 600; }
+    .meta-note { font-size: 0.83rem; color: var(--slate); margin-top: 8px; }
+    .meta-note a { color: var(--blue); }
+
+    pre {
+      background: #0F2033; color: #E6EDF3; padding: 18px 20px; border-radius: 10px;
+      overflow-x: auto; font-size: 0.85rem; line-height: 1.55; font-family: var(--mono);
+    }
+
+    /* 3 Clean Commercial Pricing Cards */
+    .pricing-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 22px; margin-top: 20px; }
     .tier {
-      border: 1px solid var(--border); border-radius: 8px; padding: 17px; background: var(--white);
+      background: var(--white); border-radius: 16px; padding: 28px 26px;
+      box-shadow: var(--shadow-sm); border: 1px solid var(--line);
       display: flex; flex-direction: column; justify-content: space-between;
     }
-    .tier.featured { border: 2px solid var(--blue); background: #FAFBFD; }
-    .price { font-size: 1.42rem; font-weight: 800; color: var(--ink); margin: 6px 0; }
-    .tier ul { margin: 8px 0 15px 18px; font-size: 0.85rem; color: var(--slate); }
-    .tier li { margin-bottom: 5px; }
-    footer {
-      border-top: 1px solid var(--border); padding: 24px 0; text-align: center;
-      color: var(--slate); font-size: 0.85rem;
+    .tier.featured {
+      background: linear-gradient(180deg, #0F2744 0%, #14365E 100%);
+      color: var(--white); border-color: var(--navy); box-shadow: var(--shadow-md);
     }
-    footer a { color: var(--blue); text-decoration: none; }
+    .tier.featured h3, .tier.featured .price { color: var(--white); }
+    .tier.featured .tier-sub, .tier.featured li { color: #D1E1F2; }
+    .tier-badge {
+      display: inline-block; font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.06em; padding: 3px 10px; border-radius: 999px; margin-bottom: 12px;
+      background: rgba(15, 118, 110, 0.25); color: #5EEAD4;
+    }
+    .price { font-size: 2rem; font-weight: 800; color: var(--navy); letter-spacing: -0.03em; margin: 6px 0 4px; }
+    .tier-sub { font-size: 0.86rem; color: var(--slate); margin-bottom: 16px; }
+    .tier ul { list-style: none; margin: 0 0 24px; }
+    .tier li { font-size: 0.9rem; color: var(--slate); padding: 6px 0; padding-left: 20px; position: relative; }
+    .tier li::before { content: "✓"; position: absolute; left: 0; color: var(--teal); font-weight: 800; }
+    .tier.featured li::before { color: #5EEAD4; }
+    .tier.featured .btn-teal { background: #14B8A6; color: #0B1F33; }
+    .tier.featured .btn-teal:hover { background: #2DD4BF; }
+
+    .oss-strip {
+      margin-top: 22px; text-align: center; font-size: 0.9rem; color: var(--slate);
+      background: var(--surface); padding: 14px 18px; border-radius: 10px;
+    }
+    .oss-strip a { color: var(--blue); font-weight: 600; text-decoration: none; }
+
+    footer {
+      border-top: 1px solid var(--line); padding: 32px 0; text-align: center;
+      color: var(--slate); font-size: 0.88rem; background: var(--white);
+    }
+    footer a { color: var(--blue); text-decoration: none; margin: 0 6px; }
   </style>
 </head>
 <body>
   <header>
     <div class="wrap nav">
       <div class="brand">
-        <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM" style="color:inherit;text-decoration:none;"><span>Orthog-PhysGuard</span></a>
-        &middot;
-        <a href="https://arecos.net" style="color:var(--slate);text-decoration:none;">AReCoS LLC</a>
+        <span class="brand-dot" aria-hidden="true"></span>
+        <a class="prod" href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM">Orthog-PhysGuard</a>
+        <span style="color:#CBD5E1;">&middot;</span>
+        <a class="org" href="https://arecos.net">AReCoS LLC</a>
       </div>
       <div class="nav-links">
-        <a href="#orthogonal-core">Cl(N,0) Demo</a>
-        <a href="#interactive">Equation Demo</a>
-        <a href="#domain-kits">4 Domain Kits</a>
+        <a href="#interactive">Live Demo</a>
+        <a href="#orthogonal-core">Cl(N,0) Core</a>
+        <a href="#domain-kits">Domains</a>
         <a href="#benchmarks">Evidence</a>
-        <a href="#licensing">Commercial</a>
+        <a href="#licensing">Pricing</a>
         <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM">GitHub</a>
       </div>
     </div>
   </header>
 
-  <main class="wrap">
-    <section class="hero" style="border-top:none;">
-      <div class="pill">v0.2.1 &middot; REST API &middot; Docker &middot; Python / PyTorch SDK &middot; C++17 Core &middot; 4 Domain Kits</div>
-      <h1>Mathematical and Physical Guardrails for Engineering AI</h1>
-      <p class="sub">
-        Catch consequential mistakes in LLM-generated calculations that <strong>conventional dimensional checkers alone miss</strong> &mdash;
-        including <strong>same-unit component-role swaps</strong> (e.g. substituting flange bolt force <code>F_bolt [N]</code> for beam tip load <code>F_tip [N]</code>, or condenser duty <code>Q_cond [W]</code> for evaporator duty <code>Q_evap [W]</code>),
-        AST term-pairing swaps, unit-scale &amp; gauge-pressure bugs, and 2nd-Law thermodynamic, yield, KCL, and pump-efficiency violations.
-      </p>
-      <div class="cta-row">
-        <a class="btn btn-primary" href="#orthogonal-core">Try Same-Unit Swap Demo</a>
-        <a class="btn btn-teal" href="#licensing">Enterprise Pilot &amp; Licenses</a>
-        <a class="btn btn-outline" href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM">View on GitHub</a>
-      </div>
-
-      <!-- Flagship Demonstration Above the Fold: What Dimensional Checkers Alone Miss -->
-      <div class="demo-box" id="before-after">
-        <div class="demo-label">Flagship Capability &mdash; Catching Both Same-Unit Role Swaps &amp; Dimensional Errors</div>
-        <h3>LLM proposes &rarr; PhysGuard checks (<code>Cl(N,0)</code> AST Roles + 7D SI + Physics) &rarr; LLM revises &rarr; PhysGuard rechecks</h3>
-
-        <div class="vars-strip" aria-label="Variable Definitions">
-          <span class="var-chip">Q_dot [W] &mdash; heat transfer rate</span>
-          <span class="var-chip">h_conv [W/(m&sup2;&middot;K)] &mdash; convection coeff.</span>
-          <span class="var-chip">A_area [m&sup2;] &mdash; surface area</span>
-          <span class="var-chip">T1, T2 [K] &mdash; surface &amp; fluid temps</span>
-          <span class="var-chip">Q_evap, Q_cond [W] &mdash; distinct roles, identical unit [W]</span>
-        </div>
-
-        <div class="flow-steps">
-          <div class="step-card">
-            <div class="step-tag">1. LLM Proposes</div>
-            <code class="eq-code">Q_dot = h_conv*(T1 &minus; T2)</code>
-            <p style="font-size:0.83rem; color:var(--slate);">Valid syntax, but omits surface area <code>A_area [m&sup2;]</code>.</p>
-          </div>
-          <div class="step-card err">
-            <div class="step-tag">2. PhysGuard Checks</div>
-            <p style="font-size:0.85rem; font-weight:600; color:var(--red);">
-              Dimensional mismatch: expected W, received W/m&sup2;
-            </p>
-            <p style="font-size:0.81rem; color:#7A271A; margin-top:4px;">
-              Missing factor <code>m&sup2; [L&sup2;]</code>. Numerical equality is skipped (<code>unverified</code>) rather than comparing incompatible units.
-            </p>
-          </div>
-          <div class="step-card">
-            <div class="step-tag">3. LLM Revises</div>
-            <code class="eq-code">Q_dot = h_conv*A_area*(T1 &minus; T2)</code>
-            <p style="font-size:0.83rem; color:var(--slate);">LLM inserts the missing surface area term <code>A_area</code>.</p>
-          </div>
-          <div class="step-card ok">
-            <div class="step-tag">4. PhysGuard Rechecks</div>
-            <p style="font-size:0.85rem; font-weight:600; color:var(--green);">
-              Dimensionally consistent.
-            </p>
-            <p style="font-size:0.81rem; color:#054F31; margin-top:4px;">
-              <code>W == W</code> &amp; unit scales match. Numerical &amp; domain checks run when operating values are supplied.
-            </p>
-          </div>
-        </div>
-
-        <div class="honest-note">
-          <strong>Explicit boundary:</strong> Dimensional consistency does <em>not</em> verify every physical assumption
-          (such as uniform <code>h_conv</code>, steady state, negligible radiation, or operating-point limits).
-          Without numeric operating values or domain rules, Orthog-PhysGuard returns <code>DIMENSIONALLY_CONSISTENT_UNVERIFIED</code>
-          and lists what could not be verified.
-        </div>
-      </div>
-    </section>
-
-    <!-- What's New: Unifying Orthogonal Backbone -->
-    <section id="whats-new">
-      <h2>What&rsquo;s New: One Orthogonal Backbone Across Two Layers</h2>
-      <p class="lead">
-        Orthog-PhysGuard applies one shared mathematical principle &mdash; <strong>exact orthogonality</strong> &mdash;
-        across both internal role–filler representation (<code>Cl(N,0)</code> &amp; <code>SO(K)</code>) and external physical verification
-        (exact rational 7D SI basis + pluggable domain laws), for supported algebraic engineering expressions across disciplines:
-      </p>
-      <table>
-        <thead>
-          <tr>
-            <th>Approach (Named / Versioned Scope)</th>
-            <th>Internal Orthogonal Representation</th>
-            <th>Generation-Time Constraints</th>
-            <th>7D Rational SI + Unit Scales / Gauge</th>
-            <th>Pluggable Domain Laws &amp; Same-Unit Role Checks</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><td>Grammar Decoders (e.g. XGrammar CFG/JSON)</td><td>No</td><td>Output syntax / CFG</td><td>No</td><td>No</td></tr>
-          <tr><td>Unit Libraries (e.g. Pint / SymPy units)</td><td>No</td><td>No</td><td>Post-hoc unit algebra</td><td>No LLM loop / role store</td></tr>
-          <tr><td>Abstract Binding Literature (HRR, MAP VSA, ICML&rsquo;26)</td><td>Binding algebra</td><td>No</td><td>No</td><td>No engineering verifier</td></tr>
-          <tr class="highlight"><td>Orthog-PhysGuard v0.2 (AReCoS LLC)</td><td>Yes (<code>Cl(N,0)</code> + <code>SO(K)</code>)</td><td>Yes (BPE Prefix Trie)</td><td>Yes (exact 7D SI + gauge/affine)</td><td>Yes (4 reference domain packages + <code>Cl(N,0)</code> swap detection)</td></tr>
-        </tbody>
-      </table>
-    </section>
-
-    <!-- Prominent Interactive Orthogonal Core (Cl(N,0)) Demo -->
-    <section id="orthogonal-core">
-      <h2>Interactive Orthogonal Core (<code>Cl(N,0)</code>) Demo: Zero-Crosstalk Role Recovery &amp; Same-Unit Swap Detection</h2>
-      <p class="lead">
-        Pick any of the 4 multi-component assemblies below. The browser runs genuine Euclidean Clifford <code>Cl(N,0)</code>
-        two-stage grade-1 back-product recovery <code>&lt;e_r&dagger; &lt;e_c&dagger; S&gt;_2&gt;_1</code> on 8D unit payloads,
-        compares matched-payload non-orthogonal interference, and demonstrates <strong>catching swapped same-unit component variables</strong>
-        (a mistake dimensional checking alone cannot catch because both variables share identical SI units).
-      </p>
-      <div class="interactive-panel">
-        <div class="eq-input-row">
-          <select id="orthDomainSelect" class="eq-select" aria-label="Engineering Assembly" onchange="onOrthDomainChange()">
-            <option value="hvac_r">HVAC-R &amp; Heat Transfer (Evaporator vs Condenser Q [W])</option>
-            <option value="mechanics" selected>Mechanics &amp; Structures (Beam Tip F_tip vs Flange Bolt F_bolt [N])</option>
-            <option value="electrical">Electrical Circuits (Branch 1 I_b1 vs Branch 2 I_b2 [A])</option>
-            <option value="fluids">Fluid Systems (Pipe 1 v_1 vs Pipe 2 v_2 [m/s])</option>
-          </select>
-          <select id="orthRoleSelect" class="eq-select" aria-label="Query Component Role" onchange="updateOrthUI()"></select>
-          <label style="font-size:0.86rem; font-weight:600; display:flex; align-items:center; gap:6px; cursor:pointer;">
-            <input type="checkbox" id="orthSwapToggle" checked onchange="updateOrthUI()" />
-            Simulate same-unit role swap
-          </label>
-        </div>
-        <div id="orthBindings" class="vars-strip"></div>
-        <div id="orthSummaryBanner" style="padding:10px 14px; border-radius:6px; font-weight:600; font-size:0.88rem; margin-bottom:10px;"></div>
-        <div id="orthMetrics" class="stages-grid"></div>
-        <div id="orthVectorBox" style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:0.8rem; color:var(--ink); background:var(--paper); padding:10px 12px; border-radius:6px; border:1px solid var(--border); overflow-x:auto;"></div>
-      </div>
-    </section>
-
-    <!-- Editable Real Recursive-Descent 7D SI + Numeric + Physical Demo -->
-    <section id="interactive">
-      <h2>Interactive Equation Verifier (Live 7D Rational SI + Numeric + Physical Parser)</h2>
-      <p class="lead">
-        Edit a supported algebraic equation freely below &mdash; this widget runs a real recursive-descent parser with exact rational 7D SI dimensions,
-        dimensional-before-numerical gating, and physical constraint rules directly in your browser.
-        Try multiplying the Counterflow LMTD RHS by <code>2</code> or changing <code>ln(dT1 / dT2)</code> to <code>ln(dT1 - dT2)</code>!
-      </p>
-      <div class="interactive-panel">
-        <div class="preset-row">
-          <button class="preset-btn active" onclick="loadPreset('missing_area', this)">1. Error Caught (Missing Area)</button>
-          <button class="preset-btn" onclick="loadPreset('valid_lmtd', this)">2. Correct Accepted (Counterflow LMTD)</button>
-          <button class="preset-btn" onclick="loadPreset('carnot_fail', this)">3. Carnot 2nd-Law Violation</button>
-          <button class="preset-btn" onclick="loadPreset('unverified_mult', this)">4. Cannot Verify (1.7&times; Factor)</button>
-          <button class="preset-btn" onclick="loadPreset('unsupported', this)">5. Unsupported Integral</button>
-        </div>
-
-        <div class="eq-input-row">
-          <input id="eqInput" class="eq-input" type="text" value="Q_dot = h_conv * (T1 - T2)" aria-label="Equation" />
-          <button class="btn btn-primary" onclick="runDemoCheck()">Verify</button>
-          <button id="reviseBtn" class="btn btn-teal" style="display:inline-block;" onclick="applyRevision()">Simulate LLM Revision</button>
-          <button class="btn btn-outline" onclick="downloadDemoReport('json')">Download JSON</button>
-          <button class="btn btn-outline" onclick="downloadDemoReport('md')">Download Markdown</button>
-        </div>
-
-        <div id="demoVars" class="vars-strip"></div>
-        <div id="demoBanner" style="padding:10px 14px; border-radius:6px; font-weight:600; font-size:0.88rem; margin-bottom:10px;"></div>
-        <div id="demoStages" class="stages-grid"></div>
-        <div id="demoFeedback" style="font-size:0.85rem; color:var(--slate); background:var(--paper); padding:10px 13px; border-radius:6px; border:1px solid var(--border);"></div>
-        <p class="meta-note">Supported browser grammar: algebraic equations with <code>+ - * / ^ () =</code>, rational powers, scientific notation, and <code>sqrt, cbrt, abs, ln, log, log10, exp, sin, cos, tan, min, max</code>. Symbolic calculus returns <code>UNSUPPORTED_EXPRESSION</code>; undefined symbols return <code>MISSING_DEFINITIONS</code>.</p>
-      </div>
-    </section>
-
-    <!-- 4 Reference Domain Evaluation Kits -->
-    <section id="domain-kits">
-      <h2>4 Reference Domain Evaluation Kits (One Shared Core, 48/48 Verified)</h2>
-      <p class="lead">
-        These four standalone kits are demonstrated reference applications of the exact same <code>Cl(N,0)</code> + 7D SI core
-        (deterministic verification on pre-specified cases + scripted revision fixtures; optional <code>--live-llm</code> mode with zero reference-answer leakage).
-        Consolidated run (<a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/evaluation_kit/consolidated_report.json"><code>evaluation_kit/consolidated_report.json</code></a>):
-        <strong>48/48 exact status match (100%)</strong>, <strong>0 missed errors</strong>, <strong>0 false rejections</strong>, and
-        <strong>7/7 same-unit component-role swaps caught</strong> where dimensional checking alone missed 7/7.
-      </p>
-      <div class="grid-4">
-        <div class="card teal">
-          <h3>HVAC-R &amp; Heat Transfer</h3>
-          <p><strong>12/12 exact</strong> &middot; 0 missed, 0 false rej &middot; 1/1 same-unit swap caught (<code>Q_cond</code> vs <code>Q_evap</code> [W]) &middot; <code>0.00e+00</code> Cl(N,0) L2 err (HRR 0.984).</p>
-          <div class="kit-links">
-            <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/tree/main/evaluation_kit/hvac_r">Kit</a>
-            <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/evaluation_kit/hvac_r/demo.py">demo.py</a>
-            <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/evaluation_kit/hvac_r/reference_results.json">JSON</a>
-          </div>
-        </div>
-        <div class="card">
-          <h3>Mechanics &amp; Structures</h3>
-          <p><strong>12/12 exact</strong> &middot; 0 missed, 0 false rej &middot; 2/2 same-unit swaps caught (<code>F_tip</code> vs <code>F_bolt</code> [N]) &middot; <code>0.00e+00</code> Cl(N,0) L2 err (HRR 0.927).</p>
-          <div class="kit-links">
-            <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/tree/main/evaluation_kit/mechanics_structures">Kit</a>
-            <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/evaluation_kit/mechanics_structures/demo.py">demo.py</a>
-            <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/evaluation_kit/mechanics_structures/reference_results.json">JSON</a>
-          </div>
-        </div>
-        <div class="card teal">
-          <h3>Electrical Circuits</h3>
-          <p><strong>12/12 exact</strong> &middot; 0 missed, 0 false rej &middot; 2/2 same-unit swaps caught (<code>I_b1</code> vs <code>I_b2</code> [A], nodes [V]) &middot; <code>0.00e+00</code> Cl(N,0) L2 err (HRR 1.002).</p>
-          <div class="kit-links">
-            <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/tree/main/evaluation_kit/electrical_circuits">Kit</a>
-            <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/evaluation_kit/electrical_circuits/demo.py">demo.py</a>
-            <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/evaluation_kit/electrical_circuits/reference_results.json">JSON</a>
-          </div>
-        </div>
-        <div class="card">
-          <h3>Fluid Systems</h3>
-          <p><strong>12/12 exact</strong> &middot; 0 missed, 0 false rej &middot; 2/2 same-unit swaps caught (<code>P_1</code> vs <code>P_2</code>, <code>v_1</code> vs <code>v_2</code>) &middot; <code>0.00e+00</code> Cl(N,0) L2 err (HRR 0.983).</p>
-          <div class="kit-links">
-            <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/tree/main/evaluation_kit/fluid_systems">Kit</a>
-            <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/evaluation_kit/fluid_systems/demo.py">demo.py</a>
-            <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/evaluation_kit/fluid_systems/reference_results.json">JSON</a>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- How It Works (Technical Banner Moved Here) -->
-    <section id="how-it-works">
-      <h2>How It Works: Two Deployment Paths + Honest Mapping Boundary</h2>
-      <p class="lead">
-        Orthog-PhysGuard supports **(A)** post-generation verification + bounded retry loops for hosted LLMs (OpenAI, Gemini, Claude, Azure, internal APIs)
-        and **(B)** generation-time BPE prefix-trie masking + PyTorch <code>RecursiveOrthogonalSubspaceModule</code> layers for local open-weight models.
-        <strong>Honest engineering boundary:</strong> orthogonality preserves and recovers a correctly encoded structure; mapping unstructured natural-language prompts
-        into variable definitions, units, and assumptions still requires explicit validation (so undefined symbols always return <code>MISSING_DEFINITIONS</code>).
-      </p>
-      <img class="banner-img" src="banner.png" alt="Orthog-PhysGuard LLM Architecture Overview" />
-    </section>
-
-    <!-- Reproducible Evidence (Synced Verbatim to Committed JSON Reports) -->
-    <section id="benchmarks">
-      <h2>Reproducible Benchmarks &amp; Ablation Evidence</h2>
-      <p class="lead">
-        Every metric below is traced directly to its executable script and committed raw JSON report
-        (Python <code>3.13.2</code>, NumPy <code>2.5.1</code>, PyTorch <code>2.16.0+cpu</code>, ONNXRuntime <code>1.30.0</code>, CoolProp <code>7.2.0</code>, SymPy <code>1.14.0</code>, Orthog-PhysGuard <code>0.2.0</code>).
-      </p>
-
-      <h3>1. Deterministic 24-Case Verification &amp; Live Local ONNX Decoding</h3>
-      <p class="meta-note">
-        Source: <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/benchmarks/hvac_comprehensive_benchmark.py"><code>benchmarks/hvac_comprehensive_benchmark.py</code></a> &middot;
-        Raw JSON: <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/benchmarks/results/hvac_comprehensive_benchmark.json"><code>benchmarks/results/hvac_comprehensive_benchmark.json</code></a> &middot;
-        <em>Note: The 24-case table evaluates deterministic verification on pre-supplied fixtures (no live LLM inference); latency is verifier overhead only.</em>
-      </p>
-      <table>
-        <thead>
-          <tr><th>Method (N = 24 Deterministic Fixtures: 15 Defective/Blocked, 9 Valid/Unverified)</th><th>Missed Errors</th><th>False Rejections</th><th>Scripted Corrected</th><th>Unresolved</th><th>Verifier Overhead</th></tr>
-        </thead>
-        <tbody>
-          <tr><td>1. Unverified Input Fixtures (no verifier)</td><td>15 / 15</td><td>0</td><td>0</td><td>0</td><td>0.00 ms</td></tr>
-          <tr><td>2. Basic Dimensional Checker (integer SI only)</td><td>9 / 15</td><td>2</td><td>0</td><td>0</td><td>0.42 ms</td></tr>
-          <tr><td>3. Grammar Constraints Only (algebraic syntax/tokens)</td><td>13 / 15</td><td>0</td><td>0</td><td>0</td><td>0.46 ms</td></tr>
-          <tr class="highlight"><td>4. Complete Orthog-PhysGuard v0.2 (+ CoolProp 7.2)</td><td>0 / 15</td><td>0</td><td>8 / 15</td><td>7 / 15</td><td>2.74 ms warm / 9.82 ms cold (388.24 KB peak)</td></tr>
-        </tbody>
-      </table>
-      <p class="meta-note">
-        <strong>Component ablation (N=24):</strong> Full v0.2 = 0 missed, 0 false rej (2.74 ms); minus CoolProp = 1 missed (impossible R410A compressor enthalpy);
-        minus HVAC-R domain rules = 4 missed; minus unit-scales/gauge/affine &amp; domain = 7 missed; integer-only SI = 9 missed + 2 false rejections (<code>Re^0.8*Pr^0.4</code>, <code>ln(dT1/dT2)</code>).
-      </p>
-      <table>
-        <thead>
-          <tr><th>Live Local ONNX Model (50,257 BPE Vocab, 6 Held-Out Prompts &times; 3 Runs)</th><th>Exact String Acc</th><th>7D SI Dim-Equiv Acc</th><th>Guard Overhead</th><th>Total LLM + Guard Latency</th></tr>
-        </thead>
-        <tbody>
-          <tr><td><code>Xenova/distilgpt2</code> &mdash; Unconstrained LLM Alone</td><td>0 / 6 (0.0%)</td><td>0 / 6 (0.0%)</td><td>0.00 ms</td><td>1020.22 ms</td></tr>
-          <tr><td><code>Xenova/distilgpt2</code> &mdash; Grammar Trie (all 6 unit strings)</td><td>3 / 6 (50.0%)</td><td>3 / 6 (50.0%)</td><td>0.54 ms</td><td>173.33 ms</td></tr>
-          <tr class="highlight"><td><code>Xenova/distilgpt2</code> &mdash; Deployment-Derived 7D SI Trie (zero oracle)</td><td>1 / 6 (16.7%)</td><td>6 / 6 (100.0%)</td><td>1.15 ms</td><td>373.35 ms</td></tr>
-          <tr><td><code>Xenova/distilgpt2</code> &mdash; Supplied-Constraint Trie (caller oracle)</td><td>6 / 6 (100.0%)</td><td>6 / 6 (100.0%)</td><td>0.74 ms</td><td>217.37 ms</td></tr>
-          <tr><td><code>Xenova/gpt2</code> &mdash; Unconstrained LLM Alone</td><td>0 / 6 (0.0%)</td><td>0 / 6 (0.0%)</td><td>0.00 ms</td><td>2913.93 ms</td></tr>
-          <tr><td><code>Xenova/gpt2</code> &mdash; Grammar Trie (all 6 unit strings)</td><td>2 / 6 (33.3%)</td><td>2 / 6 (33.3%)</td><td>1.67 ms</td><td>1337.03 ms</td></tr>
-          <tr class="highlight"><td><code>Xenova/gpt2</code> &mdash; Deployment-Derived 7D SI Trie (zero oracle)</td><td>1 / 6 (16.7%)</td><td>6 / 6 (100.0%)</td><td>1.59 ms</td><td>1521.05 ms</td></tr>
-          <tr><td><code>Xenova/gpt2</code> &mdash; Supplied-Constraint Trie (caller oracle)</td><td>6 / 6 (100.0%)</td><td>6 / 6 (100.0%)</td><td>1.86 ms</td><td>1311.19 ms</td></tr>
-        </tbody>
-      </table>
-
-      <h3>2. Identical-Payload Algebraic Capacity &amp; Real Memory Accounting (<code>d = 16</code>)</h3>
-      <p class="meta-note">
-        Source: <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/benchmarks/algebraic_capacity_and_binding_benchmark.py"><code>benchmarks/algebraic_capacity_and_binding_benchmark.py</code></a> &middot;
-        Raw JSON: <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/benchmarks/results/algebraic_capacity_and_binding.json"><code>benchmarks/results/algebraic_capacity_and_binding.json</code></a>
-      </p>
-      <table>
-        <thead>
-          <tr><th>Method (K = 64, Identical 16D Payloads)</th><th>Recovery L2 Error</th><th>Min Cosine</th><th>Total Memory (incl. Indices &amp; Roles)</th><th>Engineering Tradeoff</th></tr>
-        </thead>
-        <tbody>
-          <tr class="highlight"><td>Clifford <code>Cl(N,0)</code> Sparse Blades (Ours)</td><td>0.00e+00</td><td>1.0000</td><td>16,896 B (depth-3: 16,384 B)</td><td>Differentiable continuous algebraic superposition</td></tr>
-          <tr><td>Sparse TPR (exact baseline)</td><td>0.00e+00</td><td>1.0000</td><td>9,216 B</td><td>Exact on CPU; discrete sparse keys</td></tr>
-          <tr><td>Direct Role-Indexed Array (exact baseline)</td><td>0.00e+00</td><td>1.0000</td><td>8,192 B</td><td>Fastest/smallest on CPU; non-differentiable lookup</td></tr>
-          <tr><td>HRR Circular Convolution (matched floats)</td><td>1.0083</td><td>0.3313</td><td>532,480 B (8,192 B superpos.)</td><td>Significant crosstalk interference</td></tr>
-          <tr><td>MAP Bipolar VSA (matched floats)</td><td>1.0323</td><td>0.2559</td><td>73,728 B (8,192 B superpos.)</td><td>Significant crosstalk interference</td></tr>
-          <tr><td>Non-Orthogonal Linear Projection</td><td>0.9324</td><td>0.4398</td><td>40,960 B</td><td>Cross-role interference</td></tr>
-        </tbody>
-      </table>
-      <p class="meta-note">
-        <strong>Honest engineering tradeoff:</strong> In pure CPU code, Direct Role-Indexed arrays (8,192 B) and Sparse TPR (9,216 B) also achieve exact <code>0.00e+00</code> recovery at lower memory than sparse Clifford blades (16,896 B, vs 33.55 MB dense depth-3 TPR). Clifford <code>Cl(N,0)</code> and Cayley <code>SO(K)</code> add continuous, differentiable algebraic superposition inside neural models where hash tables cannot backpropagate.
-      </p>
-
-      <h3>3. Verifier-DISABLED Internal LLM Structure Ablation (Strict Orthogonality Isolation, K=3 &amp; K=6)</h3>
-      <p class="meta-note">
-        Source: <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/benchmarks/llm_internal_structure_ablation.py"><code>benchmarks/llm_internal_structure_ablation.py</code></a> &middot;
-        Raw JSON: <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/benchmarks/results/llm_internal_structure_ablation.json"><code>benchmarks/results/llm_internal_structure_ablation.json</code></a> &middot;
-        <em>All 4 variants receive identical explicit <code>role_masks</code> (verified by live logit-delta check); external verifier is completely OFF.</em>
-      </p>
-      <div id="ablationTableSlot">
-        <!-- ABLATION_TABLE_START -->
-        <table>
-          <thead>
-            <tr><th>Variant (All Receive Identical <code>role_masks</code>; 3 Seeds, 120 Steps, Verifier OFF)</th><th>Params</th><th>K=3 Unfamiliar Acc</th><th>K=6 Unfamiliar Acc</th><th>K=6 Reordered Unfam</th><th>K=6 CE Loss</th></tr>
-          </thead>
-          <tbody>
-            <tr><td><code>baseline</code> (role-conditioned FFN)</td><td>46,968</td><td>98.57% &plusmn; 1.25%</td><td>84.51% &plusmn; 15.41%</td><td>46.88% &plusmn; 11.27%</td><td>0.4457</td></tr>
-            <tr><td><code>non_orth_projection</code> (role-gated twin, no orthogonality)</td><td>47,736</td><td>100.00% &plusmn; 0.00%</td><td>96.62% &plusmn; 3.63%</td><td>33.72% &plusmn; 5.33%</td><td>0.1206</td></tr>
-            <tr><td><code>hrr_hadamard_vsa</code> (multiplicative role keys)</td><td>46,328</td><td>99.74% &plusmn; 0.23%</td><td>99.22% &plusmn; 1.35%</td><td>34.37% &plusmn; 8.73%</td><td>0.0347</td></tr>
-            <tr class="highlight"><td><code>orthog_subspace</code> (fixed orthonormal + Cayley <code>SO(32)</code>)</td><td>46,200</td><td>96.88% &plusmn; 0.79%</td><td>93.23% &plusmn; 1.48%</td><td>33.85% &plusmn; 6.99%</td><td>0.2809</td></tr>
-          </tbody>
-        </table>
-        <p class="meta-note">
-          <strong>Honest finding after removing the role-mask confound:</strong> When all 4 variants receive identical explicit <code>role_masks</code> (verified max logit deltas: <code>0.35–1.79</code>), <code>orthog_subspace</code> outperforms <code>baseline</code> at <code>K=6</code> (<code>93.23% &plusmn; 1.48%</code> vs <code>84.51% &plusmn; 15.41%</code>, 10&times; tighter seed variance with fewest trainable parameters), while <code>non_orth_projection</code> (<code>96.62%</code>) and <code>hrr_hadamard_vsa</code> (<code>99.22%</code>) converge faster in 120 steps on this synthetic task and all variants drop to <code>33%–47%</code> under unseen clause token reordering. Exact zero-crosstalk recovery (<code>0.00e+00</code>) is guaranteed by the algebraic <code>Cl(N,0)</code> role store, whereas learned neural layers remain sensitive to token-order shift.
+  <main>
+    <!-- HERO -->
+    <section class="hero">
+      <div class="wrap">
+        <div class="eyebrow">v0.2.1 &middot; REST API &middot; Docker &middot; Python &amp; C++17</div>
+        <h1>Reliable Engineering AI, Built on Mathematics and Physics.</h1>
+        <p class="hero-sub">
+          Orthog-PhysGuard supports existing LLMs through orthogonal representations, physical constraints, and deterministic verification.
         </p>
-        <!-- ABLATION_TABLE_END -->
+
+        <!-- Animated Workflow Diagram: LLM Proposes -> Error Caught -> LLM Revises -> Verified -->
+        <div class="hero-diagram-card" aria-label="Animated verification loop diagram">
+          <svg viewBox="0 0 920 190" width="100%" role="img" aria-label="LLM generates equation, Orthog-PhysGuard catches dimensional error, LLM revises, verified">
+            <defs>
+              <marker id="arrBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#1F4E9E"/>
+              </marker>
+              <marker id="arrRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#B42318"/>
+              </marker>
+              <marker id="arrTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#0F766E"/>
+              </marker>
+            </defs>
+
+            <!-- Step 1: LLM Proposes -->
+            <rect x="12" y="24" width="198" height="122" rx="12" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+            <text x="28" y="49" font-size="11" font-weight="700" fill="#526370" letter-spacing="0.06em">1. LLM PROPOSES</text>
+            <rect x="26" y="62" width="170" height="34" rx="6" fill="#FFFFFF" stroke="#E2E8F0"/>
+            <text x="35" y="84" font-family="ui-monospace,Consolas,monospace" font-size="12.5" font-weight="700" fill="#0F2744">Q_dot = h_conv*(T1−T2)</text>
+            <text x="28" y="118" font-size="11.5" fill="#526370">Plausible syntax, but omits</text>
+            <text x="28" y="134" font-size="11.5" fill="#526370">surface area A_area [m²].</text>
+
+            <!-- Flow arrow 1->2 -->
+            <line x1="210" y1="85" x2="246" y2="85" stroke="#1F4E9E" stroke-width="2.2" class="flow-line" marker-end="url(#arrBlue)"/>
+
+            <!-- Step 2: PhysGuard Catches -->
+            <rect x="252" y="24" width="212" height="122" rx="12" fill="#FEF3F2" stroke="#FECDCA" stroke-width="1.8"/>
+            <circle cx="272" cy="45" r="5" fill="#B42318" class="pulse-badge"/>
+            <text x="284" y="49" font-size="11" font-weight="700" fill="#B42318" letter-spacing="0.06em">2. ERROR DETECTED</text>
+            <text x="268" y="76" font-size="12.5" font-weight="700" fill="#7A271A">Dimensional mismatch:</text>
+            <text x="268" y="95" font-size="12" font-weight="600" fill="#B42318">expected W, received W/m²</text>
+            <text x="268" y="118" font-size="11" fill="#7A271A">Missing factor m² [L²]. Sends</text>
+            <text x="268" y="134" font-size="11" fill="#7A271A">structured feedback to LLM.</text>
+
+            <!-- Flow arrow 2->3 -->
+            <line x1="464" y1="85" x2="500" y2="85" stroke="#B42318" stroke-width="2.2" class="flow-line" marker-end="url(#arrRed)"/>
+
+            <!-- Step 3: LLM Revises -->
+            <rect x="506" y="24" width="204" height="122" rx="12" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+            <text x="522" y="49" font-size="11" font-weight="700" fill="#1F4E9E" letter-spacing="0.06em">3. LLM REVISES</text>
+            <rect x="520" y="62" width="176" height="34" rx="6" fill="#FFFFFF" stroke="#BFDBFE"/>
+            <text x="527" y="84" font-family="ui-monospace,Consolas,monospace" font-size="11.3" font-weight="700" fill="#0F2744">Q_dot = h_conv*A_area*(T1−T2)</text>
+            <text x="522" y="118" font-size="11.5" fill="#526370">Adds A_area [m²] using exact</text>
+            <text x="522" y="134" font-size="11.5" fill="#526370">unit &amp; role diagnostics.</text>
+
+            <!-- Flow arrow 3->4 -->
+            <line x1="710" y1="85" x2="746" y2="85" stroke="#0F766E" stroke-width="2.2" class="flow-line" marker-end="url(#arrTeal)"/>
+
+            <!-- Step 4: Verified -->
+            <rect x="752" y="24" width="156" height="122" rx="12" fill="#ECFDF3" stroke="#ABEFC6" stroke-width="1.8"/>
+            <circle cx="771" cy="45" r="5" fill="#067647" class="pulse-badge"/>
+            <text x="782" y="49" font-size="11" font-weight="700" fill="#067647" letter-spacing="0.06em">4. VERIFIED</text>
+            <text x="768" y="78" font-size="13" font-weight="800" fill="#067647">W == W ✓</text>
+            <text x="768" y="99" font-size="11.2" fill="#054F31">7D SI, numeric &amp;</text>
+            <text x="768" y="115" font-size="11.2" fill="#054F31">role checks pass.</text>
+            <text x="768" y="135" font-size="10.2" fill="#0F766E">Audit report ready.</text>
+
+            <!-- Subtle Bottom Caption -->
+            <text x="460" y="176" text-anchor="middle" font-size="11.5" fill="#6E808E">
+              Variables: Q_dot [W], h_conv [W/(m²·K)], A_area [m²], T1, T2 [K]  ·  Also catches same-unit component-role swaps dimensional checkers alone miss.
+            </text>
+          </svg>
+        </div>
+
+        <div class="cta-row">
+          <a class="btn btn-primary" href="#interactive">Try Live Demo</a>
+          <a class="btn btn-teal" href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM">Explore GitHub</a>
+          <a class="btn btn-outline" href="#licensing">Commercial Licensing</a>
+        </div>
       </div>
     </section>
 
-    <section id="quickstart">
-      <h2>5-Minute Installation, REST API &amp; Private Docker Deployment</h2>
-      <pre>git clone https://github.com/AReCoS-LLC/orthogAndphysGuardLLM.git
+    <!-- INTERACTIVE EQUATION VERIFIER -->
+    <section class="band" id="interactive">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="section-kicker">Interactive Verification Studio</div>
+          <h2>See Unverified LLM Output vs. Deterministic Verification Side by Side</h2>
+          <p class="lead">
+            Edit a supported algebraic equation directly below. Try doubling the Counterflow LMTD equation, introducing <code>ln(dT1 - dT2)</code>, or clicking <strong>Simulate LLM Revision</strong> to watch the correction loop re-verify in real time.
+          </p>
+        </div>
+
+        <div class="studio-card">
+          <div class="preset-row">
+            <button class="preset-btn active" onclick="loadPreset('missing_area', this)">Missing Area (W vs W/m²)</button>
+            <button class="preset-btn" onclick="loadPreset('valid_lmtd', this)">Counterflow LMTD (Valid)</button>
+            <button class="preset-btn" onclick="loadPreset('carnot_fail', this)">Carnot 2nd-Law Violation</button>
+            <button class="preset-btn" onclick="loadPreset('unverified_mult', this)">Unverified 1.7× Factor</button>
+            <button class="preset-btn" onclick="loadPreset('unsupported', this)">Unsupported Integral</button>
+          </div>
+
+          <div class="eq-bar">
+            <input id="eqInput" class="eq-input" type="text" value="Q_dot = h_conv * (T1 - T2)" aria-label="Equation" />
+            <button class="btn btn-primary btn-sm" onclick="runDemoCheck()">Verify</button>
+            <button id="reviseBtn" class="btn btn-teal btn-sm" onclick="applyRevision()">Simulate LLM Revision</button>
+            <button class="btn btn-outline btn-sm" onclick="downloadDemoReport('json')">Export JSON</button>
+            <button class="btn btn-outline btn-sm" onclick="downloadDemoReport('md')">Export Markdown</button>
+          </div>
+
+          <div id="demoVars" class="vars-strip"></div>
+
+          <div class="compare-grid">
+            <div class="compare-col">
+              <div class="pane-kicker">Without Orthog-PhysGuard (Unverified LLM)</div>
+              <div class="status-badge warn">UNCHECKED PASS-THROUGH</div>
+              <div id="unverifiedEqPreview" style="font-family:var(--mono); font-size:0.96rem; font-weight:700; color:var(--navy); margin-bottom:8px;"></div>
+              <p id="unverifiedRiskNote" style="font-size:0.86rem; color:var(--slate);"></p>
+            </div>
+            <div class="compare-col verified-pane">
+              <div class="pane-kicker">With Orthog-PhysGuard (4 Separated Stages)</div>
+              <div id="demoBadge" class="status-badge err">ERROR_DETECTED</div>
+              <div id="demoBanner" style="font-size:0.92rem; font-weight:600; color:var(--ink); margin-bottom:6px;"></div>
+              <div id="demoFeedback" style="font-size:0.84rem; color:var(--slate);"></div>
+            </div>
+          </div>
+
+          <div id="demoStages" class="stages-grid"></div>
+          <p class="meta-note">
+            Supported algebraic grammar: <code>+ - * / ^ () =</code>, rational exponents, scientific notation, and <code>sqrt, cbrt, abs, ln, log, log10, exp, sin, cos, tan, min, max</code>. Dimensional consistency never guarantees unstated physical assumptions; undefined symbols return <code>MISSING_DEFINITIONS</code>.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- CLIFFORD Cl(N,0) ORTHOGONAL CORE DEMO -->
+    <section class="band alt" id="orthogonal-core">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="section-kicker">Why Orthogonality Matters</div>
+          <h2>Catch Same-Unit Component Swaps That Dimensional Checking Alone Misses</h2>
+          <p class="lead">
+            In real assemblies, multiple components share identical physical units (<code>F_tip [N]</code> vs. <code>F_bolt [N]</code>, <code>Q_evap [W]</code> vs. <code>Q_cond [W]</code>, <code>I_b1 [A]</code> vs. <code>I_b2 [A]</code>). Orthog-PhysGuard binds each component–role to mutually perpendicular Clifford <code>Cl(N,0)</code> axes so identities stay separated with <code>0.00e+00</code> crosstalk.
+          </p>
+        </div>
+
+        <div class="studio-card">
+          <div class="eq-bar">
+            <select id="orthDomainSelect" class="eq-select" aria-label="Engineering Assembly" onchange="onOrthDomainChange()">
+              <option value="mechanics" selected>Mechanics &amp; Structures — Beam Tip F_tip vs Flange Bolt F_bolt [N]</option>
+              <option value="hvac_r">HVAC-R &amp; Heat Transfer — Evaporator Q_evap vs Condenser Q_cond [W]</option>
+              <option value="electrical">Electrical Circuits — Branch 1 I_b1 vs Branch 2 I_b2 [A]</option>
+              <option value="fluids">Fluid Systems — Pipe 1 v_1 vs Pipe 2 v_2 [m/s]</option>
+            </select>
+            <select id="orthRoleSelect" class="eq-select" aria-label="Query Component Role" onchange="updateOrthUI()"></select>
+            <label style="font-size:0.88rem; font-weight:600; color:var(--navy); display:flex; align-items:center; gap:7px; cursor:pointer; white-space:nowrap;">
+              <input type="checkbox" id="orthSwapToggle" checked onchange="updateOrthUI()" />
+              Simulate same-unit role swap
+            </label>
+          </div>
+
+          <div id="orthBindings" class="vars-strip"></div>
+
+          <div class="orth-layout">
+            <!-- Dynamic Orthogonal Subspaces Visual -->
+            <div class="orth-svg-box">
+              <svg id="orthAxesSvg" viewBox="0 0 360 240" width="100%" role="img" aria-label="Orthogonal Cl(N,0) component subspaces">
+                <line x1="56" y1="196" x2="328" y2="196" stroke="#1F4E9E" stroke-width="2.4"/>
+                <line x1="56" y1="196" x2="56" y2="24" stroke="#0F766E" stroke-width="2.4"/>
+                <rect x="56" y="180" width="16" height="16" fill="none" stroke="#64748B" stroke-width="1.4"/>
+                <text x="78" y="190" font-size="10.5" font-weight="700" fill="#64748B">90° (e_c1 · e_c2 = 0)</text>
+                <!-- Vector 1 on vertical axis -->
+                <line x1="56" y1="196" x2="56" y2="56" stroke="#0F766E" stroke-width="4.5" stroke-linecap="round"/>
+                <circle cx="56" cy="56" r="6" fill="#0F766E"/>
+                <text id="svgAxis1Label" x="70" y="52" font-family="ui-monospace,Consolas,monospace" font-size="12" font-weight="700" fill="#0F766E">e_beam_tip → F_tip [N]</text>
+                <text id="svgAxis1Sub" x="70" y="68" font-size="10.5" fill="#526370">Target component subspace</text>
+                <!-- Vector 2 on horizontal axis -->
+                <line x1="56" y1="196" x2="255" y2="196" stroke="#1F4E9E" stroke-width="4.5" stroke-linecap="round"/>
+                <circle cx="255" cy="196" r="6" fill="#1F4E9E"/>
+                <text id="svgAxis2Label" x="155" y="178" font-family="ui-monospace,Consolas,monospace" font-size="12" font-weight="700" fill="#1F4E9E">e_flange_bolt → F_bolt [N]</text>
+                <text id="svgAxis2Sub" x="155" y="218" font-size="10.5" fill="#526370">Same unit, orthogonal axis (0 crosstalk)</text>
+                <!-- Swap / Match Status Pill inside SVG -->
+                <rect id="svgSwapPillBg" x="132" y="92" width="210" height="44" rx="8" fill="#FEF3F2" stroke="#FECDCA"/>
+                <text id="svgSwapPillTitle" x="144" y="111" font-size="11" font-weight="800" fill="#B42318">SAME-UNIT SWAP CAUGHT</text>
+                <text id="svgSwapPillSub" x="144" y="127" font-size="10.2" fill="#7A271A">Dim check passes; Cl(N,0) rejects</text>
+              </svg>
+            </div>
+
+            <div>
+              <div id="orthSummaryBanner" style="padding:13px 16px; border-radius:10px; font-weight:600; font-size:0.9rem; margin-bottom:14px;"></div>
+              <div id="orthMetrics" class="stages-grid" style="grid-template-columns:repeat(2,minmax(130px,1fr));"></div>
+              <div id="orthVectorBox" style="font-family:var(--mono); font-size:0.79rem; color:var(--navy); background:var(--surface); padding:10px 12px; border-radius:8px; border:1px solid var(--line); overflow-x:auto;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 ENGINEERING DOMAIN KITS WITH ILLUSTRATIONS -->
+    <section class="band" id="domain-kits">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="section-kicker">One Core, Multiple Engineering Disciplines</div>
+          <h2>Four Ready-to-Run Reference Domain Evaluation Kits</h2>
+          <p class="lead">
+            Every domain kit runs on the exact same Clifford <code>Cl(N,0)</code> + 7D rational SI engine
+            (<a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/evaluation_kit/consolidated_report.json">consolidated report: 48/48 exact, 7/7 same-unit swaps caught</a>).
+          </p>
+        </div>
+
+        <div class="grid-4">
+          <!-- 1. HVAC-R Heat Exchanger -->
+          <div class="domain-card">
+            <div>
+              <div class="domain-art">
+                <svg viewBox="0 0 160 64" width="144" height="58" aria-label="Heat Exchanger Illustration">
+                  <rect x="26" y="14" width="108" height="36" rx="14" fill="#EEF4FC" stroke="#0F2744" stroke-width="2"/>
+                  <path d="M 10 24 L 44 24 L 54 40 L 70 24 L 86 40 L 102 24 L 116 40 L 150 40" fill="none" stroke="#0F766E" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  <line x1="150" y1="22" x2="128" y2="22" stroke="#1F4E9E" stroke-width="2.2"/>
+                  <line x1="32" y1="42" x2="10" y2="42" stroke="#1F4E9E" stroke-width="2.2"/>
+                </svg>
+              </div>
+              <span class="domain-stat">12 / 12 &middot; 1/1 Swap Caught</span>
+              <h3>HVAC-R &amp; Heat Transfer</h3>
+              <p>LMTD, Carnot ceilings, transient storage, gauge pressure, CoolProp R410A, and <code>Q_cond</code> vs <code>Q_evap</code> [W] role separation.</p>
+            </div>
+            <div class="kit-links">
+              <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/tree/main/evaluation_kit/hvac_r">Kit</a>
+              <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/evaluation_kit/hvac_r/demo.py">demo.py</a>
+              <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/evaluation_kit/hvac_r/reference_results.json">JSON</a>
+            </div>
+          </div>
+
+          <!-- 2. Mechanics Structural Beam -->
+          <div class="domain-card">
+            <div>
+              <div class="domain-art">
+                <svg viewBox="0 0 160 64" width="144" height="58" aria-label="Structural Cantilever Beam Illustration">
+                  <rect x="18" y="10" width="12" height="44" fill="#0F2744"/>
+                  <rect x="30" y="28" width="106" height="12" rx="2" fill="#EEF4FC" stroke="#1F4E9E" stroke-width="2"/>
+                  <line x1="126" y1="6" x2="126" y2="25" stroke="#0F766E" stroke-width="2.6"/>
+                  <polygon points="121,21 131,21 126,28" fill="#0F766E"/>
+                  <circle cx="38" cy="34" r="3" fill="#0F2744"/>
+                  <circle cx="48" cy="34" r="3" fill="#0F2744"/>
+                </svg>
+              </div>
+              <span class="domain-stat">12 / 12 &middot; 2/2 Swaps Caught</span>
+              <h3>Mechanics &amp; Structures</h3>
+              <p>Static equilibrium, bending/axial stress, yield safety factors, and <code>F_tip</code> vs <code>F_bolt</code> [N] AST term-pairing checks.</p>
+            </div>
+            <div class="kit-links">
+              <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/tree/main/evaluation_kit/mechanics_structures">Kit</a>
+              <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/evaluation_kit/mechanics_structures/demo.py">demo.py</a>
+              <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/evaluation_kit/mechanics_structures/reference_results.json">JSON</a>
+            </div>
+          </div>
+
+          <!-- 3. Electrical Circuit -->
+          <div class="domain-card">
+            <div>
+              <div class="domain-art">
+                <svg viewBox="0 0 160 64" width="144" height="58" aria-label="Electrical Circuit Illustration">
+                  <rect x="26" y="14" width="108" height="36" fill="none" stroke="#0F2744" stroke-width="2"/>
+                  <line x1="92" y1="14" x2="92" y2="50" stroke="#0F2744" stroke-width="2"/>
+                  <circle cx="26" cy="32" r="9" fill="#EEF4FC" stroke="#1F4E9E" stroke-width="2"/>
+                  <text x="22" y="36" font-size="11" font-weight="700" fill="#1F4E9E">V</text>
+                  <rect x="52" y="9" width="22" height="10" rx="2" fill="#FFFFFF" stroke="#0F766E" stroke-width="2"/>
+                  <rect x="87" y="23" width="10" height="18" rx="2" fill="#FFFFFF" stroke="#0F766E" stroke-width="2"/>
+                  <rect x="129" y="23" width="10" height="18" rx="2" fill="#FFFFFF" stroke="#0F766E" stroke-width="2"/>
+                </svg>
+              </div>
+              <span class="domain-stat">12 / 12 &middot; 2/2 Swaps Caught</span>
+              <h3>Electrical Circuits</h3>
+              <p>Ohm&rsquo;s law, KCL/KVL balances, passive power conservation, mA/k&Omega; scales, and <code>I_b1</code> vs <code>I_b2</code> [A] role separation.</p>
+            </div>
+            <div class="kit-links">
+              <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/tree/main/evaluation_kit/electrical_circuits">Kit</a>
+              <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/evaluation_kit/electrical_circuits/demo.py">demo.py</a>
+              <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/evaluation_kit/electrical_circuits/reference_results.json">JSON</a>
+            </div>
+          </div>
+
+          <!-- 4. Fluid Piping System -->
+          <div class="domain-card">
+            <div>
+              <div class="domain-art">
+                <svg viewBox="0 0 160 64" width="144" height="58" aria-label="Fluid Pump and Piping Illustration">
+                  <path d="M 14 44 L 58 44" stroke="#1F4E9E" stroke-width="6" stroke-linecap="round"/>
+                  <path d="M 88 26 L 146 26" stroke="#0F766E" stroke-width="6" stroke-linecap="round"/>
+                  <circle cx="72" cy="36" r="16" fill="#EEF4FC" stroke="#0F2744" stroke-width="2.2"/>
+                  <polygon points="66,28 82,36 66,44" fill="#0F766E"/>
+                  <line x1="120" y1="16" x2="138" y2="16" stroke="#0F2744" stroke-width="1.8"/>
+                  <polygon points="135,13 142,16 135,19" fill="#0F2744"/>
+                </svg>
+              </div>
+              <span class="domain-stat">12 / 12 &middot; 2/2 Swaps Caught</span>
+              <h3>Fluid Systems</h3>
+              <p>Bernoulli + Darcy-Weisbach losses, Reynolds regimes, pump 2nd-Law efficiency, and <code>P_1</code>/<code>P_2</code>, <code>v_1</code>/<code>v_2</code> role checks.</p>
+            </div>
+            <div class="kit-links">
+              <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/tree/main/evaluation_kit/fluid_systems">Kit</a>
+              <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/evaluation_kit/fluid_systems/demo.py">demo.py</a>
+              <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/evaluation_kit/fluid_systems/reference_results.json">JSON</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EVIDENCE HIGHLIGHTS + EXPANDABLE TECHNICAL DEPTH -->
+    <section class="band alt" id="benchmarks">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="section-kicker">Verified Evidence</div>
+          <h2>Measured Results at a Glance &mdash; Complete Reproducible Data Underneath</h2>
+          <p class="lead">
+            Every headline figure states its exact evaluation condition. Open any technical section below for full tables, raw JSON reports, honest tradeoffs, and reproducible commands.
+          </p>
+        </div>
+
+        <div class="metric-grid">
+          <div class="metric-card teal">
+            <div class="metric-val">48 / 48</div>
+            <div class="metric-title">4-Domain Evaluation Kits</div>
+            <div class="metric-cond">Deterministic fixture suite: 0 missed errors, 0 false rejections, and <strong>7/7 same-unit swaps caught</strong> (dim-only missed 7/7).</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-val">0 / 15 Missed</div>
+            <div class="metric-title">24-Case Verification Suite</div>
+            <div class="metric-cond">Deterministic fixtures (CoolProp 7.2): 2.74 ms warm verifier overhead (388 KB peak) vs. 9/15 missed + 2 false alarms for integer SI.</div>
+          </div>
+          <div class="metric-card teal">
+            <div class="metric-val">6 / 6 (100%)</div>
+            <div class="metric-title">Live Local ONNX Decoding</div>
+            <div class="metric-cond">Held-out 7D SI unit accuracy on DistilGPT-2 &amp; GPT-2 (zero-oracle deployment trie: 1.15–1.59 ms guard vs. 0/6 unconstrained).</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-val">0.00e+00</div>
+            <div class="metric-title">Cl(N,0) Recovery Error</div>
+            <div class="metric-cond">Identical 16D payloads across K=2..64 vs. 1.01 HRR / 1.03 MAP interference (real byte accounting vs. Sparse TPR &amp; Direct Indexed).</div>
+          </div>
+        </div>
+
+        <!-- Expandable Technical Evidence Drawer 1 -->
+        <details class="tech-drawer">
+          <summary>Technical Evidence 1: 24-Case Deterministic Suite, Component Ablation &amp; Live ONNX Decoding</summary>
+          <div class="drawer-body">
+            <p class="meta-note">
+              Script: <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/benchmarks/hvac_comprehensive_benchmark.py"><code>benchmarks/hvac_comprehensive_benchmark.py</code></a> &middot;
+              Raw JSON: <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/benchmarks/results/hvac_comprehensive_benchmark.json"><code>benchmarks/results/hvac_comprehensive_benchmark.json</code></a> &middot;
+              Software: Python 3.13.2, NumPy 2.5.1, PyTorch 2.16.0+cpu, ONNXRuntime 1.30.0, CoolProp 7.2.0, SymPy 1.14.0.
+            </p>
+            <table>
+              <thead>
+                <tr><th>Method (N = 24 Deterministic Fixtures: 15 Defective/Blocked, 9 Valid/Unverified)</th><th>Missed Errors</th><th>False Rejections</th><th>Scripted Corrected</th><th>Unresolved</th><th>Verifier Overhead</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>1. Unverified Input Fixtures (no verifier)</td><td>15 / 15</td><td>0</td><td>0</td><td>0</td><td>0.00 ms</td></tr>
+                <tr><td>2. Basic Dimensional Checker (integer SI only)</td><td>9 / 15</td><td>2</td><td>0</td><td>0</td><td>0.42 ms</td></tr>
+                <tr><td>3. Grammar Constraints Only (algebraic syntax/tokens)</td><td>13 / 15</td><td>0</td><td>0</td><td>0</td><td>0.46 ms</td></tr>
+                <tr class="highlight"><td>4. Complete Orthog-PhysGuard (+ CoolProp 7.2)</td><td>0 / 15</td><td>0</td><td>8 / 15</td><td>7 / 15</td><td>2.74 ms warm / 9.82 ms cold (388.24 KB peak)</td></tr>
+              </tbody>
+            </table>
+            <p class="meta-note"><strong>Ablation (N=24):</strong> Full = 0 missed; minus CoolProp = 1 missed; minus HVAC-R rules = 4 missed; minus unit-scales/gauge/affine &amp; domain = 7 missed; integer SI only = 9 missed + 2 false rejections.</p>
+            <table>
+              <thead>
+                <tr><th>Live Local ONNX Model (50,257 BPE Vocab, 6 Held-Out Prompts &times; 3 Runs)</th><th>Exact String Acc</th><th>7D SI Dim-Equiv Acc</th><th>Guard Overhead</th><th>Total LLM + Guard Latency</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><code>Xenova/distilgpt2</code> &mdash; Unconstrained LLM Alone</td><td>0 / 6 (0.0%)</td><td>0 / 6 (0.0%)</td><td>0.00 ms</td><td>1020.22 ms</td></tr>
+                <tr><td><code>Xenova/distilgpt2</code> &mdash; Grammar Trie (all 6 unit strings)</td><td>3 / 6 (50.0%)</td><td>3 / 6 (50.0%)</td><td>0.54 ms</td><td>173.33 ms</td></tr>
+                <tr class="highlight"><td><code>Xenova/distilgpt2</code> &mdash; Deployment-Derived 7D SI Trie (zero oracle)</td><td>1 / 6 (16.7%)</td><td>6 / 6 (100.0%)</td><td>1.15 ms</td><td>373.35 ms</td></tr>
+                <tr><td><code>Xenova/distilgpt2</code> &mdash; Supplied-Constraint Trie (caller oracle)</td><td>6 / 6 (100.0%)</td><td>6 / 6 (100.0%)</td><td>0.74 ms</td><td>217.37 ms</td></tr>
+                <tr><td><code>Xenova/gpt2</code> &mdash; Unconstrained LLM Alone</td><td>0 / 6 (0.0%)</td><td>0 / 6 (0.0%)</td><td>0.00 ms</td><td>2913.93 ms</td></tr>
+                <tr><td><code>Xenova/gpt2</code> &mdash; Grammar Trie (all 6 unit strings)</td><td>2 / 6 (33.3%)</td><td>2 / 6 (33.3%)</td><td>1.67 ms</td><td>1337.03 ms</td></tr>
+                <tr class="highlight"><td><code>Xenova/gpt2</code> &mdash; Deployment-Derived 7D SI Trie (zero oracle)</td><td>1 / 6 (16.7%)</td><td>6 / 6 (100.0%)</td><td>1.59 ms</td><td>1521.05 ms</td></tr>
+                <tr><td><code>Xenova/gpt2</code> &mdash; Supplied-Constraint Trie (caller oracle)</td><td>6 / 6 (100.0%)</td><td>6 / 6 (100.0%)</td><td>1.86 ms</td><td>1311.19 ms</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+
+        <!-- Expandable Technical Evidence Drawer 2 -->
+        <details class="tech-drawer">
+          <summary>Technical Evidence 2: Identical-Payload Algebraic Capacity, Real Byte Accounting &amp; Baselines</summary>
+          <div class="drawer-body">
+            <p class="meta-note">
+              Script: <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/benchmarks/algebraic_capacity_and_binding_benchmark.py"><code>benchmarks/algebraic_capacity_and_binding_benchmark.py</code></a> &middot;
+              Raw JSON: <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/benchmarks/results/algebraic_capacity_and_binding.json"><code>benchmarks/results/algebraic_capacity_and_binding.json</code></a>
+            </p>
+            <table>
+              <thead>
+                <tr><th>Method (K = 64, Identical 16D Payloads)</th><th>Recovery L2 Error</th><th>Min Cosine</th><th>Total Memory (incl. Indices &amp; Roles)</th><th>Engineering Tradeoff</th></tr>
+              </thead>
+              <tbody>
+                <tr class="highlight"><td>Clifford <code>Cl(N,0)</code> Sparse Blades (Ours)</td><td>0.00e+00</td><td>1.0000</td><td>16,896 B (depth-3: 16,384 B)</td><td>Differentiable continuous algebraic superposition</td></tr>
+                <tr><td>Sparse TPR (exact baseline)</td><td>0.00e+00</td><td>1.0000</td><td>9,216 B</td><td>Exact on CPU; discrete sparse keys</td></tr>
+                <tr><td>Direct Role-Indexed Array (exact baseline)</td><td>0.00e+00</td><td>1.0000</td><td>8,192 B</td><td>Fastest/smallest on CPU; non-differentiable lookup</td></tr>
+                <tr><td>HRR Circular Convolution (matched floats)</td><td>1.0083</td><td>0.3313</td><td>532,480 B (8,192 B superpos.)</td><td>Significant crosstalk interference</td></tr>
+                <tr><td>MAP Bipolar VSA (matched floats)</td><td>1.0323</td><td>0.2559</td><td>73,728 B (8,192 B superpos.)</td><td>Significant crosstalk interference</td></tr>
+                <tr><td>Non-Orthogonal Linear Projection</td><td>0.9324</td><td>0.4398</td><td>40,960 B</td><td>Cross-role interference</td></tr>
+              </tbody>
+            </table>
+            <p class="meta-note">
+              <strong>Honest tradeoff:</strong> In classical CPU code, Direct Role-Indexed arrays (8,192 B) and Sparse TPR (9,216 B) also achieve exact <code>0.00e+00</code> recovery at lower memory than sparse Clifford blades (16,896 B vs. 33.55 MB dense depth-3 TPR). Clifford <code>Cl(N,0)</code> and Cayley <code>SO(K)</code> supply continuous, differentiable algebraic superposition inside neural models where discrete hash tables cannot backpropagate.
+            </p>
+          </div>
+        </details>
+
+        <!-- Expandable Technical Evidence Drawer 3 -->
+        <details class="tech-drawer">
+          <summary>Technical Evidence 3: Verifier-DISABLED Neural Ablation (K=3 &amp; K=6, Identical role_masks)</summary>
+          <div class="drawer-body">
+            <p class="meta-note">
+              Script: <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/benchmarks/llm_internal_structure_ablation.py"><code>benchmarks/llm_internal_structure_ablation.py</code></a> &middot;
+              Raw JSON: <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/benchmarks/results/llm_internal_structure_ablation.json"><code>benchmarks/results/llm_internal_structure_ablation.json</code></a>
+            </p>
+            <table>
+              <thead>
+                <tr><th>Variant (All Receive Identical <code>role_masks</code>; 3 Seeds, 120 Steps, Verifier OFF)</th><th>Params</th><th>K=3 Unfamiliar Acc</th><th>K=6 Unfamiliar Acc</th><th>K=6 Reordered Unfam</th><th>K=6 CE Loss</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><code>baseline</code> (role-conditioned FFN)</td><td>46,968</td><td>98.57% &plusmn; 1.25%</td><td>84.51% &plusmn; 15.41%</td><td>46.88% &plusmn; 11.27%</td><td>0.4457</td></tr>
+                <tr><td><code>non_orth_projection</code> (role-gated twin, no orthogonality)</td><td>47,736</td><td>100.00% &plusmn; 0.00%</td><td>96.62% &plusmn; 3.63%</td><td>33.72% &plusmn; 5.33%</td><td>0.1206</td></tr>
+                <tr><td><code>hrr_hadamard_vsa</code> (multiplicative role keys)</td><td>46,328</td><td>99.74% &plusmn; 0.23%</td><td>99.22% &plusmn; 1.35%</td><td>34.37% &plusmn; 8.73%</td><td>0.0347</td></tr>
+                <tr class="highlight"><td><code>orthog_subspace</code> (fixed orthonormal + Cayley <code>SO(32)</code>)</td><td>46,200</td><td>96.88% &plusmn; 0.79%</td><td>93.23% &plusmn; 1.48%</td><td>33.85% &plusmn; 6.99%</td><td>0.2809</td></tr>
+              </tbody>
+            </table>
+            <p class="meta-note">
+              <strong>Transparent finding:</strong> Once all 4 variants receive identical explicit <code>role_masks</code> (verified max logit deltas <code>0.35–1.79</code>), <code>orthog_subspace</code> improves over <code>baseline</code> at <code>K=6</code> with 10&times; tighter seed variance and fewest trainable parameters, while <code>non_orth_projection</code> and <code>hrr_hadamard_vsa</code> converge faster in 120 steps on this synthetic task and all neural variants degrade under unseen token reordering. Exact zero-crosstalk recovery (<code>0.00e+00</code>) comes from the algebraic <code>Cl(N,0)</code> role store.
+            </p>
+          </div>
+        </details>
+
+        <!-- Expandable Technical Evidence Drawer 4 -->
+        <details class="tech-drawer">
+          <summary>Developer 1-Minute Quickstart, REST API, Docker &amp; Architecture Diagram</summary>
+          <div class="drawer-body">
+            <pre>git clone https://github.com/AReCoS-LLC/orthogAndphysGuardLLM.git
 cd orthogAndphysGuardLLM
 pip install -e ".[numpy,coolprop,sympy]"
 
-# 1. Start standardized local REST API (/v1/verify, /v1/verify/batch, /openapi.json)
+# Start standardized HTTP REST API (/v1/verify, /v1/verify/batch, /openapi.json)
 python -m orthog_physguard serve --host 127.0.0.1 --port 8080
 
-# 2. Or build &amp; run air-gapped private Docker container
+# Or deploy air-gapped via multi-stage Docker container
 docker build -t orthog-physguard:0.2.1 .
 docker run -p 8080:8080 orthog-physguard:0.2.1
 
-# 3. Run all 4 domain kits (48 cases) &amp; pre-publish gate (P1-P5)
+# Run all 4 domain kits (48 cases) &amp; pre-publish integrity gates (P1-P5)
 python evaluation_kit/run_all_kits.py
 python checks/publish_gate.py</pre>
+            <img src="banner.png" alt="Orthog-PhysGuard Architecture Overview" style="width:100%; border-radius:10px; margin-top:16px; border:1px solid var(--line);" />
+            <p class="meta-note">
+              Full documentation: <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/docs/PRODUCT_SPEC.md">Product Spec &amp; Literature Positioning</a> &middot;
+              <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/docs/TUTORIAL_AND_RULE_AUTHORING.md">Rule-Authoring Guide</a> &middot;
+              <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/examples/llm_providers.py">OpenAI / Claude / Gemini Adapters</a>.
+            </p>
+          </div>
+        </details>
+      </div>
     </section>
 
-    <section id="licensing">
-      <h2>Commercial Licenses, Paid Enterprise Pilot &amp; Custom Engineering</h2>
-      <p class="lead">
-        Open-source &amp; academic use is free under <strong>GNU AGPL-3.0</strong>. Commercial teams license closed-source/SaaS rights,
-        all 4 maintained domain packages (<code>thermo_hvac</code>, <code>mechanics_structures</code>, <code>electrical_circuits</code>, <code>fluid_systems</code>),
-        batch audit reports, declarative JSON custom rules, private Docker deployment, and integration engineering.
-      </p>
-      <div class="pricing">
-        <div class="tier">
-          <div>
-            <h3>Commercial Developer Pro</h3>
-            <div class="price">$299 / yr</div>
-            <ul>
-              <li>1 developer (&lt; 10 employees)</li>
-              <li>Closed-source, SaaS &amp; private Docker rights</li>
-              <li>All 4 maintained domain packages (12 mo.)</li>
-              <li>Email support (3 business-day SLA)</li>
-            </ul>
-          </div>
-          <a class="btn btn-primary" style="text-align:center;" href="https://buy.stripe.com/4gMcN53q506jbY62U000000">Buy Pro License</a>
+    <!-- 3 CLEAN COMMERCIAL PRICING CARDS -->
+    <section class="band" id="licensing">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="section-kicker">Commercial Licensing &amp; Integration</div>
+          <h2>Simple Pricing Built for Engineering AI Teams</h2>
+          <p class="lead">
+            License closed-source &amp; SaaS deployment rights, all four maintained domain packages, private Docker images, declarative custom rules, and hands-on workflow integration.
+          </p>
         </div>
 
-        <div class="tier">
-          <div>
-            <h3>Commercial Team / Growth</h3>
-            <div class="price">$2,500 / yr</div>
-            <ul>
-              <li>Up to 10 devs (&le; 50 employees)</li>
-              <li>2 hrs guided LLM / REST API integration</li>
-              <li>All 4 domain packages + CoolProp updates</li>
-              <li>Priority support (1 business-day SLA)</li>
-            </ul>
+        <div class="pricing-3">
+          <div class="tier">
+            <div>
+              <h3>Developer Pro</h3>
+              <div class="price">$299 <span style="font-size:0.95rem; font-weight:500; color:var(--slate);">/ yr</span></div>
+              <div class="tier-sub">1 developer &middot; companies with &lt; 10 employees</div>
+              <ul>
+                <li>Closed-source, SaaS &amp; private Docker rights</li>
+                <li>All 4 maintained domain packages (12 mo.)</li>
+                <li>Batch audit reports &amp; JSON custom rules</li>
+                <li>Email engineering support (3 business-day SLA)</li>
+              </ul>
+            </div>
+            <a class="btn btn-outline" style="width:100%;" href="https://buy.stripe.com/4gMcN53q506jbY62U000000">Buy Developer Pro</a>
           </div>
-          <a class="btn btn-teal" style="text-align:center;" href="https://buy.stripe.com/7sYdR9bWB4mz2nw52800001">Buy Team License</a>
+
+          <div class="tier">
+            <div>
+              <h3>Team / Growth</h3>
+              <div class="price">$2,500 <span style="font-size:0.95rem; font-weight:500; color:var(--slate);">/ yr</span></div>
+              <div class="tier-sub">Up to 10 developers &middot; &le; 50 total employees</div>
+              <ul>
+                <li>Everything in Developer Pro for up to 10 devs</li>
+                <li>2 hours guided LLM / REST API integration</li>
+                <li>Maintained CoolProp &amp; domain rule updates</li>
+                <li>Priority engineering support (1 business-day SLA)</li>
+              </ul>
+            </div>
+            <a class="btn btn-primary" style="width:100%;" href="https://buy.stripe.com/7sYdR9bWB4mz2nw52800001">Buy Team License</a>
+          </div>
+
+          <div class="tier featured">
+            <div>
+              <span class="tier-badge">Fastest Path to Production</span>
+              <h3>Enterprise Evaluation Pilot</h3>
+              <div class="price">$5,000&ndash;$10,000</div>
+              <div class="tier-sub">Fixed-scope 2&ndash;4 week integration &amp; benchmark pilot</div>
+              <ul>
+                <li>AReCoS integrates into your live LLM workflow</li>
+                <li>Custom domain rules &amp; AST role specifications</li>
+                <li>Private air-gapped Docker / REST deployment</li>
+                <li>Measured error-reduction report on your cases</li>
+              </ul>
+            </div>
+            <a class="btn btn-teal" style="width:100%;" href="mailto:info@arecos.net?subject=Orthog-PhysGuard%20Enterprise%20Evaluation%20Pilot">Book Evaluation Pilot</a>
+          </div>
         </div>
 
-        <div class="tier featured">
-          <div>
-            <h3>Enterprise Evaluation Pilot</h3>
-            <div class="price">$5,000&ndash;$10,000</div>
-            <ul>
-              <li>Fixed-scope 2&ndash;4 week integration pilot</li>
-              <li>AReCoS integrates into your LLM workflow</li>
-              <li>Custom domain rules &amp; AST role specs</li>
-              <li>Measured benchmark report on your cases</li>
-            </ul>
-          </div>
-          <a class="btn btn-primary" style="text-align:center;" href="mailto:info@arecos.net?subject=Orthog-PhysGuard%20Enterprise%20Evaluation%20Pilot">Book Evaluation Pilot</a>
-        </div>
-
-        <div class="tier">
-          <div>
-            <h3>Enterprise Unlimited</h3>
-            <div class="price">Custom</div>
-            <ul>
-              <li>&gt; 50 employees or &gt; 10 developers</li>
-              <li>Custom rules, REFPROP/CoolProp bridges</li>
-              <li>Air-gapped on-prem / vLLM deployment</li>
-              <li>Contractual SLA, PO &amp; W-9 onboarding</li>
-            </ul>
-          </div>
-          <a class="btn btn-outline" style="text-align:center;" href="mailto:info@arecos.net?subject=Orthog-PhysGuard%20Enterprise%20License">Contact info@arecos.net</a>
+        <div class="oss-strip">
+          Free for open-source &amp; academic use under <strong>GNU AGPL-3.0</strong> (<a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM">clone on GitHub</a>).
+          Need organization-wide licensing (&gt; 50 employees or &gt; 10 developers), REFPROP/CoolProp bridges, or PO/W-9 onboarding?
+          <a href="mailto:info@arecos.net?subject=Orthog-PhysGuard%20Enterprise%20Unlimited">Contact info@arecos.net</a>.
         </div>
       </div>
     </section>
@@ -589,10 +886,11 @@ python checks/publish_gate.py</pre>
 
   <footer>
     <div class="wrap">
-      &copy; 2026 Ahmed Hussein &middot; <a href="https://arecos.net">AReCoS LLC</a> &middot;
+      &copy; 2026 Ahmed Hussein &middot;
+      <a href="https://arecos.net">AReCoS LLC</a> &middot;
       <a href="mailto:info@arecos.net">info@arecos.net</a> &middot;
-      <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/docs/PRODUCT_SPEC.md">Product Spec</a> &middot;
-      <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/docs/TUTORIAL_AND_RULE_AUTHORING.md">Rule Guide</a>
+      <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/COMMERCIAL_LICENSE.md">Commercial Terms</a> &middot;
+      <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/docs/PRODUCT_SPEC.md">Product Spec</a>
     </div>
   </footer>
 
@@ -716,60 +1014,65 @@ python checks/publish_gate.py</pre>
       missing_area: {
         eq: "Q_dot = h_conv * (T1 - T2)",
         revised: "Q_dot = h_conv * A_area * (T1 - T2)",
+        riskNote: "Without verification, the LLM ships a heat-flux value (W/m²) disguised as total heat rate (W) — off by a factor of A_area.",
         vars: {
-          Q_dot:  { unit: "W", dims: [1, 2, -3, 0, 0, 0, 0], scale: 1.0, value: 5000.0 },
-          h_conv: { unit: "W/(m²·K)", dims: [1, 0, -3, -1, 0, 0, 0], scale: 1.0, value: 50.0 },
-          A_area: { unit: "m²", dims: [0, 2, 0, 0, 0, 0, 0], scale: 1.0, value: 2.0 },
-          T1:     { unit: "K", dims: [0, 0, 0, 1, 0, 0, 0], scale: 1.0, value: 350.0 },
-          T2:     { unit: "K", dims: [0, 0, 0, 1, 0, 0, 0], scale: 1.0, value: 300.0 }
+          Q_dot:  { unit: "W", label: "Heat rate", dims: [1, 2, -3, 0, 0, 0, 0], scale: 1.0, value: 5000.0 },
+          h_conv: { unit: "W/(m²·K)", label: "Convection coeff.", dims: [1, 0, -3, -1, 0, 0, 0], scale: 1.0, value: 50.0 },
+          A_area: { unit: "m²", label: "Surface area", dims: [0, 2, 0, 0, 0, 0, 0], scale: 1.0, value: 2.0 },
+          T1:     { unit: "K", label: "Surface temp", dims: [0, 0, 0, 1, 0, 0, 0], scale: 1.0, value: 350.0 },
+          T2:     { unit: "K", label: "Fluid temp", dims: [0, 0, 0, 1, 0, 0, 0], scale: 1.0, value: 300.0 }
         },
         assumptions: { flow_arrangement: "counterflow" }
       },
       valid_lmtd: {
         eq: "Q_dot = U * A_area * (dT1 - dT2) / ln(dT1 / dT2)",
         revised: null,
+        riskNote: "Unverified output gives no confirmation that ln() receives a dimensionless ratio or that the numerical duty matches 115.4 kW.",
         vars: {
-          Q_dot:  { unit: "W", dims: [1, 2, -3, 0, 0, 0, 0], scale: 1.0, value: 800 * 5 * (40 - 20) / Math.log(40 / 20) },
-          U:      { unit: "W/(m²·K)", dims: [1, 0, -3, -1, 0, 0, 0], scale: 1.0, value: 800.0 },
-          A_area: { unit: "m²", dims: [0, 2, 0, 0, 0, 0, 0], scale: 1.0, value: 5.0 },
-          dT1:    { unit: "K", dims: [0, 0, 0, 1, 0, 0, 0], scale: 1.0, value: 40.0 },
-          dT2:    { unit: "K", dims: [0, 0, 0, 1, 0, 0, 0], scale: 1.0, value: 20.0 }
+          Q_dot:  { unit: "W", label: "HX duty", dims: [1, 2, -3, 0, 0, 0, 0], scale: 1.0, value: 800 * 5 * (40 - 20) / Math.log(40 / 20) },
+          U:      { unit: "W/(m²·K)", label: "Overall HTC", dims: [1, 0, -3, -1, 0, 0, 0], scale: 1.0, value: 800.0 },
+          A_area: { unit: "m²", label: "HX area", dims: [0, 2, 0, 0, 0, 0, 0], scale: 1.0, value: 5.0 },
+          dT1:    { unit: "K", label: "Hot-end approach", dims: [0, 0, 0, 1, 0, 0, 0], scale: 1.0, value: 40.0 },
+          dT2:    { unit: "K", label: "Cold-end approach", dims: [0, 0, 0, 1, 0, 0, 0], scale: 1.0, value: 20.0 }
         },
         assumptions: { flow_arrangement: "counterflow" }
       },
       carnot_fail: {
         eq: "COP_c = Q_evap / W_comp",
         revised: null,
+        riskNote: "Dimensionally valid ([1] == [1]) and numerically equal (8500/1000 = 8.5), yet physically impossible above Carnot 6.875.",
         vars: {
-          COP_c:  { unit: "1", dims: [0, 0, 0, 0, 0, 0, 0], scale: 1.0, value: 8.5 },
-          Q_evap: { unit: "W", dims: [1, 2, -3, 0, 0, 0, 0], scale: 1.0, value: 8500.0 },
-          W_comp: { unit: "W", dims: [1, 2, -3, 0, 0, 0, 0], scale: 1.0, value: 1000.0 },
-          T_evap: { unit: "K", dims: [0, 0, 0, 1, 0, 0, 0], scale: 1.0, value: 275.0 },
-          T_cond: { unit: "K", dims: [0, 0, 0, 1, 0, 0, 0], scale: 1.0, value: 315.0 }
+          COP_c:  { unit: "1", label: "Cooling COP", dims: [0, 0, 0, 0, 0, 0, 0], scale: 1.0, value: 8.5 },
+          Q_evap: { unit: "W", label: "Evaporator load", dims: [1, 2, -3, 0, 0, 0, 0], scale: 1.0, value: 8500.0 },
+          W_comp: { unit: "W", label: "Compressor power", dims: [1, 2, -3, 0, 0, 0, 0], scale: 1.0, value: 1000.0 },
+          T_evap: { unit: "K", label: "Evap. temp", dims: [0, 0, 0, 1, 0, 0, 0], scale: 1.0, value: 275.0 },
+          T_cond: { unit: "K", label: "Cond. temp", dims: [0, 0, 0, 1, 0, 0, 0], scale: 1.0, value: 315.0 }
         },
         assumptions: {}
       },
       unverified_mult: {
         eq: "Q_dot = 1.7 * h_conv * A_area * (T1 - T2)",
         revised: null,
+        riskNote: "A naive unit checker silently approves this because W == W, hiding an unexplained 1.7× empirical factor.",
         vars: {
-          Q_dot:  { unit: "W", dims: [1, 2, -3, 0, 0, 0, 0], scale: 1.0, value: 8500.0 },
-          h_conv: { unit: "W/(m²·K)", dims: [1, 0, -3, -1, 0, 0, 0], scale: 1.0, value: 50.0 },
-          A_area: { unit: "m²", dims: [0, 2, 0, 0, 0, 0, 0], scale: 1.0, value: 2.0 },
-          T1:     { unit: "K", dims: [0, 0, 0, 1, 0, 0, 0], scale: 1.0, value: 350.0 },
-          T2:     { unit: "K", dims: [0, 0, 0, 1, 0, 0, 0], scale: 1.0, value: 300.0 }
+          Q_dot:  { unit: "W", label: "Heat rate", dims: [1, 2, -3, 0, 0, 0, 0], scale: 1.0, value: 8500.0 },
+          h_conv: { unit: "W/(m²·K)", label: "Convection coeff.", dims: [1, 0, -3, -1, 0, 0, 0], scale: 1.0, value: 50.0 },
+          A_area: { unit: "m²", label: "Surface area", dims: [0, 2, 0, 0, 0, 0, 0], scale: 1.0, value: 2.0 },
+          T1:     { unit: "K", label: "Surface temp", dims: [0, 0, 0, 1, 0, 0, 0], scale: 1.0, value: 350.0 },
+          T2:     { unit: "K", label: "Fluid temp", dims: [0, 0, 0, 1, 0, 0, 0], scale: 1.0, value: 300.0 }
         },
         assumptions: {}
       },
       unsupported: {
         eq: "Q_dot = integrate(h_conv * (T1 - T2), A_area)",
         revised: null,
+        riskNote: "Symbolic calculus operators lie outside algebraic verification and must be explicitly refused rather than silently passed.",
         vars: {
-          Q_dot:  { unit: "W", dims: [1, 2, -3, 0, 0, 0, 0], scale: 1.0, value: null },
-          h_conv: { unit: "W/(m²·K)", dims: [1, 0, -3, -1, 0, 0, 0], scale: 1.0, value: null },
-          A_area: { unit: "m²", dims: [0, 2, 0, 0, 0, 0, 0], scale: 1.0, value: null },
-          T1:     { unit: "K", dims: [0, 0, 0, 1, 0, 0, 0], scale: 1.0, value: null },
-          T2:     { unit: "K", dims: [0, 0, 0, 1, 0, 0, 0], scale: 1.0, value: null }
+          Q_dot:  { unit: "W", label: "Heat rate", dims: [1, 2, -3, 0, 0, 0, 0], scale: 1.0, value: null },
+          h_conv: { unit: "W/(m²·K)", label: "Convection coeff.", dims: [1, 0, -3, -1, 0, 0, 0], scale: 1.0, value: null },
+          A_area: { unit: "m²", label: "Surface area", dims: [0, 2, 0, 0, 0, 0, 0], scale: 1.0, value: null },
+          T1:     { unit: "K", label: "Surface temp", dims: [0, 0, 0, 1, 0, 0, 0], scale: 1.0, value: null },
+          T2:     { unit: "K", label: "Fluid temp", dims: [0, 0, 0, 1, 0, 0, 0], scale: 1.0, value: null }
         },
         assumptions: {}
       }
@@ -1028,7 +1331,6 @@ python checks/publish_gate.py</pre>
         }
       }
 
-      // STRICT DIMENSIONAL-BEFORE-NUMERICAL GATE
       let numStage;
       const numErrors = [];
       if (!dimOk || !scaleOk) {
@@ -1049,7 +1351,6 @@ python checks/publish_gate.py</pre>
         }
       }
 
-      // Physical domain checks
       const physErrors = [];
       const physSat = [];
       const unverifiedNotes = [];
@@ -1087,19 +1388,19 @@ python checks/publish_gate.py</pre>
         status = "ERROR_DETECTED";
         color = "err";
         headline = allErrors.join(" ");
-        feedback = `Feedback sent to LLM: ${allErrors.join(" ")} Revise the equation from first principles and recheck.`;
+        feedback = `Feedback sent to LLM: ${allErrors.join(" ")} Revise from first principles and recheck.`;
       } else if (unexplainedMults.length || !anyNumeric) {
         status = "DIMENSIONALLY_CONSISTENT_UNVERIFIED";
         color = "warn";
         headline = unexplainedMults.length
           ? `Dimensionally consistent, but contains unverified dimensionless multiplier (${unexplainedMults.join(", ")}).`
-          : "Dimensionally consistent (physical assumptions and numeric operating point not verified).";
-        feedback = "Honest boundary: dimensional consistency alone does not confirm arbitrary constants or unstated physical assumptions.";
+          : "Dimensionally consistent (physical assumptions and operating point not verified).";
+        feedback = "Honest boundary: dimensional consistency alone does not verify arbitrary constants or unstated physical assumptions.";
       } else {
         status = "VERIFIED";
         color = "ok";
-        headline = "VERIFIED — Syntax, 7D rational SI dimensions, independent numerical check, and physical constraints all passed.";
-        feedback = "All 4 verification stages passed. Stated modeling assumptions remain recorded explicitly in the audit report.";
+        headline = "Syntax, 7D rational SI dimensions, numerical recomputation, and physical constraints all passed.";
+        feedback = "All 4 verification stages passed. Export the JSON or Markdown report above for audit records.";
       }
 
       return {
@@ -1227,7 +1528,6 @@ python checks/publish_gate.py</pre>
       const target = bs[qi];
       const ecQ = new Map([[1 << (compOffset + comps.indexOf(target.comp)), 1.0]]);
       const erQ = new Map([[1 << (roleOffset + roles.indexOf(target.role)), 1.0]]);
-      // Exact two-stage Cl(N,0) back-product: <e_r^dag <e_c^dag S>_2>_1
       const stage1 = mvGrade(mvMul(ecQ, S), 2);
       const stage2 = mvGrade(mvMul(erQ, stage1), 1);
 
@@ -1242,7 +1542,6 @@ python checks/publish_gate.py</pre>
       }
       const cliffordL2Error = Math.sqrt(l2Sq);
 
-      // Matched-payload non-orthogonal superposition interference on identical 8D payloads
       const nonOrthRoles = bs.map((_, idx) => seededVec8(7000 + idx * 53));
       const supNO = new Array(8).fill(0);
       bs.forEach((_, idx) => {
@@ -1276,7 +1575,7 @@ python checks/publish_gate.py</pre>
     }
 
     // =========================================================================
-    // 3. UI WIRING FOR BOTH INTERACTIVE DEMOS
+    // 3. UI WIRING
     // =========================================================================
     let currentPreset = "missing_area";
 
@@ -1286,9 +1585,9 @@ python checks/publish_gate.py</pre>
       if (btn) btn.classList.add("active");
       const p = PRESETS[key];
       document.getElementById("eqInput").value = p.eq;
-      document.getElementById("reviseBtn").style.display = p.revised ? "inline-block" : "none";
+      document.getElementById("reviseBtn").style.display = p.revised ? "inline-flex" : "none";
       document.getElementById("demoVars").innerHTML = Object.entries(p.vars)
-        .map(([k, v]) => `<span class="var-chip">${k} [${v.unit}]${v.value !== null ? " = " + (Math.round(v.value * 100) / 100) : ""}</span>`)
+        .map(([k, v]) => `<span class="var-chip"><strong>${k}</strong> [${v.unit}] &mdash; ${v.label}${v.value !== null ? " (" + (Math.round(v.value * 100) / 100) + ")" : ""}</span>`)
         .join("");
       runDemoCheck();
     }
@@ -1303,24 +1602,25 @@ python checks/publish_gate.py</pre>
 
     function runDemoCheck() {
       const eq = document.getElementById("eqInput").value;
-      const res = evaluateDemoEquation(eq, PRESETS[currentPreset]);
-      const banner = document.getElementById("demoBanner");
-      if (res.color === "err") {
-        banner.style.background = "var(--red-bg)"; banner.style.border = "1px solid var(--red-border)"; banner.style.color = "var(--red)";
-      } else if (res.color === "ok") {
-        banner.style.background = "var(--green-bg)"; banner.style.border = "1px solid var(--green-border)"; banner.style.color = "var(--green)";
-      } else {
-        banner.style.background = "var(--amber-bg)"; banner.style.border = "1px solid var(--amber-border)"; banner.style.color = "var(--amber)";
-      }
-      banner.textContent = `[${res.status}] ${res.headline}`;
+      const preset = PRESETS[currentPreset];
+      const res = evaluateDemoEquation(eq, preset);
+
+      document.getElementById("unverifiedEqPreview").textContent = eq;
+      document.getElementById("unverifiedRiskNote").textContent = preset.riskNote || "";
+
+      const badge = document.getElementById("demoBadge");
+      badge.className = `status-badge ${res.color}`;
+      badge.textContent = res.status;
+
+      document.getElementById("demoBanner").textContent = res.headline;
+      document.getElementById("demoFeedback").textContent = res.feedback;
 
       document.getElementById("demoStages").innerHTML = Object.entries(res.stages).map(([k, [st, desc]]) => `
         <div class="stage-pill ${st}">
-          <div style="font-weight:700; text-transform:uppercase; font-size:0.74rem;">${k.replace("_", " ")}: ${st}</div>
-          <div style="color:var(--ink); margin-top:3px; font-size:0.81rem;">${desc}</div>
+          <div style="font-weight:700; text-transform:uppercase; font-size:0.73rem; letter-spacing:0.04em;">${k.replace("_", " ")}: ${st}</div>
+          <div style="color:var(--ink); margin-top:4px; font-size:0.81rem;">${desc}</div>
         </div>
       `).join("");
-      document.getElementById("demoFeedback").textContent = res.feedback;
     }
 
     function downloadDemoReport(fmt) {
@@ -1363,24 +1663,42 @@ python checks/publish_gate.py</pre>
       const qi = parseInt(document.getElementById("orthRoleSelect").value || "0", 10);
       const swap = !!document.getElementById("orthSwapToggle").checked;
       const r = runOrthogonalDemo(dk, qi, swap);
+
+      // Update live SVG orthogonal axis diagram
+      document.getElementById("svgAxis1Label").textContent = `e_${r.target.comp} → ${r.target.sym} [${r.target.unit}]`;
+      document.getElementById("svgAxis2Label").textContent = `e_${r.swapPeer.comp} → ${r.swapPeer.sym} [${r.swapPeer.unit}]`;
+      const pillBg = document.getElementById("svgSwapPillBg");
+      const pillT = document.getElementById("svgSwapPillTitle");
+      const pillS = document.getElementById("svgSwapPillSub");
+      if (r.swapDetected) {
+        if (pillBg.setAttribute) { pillBg.setAttribute("fill", "#FEF3F2"); pillBg.setAttribute("stroke", "#FECDCA"); }
+        pillT.textContent = r.sameUnitSwap ? "SAME-UNIT SWAP CAUGHT" : "ROLE MISMATCH CAUGHT";
+        pillS.textContent = `Used ${r.usedSym} instead of ${r.target.sym}`;
+      } else {
+        if (pillBg.setAttribute) { pillBg.setAttribute("fill", "#ECFDF3"); pillBg.setAttribute("stroke", "#ABEFC6"); }
+        pillT.textContent = "EXACT ROLE MATCH ✓";
+        pillS.textContent = `0.00e+00 crosstalk (${r.activeBlades} blades)`;
+      }
+
       const b = document.getElementById("orthSummaryBanner");
       if (r.swapDetected) {
-        b.style.background = "var(--red-bg)"; b.style.border = "1px solid var(--red-border)"; b.style.color = "var(--red)";
+        b.style.background = "var(--red-bg)"; b.style.color = "var(--red)";
         b.textContent = r.sameUnitSwap
-          ? `[ROLE SWAP CAUGHT] Required '${r.target.sym}' for (${r.target.comp}.${r.target.role}) [${r.target.unit}], but '${r.usedSym}' (${r.swapPeer.comp}.${r.swapPeer.role}) [${r.swapPeer.unit}] was substituted! Dimensional check alone passes ([${r.target.unit}] == [${r.swapPeer.unit}]); Cl(N,0) catches it immediately.`
-          : `[ROLE MISMATCH CAUGHT] Required '${r.target.sym}' for (${r.target.comp}.${r.target.role}), got '${r.usedSym}'.`;
+          ? `SAME-UNIT SWAP CAUGHT: Required '${r.target.sym}' (${r.target.comp}.${r.target.role}) [${r.target.unit}], but '${r.usedSym}' (${r.swapPeer.comp}.${r.swapPeer.role}) [${r.swapPeer.unit}] was substituted. Dimensional check alone passes; Cl(N,0) rejects it.`
+          : `ROLE MISMATCH CAUGHT: Required '${r.target.sym}', received '${r.usedSym}'.`;
       } else {
-        b.style.background = "var(--green-bg)"; b.style.border = "1px solid var(--green-border)"; b.style.color = "var(--green)";
-        b.textContent = `[EXACT Cl(N,0) RECOVERY] Recovered '${r.target.sym}' for (${r.target.comp}.${r.target.role}) [${r.target.unit}] with ${r.cliffordL2Error.toExponential(2)} L2 error and ${r.cliffordCrosstalk.toExponential(2)} crosstalk across ${r.activeBlades} sparse blades.`;
+        b.style.background = "var(--green-bg)"; b.style.color = "var(--green)";
+        b.textContent = `EXACT Cl(N,0) RECOVERY: Recovered '${r.target.sym}' for (${r.target.comp}.${r.target.role}) [${r.target.unit}] with ${r.cliffordL2Error.toExponential(2)} L2 error and ${r.cliffordCrosstalk.toExponential(2)} crosstalk.`;
       }
+
       document.getElementById("orthMetrics").innerHTML = `
-        <div class="stage-pill passed"><div style="font-weight:700;font-size:0.74rem;">CL(N,0) L2 RECOVERY ERROR</div><div style="color:var(--ink);font-size:0.95rem;font-weight:700;">${r.cliffordL2Error.toExponential(2)}</div></div>
-        <div class="stage-pill passed"><div style="font-weight:700;font-size:0.74rem;">CL(N,0) MAX CROSSTALK</div><div style="color:var(--ink);font-size:0.95rem;font-weight:700;">${r.cliffordCrosstalk.toExponential(2)}</div></div>
-        <div class="stage-pill failed"><div style="font-weight:700;font-size:0.74rem;">MATCHED NON-ORTH INTERFERENCE</div><div style="color:var(--ink);font-size:0.95rem;font-weight:700;">${r.nonOrthInterference.toFixed(4)} L2 err</div></div>
-        <div class="stage-pill ${r.swapDetected ? "failed" : "passed"}"><div style="font-weight:700;font-size:0.74rem;">SAME-UNIT SWAP CHECK</div><div style="color:var(--ink);font-size:0.85rem;font-weight:700;">${r.swapDetected ? "CAUGHT (" + r.usedSym + " != " + r.target.sym + ")" : "MATCHED (" + r.target.sym + ")"}</div></div>
+        <div class="stage-pill passed"><div style="font-weight:700;font-size:0.72rem;">CL(N,0) L2 ERROR</div><div style="color:var(--navy);font-size:0.96rem;font-weight:800;">${r.cliffordL2Error.toExponential(2)}</div></div>
+        <div class="stage-pill passed"><div style="font-weight:700;font-size:0.72rem;">MAX CROSSTALK</div><div style="color:var(--navy);font-size:0.96rem;font-weight:800;">${r.cliffordCrosstalk.toExponential(2)}</div></div>
+        <div class="stage-pill failed"><div style="font-weight:700;font-size:0.72rem;">NON-ORTH INTERFERENCE</div><div style="color:var(--red);font-size:0.96rem;font-weight:800;">${r.nonOrthInterference.toFixed(4)} L2</div></div>
+        <div class="stage-pill ${r.swapDetected ? "failed" : "passed"}"><div style="font-weight:700;font-size:0.72rem;">ROLE STATUS</div><div style="color:var(--navy);font-size:0.86rem;font-weight:800;">${r.swapDetected ? "CAUGHT (" + r.usedSym + " ≠ " + r.target.sym + ")" : "VERIFIED (" + r.target.sym + ")"}</div></div>
       `;
       document.getElementById("orthVectorBox").textContent =
-        `Recovered 8D payload for (${r.target.comp}.${r.target.role}) -> ${r.target.sym}: [` +
+        `Recovered 8D payload (${r.target.comp}.${r.target.role} -> ${r.target.sym}): [` +
         r.recoveredVector.map(x => x.toFixed(4)).join(", ") + `]`;
     }
 

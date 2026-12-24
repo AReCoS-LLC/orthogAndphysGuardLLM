@@ -66,7 +66,7 @@ global.document = {
   querySelector: () => makeEl("q"),
   querySelectorAll: () => [],
 };
-const fn = new Function(scripts + "\nreturn { evaluateDemoEquation, runOrthogonalDemo, PRESETS };");
+const fn = new Function(scripts + "\nreturn { evaluateDemoEquation, runOrthogonalDemo, PRESETS, computeUnverifiedNote };");
 const api = fn();
 const errs = [];
 
@@ -88,9 +88,11 @@ chk(missA.stages.dimensions[0] === "failed", "Missing area expected dimensions=f
 chk(missA.stages.numerical[0] === "unverified", "Missing area expected numerical=unverified (no W vs W/m2 comparison), got " + missA.stages.numerical[0]);
 chk(!/%/.test(missA.stages.numerical[1]), "Missing area numerical message must not report % mismatch across incompatible units: " + missA.stages.numerical[1]);
 
-// 4. Revised convection MUST pass VERIFIED
+// 4. Revised convection MUST pass VERIFIED and MUST NOT keep stale missing-area text in the left pane
 const okA = api.evaluateDemoEquation("Q_dot = h_conv * A_area * (T1 - T2)", api.PRESETS.missing_area);
 chk(okA.status === "VERIFIED", "Revised convection expected VERIFIED, got " + okA.status);
+const okNote = api.computeUnverifiedNote("Q_dot = h_conv * (T1 - T2)*A_area", api.PRESETS.missing_area, okA);
+chk(!/off by a factor of A_area|disguised as total heat rate/i.test(okNote), "Stale missing-area risk note leaked after equation was fixed: " + okNote);
 
 // 5. ln(dT1 - dT2) MUST fail dimensions & skip numerical
 const badLn = api.evaluateDemoEquation("Q_dot = U * A_area * (dT1 - dT2) / ln(dT1 - dT2)", api.PRESETS.valid_lmtd);
@@ -263,6 +265,19 @@ def gate_p3_benchmark_integrity(findings: List[str]) -> None:
         if s5.get("missed_defects", 1) != 0 or s5.get("false_rejections", 1) != 0:
             findings.append(f"P3e exact governing-law benchmark failed: {s5}")
 
+    # 3f. N=240 previously unseen cross-domain benchmark + Clifford vs AST isolation
+    u240_path = ROOT / "benchmarks" / "results" / "unseen_240_benchmark.json"
+    if not u240_path.is_file():
+        findings.append("P3 missing benchmarks/results/unseen_240_benchmark.json")
+    else:
+        udata = json.loads(u240_path.read_text(encoding="utf-8"))
+        m6 = udata.get("methods", {}).get("6_orthog_physguard_complete", {})
+        m5 = udata.get("methods", {}).get("5_conventional_ast_dict_plus_all_rules", {})
+        if udata.get("n_problems", 0) < 200 or m6.get("missed_errors", 1) != 0 or m6.get("false_rejections", 1) != 0:
+            findings.append(f"P3f 240-problem benchmark failed: {m6}")
+        if not m5:
+            findings.append("P3f missing Clifford-vs-AST isolation baseline '5_conventional_ast_dict_plus_all_rules'.")
+
 
 def gate_p4_evaluation_kits(findings: List[str]) -> None:
     expected_kits = ("hvac_r", "mechanics_structures", "electrical_circuits", "fluid_systems")
@@ -312,6 +327,8 @@ def gate_p5_claims_and_traceability(findings: List[str]) -> None:
         "benchmarks/results/independent_cross_domain_and_baseline.json",
         "benchmarks/exact_governing_law_benchmark.py",
         "benchmarks/results/exact_governing_law_benchmark.json",
+        "benchmarks/unseen_240_benchmark.py",
+        "benchmarks/results/unseen_240_benchmark.json",
         "evaluation_kit/hvac_r",
         "evaluation_kit/mechanics_structures",
         "evaluation_kit/electrical_circuits",

@@ -15,6 +15,9 @@ explicit verification stages:
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from datetime import datetime, timezone
+import hashlib
+import html as _html
 import json
 import time
 from typing import Any, Dict, List, Mapping, Optional, Sequence, Union
@@ -179,6 +182,98 @@ class VerificationReport:
         if self.coolprop_properties:
             lines.extend(["", "### CoolProp Computed Properties", f"```json\n{json.dumps(self.coolprop_properties, indent=2)}\n```"])
         return "\n".join(lines)
+
+    def to_certificate_html(
+        self,
+        *,
+        variables: Optional[Mapping[str, Any]] = None,
+        component_bindings: Optional[Sequence[Mapping[str, Any]]] = None,
+    ) -> str:
+        """Render a self-contained, print-to-PDF ready Verification Certificate with SHA-256 digest."""
+        ts = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
+        payload_for_hash = json.dumps(self.to_dict(), sort_keys=True, separators=(",", ":")).encode("utf-8")
+        digest = hashlib.sha256(payload_for_hash).hexdigest()[:16].upper()
+        badge_bg, badge_fg = (
+            ("#ECFDF3", "#067647") if self.status == "VERIFIED"
+            else ("#FEF3F2", "#B42318") if self.status == "ERROR_DETECTED"
+            else ("#FFFAEB", "#B54708")
+        )
+        esc = _html.escape
+        stage_rows = []
+        for stage in ("syntax", "dimensions", "numerical", "physical_constraints", "governing_law"):
+            if stage in self.checks:
+                sc = self.checks[stage]
+                s_col = "#067647" if sc.status == "passed" else "#B42318" if sc.status == "failed" else "#B54708"
+                stage_rows.append(
+                    f"<tr><td><code>{esc(stage)}</code></td>"
+                    f"<td style='font-weight:700;color:{s_col};'>{esc(sc.status.upper())}</td>"
+                    f"<td>{esc(sc.summary)}</td></tr>"
+                )
+        var_section = ""
+        if variables:
+            vrows = []
+            for sym, spec in variables.items():
+                if isinstance(spec, VariableSpec):
+                    u, val = spec.unit, spec.value
+                elif isinstance(spec, Mapping):
+                    u, val = spec.get("unit", ""), spec.get("value", "")
+                else:
+                    u, val = str(spec), ""
+                vrows.append(f"<tr><td><code>{esc(str(sym))}</code></td><td><code>{esc(str(u))}</code></td><td>{esc(str(val))}</td></tr>")
+            var_section = (
+                "<h2>Declared Variables &amp; Units</h2>"
+                "<table><thead><tr><th>Symbol</th><th>Unit</th><th>Value</th></tr></thead>"
+                f"<tbody>{''.join(vrows)}</tbody></table>"
+            )
+        bind_section = ""
+        if component_bindings:
+            brows = "".join(
+                f"<tr><td><code>{esc(str(b.get('component', '')))}</code></td>"
+                f"<td><code>{esc(str(b.get('role', '')))}</code></td>"
+                f"<td><code>{esc(str(b.get('symbol', '')))}</code></td>"
+                f"<td><code>{esc(str(b.get('unit', '')))}</code></td></tr>"
+                for b in component_bindings
+            )
+            bind_section = (
+                "<h2>Clifford Cl(N,0) Component-Role Bindings</h2>"
+                "<table><thead><tr><th>Component</th><th>Role</th><th>Symbol</th><th>Unit</th></tr></thead>"
+                f"<tbody>{brows}</tbody></table>"
+            )
+        err_html = (
+            "<h2>Detected Errors</h2><ul>" + "".join(f"<li style='color:#B42318;'>{esc(e)}</li>" for e in self.detected_errors) + "</ul>"
+            if self.detected_errors else ""
+        )
+        sat_html = (
+            "<h2>Satisfied Constraints</h2><ul>" + "".join(f"<li style='color:#067647;'>{esc(s)}</li>" for s in self.satisfied_constraints) + "</ul>"
+            if self.satisfied_constraints else ""
+        )
+        unv_items = list(self.unverified_aspects) + list(self.missing_context)
+        if not unv_items:
+            unv_items = ["Unstated physical assumptions outside the declared domain rules remain the engineer's responsibility."]
+        unv_html = "<h2>Unverified Aspects &amp; Scope Boundaries</h2><ul>" + "".join(f"<li>{esc(u)}</li>" for u in unv_items) + "</ul>"
+        return f"""<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><title>Orthog-PhysGuard Verification Certificate ({digest})</title>
+<style>
+body{{font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#14212A;max-width:860px;margin:32px auto;padding:0 24px;line-height:1.55;}}
+.hdr{{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #0F2744;padding-bottom:14px;margin-bottom:20px;}}
+.badge{{display:inline-block;padding:6px 14px;border-radius:999px;font-weight:800;font-size:13px;background:{badge_bg};color:{badge_fg};}}
+.eq{{font-family:Consolas,monospace;font-size:16px;font-weight:700;background:#F7FAFC;border:1px solid #CBD5E1;padding:12px 16px;border-radius:8px;margin:12px 0;}}
+h1{{font-size:21px;color:#0F2744;margin:0 0 4px;}} h2{{font-size:15px;color:#0F2744;margin:20px 0 8px;}}
+table{{width:100%;border-collapse:collapse;font-size:13.5px;margin-bottom:12px;}}
+th,td{{border-bottom:1px solid #E2E8EE;padding:8px 10px;text-align:left;}} th{{background:#F7FAFC;color:#0F2744;}}
+.meta{{font-size:12px;color:#526370;}} .foot{{margin-top:26px;padding-top:12px;border-top:1px solid #E2E8EE;font-size:12px;color:#526370;}}
+@media print{{body{{margin:0;}}}}
+</style></head><body>
+<div class="hdr">
+  <div><h1>Orthog-PhysGuard Verification Certificate</h1><div class="meta">AReCoS LLC &middot; Domain: <code>{esc(self.domain)}</code> &middot; Generated: {esc(ts)}</div></div>
+  <div style="text-align:right;"><span class="badge">{esc(self.status)}</span><div class="meta" style="margin-top:6px;">SHA-256 Digest: <code>{digest}</code></div></div>
+</div>
+<div class="eq">{esc(self.equation)}</div>
+<h2>Stage-by-Stage Verification Results</h2>
+<table><thead><tr><th>Stage</th><th>Status</th><th>Details</th></tr></thead><tbody>{''.join(stage_rows)}</tbody></table>
+{var_section}{bind_section}{err_html}{sat_html}{unv_html}
+<div class="foot">Active Assumptions: <code>{esc(json.dumps(self.active_assumptions))}</code> &middot; Tolerances: <code>rel_tol={self.tolerances.get('rel_tol')}</code> &middot; Verifier Latency: {self.latency_ms:.3f} ms</div>
+</body></html>"""
 
 
 def _build_llm_feedback(

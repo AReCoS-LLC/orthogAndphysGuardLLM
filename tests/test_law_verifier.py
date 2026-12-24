@@ -304,6 +304,30 @@ class TestSymbolMappingAndIntegration(unittest.TestCase):
         self.assertEqual(res.status, "unverified")
         self.assertEqual(res.defect_type, "unknown_law")
 
+    def test_verification_certificate_html_export(self) -> None:
+        vs = {
+            "Q_dot": VariableSpec("W", 5000.0),
+            "h_conv": VariableSpec("W/(m^2*K)", 50.0),
+            "A_area": VariableSpec("m^2", 2.0),
+            "T1": VariableSpec("K", 350.0),
+            "T2": VariableSpec("K", 300.0),
+        }
+        rep = verify_engineering_answer(
+            "Q_dot = h_conv * A_area * (T1 - T2)",
+            vs,
+            domain="thermo_hvac",
+            governing_law="newton_cooling",
+        )
+        cert = rep.to_certificate_html(
+            variables=vs,
+            component_bindings=[{"component": "hx", "role": "heat_rate", "symbol": "Q_dot", "unit": "W"}],
+        )
+        self.assertIn("Orthog-PhysGuard Verification Certificate", cert)
+        self.assertIn("SHA-256 Digest:", cert)
+        self.assertIn("VERIFIED", cert)
+        self.assertIn("governing_law", cert)
+        self.assertIn("Unverified Aspects", cert)
+
 
 if __name__ == "__main__":
     unittest.main()

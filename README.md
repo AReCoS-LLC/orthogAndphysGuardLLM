@@ -139,11 +139,12 @@ y = layer(torch.randn(2, 10, 64))
 
 `orthogAndphysGuardLLM` is **dual-licensed** by **[AReCoS LLC](https://arecos.net)**:
 
-| Tier | License | Price | Direct Checkout |
+| Tier | License & Scope | Price | Direct Checkout |
 | :--- | :--- | :---: | :--- |
-| **Open-Source / Academic** | **[GNU AGPL-3.0](LICENSE)** | **Free** | Full source & research use (copyleft disclosure applies to network/SaaS derivatives) |
-| **Commercial Developer Pro** | **[AReCoS Commercial License](COMMERCIAL_LICENSE.md)** | **$299 / year** | **[Buy Pro License (Stripe)](https://buy.stripe.com/4gMcN53q506jbY62U000000)** |
-| **Enterprise Site License & Custom Verification** | **[AReCoS Enterprise License](COMMERCIAL_LICENSE.md)** | **$2,500 / year** | **[Buy Enterprise License (Stripe)](https://buy.stripe.com/7sYdR9bWB4mz2nw52800001)** |
+| **Open-Source / Academic** | **[GNU AGPL-3.0](LICENSE)** — open-source & non-commercial research | **Free** | Full source (copyleft disclosure applies to network/SaaS derivatives) |
+| **Commercial Developer Pro** | **[AReCoS Commercial License](COMMERCIAL_LICENSE.md)** — **1 developer** (< 10 employees) | **$299 / year** | **[Buy Pro License (Stripe)](https://buy.stripe.com/4gMcN53q506jbY62U000000)** |
+| **Commercial Team / Growth** | **[AReCoS Team License](COMMERCIAL_LICENSE.md)** — **up to 10 developers** (≤ 50 employees) | **$2,500 / year** | **[Buy Team License (Stripe)](https://buy.stripe.com/7sYdR9bWB4mz2nw52800001)** |
+| **Enterprise Unlimited** | **[AReCoS Enterprise License + SLA](COMMERCIAL_LICENSE.md)** — **> 50 employees or > 10 developers**, custom physics/thermal/control verification | **Custom Pricing** | **[Contact `info@arecos.net`](mailto:info@arecos.net)** |
 
 For purchase orders, W-9 forms, or custom physics/thermal/control verification integrations, contact **[`info@arecos.net`](mailto:info@arecos.net)**.
 

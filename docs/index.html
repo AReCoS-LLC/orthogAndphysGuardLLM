@@ -683,12 +683,21 @@
             <div>
               <div class="domain-art">
                 <svg viewBox="0 0 160 64" width="144" height="58" aria-label="Structural Cantilever Beam Illustration">
-                  <rect x="18" y="10" width="12" height="44" fill="#0F2744"/>
-                  <rect x="30" y="28" width="106" height="12" rx="2" fill="#EEF4FC" stroke="#1F4E9E" stroke-width="2"/>
-                  <line x1="126" y1="6" x2="126" y2="25" stroke="#0F766E" stroke-width="2.6"/>
-                  <polygon points="121,21 131,21 126,28" fill="#0F766E"/>
-                  <circle cx="38" cy="34" r="3" fill="#0F2744"/>
-                  <circle cx="48" cy="34" r="3" fill="#0F2744"/>
+                  <!-- Hatched fixed wall -->
+                  <rect x="12" y="8" width="12" height="48" fill="#E2E8F0" stroke="#0F2744" stroke-width="1.4"/>
+                  <path d="M12 16 L24 8 M12 24 L24 16 M12 32 L24 24 M12 40 L24 32 M12 48 L24 40 M12 56 L24 48" stroke="#64748B" stroke-width="1.1"/>
+                  <!-- Bolted flange plate -->
+                  <rect x="24" y="16" width="7" height="32" fill="#DBEAFE" stroke="#1F4E9E" stroke-width="1.4"/>
+                  <circle cx="27.5" cy="21" r="2.2" fill="#1F4E9E"/>
+                  <circle cx="27.5" cy="43" r="2.2" fill="#1F4E9E"/>
+                  <!-- Undeformed reference axis -->
+                  <line x1="31" y1="30" x2="144" y2="30" stroke="#94A3B8" stroke-width="1.2" stroke-dasharray="3 3"/>
+                  <!-- Euler-Bernoulli deflected cantilever beam -->
+                  <path d="M 31 25 C 68 25, 104 29, 140 35 L 139 44 C 103 38, 68 35, 31 35 Z" fill="#EEF4FC" stroke="#0F2744" stroke-width="1.8"/>
+                  <path d="M 31 30 C 68 30, 104 34, 139.5 39.5" fill="none" stroke="#1F4E9E" stroke-width="1.1" stroke-dasharray="2 2"/>
+                  <!-- Tip load arrow -->
+                  <line x1="139" y1="10" x2="139" y2="30" stroke="#0F766E" stroke-width="2.4"/>
+                  <polygon points="134,26 144,26 139,34" fill="#0F766E"/>
                 </svg>
               </div>
               <span class="domain-stat">12 / 12 &middot; 2/2 Swaps Caught</span>
@@ -1775,124 +1784,258 @@ python checks/publish_gate.py</pre>
       const activeAtTarget = swap ? `${r.usedSym} [${r.swapPeer.unit}] ✗` : `${r.target.sym} [${r.target.unit}] ✓`;
 
       if (domainKey === "hvac_r") {
-        // Target on left (Evaporator x=77), Source peer on right (Condenser x=303) -> clean Right-to-Left one-way signal!
+        // Realistic Vapor-Compression Cycle: serpentine HX coils + thermal color-coded loop + refrigerant particles
         return `<svg viewBox="0 0 380 230" width="100%" role="img" aria-label="Vapor-compression cycle schematic">
           <defs>
-            <marker id="scArr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 1 L10 5 L0 9 z" fill="#64748B"/></marker>
+            <marker id="scArrCool" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 1 L10 5 L0 9 z" fill="#0F766E"/></marker>
+            <marker id="scArrHot" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 1 L10 5 L0 9 z" fill="#C2410C"/></marker>
             <marker id="scRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L10 5 L0 9 z" fill="#B42318"/></marker>
           </defs>
-          <!-- Animated clockwise refrigerant flow -->
-          <path d="M 78 66 L 78 36 L 160 36" fill="none" stroke="#64748B" stroke-width="2" class="flow-line" marker-end="url(#scArr)"/>
-          <path d="M 222 36 L 302 36 L 302 64" fill="none" stroke="#64748B" stroke-width="2" class="flow-line" marker-end="url(#scArr)"/>
-          <path d="M 302 152 L 302 188 L 216 188" fill="none" stroke="#64748B" stroke-width="2" class="flow-line" marker-end="url(#scArr)"/>
-          <path d="M 164 188 L 78 188 L 78 156" fill="none" stroke="#64748B" stroke-width="2" class="flow-line" marker-end="url(#scArr)"/>
-          <circle cx="190" cy="36" r="22" fill="#FFFFFF" stroke="#0F2744" stroke-width="1.8"/>
-          <text x="190" y="34" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0F2744">COMP</text>
-          <text x="190" y="46" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="8.5" fill="#526370">W_comp</text>
-          <polygon points="168,178 190,188 168,198" fill="#FFFFFF" stroke="#0F2744" stroke-width="1.6"/>
-          <polygon points="212,178 190,188 212,198" fill="#FFFFFF" stroke="#0F2744" stroke-width="1.6"/>
-          <text x="190" y="213" text-anchor="middle" font-size="9" fill="#64748B">Expansion Valve</text>
-          <!-- Target component (Left) -->
-          <rect x="20" y="68" width="114" height="84" rx="10" fill="${tFill}" stroke="${tCol}" stroke-width="2.4"/>
-          <text x="77" y="88" text-anchor="middle" font-size="9.8" font-weight="800" fill="${tCol}">${r.target.comp.toUpperCase()}</text>
-          <text x="77" y="104" text-anchor="middle" font-size="8.8" fill="#526370">Expects ${r.target.sym}</text>
-          <rect x="27" y="115" width="100" height="24" rx="5" fill="#FFFFFF" stroke="${okRing}" stroke-width="1.5"/>
-          <text x="77" y="131" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" font-weight="800" fill="${tCol}">${activeAtTarget}</text>
-          <!-- Source peer component (Right) -->
-          <rect x="246" y="68" width="114" height="84" rx="10" fill="${bFill}" stroke="${bCol}" stroke-width="2.2"/>
-          <text x="303" y="88" text-anchor="middle" font-size="9.8" font-weight="800" fill="${bCol}">${r.swapPeer.comp.toUpperCase()}</text>
-          <text x="303" y="104" text-anchor="middle" font-size="8.8" fill="#526370">Source component</text>
-          <rect x="253" y="115" width="100" height="24" rx="5" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="1.5"/>
-          <text x="303" y="131" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" font-weight="700" fill="${bCol}">${bSym}</text>
-          ${swap ? `<path d="M 244 108 L 140 108" fill="none" stroke="#B42318" stroke-width="2.2" stroke-dasharray="5 4" marker-end="url(#scRed)"/>
-            <circle r="4.5" fill="#B42318"><animateMotion dur="1.5s" repeatCount="indefinite" path="M 244 108 L 140 108"/></circle>
-            <rect x="148" y="80" width="84" height="20" rx="10" fill="#B42318"/>
-            <text x="190" y="94" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9" font-weight="700" fill="#FFFFFF">◄ ${r.usedSym}</text>` : `<text x="190" y="114" text-anchor="middle" font-size="10" font-weight="700" fill="#067647">Proper role mapping ✓</text>`}
+          <!-- Refrigerant Pipes (Cool Low-Side Suction/Liquid vs Warm High-Side Discharge) -->
+          <path id="hvPath1" d="M 76 62 L 76 32 L 164 32" fill="none" stroke="#0F766E" stroke-width="2.4" marker-end="url(#scArrCool)"/>
+          <path id="hvPath2" d="M 216 32 L 304 32 L 304 60" fill="none" stroke="#C2410C" stroke-width="2.4" marker-end="url(#scArrHot)"/>
+          <path id="hvPath3" d="M 304 162 L 304 190 L 214 190" fill="none" stroke="#D97706" stroke-width="2.4" marker-end="url(#scArrHot)"/>
+          <path id="hvPath4" d="M 166 190 L 76 190 L 76 164" fill="none" stroke="#0284C7" stroke-width="2.4" marker-end="url(#scArrCool)"/>
+          <!-- Animated Refrigerant Particles -->
+          <circle r="3.4" fill="#0F766E"><animateMotion dur="2.2s" repeatCount="indefinite" path="M 76 62 L 76 32 L 164 32"/></circle>
+          <circle r="3.4" fill="#C2410C"><animateMotion dur="2.2s" begin="0.55s" repeatCount="indefinite" path="M 216 32 L 304 32 L 304 60"/></circle>
+          <circle r="3.4" fill="#D97706"><animateMotion dur="2.2s" begin="1.1s" repeatCount="indefinite" path="M 304 162 L 304 190 L 214 190"/></circle>
+          <circle r="3.4" fill="#0284C7"><animateMotion dur="2.2s" begin="1.65s" repeatCount="indefinite" path="M 166 190 L 76 190 L 76 164"/></circle>
+          <!-- Compressor -->
+          <circle cx="190" cy="32" r="22" fill="#FFFFFF" stroke="#0F2744" stroke-width="2"/>
+          <polygon points="175,23 206,28 206,36 175,41" fill="#F1F5F9" stroke="#0F2744" stroke-width="1.3"/>
+          <text x="190" y="35" text-anchor="middle" font-size="8.2" font-weight="800" fill="#0F2744">COMP</text>
+          <text x="190" y="64" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="8.5" font-weight="600" fill="#526370">W_comp</text>
+          <!-- Expansion Valve -->
+          <polygon points="168,181 190,190 168,199" fill="#FFFFFF" stroke="#0F2744" stroke-width="1.7"/>
+          <polygon points="212,181 190,190 212,199" fill="#FFFFFF" stroke="#0F2744" stroke-width="1.7"/>
+          <text x="190" y="213" text-anchor="middle" font-size="8.8" font-weight="600" fill="#64748B">Expansion Valve</text>
+          <!-- Target HX Component (Left - Serpentine Evaporator Coil) -->
+          <rect x="18" y="62" width="116" height="98" rx="10" fill="${tFill}" stroke="${tCol}" stroke-width="2.3"/>
+          <text x="76" y="79" text-anchor="middle" font-size="9.5" font-weight="800" fill="${tCol}">${r.target.comp.toUpperCase()}</text>
+          <path d="M 34 89 L 116 89 L 116 99 L 36 99 L 36 109 L 116 109 L 116 119 L 36 119" fill="none" stroke="${tCol}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" opacity="0.72"/>
+          <rect x="25" y="129" width="102" height="23" rx="5" fill="#FFFFFF" stroke="${okRing}" stroke-width="1.5"/>
+          <text x="76" y="144" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.3" font-weight="800" fill="${tCol}">${activeAtTarget}</text>
+          <!-- Source Peer HX Component (Right - Serpentine Condenser Coil) -->
+          <rect x="246" y="62" width="116" height="98" rx="10" fill="${bFill}" stroke="${bCol}" stroke-width="2.2"/>
+          <text x="304" y="79" text-anchor="middle" font-size="9.5" font-weight="800" fill="${bCol}">${r.swapPeer.comp.toUpperCase()}</text>
+          <path d="M 264 89 L 344 89 L 344 99 L 264 99 L 264 109 L 344 109 L 344 119 L 264 119" fill="none" stroke="${bCol}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" opacity="0.72"/>
+          <rect x="253" y="129" width="102" height="23" rx="5" fill="#FFFFFF" stroke="#BFDBFE" stroke-width="1.5"/>
+          <text x="304" y="144" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.3" font-weight="700" fill="${bCol}">${bSym}</text>
+          ${swap ? `<path d="M 244 112 L 140 112" fill="none" stroke="#B42318" stroke-width="2.2" stroke-dasharray="5 4" marker-end="url(#scRed)"/>
+            <circle r="4.5" fill="#B42318"><animateMotion dur="1.5s" repeatCount="indefinite" path="M 244 112 L 140 112"/></circle>
+            <rect x="148" y="84" width="84" height="20" rx="10" fill="#B42318"/>
+            <text x="190" y="98" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9" font-weight="700" fill="#FFFFFF">◄ ${r.usedSym}</text>` : `<text x="190" y="116" text-anchor="middle" font-size="9.6" font-weight="700" fill="#067647">Roles isolated ✓</text>`}
         </svg>`;
       }
 
       if (domainKey === "electrical") {
-        // Target on Branch 1 (left-center), Source on Branch 2 (right) -> clean Right-to-Left one-way signal!
+        // Authentic Zigzag Resistor DC Parallel Circuit + Current Flow Proportional to Branch Current
         return `<svg viewBox="0 0 380 230" width="100%" role="img" aria-label="DC parallel resistor circuit schematic">
           <defs><marker id="scRedE" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L10 5 L0 9 z" fill="#B42318"/></marker></defs>
-          <rect x="38" y="42" width="302" height="144" fill="none" stroke="#0F2744" stroke-width="2"/>
-          <rect x="78" y="34" width="44" height="16" rx="3" fill="#FFFFFF" stroke="#0F2744" stroke-width="1.8"/>
-          <text x="100" y="26" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" font-weight="700" fill="#0F2744">R1</text>
-          <circle cx="38" cy="114" r="20" fill="#FFFFFF" stroke="#0F2744" stroke-width="2"/>
-          <text x="38" y="118" text-anchor="middle" font-size="10.5" font-weight="800" fill="#0F2744">V_src</text>
-          <!-- Target Branch (Left-Center) -->
-          <rect x="132" y="62" width="96" height="102" rx="9" fill="${tFill}" stroke="${tCol}" stroke-width="2.2"/>
-          <line x1="180" y1="42" x2="180" y2="186" stroke="${tCol}" stroke-width="2.2" class="flow-line"/>
-          <rect x="172" y="88" width="16" height="34" rx="3" fill="#FFFFFF" stroke="${tCol}" stroke-width="2"/>
-          <text x="180" y="79" text-anchor="middle" font-size="9" font-weight="800" fill="${tCol}">${r.target.comp.toUpperCase()}</text>
-          <rect x="138" y="132" width="84" height="22" rx="5" fill="#FFFFFF" stroke="${okRing}"/>
-          <text x="180" y="147" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.2" font-weight="800" fill="${tCol}">${activeAtTarget}</text>
-          <!-- Source Branch (Right) -->
-          <rect x="268" y="62" width="96" height="102" rx="9" fill="${bFill}" stroke="${bCol}" stroke-width="2.2"/>
-          <line x1="340" y1="42" x2="340" y2="186" stroke="${bCol}" stroke-width="2.2" class="flow-line"/>
-          <rect x="332" y="88" width="16" height="34" rx="3" fill="#FFFFFF" stroke="${bCol}" stroke-width="2"/>
-          <text x="308" y="79" text-anchor="middle" font-size="9" font-weight="800" fill="${bCol}">${r.swapPeer.comp.toUpperCase()}</text>
-          <rect x="274" y="132" width="84" height="22" rx="5" fill="#FFFFFF" stroke="#BFDBFE"/>
-          <text x="316" y="147" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.2" font-weight="700" fill="${bCol}">${bSym}</text>
-          <text x="190" y="212" text-anchor="middle" font-size="10" font-weight="600" fill="${swap ? "#B42318" : "#067647"}">${swap ? "Wrong branch/node variable applied (identical SI unit)!" : "Circuit nodes & branches isolated on orthogonal axes ✓"}</text>
-          ${swap ? `<path d="M 266 108 L 234 108" fill="none" stroke="#B42318" stroke-width="2.2" stroke-dasharray="4 3" marker-end="url(#scRedE)"/>
-            <circle r="4" fill="#B42318"><animateMotion dur="1.3s" repeatCount="indefinite" path="M 266 108 L 234 108"/></circle>` : ""}
+          <!-- Outer Bus Wires -->
+          <path d="M 42 86 L 42 40 L 82 40 M 126 40 L 328 40 L 328 74 M 328 134 L 328 182 L 42 182 L 42 134" fill="none" stroke="#0F2744" stroke-width="2.2"/>
+          <!-- Series Resistor R1 (Zigzag) -->
+          <path d="M 82 40 L 87 33 L 94 47 L 101 33 L 108 47 L 115 33 L 121 47 L 126 40" fill="none" stroke="#0F2744" stroke-width="2.1" stroke-linejoin="round"/>
+          <text x="104" y="25" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" font-weight="700" fill="#0F2744">R1</text>
+          <!-- DC Voltage Source with + / - -->
+          <circle cx="42" cy="110" r="24" fill="#FFFFFF" stroke="#0F2744" stroke-width="2.2"/>
+          <text x="42" y="102" text-anchor="middle" font-size="11" font-weight="800" fill="#0F2744">+</text>
+          <text x="42" y="114" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9" font-weight="700" fill="#1F4E9E">12V</text>
+          <text x="42" y="128" text-anchor="middle" font-size="11" font-weight="800" fill="#526370">−</text>
+          <!-- Junction Nodes -->
+          <circle cx="182" cy="40" r="4" fill="#0F2744"/>
+          <circle cx="182" cy="182" r="4" fill="#0F2744"/>
+          <!-- Target Branch 1 (Left-Center, Faster Current I_b1 = 20 mA) -->
+          <rect x="128" y="54" width="108" height="114" rx="10" fill="${tFill}" stroke="${tCol}" stroke-width="2.2"/>
+          <line x1="182" y1="40" x2="182" y2="74" stroke="${tCol}" stroke-width="2.2"/>
+          <path d="M 182 74 L 189 79 L 175 86 L 189 93 L 175 100 L 189 107 L 175 114 L 182 119" fill="none" stroke="${tCol}" stroke-width="2.2" stroke-linejoin="round"/>
+          <line x1="182" y1="119" x2="182" y2="182" stroke="${tCol}" stroke-width="2.2"/>
+          <circle r="3.6" fill="${tCol}"><animateMotion dur="1.3s" repeatCount="indefinite" path="M 182 42 L 182 180"/></circle>
+          <text x="182" y="69" text-anchor="middle" font-size="8.8" font-weight="800" fill="${tCol}">${r.target.comp.toUpperCase()}</text>
+          <rect x="135" y="138" width="94" height="22" rx="5" fill="#FFFFFF" stroke="${okRing}"/>
+          <text x="182" y="153" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.2" font-weight="800" fill="${tCol}">${activeAtTarget}</text>
+          <!-- Source Branch 2 (Right, Slower Current I_b2 = 10 mA) -->
+          <rect x="266" y="54" width="104" height="114" rx="10" fill="${bFill}" stroke="${bCol}" stroke-width="2.2"/>
+          <line x1="328" y1="40" x2="328" y2="74" stroke="${bCol}" stroke-width="2.2"/>
+          <path d="M 328 74 L 335 79 L 321 86 L 335 93 L 321 100 L 335 107 L 321 114 L 328 119" fill="none" stroke="${bCol}" stroke-width="2.2" stroke-linejoin="round"/>
+          <line x1="328" y1="119" x2="328" y2="182" stroke="${bCol}" stroke-width="2.2"/>
+          <circle r="3.6" fill="${bCol}"><animateMotion dur="2.5s" repeatCount="indefinite" path="M 328 42 L 328 180"/></circle>
+          <text x="318" y="69" text-anchor="middle" font-size="8.8" font-weight="800" fill="${bCol}">${r.swapPeer.comp.toUpperCase()}</text>
+          <rect x="273" y="138" width="90" height="22" rx="5" fill="#FFFFFF" stroke="#BFDBFE"/>
+          <text x="318" y="153" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.2" font-weight="700" fill="${bCol}">${bSym}</text>
+          <text x="190" y="212" text-anchor="middle" font-size="9.8" font-weight="600" fill="${swap ? "#B42318" : "#067647"}">${swap ? "Wrong branch variable applied (both in [A] / [V])!" : "Branch currents & node voltages isolated on orthogonal axes ✓"}</text>
+          ${swap ? `<path d="M 266 96 L 238 96" fill="none" stroke="#B42318" stroke-width="2.2" stroke-dasharray="4 3" marker-end="url(#scRedE)"/>
+            <circle r="4" fill="#B42318"><animateMotion dur="1.3s" repeatCount="indefinite" path="M 266 96 L 238 96"/></circle>` : ""}
         </svg>`;
       }
 
       if (domainKey === "fluids") {
-        // Fluid flows cleanly left->right; swap signal glides cleanly Right-to-Left (Discharge -> Suction)
+        // Realistic Centrifugal Pump (Rotating Impeller) + Continuity Taper: Wider Suction (v_1=2.0 m/s) -> Narrower Discharge (v_2=4.5 m/s)
         return `<svg viewBox="0 0 380 230" width="100%" role="img" aria-label="Pump and piping system schematic">
           <defs><marker id="scRedF" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L10 5 L0 9 z" fill="#B42318"/></marker></defs>
-          <rect x="16" y="86" width="130" height="76" rx="10" fill="${tFill}" stroke="${tCol}" stroke-width="2.2"/>
-          <line x1="24" y1="118" x2="158" y2="118" stroke="${tCol}" stroke-width="8" stroke-linecap="round" opacity="0.28"/>
-          <line x1="24" y1="118" x2="158" y2="118" stroke="${tCol}" stroke-width="3" class="flow-line"/>
-          <text x="81" y="103" text-anchor="middle" font-size="9.2" font-weight="800" fill="${tCol}">${r.target.comp.toUpperCase()}</text>
-          <rect x="24" y="132" width="114" height="22" rx="5" fill="#FFFFFF" stroke="${okRing}"/>
-          <text x="81" y="147" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.2" font-weight="800" fill="${tCol}">${activeAtTarget}</text>
-          <circle cx="190" cy="112" r="27" fill="#FFFFFF" stroke="#0F2744" stroke-width="2.2"/>
-          <polygon points="181,100 204,112 181,124" fill="#0F766E"/>
-          <text x="190" y="155" text-anchor="middle" font-size="9.2" font-weight="700" fill="#0F2744">PUMP</text>
-          <rect x="234" y="64" width="130" height="76" rx="10" fill="${bFill}" stroke="${bCol}" stroke-width="2.2"/>
-          <line x1="217" y1="96" x2="354" y2="96" stroke="${bCol}" stroke-width="8" stroke-linecap="round" opacity="0.28"/>
-          <line x1="217" y1="96" x2="354" y2="96" stroke="${bCol}" stroke-width="3" class="flow-line"/>
-          <text x="299" y="81" text-anchor="middle" font-size="9.2" font-weight="800" fill="${bCol}">${r.swapPeer.comp.toUpperCase()}</text>
-          <rect x="242" y="108" width="114" height="22" rx="5" fill="#FFFFFF" stroke="#BFDBFE"/>
-          <text x="299" y="123" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.2" font-weight="700" fill="${bCol}">${bSym}</text>
-          <text x="190" y="206" text-anchor="middle" font-size="10" font-weight="600" fill="${swap ? "#B42318" : "#067647"}">${swap ? "Discharge station variable applied at suction station (same unit)!" : "Suction & discharge stations isolated on orthogonal axes ✓"}</text>
-          ${swap ? `<path d="M 244 64 Q 168 30 98 80" fill="none" stroke="#B42318" stroke-width="2.2" stroke-dasharray="5 4" marker-end="url(#scRedF)"/>
-            <circle r="4.5" fill="#B42318"><animateMotion dur="1.6s" repeatCount="indefinite" path="M 244 64 Q 168 30 98 80"/></circle>
-            <rect x="132" y="24" width="96" height="20" rx="10" fill="#B42318"/>
-            <text x="180" y="38" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9" font-weight="700" fill="#FFFFFF">◄ ${r.usedSym} swapped</text>` : ""}
+          <!-- Suction Pipe Zone (Wider Bore: lower velocity v_1 = 2.0 m/s) -->
+          <rect x="14" y="76" width="134" height="92" rx="10" fill="${tFill}" stroke="${tCol}" stroke-width="2.2"/>
+          <text x="81" y="93" text-anchor="middle" font-size="9.2" font-weight="800" fill="${tCol}">${r.target.comp.toUpperCase()}</text>
+          <!-- Pipe Walls (Wide 18px bore) -->
+          <rect x="18" y="102" width="144" height="18" fill="#FFFFFF" stroke="${tCol}" stroke-width="2"/>
+          <rect x="18" y="104" width="144" height="14" fill="${tCol}" opacity="0.16"/>
+          <circle r="3.6" fill="${tCol}"><animateMotion dur="2.1s" repeatCount="indefinite" path="M 22 111 L 158 111"/></circle>
+          <circle r="3.6" fill="${tCol}"><animateMotion dur="2.1s" begin="1.05s" repeatCount="indefinite" path="M 22 111 L 158 111"/></circle>
+          <rect x="23" y="132" width="116" height="24" rx="5" fill="#FFFFFF" stroke="${okRing}"/>
+          <text x="81" y="148" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.3" font-weight="800" fill="${tCol}">${activeAtTarget}</text>
+          <!-- Discharge Pipe Zone (Narrower Bore: higher velocity v_2 = 4.5 m/s per A1*v1 = A2*v2) -->
+          <rect x="232" y="54" width="134" height="92" rx="10" fill="${bFill}" stroke="${bCol}" stroke-width="2.2"/>
+          <text x="299" y="71" text-anchor="middle" font-size="9.2" font-weight="800" fill="${bCol}">${r.swapPeer.comp.toUpperCase()}</text>
+          <!-- Pipe Walls (Narrow 11px bore, faster particles!) -->
+          <rect x="210" y="83" width="152" height="11" fill="#FFFFFF" stroke="${bCol}" stroke-width="2"/>
+          <rect x="210" y="85" width="152" height="7" fill="${bCol}" opacity="0.2"/>
+          <circle r="3" fill="${bCol}"><animateMotion dur="0.95s" repeatCount="indefinite" path="M 212 88.5 L 358 88.5"/></circle>
+          <circle r="3" fill="${bCol}"><animateMotion dur="0.95s" begin="0.47s" repeatCount="indefinite" path="M 212 88.5 L 358 88.5"/></circle>
+          <rect x="241" y="108" width="116" height="24" rx="5" fill="#FFFFFF" stroke="#BFDBFE"/>
+          <text x="299" y="124" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.3" font-weight="700" fill="${bCol}">${bSym}</text>
+          <!-- Centrifugal Pump Volute + Rotating Impeller -->
+          <circle cx="190" cy="111" r="28" fill="#FFFFFF" stroke="#0F2744" stroke-width="2.3"/>
+          <circle cx="190" cy="111" r="21" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1"/>
+          <g>
+            <animateTransform attributeName="transform" type="rotate" from="0 190 111" to="360 190 111" dur="2.2s" repeatCount="indefinite"/>
+            <path d="M 190 111 Q 198 98 206 101" fill="none" stroke="#0F766E" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M 190 111 Q 203 119 200 127" fill="none" stroke="#0F766E" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M 190 111 Q 182 124 174 121" fill="none" stroke="#0F766E" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M 190 111 Q 177 103 180 95" fill="none" stroke="#0F766E" stroke-width="2.6" stroke-linecap="round"/>
+            <circle cx="190" cy="111" r="4.2" fill="#0F2744"/>
+          </g>
+          <text x="190" y="156" text-anchor="middle" font-size="9.2" font-weight="800" fill="#0F2744">PUMP</text>
+          <text x="190" y="208" text-anchor="middle" font-size="9.8" font-weight="600" fill="${swap ? "#B42318" : "#067647"}">${swap ? "Discharge station variable applied at suction station (same unit)!" : "Suction & discharge stations isolated on orthogonal axes ✓"}</text>
+          ${swap ? `<path d="M 244 56 Q 168 24 98 72" fill="none" stroke="#B42318" stroke-width="2.2" stroke-dasharray="5 4" marker-end="url(#scRedF)"/>
+            <circle r="4.5" fill="#B42318"><animateMotion dur="1.5s" repeatCount="indefinite" path="M 244 56 Q 168 24 98 72"/></circle>
+            <rect x="132" y="18" width="96" height="20" rx="10" fill="#B42318"/>
+            <text x="180" y="32" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9" font-weight="700" fill="#FFFFFF">◄ ${r.usedSym} swapped</text>` : ""}
         </svg>`;
       }
 
-      // Default: Mechanics & Structures — Source peer (Flange Bolt, Left) -> Target (Beam Tip, Right)
-      return `<svg viewBox="0 0 380 230" width="100%" role="img" aria-label="Cantilever beam and bolted flange schematic">
-        <defs><marker id="scRedM" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L10 5 L0 9 z" fill="#B42318"/></marker></defs>
-        <rect x="20" y="46" width="22" height="132" fill="#0F2744" rx="2"/>
-        <!-- Source Peer Zone (Left - Blue) -->
-        <rect x="42" y="66" width="114" height="94" rx="9" fill="${bFill}" stroke="${bCol}" stroke-width="2.2"/>
-        <text x="99" y="83" text-anchor="middle" font-size="9.2" font-weight="800" fill="${bCol}">${r.swapPeer.comp.toUpperCase()}</text>
-        <circle cx="54" cy="100" r="4.5" fill="${bCol}"/>
-        <circle cx="54" cy="126" r="4.5" fill="${bCol}"/>
-        <rect x="49" y="133" width="100" height="20" rx="5" fill="#FFFFFF" stroke="#BFDBFE"/>
-        <text x="99" y="147" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.2" font-weight="700" fill="${bCol}">${bSym}</text>
-        <!-- Cantilever Beam -->
-        <rect x="42" y="102" width="268" height="20" rx="3" fill="#FFFFFF" stroke="#0F2744" stroke-width="2"/>
-        <text x="188" y="116" text-anchor="middle" font-size="9.2" font-weight="700" fill="#526370">Cantilever Beam (L_beam)</text>
-        <!-- Target Component Zone (Right - Teal / Red on swap) -->
-        <rect x="246" y="42" width="118" height="118" rx="9" fill="${tFill}" stroke="${tCol}" stroke-width="2.3"/>
-        <text x="305" y="59" text-anchor="middle" font-size="9.2" font-weight="800" fill="${tCol}">${r.target.comp.toUpperCase()}</text>
-        <line x1="305" y1="67" x2="305" y2="96" stroke="${tCol}" stroke-width="3.2" class="pulse-badge"/>
-        <polygon points="299,90 311,90 305,101" fill="${tCol}" class="pulse-badge"/>
-        <rect x="253" y="131" width="104" height="22" rx="5" fill="#FFFFFF" stroke="${okRing}"/>
-        <text x="305" y="146" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.2" font-weight="800" fill="${tCol}">${activeAtTarget}</text>
-        <text x="190" y="206" text-anchor="middle" font-size="10" font-weight="600" fill="${swap ? "#B42318" : "#067647"}">${swap ? "Flange bolt force applied at beam tip (both in [N])!" : "Tip load & bolt force isolated on orthogonal axes ✓"}</text>
-        ${swap ? `<path d="M 152 66 Q 204 28 248 54" fill="none" stroke="#B42318" stroke-width="2.2" stroke-dasharray="5 4" marker-end="url(#scRedM)"/>
-          <circle r="4.5" fill="#B42318"><animateMotion dur="1.6s" repeatCount="indefinite" path="M 152 66 Q 204 28 248 54"/></circle>
-          <rect x="148" y="14" width="104" height="20" rx="10" fill="#B42318"/>
-          <text x="200" y="28" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9" font-weight="700" fill="#FFFFFF">${r.usedSym} swapped ►</text>` : ""}
+      // Default: Mechanics & Structures — Full-Span Realistic Cantilever I-Beam with Exact Analytical Euler-Bernoulli Bending
+      // Exact cubic deflection w(xi) = delta * (1.5*xi^2 - 0.5*xi^3) represented identically by cubic Bezier:
+      // P0=(x0,y0), P1=(x0+L/3,y0) [w'(0)=0], P2=(x0+2L/3,y0+0.5*delta) [w''(L)=0], P3=(x0+L,y0+delta)
+      const x0 = 46, L = 280, y0 = 108, hh = 11;
+      const x1 = +(x0 + L / 3).toFixed(1), x2 = +(x0 + 2 * L / 3).toFixed(1), x3 = x0 + L;
+      const dMin = 2.0, dMax = swap ? 38.0 : 18.0;
+      const dur = swap ? "2.5s" : "3.2s";
+      const ks = "0.45 0 0.55 1;0.45 0 0.55 1";
+
+      function beamGeom(d) {
+        const theta = Math.atan((1.5 * d) / L);
+        const s = Math.sin(theta), c = Math.cos(theta);
+        const yTip = y0 + d;
+        const yMid = y0 + 0.5 * d;
+        const tx = +(x3 + hh * s).toFixed(1), ty = +(yTip - hh * c).toFixed(1);
+        const bx = +(x3 - hh * s).toFixed(1), by = +(yTip + hh * c).toFixed(1);
+        const tMid = +(yMid - hh).toFixed(1), bMid = +(yMid + hh).toFixed(1);
+        const body = `M ${x0} ${y0 - hh} C ${x1} ${y0 - hh}, ${x2} ${tMid}, ${tx} ${ty} L ${bx} ${by} C ${x2} ${bMid}, ${x1} ${y0 + hh}, ${x0} ${y0 + hh} Z`;
+        const topFlange = `M ${x0} ${y0 - hh} C ${x1} ${y0 - hh}, ${x2} ${tMid}, ${tx} ${ty}`;
+        const botFlange = `M ${x0} ${y0 + hh} C ${x1} ${y0 + hh}, ${x2} ${bMid}, ${bx} ${by}`;
+        const neutral = `M ${x0} ${y0} C ${x1} ${y0}, ${x2} ${yMid.toFixed(1)}, ${x3} ${yTip.toFixed(1)}`;
+        return { body, topFlange, botFlange, neutral };
+      }
+
+      const g0 = beamGeom(dMin), g1 = beamGeom(dMax);
+      const bodyAnim = `${g0.body};${g1.body};${g0.body}`;
+      const topAnim = `${g0.topFlange};${g1.topFlange};${g0.topFlange}`;
+      const botAnim = `${g0.botFlange};${g1.botFlange};${g0.botFlange}`;
+      const neuAnim = `${g0.neutral};${g1.neutral};${g0.neutral}`;
+
+      return `<svg viewBox="0 0 380 230" width="100%" role="img" aria-label="Realistic bending cantilever beam and bolted flange schematic">
+        <defs>
+          <linearGradient id="beamSteelOk" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#CBD5E1"/>
+            <stop offset="35%" stop-color="#EFF6FF"/>
+            <stop offset="100%" stop-color="#F8FAFC"/>
+          </linearGradient>
+          <linearGradient id="beamStressSwap" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#FCA5A5"/>
+            <stop offset="28%" stop-color="#FEE2E2"/>
+            <stop offset="65%" stop-color="#F8FAFC"/>
+            <stop offset="100%" stop-color="#F1F5F9"/>
+          </linearGradient>
+          <marker id="scRedM" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L10 5 L0 9 z" fill="#B42318"/></marker>
+          <marker id="dimArr" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 1 L8 4 L0 7 z" fill="#64748B"/></marker>
+        </defs>
+
+        <!-- Fixed Structural Wall with 45° Engineering Hatching -->
+        <rect x="14" y="42" width="18" height="132" fill="#E2E8F0" stroke="#0F2744" stroke-width="1.4"/>
+        <path d="M14 54 L32 42 M14 66 L32 54 M14 78 L32 66 M14 90 L32 78 M14 102 L32 90 M14 114 L32 102 M14 126 L32 114 M14 138 L32 126 M14 150 L32 138 M14 162 L32 150 M14 174 L32 162" stroke="#64748B" stroke-width="1.15"/>
+        <line x1="32" y1="42" x2="32" y2="174" stroke="#0F2744" stroke-width="2.6"/>
+
+        <!-- Bolted Mounting Flange Plate (Blue Component B) -->
+        <rect x="32" y="70" width="14" height="76" rx="1.5" fill="${bFill}" stroke="${bCol}" stroke-width="2"/>
+        <!-- Upper & Lower Hex Fastener Bolts -->
+        <rect x="26" y="79" width="24" height="5" rx="1" fill="${bCol}"/>
+        <rect x="46" y="77" width="6" height="9" rx="1.2" fill="#0F2744" stroke="${bCol}" stroke-width="1"/>
+        <rect x="26" y="132" width="24" height="5" rx="1" fill="${bCol}"/>
+        <rect x="46" y="130" width="6" height="9" rx="1.2" fill="#0F2744" stroke="${bCol}" stroke-width="1"/>
+        <!-- Root Reaction Moment Arc (M_wall) -->
+        <path d="M 59 88 A 22 22 0 0 0 59 128" fill="none" stroke="${swap ? "#B42318" : "#64748B"}" stroke-width="1.7" stroke-dasharray="3 2"/>
+        <polygon points="56,86 63,89 58,93" fill="${swap ? "#B42318" : "#64748B"}"/>
+        <text x="64" y="83" font-family="ui-monospace,Consolas,monospace" font-size="8.4" font-weight="700" fill="${swap ? "#B42318" : "#526370"}">M_wall${swap ? " (3×!)" : ""}</text>
+
+        <!-- Undeformed Reference Neutral Axis (Horizontal Dashed Line) -->
+        <line x1="${x0}" y1="${y0}" x2="${x3 + 22}" y2="${y0}" stroke="#94A3B8" stroke-width="1.3" stroke-dasharray="4 4"/>
+
+        <!-- Full-Span Bending Cantilever I-Beam (Exact Euler-Bernoulli Cubic Deflection) -->
+        <path d="${g0.body}" fill="${swap ? "url(#beamStressSwap)" : "url(#beamSteelOk)"}" stroke="#0F2744" stroke-width="1.6">
+          <animate attributeName="d" values="${bodyAnim}" dur="${dur}" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.5;1" keySplines="${ks}"/>
+        </path>
+        <!-- Prominent Upper & Lower Structural Flanges -->
+        <path d="${g0.topFlange}" fill="none" stroke="#0F2744" stroke-width="3.2" stroke-linecap="round">
+          <animate attributeName="d" values="${topAnim}" dur="${dur}" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.5;1" keySplines="${ks}"/>
+        </path>
+        <path d="${g0.botFlange}" fill="none" stroke="#0F2744" stroke-width="3.2" stroke-linecap="round">
+          <animate attributeName="d" values="${botAnim}" dur="${dur}" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.5;1" keySplines="${ks}"/>
+        </path>
+        <!-- Deflected Neutral Axis Centerline -->
+        <path d="${g0.neutral}" fill="none" stroke="${tCol}" stroke-width="1.4" stroke-dasharray="4 3" opacity="0.85">
+          <animate attributeName="d" values="${neuAnim}" dur="${dur}" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.5;1" keySplines="${ks}"/>
+        </path>
+
+        <!-- Animated Tip Load Force Vector (Rides in Lockstep with Bending Beam Tip) -->
+        <g>
+          <animateTransform attributeName="transform" type="translate" values="0,${dMin}; 0,${dMax}; 0,${dMin}" dur="${dur}" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.5;1" keySplines="${ks}"/>
+          <line x1="${x3}" y1="${y0 - 52}" x2="${x3}" y2="${y0 - hh - 7}" stroke="${tCol}" stroke-width="${swap ? 4.4 : 3.4}" stroke-linecap="round"/>
+          <polygon points="${x3 - 7},${y0 - hh - 10} ${x3 + 7},${y0 - hh - 10} ${x3},${y0 - hh - 1}" fill="${tCol}"/>
+          <circle cx="${x3}" cy="${y0}" r="3.4" fill="${tCol}"/>
+        </g>
+
+        <!-- Tip Deflection Indicator (delta) on Right Edge -->
+        <line x1="${x3 + 18}" y1="${y0}" x2="${x3 + 18}" y2="${y0 + dMax}" stroke="${tCol}" stroke-width="1.4" stroke-dasharray="2 2"/>
+        <circle cx="${x3 + 18}" cy="${y0}" r="2.2" fill="#94A3B8"/>
+        <circle cx="${x3 + 18}" cy="${y0}" r="3.2" fill="${tCol}">
+          <animateTransform attributeName="transform" type="translate" values="0,${dMin}; 0,${dMax}; 0,${dMin}" dur="${dur}" repeatCount="indefinite" calcMode="spline" keyTimes="0;0.5;1" keySplines="${ks}"/>
+        </circle>
+        <text x="${x3 + 25}" y="${y0 + Math.round(dMax * 0.55) + 3}" font-family="ui-monospace,Consolas,monospace" font-size="9" font-weight="800" fill="${tCol}">${swap ? "3×δ" : "δ"}</text>
+
+        <!-- Clean Callout Badge: Target Component (Beam Tip - Top Right) -->
+        <rect x="242" y="14" width="128" height="36" rx="7" fill="${tFill}" stroke="${tCol}" stroke-width="1.9"/>
+        <text x="306" y="28" text-anchor="middle" font-size="8.6" font-weight="800" fill="${tCol}">${r.target.comp.toUpperCase()}</text>
+        <text x="306" y="43" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9.5" font-weight="800" fill="${tCol}">${activeAtTarget}</text>
+
+        <!-- Clean Callout Badge: Source Peer Component (Flange Bolt - Bottom Left with Leader) -->
+        <line x1="48" y1="140" x2="48" y2="178" stroke="${bCol}" stroke-width="1.5" stroke-dasharray="3 2"/>
+        <rect x="14" y="178" width="144" height="26" rx="6" fill="${bFill}" stroke="${bCol}" stroke-width="1.8"/>
+        <text x="86" y="195" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="9" font-weight="800" fill="${bCol}">${r.swapPeer.comp.toUpperCase()}: ${bSym}</text>
+
+        <!-- Engineering Span Dimension Line (L_beam = 2.0 m) -->
+        <line x1="176" y1="191" x2="${x3}" y2="191" stroke="#64748B" stroke-width="1.3" marker-start="url(#dimArr)" marker-end="url(#dimArr)"/>
+        <rect x="218" y="182" width="76" height="16" rx="4" fill="#F5F9FC"/>
+        <text x="256" y="193" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="8.8" font-weight="700" fill="#526370">L_beam = 2.0 m</text>
+
+        <!-- Swap Misrouting Arc (Cleanly Arched Above Beam, Never Overlapping Beam Body) -->
+        ${swap ? `<path d="M 46 68 Q 138 22 238 34" fill="none" stroke="#B42318" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#scRedM)"/>
+          <circle r="4.2" fill="#B42318"><animateMotion dur="1.5s" repeatCount="indefinite" path="M 46 68 Q 138 22 238 34"/></circle>
+          <rect x="70" y="14" width="142" height="20" rx="10" fill="#B42318"/>
+          <text x="141" y="28" text-anchor="middle" font-family="ui-monospace,Consolas,monospace" font-size="8.6" font-weight="700" fill="#FFFFFF">${r.usedSym} (${r.swapPeer.val}) ► slot</text>` : ""}
+
+        <!-- Status Caption -->
+        <text x="190" y="222" text-anchor="middle" font-size="9.6" font-weight="700" fill="${swap ? "#B42318" : "#067647"}">${swap ? (r.target.sym === "F_tip" && r.usedSym === "F_bolt" ? "Flange bolt force (12,000 N) applied at tip → 3× over-deflection (both [N])!" : `${r.swapPeer.comp} (${r.usedSym}) swapped into ${r.target.comp} (same [${r.target.unit}])!`) : "Tip load & bolted flange isolated on orthogonal Cl(N,0) axes ✓"}</text>
       </svg>`;
     }
 

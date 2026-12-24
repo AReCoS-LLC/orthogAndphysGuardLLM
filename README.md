@@ -1,4 +1,4 @@
-# Orthog-PhysGuard (`orthogAndphysGuardLLM` v0.2.1)
+# Orthog-PhysGuard (`orthogAndphysGuardLLM` v0.2.2)
 
 **Mathematical and physical guardrails for Engineering AI — catching same-unit component-role swaps, AST term-pairing swaps, dimensional/unit-scale bugs, and domain physics violations that conventional unit checkers miss.**
 
@@ -62,12 +62,12 @@ python -m orthog_physguard serve --host 127.0.0.1 --port 8080
 
 Use Orthog-PhysGuard directly inside **Claude Code**, **Claude Desktop**, **Google Antigravity**, **Gemini CLI**, and **OpenAI Codex CLI** via our zero-dependency `stdio` MCP plugin (`python -m orthog_physguard mcp`).
 
-- **Download ready-to-drop plugin bundle:** [`orthog-physguard-plugin.zip`](docs/downloads/orthog-physguard-plugin.zip) · Full setup guide: [`plugins/orthog-physguard/README.md`](plugins/orthog-physguard/README.md)
-- **Tools exposed:** `verify_engineering_equation`, `verify_role_bindings` (Clifford `Cl(N,0)` same-unit swap check), `verify_engineering_batch`, and `list_domains_and_units`.
+- **Download ready-to-drop plugin bundle:** [`orthog-physguard-plugin.zip`](docs/downloads/orthog-physguard-plugin.zip) · **5-Minute Onboarding & Client Compatibility:** [`ONBOARDING_5MIN.md`](plugins/orthog-physguard/ONBOARDING_5MIN.md) · Full setup: [`plugins/orthog-physguard/README.md`](plugins/orthog-physguard/README.md)
+- **Tools exposed:** `verify_engineering_equation`, `verify_role_bindings` (Clifford `Cl(N,0)` same-unit swap check; requires explicit `role_slot_constraints` for `VERIFIED`, otherwise reports `PARTIAL_VERIFICATION`), `verify_engineering_batch`, and `list_domains_and_units`.
 
 ```bash
-# 1. Install the Python engine (once)
-pip install "git+https://github.com/AReCoS-LLC/orthogAndphysGuardLLM.git" numpy
+# 1. Install the pinned v0.2.2 Python engine (once)
+pip install "git+https://github.com/AReCoS-LLC/orthogAndphysGuardLLM.git@v0.2.2" numpy
 
 # 2. Connect to your AI client:
 claude mcp add orthog-physguard -- orthog-physguard mcp          # Claude Code

@@ -1,7 +1,7 @@
 {
   "name": "orthog-physguard",
   "displayName": "Orthog-PhysGuard Engineering Verifier",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Free engineering verification plugin (MCP + skill): 7D rational SI dimensions, independent numeric checks, domain physics laws (HVAC-R, mechanics, circuits, fluids), and Clifford Cl(N,0) same-unit component-role swap detection.",
   "author": {
     "name": "Ahmed Hussein (AReCoS LLC)",

@@ -413,7 +413,7 @@
     <!-- HERO -->
     <section class="hero">
       <div class="wrap">
-        <div class="eyebrow">v0.2.1 &middot; REST API &middot; Docker &middot; Python &amp; C++17</div>
+        <div class="eyebrow">v0.2.2 &middot; Free Claude/Gemini/Codex Plugin &middot; REST API &middot; Docker &middot; Python &amp; C++17</div>
         <h1>Reliable Engineering AI, Built on Mathematics and Physics.</h1>
         <p class="hero-sub">
           Orthog-PhysGuard supports existing LLMs through orthogonal representations, physical constraints, and deterministic verification.
@@ -926,7 +926,8 @@
             </div>
             <div style="display:flex; flex-wrap:wrap; gap:10px;">
               <a class="btn btn-teal btn-sm" href="downloads/orthog-physguard-plugin.zip" download>Download Free Plugin (.zip)</a>
-              <a class="btn btn-outline btn-sm" href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/tree/main/plugins/orthog-physguard">Plugin Docs on GitHub</a>
+              <a class="btn btn-outline btn-sm" href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/plugins/orthog-physguard/ONBOARDING_5MIN.md">5-Min Tutorial</a>
+              <a class="btn btn-outline btn-sm" href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/tree/main/plugins/orthog-physguard">Plugin Docs</a>
             </div>
           </div>
 
@@ -1021,15 +1022,15 @@ python checks/publish_gate.py</pre>
 
           <div class="tier featured">
             <div>
-              <span class="tier-badge">Fastest Path to Production</span>
+              <span class="tier-badge">Confidential Evaluation Under NDA</span>
               <h3>Enterprise Evaluation Pilot</h3>
               <div class="price">$5,000&ndash;$10,000</div>
-              <div class="tier-sub">Fixed-scope 2&ndash;4 week integration &amp; benchmark pilot</div>
+              <div class="tier-sub">Fixed-scope 2&ndash;4 week integration &amp; confidential benchmark pilot</div>
               <ul>
                 <li>AReCoS integrates into your live LLM workflow</li>
-                <li>Custom domain rules &amp; AST role specifications</li>
-                <li>Private air-gapped Docker / REST deployment</li>
-                <li>Measured error-reduction report on your cases</li>
+                <li>Confidential evaluation on your own engineering problems</li>
+                <li>Custom domain rules &amp; air-gapped Docker / REST deployment</li>
+                <li>Measured error-reduction report before full licensing</li>
               </ul>
             </div>
             <a class="btn btn-teal" style="width:100%;" href="mailto:info@arecos.net?subject=Orthog-PhysGuard%20Enterprise%20Evaluation%20Pilot">Book Evaluation Pilot</a>
@@ -2155,7 +2156,7 @@ python checks/publish_gate.py</pre>
       claude: {
         title: "Claude Code & Claude Desktop Setup",
         code: `# 1. Install the Python verification engine (once)
-pip install "git+https://github.com/AReCoS-LLC/orthogAndphysGuardLLM.git" numpy
+pip install "git+https://github.com/AReCoS-LLC/orthogAndphysGuardLLM.git@v0.2.2" numpy
 
 # 2a. Claude Code (1-line install)
 claude mcp add orthog-physguard -- orthog-physguard mcp
@@ -2173,7 +2174,7 @@ claude mcp add orthog-physguard -- orthog-physguard mcp
       gemini: {
         title: "Google Antigravity (Native Plugin) & Gemini CLI Setup",
         code: `# 1. Install the Python verification engine (once)
-pip install "git+https://github.com/AReCoS-LLC/orthogAndphysGuardLLM.git" numpy
+pip install "git+https://github.com/AReCoS-LLC/orthogAndphysGuardLLM.git@v0.2.2" numpy
 
 # 2a. Google Antigravity — unzip orthog-physguard-plugin.zip into:
 #     ~/.gemini/config/plugins/orthog-physguard/   (or run: python install.py --client antigravity)
@@ -2192,7 +2193,7 @@ pip install "git+https://github.com/AReCoS-LLC/orthogAndphysGuardLLM.git" numpy
       codex: {
         title: "OpenAI Codex CLI Setup",
         code: `# 1. Install the Python verification engine (once)
-pip install "git+https://github.com/AReCoS-LLC/orthogAndphysGuardLLM.git" numpy
+pip install "git+https://github.com/AReCoS-LLC/orthogAndphysGuardLLM.git@v0.2.2" numpy
 
 # 2. Add to ~/.codex/config.toml (or run: python install.py --client codex)
 [mcp_servers.orthog_physguard]

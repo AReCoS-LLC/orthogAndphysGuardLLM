@@ -124,8 +124,88 @@ class TestMCPPluginServer(unittest.TestCase):
         assert resp is not None
         sc = resp["result"]["structuredContent"]
         self.assertEqual(sc["status"], "ERROR_DETECTED")
+        self.assertEqual(sc["verification_scope"], "full_ast_role_tree")
+        self.assertTrue(sc["ast_positions_verified"])
         self.assertLess(sc["max_clifford_l2_error"], 1e-12)
         self.assertTrue(len(sc["errors"]) >= 1)
+
+    def test_verify_role_bindings_never_emits_unrestricted_verified_without_constraints(self) -> None:
+        bindings = [
+            {"component": "beam_tip", "role": "force", "symbol": "F_tip", "unit": "N", "value_si": 4000.0},
+            {"component": "flange_bolt", "role": "force", "symbol": "F_bolt", "unit": "N", "value_si": 12000.0},
+            {"component": "beam", "role": "length", "symbol": "L_beam", "unit": "m", "value_si": 2.0},
+            {"component": "beam_root", "role": "moment", "symbol": "M_wall", "unit": "N*m", "value_si": 8000.0},
+        ]
+        # 1. No role_slot_constraints and no required_roles -> MUST report PARTIAL_VERIFICATION (never VERIFIED)
+        no_spec = handle_mcp_message(
+            {
+                "jsonrpc": "2.0",
+                "id": 20,
+                "method": "tools/call",
+                "params": {
+                    "name": "verify_role_bindings",
+                    "arguments": {
+                        "equation": "M_wall = F_tip * L_beam + F_bolt * L_beam",
+                        "bindings": bindings,
+                    },
+                },
+            }
+        )
+        assert no_spec is not None
+        sc1 = no_spec["result"]["structuredContent"]
+        self.assertEqual(sc1["status"], "PARTIAL_VERIFICATION")
+        self.assertFalse(sc1["passed"])
+        self.assertFalse(sc1["ast_positions_verified"])
+        self.assertEqual(sc1["verification_scope"], "unspecified_role_requirements")
+        self.assertTrue(len(sc1["unverified_aspects"]) >= 1)
+
+        # 2. required_roles presence-only -> MUST report PARTIAL_VERIFICATION (never VERIFIED)
+        req_only = handle_mcp_message(
+            {
+                "jsonrpc": "2.0",
+                "id": 21,
+                "method": "tools/call",
+                "params": {
+                    "name": "verify_role_bindings",
+                    "arguments": {
+                        "equation": "M_wall = F_tip * L_beam",
+                        "bindings": bindings,
+                        "required_roles": [["beam_tip", "force"], ["beam", "length"]],
+                    },
+                },
+            }
+        )
+        assert req_only is not None
+        sc2 = req_only["result"]["structuredContent"]
+        self.assertEqual(sc2["status"], "PARTIAL_VERIFICATION")
+        self.assertFalse(sc2["passed"])
+        self.assertEqual(sc2["verification_scope"], "required_roles_presence_only")
+
+        # 3. Full AST role_slot_constraints passing -> VERIFIED
+        full_ok = handle_mcp_message(
+            {
+                "jsonrpc": "2.0",
+                "id": 22,
+                "method": "tools/call",
+                "params": {
+                    "name": "verify_role_bindings",
+                    "arguments": {
+                        "equation": "M_wall = F_tip * L_beam",
+                        "bindings": bindings,
+                        "role_slot_constraints": [
+                            {"component": "beam_root", "role": "moment", "position": "lhs"},
+                            {"component": "beam_tip", "role": "force", "position": "paired_with", "partner_role": ["beam", "length"]},
+                        ],
+                    },
+                },
+            }
+        )
+        assert full_ok is not None
+        sc3 = full_ok["result"]["structuredContent"]
+        self.assertEqual(sc3["status"], "VERIFIED")
+        self.assertTrue(sc3["passed"])
+        self.assertTrue(sc3["ast_positions_verified"])
+        self.assertEqual(sc3["verification_scope"], "full_ast_role_tree")
 
     def test_stdio_framing_jsonl_and_content_length_and_subprocess(self) -> None:
         # 1. Fast in-memory stream test for BOTH newline-delimited JSON-RPC and Content-Length framing

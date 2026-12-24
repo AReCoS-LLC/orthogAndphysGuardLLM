@@ -3,14 +3,15 @@
 Add deterministic **7D rational SI dimensional verification**, **independent numerical checking**, **4 engineering domain physics packages** (`thermo_hvac`, `mechanics_structures`, `electrical_circuits`, `fluid_systems`), and **Clifford `Cl(N,0)` same-unit component-role swap detection** directly into **Claude**, **Gemini (Antigravity & Gemini CLI)**, and **OpenAI Codex CLI**.
 
 - **License:** Free for open-source, personal, and academic use under **GNU AGPL-3.0**. For closed-source, SaaS, private Docker, or custom domain rules, see [`COMMERCIAL_LICENSE.md`](../../COMMERCIAL_LICENSE.md).
+- **5-Minute Onboarding Tutorial & Client Compatibility Matrix:** [`ONBOARDING_5MIN.md`](ONBOARDING_5MIN.md)
 - **Zero extra MCP dependencies:** Uses the built-in Python stdlib JSON-RPC 2.0 `stdio` MCP server (`python -m orthog_physguard mcp`).
 
 ---
 
-## Step 1 — Install the Python Engine (30 seconds)
+## Step 1 — Install the Python Engine (Pinned `v0.2.2`, 30 seconds)
 
 ```bash
-pip install "git+https://github.com/AReCoS-LLC/orthogAndphysGuardLLM.git" numpy
+pip install "git+https://github.com/AReCoS-LLC/orthogAndphysGuardLLM.git@v0.2.2" numpy
 ```
 
 *(Optional extras: add `CoolProp sympy` for refrigerant property validation and symbolic equivalence.)*

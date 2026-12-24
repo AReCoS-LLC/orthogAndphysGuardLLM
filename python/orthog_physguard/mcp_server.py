@@ -285,21 +285,66 @@ def _call_tool(name: str, arguments: Dict[str, Any]) -> Tuple[Dict[str, Any], st
             )
         if constraints:
             passed, errors = store.verify_equation_role_tree(str(arguments["equation"]), constraints)
+            verification_scope = "full_ast_role_tree"
+            status = "VERIFIED" if passed else "ERROR_DETECTED"
+            ast_positions_verified = True
+            unverified_aspects: List[str] = []
         else:
+            used_syms = re.findall(r"[A-Za-z_][A-Za-z0-9_]*", str(arguments["equation"]))
             req_roles = arguments.get("required_roles")
+            ast_positions_verified = False
             if req_roles:
                 role_tuples = [(str(r[0]), str(r[1])) for r in req_roles]
+                presence_ok, errors = store.verify_equation_roles(used_syms, role_tuples)
+                verification_scope = "required_roles_presence_only"
+                if not presence_ok:
+                    passed = False
+                    status = "ERROR_DETECTED"
+                    unverified_aspects = [
+                        "AST positions (lhs/rhs/numerator/denominator/paired_with/sign) were not checked because role_slot_constraints were omitted."
+                    ]
+                else:
+                    # Presence alone cannot catch swaps when both same-unit variables appear in the equation;
+                    # never emit an unrestricted VERIFIED status without explicit AST role_slot_constraints.
+                    passed = False
+                    status = "PARTIAL_VERIFICATION"
+                    unverified_aspects = [
+                        "Only symbol presence for required_roles was checked; AST structural positions "
+                        "(lhs, rhs, numerator, denominator, paired_with, positive_term, negative_term) were NOT verified. "
+                        "Supply explicit role_slot_constraints for full AST role verification."
+                    ]
             else:
-                role_tuples = [(str(b["component"]), str(b["role"])) for b in arguments["bindings"][:1]]
-            used_syms = re.findall(r"[A-Za-z_][A-Za-z0-9_]*", str(arguments["equation"]))
-            passed, errors = store.verify_equation_roles(used_syms, role_tuples)
+                # Never silently default to checking only bindings[:1] and emitting VERIFIED!
+                all_role_tuples = [(str(b["component"]), str(b["role"])) for b in arguments["bindings"]]
+                _, all_errs = store.verify_equation_roles(used_syms, all_role_tuples)
+                swap_errors = [e for e in all_errs if "same-unit swap" in e]
+                verification_scope = "unspecified_role_requirements"
+                passed = False
+                if swap_errors:
+                    errors = swap_errors
+                    status = "ERROR_DETECTED"
+                    unverified_aspects = [
+                        "Neither role_slot_constraints nor required_roles were provided; same-unit swap anomalies were flagged, "
+                        "and full AST role verification requires explicit role_slot_constraints."
+                    ]
+                else:
+                    errors = []
+                    status = "PARTIAL_VERIFICATION"
+                    unverified_aspects = [
+                        "Neither role_slot_constraints nor required_roles were provided. All Clifford Cl(N,0) bindings were "
+                        "recovered with exact 0.00e+00 L2 error, but equation role assignments CANNOT be certified as VERIFIED "
+                        "without explicit role_slot_constraints (full AST check) or required_roles."
+                    ]
 
         data = {
             "equation": str(arguments["equation"]),
             "passed": bool(passed),
-            "status": "VERIFIED" if passed else "ERROR_DETECTED",
+            "status": status,
+            "verification_scope": verification_scope,
+            "ast_positions_verified": ast_positions_verified,
             "max_clifford_l2_error": max_l2,
             "errors": errors,
+            "unverified_aspects": unverified_aspects,
             "recoveries": recoveries,
         }
         return data, json.dumps(data, indent=2), False

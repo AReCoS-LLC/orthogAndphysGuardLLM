@@ -890,7 +890,62 @@
           </div>
         </details>
 
-        <!-- Expandable Technical Evidence Drawer 4 (Architecture & Literature) -->
+        <!-- Expandable Technical Evidence Drawer 4 (Independent 64-Case vs SymPy CAS + Chains + Fuzz + ONNX) -->
+        <details class="tech-drawer">
+          <summary>Technical Evidence 4: Independent 64-Case Cross-Domain Suite vs. SymPy 1.14 CAS, Coupled Chains &amp; 500-Eq Fuzz</summary>
+          <div class="drawer-body">
+            <p class="meta-note">
+              Script: <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/benchmarks/independent_cross_domain_and_baseline_benchmark.py"><code>benchmarks/independent_cross_domain_and_baseline_benchmark.py</code></a> &middot;
+              Raw JSON: <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/benchmarks/results/independent_cross_domain_and_baseline.json"><code>benchmarks/results/independent_cross_domain_and_baseline.json</code></a> &middot;
+              Zero overlap with the 24-case or 48-case suites (16 fresh cases &times; 4 domains).
+            </p>
+            <table>
+              <thead>
+                <tr><th>Method (N = 64 Unseen 4-Domain Corpus)</th><th>Exact Matches</th><th>Missed Errors</th><th>False Rejections</th><th>Both-Vars AST Swaps</th><th>p50 / Mean Latency</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>1. Unverified Pass-Through</td><td>16 / 64 (25.0%)</td><td>44 / 44</td><td>0</td><td>0 / 8</td><td>0.00 / 0.00 ms</td></tr>
+                <tr><td>2. Basic Integer-SI Checker</td><td>19 / 64 (29.7%)</td><td>31 / 44</td><td>6</td><td>0 / 8</td><td>0.23 / 0.31 ms</td></tr>
+                <tr><td>3. SymPy 1.14.0 CAS Baseline (rational SI + numeric)</td><td>44 / 64 (68.8%)</td><td>16 / 44</td><td>0</td><td>0 / 8</td><td>4.01 / 5.30 ms</td></tr>
+                <tr><td>4. Role-Set Dict + Rational 7D SI Baseline</td><td>44 / 64 (68.8%)</td><td>16 / 44</td><td>0</td><td>0 / 8</td><td>0.42 / 0.80 ms</td></tr>
+                <tr class="highlight"><td>5. Complete Orthog-PhysGuard (7D SI + Domain + Cl(N,0) AST)</td><td>64 / 64 (100.0%)</td><td>0 / 44</td><td>0</td><td>8 / 8</td><td>1.07 / 2.71 ms (1.96&times; faster than SymPy)</td></tr>
+              </tbody>
+            </table>
+            <p class="meta-note">
+              <strong>Additional studies in the same run:</strong> Coupled 3-equation chains: <strong>8 / 8 exact (24 eqs)</strong> &middot;
+              500-equation adversarial fuzz: <strong>0 crashes</strong>, 112.8 eq/s, p50 7.61 ms, <strong>331.1 KB peak RAM</strong> &middot;
+              12 cross-domain live local ONNX prompts (4 domains): <strong>12 / 12 (100.0%)</strong> 7D SI dim-equiv on both DistilGPT-2 (0.81 ms guard) and GPT-2 (0.72 ms guard) vs. 0 / 12 unconstrained and 1 / 12 grammar-only.
+            </p>
+          </div>
+        </details>
+
+        <!-- Expandable Technical Evidence Drawer 5 (Stage 5 Exact Symbolic Governing-Law Verification) -->
+        <details class="tech-drawer">
+          <summary>Technical Evidence 5: Stage 5 Exact Symbolic Governing-Law Verification (N = 40, Zero Numeric Values)</summary>
+          <div class="drawer-body">
+            <p class="meta-note">
+              Script: <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/benchmarks/exact_governing_law_benchmark.py"><code>benchmarks/exact_governing_law_benchmark.py</code></a> &middot;
+              Raw JSON: <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/benchmarks/results/exact_governing_law_benchmark.json"><code>benchmarks/results/exact_governing_law_benchmark.json</code></a> &middot;
+              32 curated canonical laws (<code>F = m*a</code>, <code>KE = (1/2)*m*v^2</code>, Bernoulli, LMTD, Euler buckling, Ohm&rsquo;s law, etc.); 30/30 defects pass 7D SI dimensions!
+            </p>
+            <table>
+              <thead>
+                <tr><th>Method (N = 40 Zero-Numeric Cases: 10 Rearrangements + 30 Symbolic Defects)</th><th>Exact Matches</th><th>Missed Defects</th><th>False Rejections</th><th>Exact Defect Class</th><th>p50 / p95 Latency</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>1. Unverified Pass-Through</td><td>10 / 40 (25.0%)</td><td>30 / 30</td><td>0</td><td>&mdash;</td><td>0.00 / 0.00 ms</td></tr>
+                <tr><td>2. Dimensional Analysis Alone (7D SI)</td><td>10 / 40 (25.0%)</td><td>30 / 30</td><td>0</td><td>&mdash;</td><td>0.44 / 1.12 ms</td></tr>
+                <tr><td>3. Orthog-PhysGuard 4-Stage (no law check, no numbers)</td><td>10 / 40 (25.0%)</td><td>30 / 30</td><td>0</td><td>&mdash;</td><td>0.72 / 2.59 ms</td></tr>
+                <tr class="highlight"><td>4. Orthog-PhysGuard 5-Stage (<code>law_verifier.py</code>, 32 laws)</td><td>40 / 40 (100.0%)</td><td>0 / 30</td><td>0</td><td>30 / 30 (6/6 per class)</td><td>444.6 / 3591.9 ms (opt-in SymPy)</td></tr>
+              </tbody>
+            </table>
+            <p class="meta-note">
+              <strong>First-principles coverage &amp; tradeoff:</strong> Accepts valid algebraic rearrangements (<code>a = F/m</code>, <code>2*KE = m*v^2</code>) and role-mapped unfamiliar symbols while catching missing constants (<code>1/2</code>, <code>1/3</code>, <code>pi^2</code>), sign flips (<code>T1 + T2</code>), missing Bernoulli terms, spurious terms, and wrong functional forms (AMTD vs. LMTD) with zero numeric inputs. Opt-in because exact SymPy algebra runs at p50 444.6 ms vs. 1.07 ms for Stages 1&ndash;4.
+            </p>
+          </div>
+        </details>
+
+        <!-- Expandable Technical Evidence Drawer 6 (Architecture & Literature) -->
         <details class="tech-drawer">
           <summary>System Architecture Diagram &amp; Technical Documentation Links</summary>
           <div class="drawer-body">
@@ -938,10 +993,11 @@
           <pre id="pluginCodeBox"></pre>
 
           <div class="vars-strip" style="margin-top:16px; margin-bottom:10px;">
-            <span class="var-chip"><strong>verify_engineering_equation</strong> &mdash; 4-stage 7D SI + domain rules</span>
+            <span class="var-chip"><strong>verify_engineering_equation</strong> &mdash; 4+1 stage 7D SI, domain &amp; law check</span>
+            <span class="var-chip"><strong>verify_governing_law</strong> &mdash; Exact symbolic terms (F=m&middot;a, 32 laws)</span>
             <span class="var-chip"><strong>verify_role_bindings</strong> &mdash; Cl(N,0) same-unit swap check</span>
             <span class="var-chip"><strong>verify_engineering_batch</strong> &mdash; Multi-equation audit report</span>
-            <span class="var-chip"><strong>list_domains_and_units</strong> &mdash; 4 domains &amp; SI units</span>
+            <span class="var-chip"><strong>list_domains_and_units</strong> &mdash; 4 domains, 32 laws &amp; SI units</span>
           </div>
           <p class="meta-note">
             <strong>Free vs. Commercial:</strong> Free for individual, academic, and AGPL-3.0 open-source use. Need closed-source/SaaS embedding, private air-gapped Docker, or custom proprietary domain rules? See <a href="#licensing">Commercial Licensing</a> below.

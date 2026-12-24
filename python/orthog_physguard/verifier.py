@@ -21,6 +21,7 @@ from typing import Any, Dict, List, Mapping, Optional, Sequence, Union
 
 from .domains import get_domain_package
 from .expr_engine import ExpressionAnalysis, VariableSpec, analyze_expression
+from .law_verifier import verify_governing_law
 from .registry import EngineeringContext, EquipmentContext, StatePointSpec
 from .role_binding import OrthogonalStructureStore, RoleSlotConstraint
 
@@ -157,7 +158,7 @@ class VerificationReport:
             "| Stage | Status | Summary |",
             "| :--- | :---: | :--- |",
         ]
-        for stage in ("syntax", "dimensions", "numerical", "physical_constraints"):
+        for stage in ("syntax", "dimensions", "numerical", "physical_constraints", "governing_law"):
             if stage in self.checks:
                 sc = self.checks[stage]
                 lines.append(f"| `{stage}` | **{sc.status.upper()}** | {sc.summary} |")
@@ -239,6 +240,8 @@ def verify_engineering_answer(
     timeout_ms: Optional[float] = None,
     custom_rules: Optional[Sequence[Any]] = None,
     role_slot_constraints: Optional[Sequence[RoleSlotConstraint]] = None,
+    governing_law: Optional[str] = None,
+    law_symbol_map: Optional[Mapping[str, str]] = None,
 ) -> VerificationReport:
     """Stable single-entry API to verify an LLM-proposed engineering equation.
 
@@ -286,18 +289,23 @@ def verify_engineering_answer(
         dt_ms = (time.perf_counter() - t0) * 1000.0
         explanation = " ".join(analysis.errors)
         feedback = _build_llm_feedback(status, equation, analysis.errors, missing_vars, [], merged_vars)
+        early_checks = {
+            "syntax": syntax_stage,
+            "dimensions": dims_stage,
+            "numerical": StageCheckResult("unverified", "Not evaluated due to earlier stage failure.", tolerance=tol_dict),
+            "physical_constraints": StageCheckResult("unverified", "Not evaluated due to earlier stage failure."),
+        }
+        if governing_law is not None:
+            early_checks["governing_law"] = StageCheckResult(
+                "unverified", "Not evaluated due to earlier stage failure."
+            )
         return VerificationReport(
             status=status,
             equation=equation,
             domain=pkg.name,
             dimensional_consistent=False,
             unit_scale_consistent=False,
-            checks={
-                "syntax": syntax_stage,
-                "dimensions": dims_stage,
-                "numerical": StageCheckResult("unverified", "Not evaluated due to earlier stage failure.", tolerance=tol_dict),
-                "physical_constraints": StageCheckResult("unverified", "Not evaluated due to earlier stage failure."),
-            },
+            checks=early_checks,
             detected_errors=list(analysis.errors),
             missing_variables=missing_vars,
             missing_context=missing_ctx,
@@ -446,6 +454,33 @@ def verify_engineering_answer(
         "physical_constraints": phys_stage,
     }
 
+    # Optional Stage 5: Exact symbolic governing-law verification
+    law_feedback_extra = ""
+    if governing_law is not None:
+        law_res = verify_governing_law(
+            equation,
+            governing_law,
+            symbol_map=law_symbol_map,
+            orthogonal_store=orth_store if isinstance(orth_store, OrthogonalStructureStore) else None,
+        )
+        checks["governing_law"] = StageCheckResult(
+            law_res.status,
+            law_res.summary,
+            list(law_res.diagnostics),
+        )
+        dom_res.rules_applied.append(f"governing_law:{law_res.law_id}")
+        if law_res.status == "passed":
+            satisfied.append(
+                f"Exact symbolic governing law verified: {law_res.law_id} ({law_res.canonical_equation})."
+            )
+        elif law_res.status == "failed":
+            all_errors.append(
+                f"Governing law '{law_res.law_id}' violation ({law_res.defect_type}): {law_res.summary}"
+            )
+            law_feedback_extra = law_res.feedback
+        else:
+            dom_res.unverified_aspects.append(law_res.summary)
+
     if all_errors:
         status = "ERROR_DETECTED"
         explanation = " ".join(all_errors)
@@ -474,6 +509,8 @@ def verify_engineering_answer(
     feedback = _build_llm_feedback(
         status, equation, all_errors, [], dom_res.unverified_aspects, merged_vars
     )
+    if law_feedback_extra:
+        feedback = f"{feedback}\nGoverning-law feedback: {law_feedback_extra}"
     dt_ms = (time.perf_counter() - t0) * 1000.0
     return VerificationReport(
         status=status,

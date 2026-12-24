@@ -1,0 +1,596 @@
+{
+  "benchmark": "independent_cross_domain_and_baseline_v022",
+  "software_versions": {
+    "python": "3.13.2",
+    "os": "Windows 11",
+    "orthog_physguard": "0.2.2",
+    "numpy": "2.5.1",
+    "sympy": "1.14.0",
+    "onnxruntime": "1.30.0",
+    "tokenizers": "0.23.2",
+    "CoolProp": "7.2.0",
+    "torch": "2.16.0+cpu"
+  },
+  "zero_overlap_with_24_case_and_48_kit_suites": true,
+  "study_a_64_unseen_5_way_baseline_comparison": {
+    "n_cases": 64,
+    "domains": 4,
+    "cases_per_domain": 16,
+    "sympy_version": "1.14.0",
+    "orthog_speedup_vs_sympy_x": 1.96,
+    "methods": {
+      "1_unverified_passthrough": {
+        "exact_status_matches": "16/64",
+        "exact_accuracy_pct": 25.0,
+        "missed_errors": 44,
+        "defective_total": 44,
+        "error_recall_pct": 0.0,
+        "false_rejections": 0,
+        "valid_total": 16,
+        "both_vars_ast_swaps_caught": "0/8",
+        "honest_boundary_exact": "0/8",
+        "p50_latency_ms": 0.0,
+        "p95_latency_ms": 0.0,
+        "mean_latency_ms": 0.0,
+        "by_category": {
+          "valid": {
+            "total": 16,
+            "exact": 16,
+            "caught": 0
+          },
+          "dim_error": {
+            "total": 8,
+            "exact": 0,
+            "caught": 0
+          },
+          "scale_gauge_affine": {
+            "total": 8,
+            "exact": 0,
+            "caught": 0
+          },
+          "numeric_error": {
+            "total": 8,
+            "exact": 0,
+            "caught": 0
+          },
+          "domain_law": {
+            "total": 8,
+            "exact": 0,
+            "caught": 0
+          },
+          "ast_role_swap": {
+            "total": 8,
+            "exact": 0,
+            "caught": 0
+          },
+          "honest_boundary": {
+            "total": 8,
+            "exact": 0,
+            "caught": 0
+          }
+        },
+        "sample_mismatches": [
+          {
+            "id": "IND-TH-05",
+            "cat": "dim_error",
+            "expected": "ERROR_DETECTED",
+            "got": "VERIFIED"
+          },
+          {
+            "id": "IND-TH-06",
+            "cat": "dim_error",
+            "expected": "ERROR_DETECTED",
+            "got": "VERIFIED"
+          },
+          {
+            "id": "IND-TH-07",
+            "cat": "scale_gauge_affine",
+            "expected": "ERROR_DETECTED",
+            "got": "VERIFIED"
+          },
+          {
+            "id": "IND-TH-08",
+            "cat": "scale_gauge_affine",
+            "expected": "ERROR_DETECTED",
+            "got": "VERIFIED"
+          },
+          {
+            "id": "IND-TH-09",
+            "cat": "numeric_error",
+            "expected": "ERROR_DETECTED",
+            "got": "VERIFIED"
+          },
+          {
+            "id": "IND-TH-10",
+            "cat": "numeric_error",
+            "expected": "ERROR_DETECTED",
+            "got": "VERIFIED"
+          }
+        ]
+      },
+      "2_integer_si_only": {
+        "exact_status_matches": "19/64",
+        "exact_accuracy_pct": 29.69,
+        "missed_errors": 31,
+        "defective_total": 44,
+        "error_recall_pct": 29.55,
+        "false_rejections": 6,
+        "valid_total": 16,
+        "both_vars_ast_swaps_caught": "0/8",
+        "honest_boundary_exact": "0/8",
+        "p50_latency_ms": 0.2272,
+        "p95_latency_ms": 0.5019,
+        "mean_latency_ms": 0.3076,
+        "by_category": {
+          "valid": {
+            "total": 16,
+            "exact": 10,
+            "caught": 0
+          },
+          "dim_error": {
+            "total": 8,
+            "exact": 8,
+            "caught": 8
+          },
+          "scale_gauge_affine": {
+            "total": 8,
+            "exact": 1,
+            "caught": 1
+          },
+          "numeric_error": {
+            "total": 8,
+            "exact": 0,
+            "caught": 0
+          },
+          "domain_law": {
+            "total": 8,
+            "exact": 0,
+            "caught": 0
+          },
+          "ast_role_swap": {
+            "total": 8,
+            "exact": 0,
+            "caught": 0
+          },
+          "honest_boundary": {
+            "total": 8,
+            "exact": 0,
+            "caught": 4
+          }
+        },
+        "sample_mismatches": [
+          {
+            "id": "IND-TH-01",
+            "cat": "valid",
+            "expected": "VERIFIED",
+            "got": "ERROR_DETECTED"
+          },
+          {
+            "id": "IND-TH-02",
+            "cat": "valid",
+            "expected": "VERIFIED",
+            "got": "ERROR_DETECTED"
+          },
+          {
+            "id": "IND-TH-07",
+            "cat": "scale_gauge_affine",
+            "expected": "ERROR_DETECTED",
+            "got": "VERIFIED"
+          },
+          {
+            "id": "IND-TH-09",
+            "cat": "numeric_error",
+            "expected": "ERROR_DETECTED",
+            "got": "VERIFIED"
+          },
+          {
+            "id": "IND-TH-10",
+            "cat": "numeric_error",
+            "expected": "ERROR_DETECTED",
+            "got": "VERIFIED"
+          },
+          {
+            "id": "IND-TH-11",
+            "cat": "domain_law",
+            "expected": "ERROR_DETECTED",
+            "got": "VERIFIED"
+          }
+        ]
+      },
+      "3_sympy_cas_baseline": {
+        "exact_status_matches": "44/64",
+        "exact_accuracy_pct": 68.75,
+        "missed_errors": 16,
+        "defective_total": 44,
+        "error_recall_pct": 63.64,
+        "false_rejections": 0,
+        "valid_total": 16,
+        "both_vars_ast_swaps_caught": "0/8",
+        "honest_boundary_exact": "4/8",
+        "p50_latency_ms": 4.0057,
+        "p95_latency_ms": 12.7525,
+        "mean_latency_ms": 5.3,
+        "by_category": {
+          "valid": {
+            "total": 16,
+            "exact": 16,
+            "caught": 0
+          },
+          "dim_error": {
+            "total": 8,
+            "exact": 8,
+            "caught": 8
+          },
+          "scale_gauge_affine": {
+            "total": 8,
+            "exact": 8,
+            "caught": 8
+          },
+          "numeric_error": {
+            "total": 8,
+            "exact": 8,
+            "caught": 8
+          },
+          "domain_law": {
+            "total": 8,
+            "exact": 0,
+            "caught": 0
+          },
+          "ast_role_swap": {
+            "total": 8,
+            "exact": 0,
+            "caught": 0
+          },
+          "honest_boundary": {
+            "total": 8,
+            "exact": 4,
+            "caught": 4
+          }
+        },
+        "sample_mismatches": [
+          {
+            "id": "IND-TH-11",
+            "cat": "domain_law",
+            "expected": "ERROR_DETECTED",
+            "got": "VERIFIED"
+          },
+          {
+            "id": "IND-TH-12",
+            "cat": "domain_law",
+            "expected": "ERROR_DETECTED",
+            "got": "VERIFIED"
+          },
+          {
+            "id": "IND-TH-13",
+            "cat": "ast_role_swap",
+            "expected": "ERROR_DETECTED",
+            "got": "VERIFIED"
+          },
+          {
+            "id": "IND-TH-14",
+            "cat": "ast_role_swap",
+            "expected": "ERROR_DETECTED",
+            "got": "VERIFIED"
+          },
+          {
+            "id": "IND-TH-15",
+            "cat": "honest_boundary",
+            "expected": "DIMENSIONALLY_CONSISTENT_UNVERIFIED",
+            "got": "VERIFIED"
+          },
+          {
+            "id": "IND-MC-11",
+            "cat": "domain_law",
+            "expected": "ERROR_DETECTED",
+            "got": "VERIFIED"
+          }
+        ]
+      },
+      "4_role_set_plus_rational_si": {
+        "exact_status_matches": "44/64",
+        "exact_accuracy_pct": 68.75,
+        "missed_errors": 16,
+        "defective_total": 44,
+        "error_recall_pct": 63.64,
+        "false_rejections": 0,
+        "valid_total": 16,
+        "both_vars_ast_swaps_caught": "0/8",
+        "honest_boundary_exact": "4/8",
+        "p50_latency_ms": 0.4182,
+        "p95_latency_ms": 1.8294,
+        "mean_latency_ms": 0.8026,
+        "by_category": {
+          "valid": {
+            "total": 16,
+            "exact": 16,
+            "caught": 0
+          },
+          "dim_error": {
+            "total": 8,
+            "exact": 8,
+            "caught": 8
+          },
+          "scale_gauge_affine": {
+            "total": 8,
+            "exact": 8,
+            "caught": 8
+          },
+          "numeric_error": {
+            "total": 8,
+            "exact": 8,
+            "caught": 8
+          },
+          "domain_law": {
+            "total": 8,
+            "exact": 0,
+            "caught": 0
+          },
+          "ast_role_swap": {
+            "total": 8,
+            "exact": 0,
+            "caught": 0
+          },
+          "honest_boundary": {
+            "total": 8,
+            "exact": 4,
+            "caught": 4
+          }
+        },
+        "sample_mismatches": [
+          {
+            "id": "IND-TH-11",
+            "cat": "domain_law",
+            "expected": "ERROR_DETECTED",
+            "got": "VERIFIED"
+          },
+          {
+            "id": "IND-TH-12",
+            "cat": "domain_law",
+            "expected": "ERROR_DETECTED",
+            "got": "VERIFIED"
+          },
+          {
+            "id": "IND-TH-13",
+            "cat": "ast_role_swap",
+            "expected": "ERROR_DETECTED",
+            "got": "VERIFIED"
+          },
+          {
+            "id": "IND-TH-14",
+            "cat": "ast_role_swap",
+            "expected": "ERROR_DETECTED",
+            "got": "VERIFIED"
+          },
+          {
+            "id": "IND-TH-15",
+            "cat": "honest_boundary",
+            "expected": "DIMENSIONALLY_CONSISTENT_UNVERIFIED",
+            "got": "VERIFIED"
+          },
+          {
+            "id": "IND-MC-11",
+            "cat": "domain_law",
+            "expected": "ERROR_DETECTED",
+            "got": "VERIFIED"
+          }
+        ]
+      },
+      "5_orthog_physguard_v022": {
+        "exact_status_matches": "64/64",
+        "exact_accuracy_pct": 100.0,
+        "missed_errors": 0,
+        "defective_total": 44,
+        "error_recall_pct": 100.0,
+        "false_rejections": 0,
+        "valid_total": 16,
+        "both_vars_ast_swaps_caught": "8/8",
+        "honest_boundary_exact": "8/8",
+        "p50_latency_ms": 1.0733,
+        "p95_latency_ms": 5.3595,
+        "mean_latency_ms": 2.7103,
+        "by_category": {
+          "valid": {
+            "total": 16,
+            "exact": 16,
+            "caught": 0
+          },
+          "dim_error": {
+            "total": 8,
+            "exact": 8,
+            "caught": 8
+          },
+          "scale_gauge_affine": {
+            "total": 8,
+            "exact": 8,
+            "caught": 8
+          },
+          "numeric_error": {
+            "total": 8,
+            "exact": 8,
+            "caught": 8
+          },
+          "domain_law": {
+            "total": 8,
+            "exact": 8,
+            "caught": 8
+          },
+          "ast_role_swap": {
+            "total": 8,
+            "exact": 8,
+            "caught": 8
+          },
+          "honest_boundary": {
+            "total": 8,
+            "exact": 8,
+            "caught": 4
+          }
+        },
+        "sample_mismatches": []
+      }
+    }
+  },
+  "study_b_coupled_multi_equation_chains": {
+    "n_chains": 8,
+    "total_linked_equations": 24,
+    "chains_exact": "8/8",
+    "chains_accuracy_pct": 100.0,
+    "chains": [
+      {
+        "chain_id": "CHAIN-TH-CLEAN",
+        "domain": "thermo_hvac",
+        "equations": 3,
+        "expected_all_clean": true,
+        "failed_steps": [],
+        "chain_exact_match": true,
+        "latency_ms": 9.04
+      },
+      {
+        "chain_id": "CHAIN-TH-DEFECT",
+        "domain": "thermo_hvac",
+        "equations": 3,
+        "expected_all_clean": false,
+        "failed_steps": [
+          "step2_duty"
+        ],
+        "chain_exact_match": true,
+        "latency_ms": 2.248
+      },
+      {
+        "chain_id": "CHAIN-MC-CLEAN",
+        "domain": "mechanics_structures",
+        "equations": 3,
+        "expected_all_clean": true,
+        "failed_steps": [],
+        "chain_exact_match": true,
+        "latency_ms": 1.759
+      },
+      {
+        "chain_id": "CHAIN-MC-DEFECT",
+        "domain": "mechanics_structures",
+        "equations": 3,
+        "expected_all_clean": false,
+        "failed_steps": [
+          "step2_stress",
+          "step3_sf"
+        ],
+        "chain_exact_match": true,
+        "latency_ms": 1.669
+      },
+      {
+        "chain_id": "CHAIN-EL-CLEAN",
+        "domain": "electrical_circuits",
+        "equations": 3,
+        "expected_all_clean": true,
+        "failed_steps": [],
+        "chain_exact_match": true,
+        "latency_ms": 0.841
+      },
+      {
+        "chain_id": "CHAIN-EL-DEFECT",
+        "domain": "electrical_circuits",
+        "equations": 3,
+        "expected_all_clean": false,
+        "failed_steps": [
+          "step3_pwr"
+        ],
+        "chain_exact_match": true,
+        "latency_ms": 2.571
+      },
+      {
+        "chain_id": "CHAIN-FL-CLEAN",
+        "domain": "fluid_systems",
+        "equations": 3,
+        "expected_all_clean": true,
+        "failed_steps": [],
+        "chain_exact_match": true,
+        "latency_ms": 3.751
+      },
+      {
+        "chain_id": "CHAIN-FL-DEFECT",
+        "domain": "fluid_systems",
+        "equations": 3,
+        "expected_all_clean": false,
+        "failed_steps": [
+          "step3_pump"
+        ],
+        "chain_exact_match": true,
+        "latency_ms": 22.955
+      }
+    ]
+  },
+  "study_c_500_eq_adversarial_fuzz_and_latency": {
+    "n_equations": 500,
+    "unhandled_exceptions": 0,
+    "throughput_eq_per_sec": 112.8,
+    "p50_latency_ms": 7.6146,
+    "p95_latency_ms": 21.2262,
+    "p99_latency_ms": 25.7808,
+    "peak_memory_kb": 331.1,
+    "status_counts": {
+      "ERROR_DETECTED": 139,
+      "UNSUPPORTED_EXPRESSION": 75,
+      "VERIFIED": 180,
+      "MISSING_DEFINITIONS": 1,
+      "DIMENSIONALLY_CONSISTENT_UNVERIFIED": 105
+    }
+  },
+  "study_d_12_prompt_cross_domain_live_onnx": {
+    "available": true,
+    "models": [
+      {
+        "model": "Xenova/distilgpt2",
+        "prompts_across_4_domains": 12,
+        "modes": {
+          "llm_alone": {
+            "exact_string_accuracy": "0/12",
+            "dimensional_equivalence_accuracy": "0/12",
+            "dim_accuracy_pct": 0.0,
+            "mean_guard_overhead_ms": 0.0,
+            "mean_total_llm_plus_guard_ms": 753.51
+          },
+          "grammar_trie_all_domains": {
+            "exact_string_accuracy": "1/12",
+            "dimensional_equivalence_accuracy": "1/12",
+            "dim_accuracy_pct": 8.3,
+            "mean_guard_overhead_ms": 0.6043,
+            "mean_total_llm_plus_guard_ms": 150.64
+          },
+          "deployment_derived_7d_si_trie": {
+            "exact_string_accuracy": "6/12",
+            "dimensional_equivalence_accuracy": "12/12",
+            "dim_accuracy_pct": 100.0,
+            "mean_guard_overhead_ms": 0.8083,
+            "mean_total_llm_plus_guard_ms": 234.3
+          }
+        }
+      },
+      {
+        "model": "Xenova/gpt2",
+        "prompts_across_4_domains": 12,
+        "modes": {
+          "llm_alone": {
+            "exact_string_accuracy": "0/12",
+            "dimensional_equivalence_accuracy": "0/12",
+            "dim_accuracy_pct": 0.0,
+            "mean_guard_overhead_ms": 0.0,
+            "mean_total_llm_plus_guard_ms": 2133.57
+          },
+          "grammar_trie_all_domains": {
+            "exact_string_accuracy": "1/12",
+            "dimensional_equivalence_accuracy": "1/12",
+            "dim_accuracy_pct": 8.3,
+            "mean_guard_overhead_ms": 0.9604,
+            "mean_total_llm_plus_guard_ms": 648.31
+          },
+          "deployment_derived_7d_si_trie": {
+            "exact_string_accuracy": "7/12",
+            "dimensional_equivalence_accuracy": "12/12",
+            "dim_accuracy_pct": 100.0,
+            "mean_guard_overhead_ms": 0.723,
+            "mean_total_llm_plus_guard_ms": 812.19
+          }
+        }
+      }
+    ]
+  }
+}

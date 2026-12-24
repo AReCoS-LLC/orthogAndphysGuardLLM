@@ -79,7 +79,8 @@ args = ["mcp"]
 
 | Tool | What It Does |
 | :--- | :--- |
-| `verify_engineering_equation` | 4-stage check (syntax, exact 7D SI + scales/gauge/affine, numeric recomputation, domain laws + optional `Cl(N,0)` AST swap check) with revision feedback. |
-| `verify_role_bindings` | Clifford `Cl(N,0)` orthogonal component-role binding (`0.00e+00` crosstalk) catching same-unit swaps (`F_bolt` vs `F_tip` [N], `Q_cond` vs `Q_evap` [W], etc.). |
+| `verify_engineering_equation` | 4+1 stage check (syntax, exact 7D SI + scales/gauge/affine, numeric recomputation, domain laws + optional `Cl(N,0)` AST swap check + optional Stage 5 `governing_law` check) with revision feedback. |
+| `verify_governing_law` | Stage 5 exact symbolic governing-equation & term-level verification across 32 curated physics laws (`F = m*a`, `KE = 1/2 m v^2`, Bernoulli, LMTD, Euler buckling, etc.) modulo algebraic rearrangements — catching missing constants, flipped signs, and missing/spurious terms even with zero numeric values. |
+| `verify_role_bindings` | Clifford `Cl(N,0)` orthogonal component-role binding (`0.00e+00` crosstalk) catching same-unit swaps (`F_bolt` vs `F_tip` [N], `Q_cond` vs `Q_evap` [W], etc.). Requires explicit `role_slot_constraints` for `VERIFIED`. |
 | `verify_engineering_batch` | Multi-equation engineering audit returning Markdown & JSON summary reports. |
-| `list_domains_and_units` | Lists installed domain packages, physics rules, functions, and SI units. |
+| `list_domains_and_units` | Lists installed domain packages, 32 governing laws, physics rules, functions, and SI units. |

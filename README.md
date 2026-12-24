@@ -63,7 +63,7 @@ python -m orthog_physguard serve --host 127.0.0.1 --port 8080
 Use Orthog-PhysGuard directly inside **Claude Code**, **Claude Desktop**, **Google Antigravity**, **Gemini CLI**, and **OpenAI Codex CLI** via our zero-dependency `stdio` MCP plugin (`python -m orthog_physguard mcp`).
 
 - **Download ready-to-drop plugin bundle:** [`orthog-physguard-plugin.zip`](docs/downloads/orthog-physguard-plugin.zip) · **5-Minute Onboarding & Client Compatibility:** [`ONBOARDING_5MIN.md`](plugins/orthog-physguard/ONBOARDING_5MIN.md) · Full setup: [`plugins/orthog-physguard/README.md`](plugins/orthog-physguard/README.md)
-- **Tools exposed:** `verify_engineering_equation`, `verify_role_bindings` (Clifford `Cl(N,0)` same-unit swap check; requires explicit `role_slot_constraints` for `VERIFIED`, otherwise reports `PARTIAL_VERIFICATION`), `verify_engineering_batch`, and `list_domains_and_units`.
+- **Tools exposed:** `verify_engineering_equation` (4+1 stages, optional `governing_law`), `verify_governing_law` (Stage 5 exact symbolic term/constant/sign verification across 32 laws: `F = m*a`, `KE = 1/2 m v^2`, Bernoulli, LMTD, Euler buckling, etc.), `verify_role_bindings` (Clifford `Cl(N,0)` same-unit swap check; requires explicit `role_slot_constraints` for `VERIFIED`), `verify_engineering_batch`, and `list_domains_and_units`.
 
 ```bash
 # 1. Install the pinned v0.2.2 Python engine (once)
@@ -194,6 +194,37 @@ Script: [`benchmarks/llm_internal_structure_ablation.py`](benchmarks/llm_interna
 
 > **Honest confound-free finding:** Once all variants receive identical explicit `role_masks`, `orthog_subspace` improves over `baseline` at `K=6` (`93.23% ± 1.48%` vs `84.51% ± 15.41%`, 10× tighter seed variance, fewest trainable parameters), while `non_orth_projection` (`96.62%`) and `hrr_hadamard_vsa` (`99.22%`) converge faster in 120 steps on this synthetic task and all 4 neural variants drop to `33%–47%` on unseen clause token reordering. Exact zero-crosstalk recovery (`0.00e+00`) is guaranteed by the algebraic `Cl(N,0)` role store (`OrthogonalStructureStore`), whereas learned neural layers remain sensitive to unseen token-order shifts.
 <!-- README_ABLATION_END -->
+
+### 4. Independent 64-Case Cross-Domain Suite vs. SymPy 1.14 CAS & Role-Set Baselines, Coupled Chains, 500-Eq Fuzz & 12-Prompt Cross-Domain ONNX
+Script: [`benchmarks/independent_cross_domain_and_baseline_benchmark.py`](benchmarks/independent_cross_domain_and_baseline_benchmark.py) · Raw JSON: [`benchmarks/results/independent_cross_domain_and_baseline.json`](benchmarks/results/independent_cross_domain_and_baseline.json)
+
+*Zero overlap with the 24-case HVAC suite or 48-case evaluation kits (`16` unseen cases × `4` domains, including `8` both-variables-present AST component swaps).*
+
+| Method (`N = 64` Fresh Unseen 4-Domain Corpus) | Exact Matches | Missed Errors | False Rejections | Both-Vars AST Swaps | p50 / Mean Latency |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **1. Unverified Pass-Through** | 16 / 64 (25.0%) | 44 / 44 | 0 | 0 / 8 | 0.00 / 0.00 ms |
+| **2. Basic Integer-SI Checker** | 19 / 64 (29.7%) | 31 / 44 | 6 | 0 / 8 | 0.23 / 0.31 ms |
+| **3. SymPy 1.14.0 CAS Baseline** *(rational SI + numeric)* | 44 / 64 (68.8%) | 16 / 44 | 0 | 0 / 8 | 4.01 / 5.30 ms |
+| **4. Role-Set Dict + Rational 7D SI Baseline** | 44 / 64 (68.8%) | 16 / 44 | 0 | 0 / 8 | 0.42 / 0.80 ms |
+| **5. Orthog-PhysGuard (`v0.2.2` — 7D SI + Domain + `Cl(N,0)` AST)** | **64 / 64 (100.0%)** | **0 / 44** | **0** | **8 / 8** | **1.07 / 2.71 ms** *(1.96× faster than SymPy)* |
+
+- **Study B — Coupled 3-Equation Engineering Chains (`8` chains = `24` linked equations across 4 domains):** **8 / 8 exact (100.0%)** pinpointing upstream scale, yield, power, and pump efficiency defects with 0 false alarms.
+- **Study C — 500-Equation Adversarial Fuzz & Stress Test:** **0 unhandled crashes**, `112.8 eq/s`, `p50 = 7.61 ms`, `p95 = 21.23 ms`, **`331.1 KB` peak RAM**.
+- **Study D — 12 Unseen Cross-Domain Live Local ONNX Prompts (`4` domains × `Xenova/distilgpt2` & `Xenova/gpt2`):** Zero-oracle deployment-derived 7D SI trie achieved **12 / 12 (100.0%)** dimensional accuracy on both models (`0.81 ms` / `0.72 ms` guard overhead) vs. **0 / 12 (0.0%)** unconstrained LLM and **1 / 12 (8.3%)** multi-domain grammar trie.
+
+### 5. Stage 5: Exact Symbolic Governing-Equation & Term-Level Law Verification (`N = 40`, Zero Numeric Values)
+Script: [`benchmarks/exact_governing_law_benchmark.py`](benchmarks/exact_governing_law_benchmark.py) · Raw JSON: [`benchmarks/results/exact_governing_law_benchmark.json`](benchmarks/results/exact_governing_law_benchmark.json)
+
+*Verifies exact physical terms, rational constants (`1/2`, `1/3`, `pi^2`, `2*g`), signs (`T1 - T2` vs `T1 + T2`), missing Bernoulli terms, spurious terms, and functional forms (`ln(dT1/dT2)` vs AMTD) across 32 canonical laws (`F = m*a`, `KE = 1/2 m v^2`, etc.) modulo algebraic rearrangements (`a = F/m`, `2*KE = m*v^2`) and unfamiliar symbol aliases — with **zero numeric inputs** (`30 / 30` defects pass 7D SI dimensional consistency!).*
+
+| Method (`N = 40` Zero-Numeric Symbolic Physics Cases) | Exact Matches | Missed Defects | False Rejections | Exact Defect Class | p50 / p95 Latency |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **1. Unverified Pass-Through** | 10 / 40 (25.0%) | 30 / 30 | 0 | — | 0.00 / 0.00 ms |
+| **2. Dimensional Analysis Alone (7D SI)** | 10 / 40 (25.0%) | 30 / 30 | 0 | — | 0.44 / 1.12 ms |
+| **3. Orthog-PhysGuard 4-Stage (no law check, no numbers)** | 10 / 40 (25.0%) | 30 / 30 | 0 | — | 0.72 / 2.59 ms |
+| **4. Orthog-PhysGuard 5-Stage (`law_verifier.py`, 32 laws)** | **40 / 40 (100.0%)** | **0 / 30** | **0** | **30 / 30** *(6/6 per class)* | **444.6 / 3591.9 ms** *(opt-in SymPy)* |
+
+> **Honest latency tradeoff:** Stage 5 exact symbolic law checking uses exact SymPy rational algebra (`p50 = 444.6 ms`, `p95 = 3592 ms` on transcendental LMTD/conduction), whereas Stages 1–4 run in `p50 = 1.07 ms`. Stage 5 is therefore cleanly opt-in via `governing_law="..."` (or the `verify_governing_law` MCP tool) whenever exact governing-equation term verification is needed.
 
 ---
 

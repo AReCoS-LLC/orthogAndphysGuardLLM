@@ -226,8 +226,13 @@ class MechanicsStructuresDomain(DomainPackage):
         sigma_y = _get_val_si(variables, "sigma_y", "S_y")
         sf = _get_val_si(variables, "SF", "safety_factor")
         sigma_val = _get_val_si(variables, "sigma", "sigma_b", "sigma_axial", "sigma_bolt")
+        if sf is not None and sf < 1.0 - rel_tol:
+            res.detected_errors.append(
+                f"Yield safety factor violation: SF = {sf:g} < 1.0 under elastic_regime=True "
+                "(applied stress exceeds material yield strength)."
+            )
         if sigma_val is not None and sigma_y is not None:
-            allowable = sigma_y / sf if (sf is not None and sf > 0) else sigma_y
+            allowable = min(sigma_y, sigma_y / sf) if (sf is not None and sf > 0) else sigma_y
             if abs(sigma_val) > allowable * (1.0 + rel_tol):
                 res.detected_errors.append(
                     f"Yield / allowable stress violation: |sigma| = {abs(sigma_val):.4g} Pa exceeds "

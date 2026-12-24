@@ -88,7 +88,10 @@ _STORAGE_SYMBOLS: Set[str] = {
 }
 _DIFF_TEMP_PREFIXES = ("dt", "delta_t", "lmtd", "mtd")
 _DIFF_PRESS_PREFIXES = ("dp", "delta_p")
-_KNOWN_EXACT_CONSTANTS = (0.5, 2.0, 4.0, math.pi, 2.0 * math.pi, 4.0 * math.pi)
+_KNOWN_EXACT_CONSTANTS = (
+    0.5, 1.0 / 3.0, 2.0, 3.0, 4.0, 8.0, 12.0,
+    math.pi, 2.0 * math.pi, 4.0 * math.pi, math.pi ** 2,
+)
 
 
 def _get_val_si(variables: Mapping[str, VariableSpec], *names: str) -> Optional[float]:

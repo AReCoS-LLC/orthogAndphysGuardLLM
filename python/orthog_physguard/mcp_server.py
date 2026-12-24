@@ -22,6 +22,7 @@ from . import __version__
 from .batch import load_custom_rules, verify_batch
 from .domains import DOMAIN_REGISTRY
 from .expr_engine import SUPPORTED_FUNCTIONS
+from .law_verifier import GOVERNING_LAWS, list_governing_laws, verify_governing_law
 from .role_binding import OrthogonalStructureStore, RoleSlotConstraint
 from .units import ATOMIC_UNITS
 from .verifier import verify_engineering_answer
@@ -89,6 +90,55 @@ MCP_TOOLS: List[Dict[str, Any]] = [
                     "type": "number",
                     "default": 0.001,
                     "description": "Relative numerical tolerance (default 1e-3).",
+                },
+                "governing_law": {
+                    "type": "string",
+                    "description": (
+                        "Optional canonical Stage-5 governing law ID (e.g. 'newton_second_law', 'kinetic_energy', "
+                        "'bernoulli_steady', 'counterflow_lmtd') for exact symbolic equivalence & term-defect checking."
+                    ),
+                },
+                "law_symbol_map": {
+                    "type": "object",
+                    "description": (
+                        "Optional mapping {user_symbol: canonical_symbol} for unfamiliar variable names "
+                        "when 'governing_law' is supplied."
+                    ),
+                },
+            },
+        },
+    },
+    {
+        "name": "verify_governing_law",
+        "description": (
+            "Stage 5 exact symbolic verification of an equation (even with zero numeric values) against a canonical "
+            "first-principles governing law via SymPy exact rational algebra. Accepts valid algebraic rearrangements "
+            "and unfamiliar symbol aliases (via symbol_map or Clifford Cl(N,0) role_bindings) while pinpointing "
+            "constant-factor, sign-inversion, missing-term, spurious-term, and functional-form/exponent defects."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "required": ["equation", "law_id"],
+            "properties": {
+                "equation": {
+                    "type": "string",
+                    "description": "Proposed algebraic equation (e.g. 'a = F / m' or 'KE = m * v^2').",
+                },
+                "law_id": {
+                    "type": "string",
+                    "description": "Canonical governing law ID (e.g. 'kinetic_energy', 'euler_buckling', 'bernoulli_steady').",
+                },
+                "symbol_map": {
+                    "type": "object",
+                    "description": "Optional mapping {user_symbol: canonical_symbol} for unfamiliar symbol aliases.",
+                },
+                "role_bindings": {
+                    "type": "array",
+                    "description": (
+                        "Optional Clifford Cl(N,0) component-role bindings [{component, role, symbol, unit, value_si?}] "
+                        "for automatic injective role-based symbol matching."
+                    ),
+                    "items": {"type": "object"},
                 },
             },
         },
@@ -229,7 +279,23 @@ def _call_tool(name: str, arguments: Dict[str, Any]) -> Tuple[Dict[str, Any], st
             "supported_functions": sorted(SUPPORTED_FUNCTIONS),
             "sample_units": sorted(ATOMIC_UNITS.keys())[:45],
             "total_atomic_units": len(ATOMIC_UNITS),
+            "governing_laws_count": len(GOVERNING_LAWS),
+            "governing_laws": [law.law_id for law in list_governing_laws()],
         }
+        return data, json.dumps(data, indent=2), False
+
+    if name == "verify_governing_law":
+        if "equation" not in arguments or "law_id" not in arguments:
+            err = {"error": "Both 'equation' and 'law_id' are required."}
+            return err, json.dumps(err), True
+        store, _ = _build_store_and_constraints(arguments.get("role_bindings"), None)
+        res = verify_governing_law(
+            str(arguments["equation"]),
+            str(arguments["law_id"]),
+            symbol_map=arguments.get("symbol_map"),
+            orthogonal_store=store,
+        )
+        data = res.to_dict()
         return data, json.dumps(data, indent=2), False
 
     if name == "verify_engineering_equation":
@@ -252,6 +318,8 @@ def _call_tool(name: str, arguments: Dict[str, Any]) -> Tuple[Dict[str, Any], st
             rel_tol=arguments.get("rel_tol"),
             custom_rules=crules,
             role_slot_constraints=constraints,
+            governing_law=arguments.get("governing_law"),
+            law_symbol_map=arguments.get("law_symbol_map"),
         )
         data = rep.to_dict()
         text = rep.to_markdown() + "\n\n```json\n" + rep.to_json() + "\n```"

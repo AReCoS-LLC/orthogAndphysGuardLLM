@@ -38,12 +38,13 @@ class TestMCPPluginServer(unittest.TestCase):
             names,
             {
                 "verify_engineering_equation",
+                "verify_governing_law",
                 "verify_role_bindings",
                 "verify_engineering_batch",
                 "list_domains_and_units",
             },
         )
-        self.assertEqual(len(MCP_TOOLS), 4)
+        self.assertEqual(len(MCP_TOOLS), 5)
 
     def test_verify_equation_catches_missing_area_and_accepts_revision(self) -> None:
         bad = handle_mcp_message(
@@ -265,6 +266,74 @@ class TestMCPPluginServer(unittest.TestCase):
         # Client snippets
         for rel in ("clients/claude_desktop_config.json", "clients/gemini_cli_settings.json", "clients/codex_config.toml"):
             self.assertTrue((pdir / rel).is_file(), f"Missing {rel}")
+
+    def test_verify_governing_law_tool_and_equation_stage5(self) -> None:
+        bad_law = handle_mcp_message(
+            {
+                "jsonrpc": "2.0",
+                "id": 30,
+                "method": "tools/call",
+                "params": {
+                    "name": "verify_governing_law",
+                    "arguments": {
+                        "equation": "KE = m * v^2",
+                        "law_id": "kinetic_energy",
+                    },
+                },
+            }
+        )
+        assert bad_law is not None
+        sc_bad = bad_law["result"]["structuredContent"]
+        self.assertFalse(bad_law["result"]["isError"])
+        self.assertEqual(sc_bad["status"], "failed")
+        self.assertEqual(sc_bad["defect_type"], "constant_factor")
+
+        good_law = handle_mcp_message(
+            {
+                "jsonrpc": "2.0",
+                "id": 31,
+                "method": "tools/call",
+                "params": {
+                    "name": "verify_governing_law",
+                    "arguments": {
+                        "equation": "2 * KE = m * v^2",
+                        "law_id": "kinetic_energy",
+                    },
+                },
+            }
+        )
+        assert good_law is not None
+        sc_good = good_law["result"]["structuredContent"]
+        self.assertEqual(sc_good["status"], "passed")
+        self.assertTrue(sc_good["algebraically_equivalent"])
+
+        eq_stage5 = handle_mcp_message(
+            {
+                "jsonrpc": "2.0",
+                "id": 32,
+                "method": "tools/call",
+                "params": {
+                    "name": "verify_engineering_equation",
+                    "arguments": {
+                        "equation": "Q_dot = h_conv * A_area * (T1 + T2)",
+                        "variables": {
+                            "Q_dot": "W",
+                            "h_conv": "W/(m^2*K)",
+                            "A_area": "m^2",
+                            "T1": "K",
+                            "T2": "K",
+                        },
+                        "domain": "thermo_hvac",
+                        "governing_law": "newton_cooling",
+                    },
+                },
+            }
+        )
+        assert eq_stage5 is not None
+        sc5 = eq_stage5["result"]["structuredContent"]
+        self.assertEqual(sc5["status"], "ERROR_DETECTED")
+        self.assertEqual(sc5["checks"]["dimensions"]["status"], "passed")
+        self.assertEqual(sc5["checks"]["governing_law"]["status"], "failed")
 
 
 if __name__ == "__main__":

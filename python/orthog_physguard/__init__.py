@@ -66,6 +66,14 @@ from .expr_engine import (
     analyze_expression,
     are_algebraically_equivalent,
 )
+from .law_verifier import (
+    GOVERNING_LAWS,
+    GoverningLaw,
+    LawVerificationResult,
+    list_governing_laws,
+    register_governing_law,
+    verify_governing_law,
+)
 from .loop import (
     AttemptRecord,
     EngineeringVerificationLoop,
@@ -130,9 +138,12 @@ __all__ = [
     "EquipmentContext",
     "ExpressionAnalysis",
     "FluidSystemsDomain",
+    "GOVERNING_LAWS",
+    "GoverningLaw",
     "HARD_MASK_VALUE",
     "HAS_COOLPROP",
     "InvalidPrefixError",
+    "LawVerificationResult",
     "LoopResult",
     "MechanicsStructuresDomain",
     "Multivector",
@@ -169,6 +180,7 @@ __all__ = [
     "get_domain_package",
     "get_native_library",
     "is_native_available",
+    "list_governing_laws",
     "load_custom_rules",
     "make_openai_compatible_adapter",
     "parse_unit",
@@ -176,12 +188,14 @@ __all__ = [
     "recover_grade1",
     "recover_two_stage",
     "register_domain_package",
+    "register_governing_law",
     "reversion_sign",
     "serve_forever",
     "verify_batch",
     "verify_compressor_coolprop",
     "verify_engineering_answer",
     "verify_equation",
+    "verify_governing_law",
     "verify_state_points_coolprop",
 ]
 

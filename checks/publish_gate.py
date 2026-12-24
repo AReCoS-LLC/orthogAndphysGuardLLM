@@ -236,6 +236,33 @@ def gate_p3_benchmark_integrity(findings: List[str]) -> None:
                     if "mean_total_llm_plus_guard_ms" not in mv or "mean_guard_overhead_ms" not in mv:
                         findings.append(f"P3 ONNX mode '{mn}' must separate guard overhead from total LLM latency.")
 
+    # 3d. Independent 64-case cross-domain + SymPy CAS + coupled chains + 500-eq fuzz benchmark
+    ind_path = ROOT / "benchmarks" / "results" / "independent_cross_domain_and_baseline.json"
+    if not ind_path.is_file():
+        findings.append("P3 missing benchmarks/results/independent_cross_domain_and_baseline.json")
+    else:
+        idata = json.loads(ind_path.read_text(encoding="utf-8"))
+        sa = idata.get("study_a_64_unseen_5_way_baseline_comparison", {})
+        pg = sa.get("methods", {}).get("5_orthog_physguard_v022", {})
+        if pg.get("missed_errors", 1) != 0 or pg.get("false_rejections", 1) != 0:
+            findings.append(f"P3d independent 64-case benchmark has errors: {pg}")
+        sb = idata.get("study_b_coupled_multi_equation_chains", {})
+        if sb.get("chains_accuracy_pct", 0.0) < 100.0:
+            findings.append(f"P3d coupled chains benchmark below 100%: {sb.get('chains_exact')}")
+        sc = idata.get("study_c_500_eq_adversarial_fuzz_and_latency", {})
+        if sc.get("unhandled_exceptions", 1) != 0:
+            findings.append(f"P3d 500-eq fuzz stress test had crashes: {sc.get('unhandled_exceptions')}")
+
+    # 3e. Stage 5 exact symbolic governing-law benchmark (40 zero-numeric cases)
+    law_path = ROOT / "benchmarks" / "results" / "exact_governing_law_benchmark.json"
+    if not law_path.is_file():
+        findings.append("P3 missing benchmarks/results/exact_governing_law_benchmark.json")
+    else:
+        ldata = json.loads(law_path.read_text(encoding="utf-8"))
+        s5 = ldata.get("methods", {}).get("orthog_physguard_5stage", {})
+        if s5.get("missed_defects", 1) != 0 or s5.get("false_rejections", 1) != 0:
+            findings.append(f"P3e exact governing-law benchmark failed: {s5}")
+
 
 def gate_p4_evaluation_kits(findings: List[str]) -> None:
     expected_kits = ("hvac_r", "mechanics_structures", "electrical_circuits", "fluid_systems")
@@ -281,6 +308,10 @@ def gate_p5_claims_and_traceability(findings: List[str]) -> None:
         "benchmarks/results/algebraic_capacity_and_binding.json",
         "benchmarks/llm_internal_structure_ablation.py",
         "benchmarks/results/llm_internal_structure_ablation.json",
+        "benchmarks/independent_cross_domain_and_baseline_benchmark.py",
+        "benchmarks/results/independent_cross_domain_and_baseline.json",
+        "benchmarks/exact_governing_law_benchmark.py",
+        "benchmarks/results/exact_governing_law_benchmark.json",
         "evaluation_kit/hvac_r",
         "evaluation_kit/mechanics_structures",
         "evaluation_kit/electrical_circuits",

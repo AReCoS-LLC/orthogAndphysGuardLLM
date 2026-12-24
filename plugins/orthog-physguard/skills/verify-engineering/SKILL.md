@@ -14,7 +14,8 @@ Whenever you derive, propose, or review an algebraic engineering equation or cal
 2. **Call `verify_engineering_equation`:**
    - Pass `equation`, `variables`, `domain` (`thermo_hvac` | `mechanics_structures` | `electrical_circuits` | `fluid_systems`), and any explicit `assumptions`.
    - When multiple components share the **same physical unit** (for example `F_tip [N]` vs `F_bolt [N]`, `Q_evap [W]` vs `Q_cond [W]`, `I_b1 [A]` vs `I_b2 [A]`, `P_1 [Pa]` vs `P_2 [Pa]`), also pass `role_bindings` and `role_slot_constraints` (or call `verify_role_bindings`) so Clifford `Cl(N,0)` AST verification catches same-unit swaps that dimensional checking alone misses.
-3. **Interpret the four separated stages honestly:**
+   - When checking whether an equation matches a **canonical governing physics law** (e.g., `F = m*a`, `KE = (1/2)*m*v^2`, Bernoulli, counterflow LMTD, cantilever deflection, Euler buckling, Ohm's law, Darcy-Weisbach) — especially when **no numeric values** are given — pass `governing_law` (or call `verify_governing_law` directly with optional `symbol_map`) to verify exact rational constants, signs, physical terms, and functional forms modulo algebraic rearrangement!
+3. **Interpret the separated stages honestly:**
    - `VERIFIED`: Syntax, 7D rational SI dimensions, independent numeric recomputation, and stated domain rules all passed. Still note any unstated physical assumptions.
    - `ERROR_DETECTED`: Read the exact diagnostic (`dimensions`, `numerical`, `physical_constraints`), revise the equation from first-principles physics and mathematics, and re-run `verify_engineering_equation` (max 3 retries).
    - `DIMENSIONALLY_CONSISTENT_UNVERIFIED`: Do **not** claim full physical proof; clearly tell the user what remains unverified (e.g., an arbitrary dimensionless multiplier or missing operating-point values).

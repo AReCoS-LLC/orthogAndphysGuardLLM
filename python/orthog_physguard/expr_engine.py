@@ -400,12 +400,12 @@ def analyze_expression(
                 )
                 return ExprEvalNode(dims=left.dims)
 
-            # Track non-trivial dimensionless constant multipliers on dimensional quantities
+            # Track non-trivial numeric constant multipliers applied to any symbolic/variable expression
             if op == "*":
-                if left.is_numeric_literal and not right.dims.is_dimensionless() and left.literal_value is not None:
+                if left.is_numeric_literal and not right.is_numeric_literal and left.literal_value is not None:
                     if abs(left.literal_value) not in (0.0, 1.0):
                         dimless_mults.append(left.literal_value)
-                elif right.is_numeric_literal and not left.dims.is_dimensionless() and right.literal_value is not None:
+                elif right.is_numeric_literal and not left.is_numeric_literal and right.literal_value is not None:
                     if abs(right.literal_value) not in (0.0, 1.0):
                         dimless_mults.append(right.literal_value)
 

@@ -186,7 +186,7 @@ class ElectricalCircuitsDomain(DomainPackage):
         res: DomainCheckResult,
     ) -> None:
         # KCL check when total source current and two parallel branch currents are supplied
-        i_tot = _get_val_si(variables, "I_src", "I_tot", "I_in")
+        i_tot = _get_val_si(variables, "I_src", "I_tot", "I_total", "I_in")
         i_b1 = _get_val_si(variables, "I_b1", "I_R2")
         i_b2 = _get_val_si(variables, "I_b2", "I_R3")
         if i_tot is not None and i_b1 is not None and i_b2 is not None:

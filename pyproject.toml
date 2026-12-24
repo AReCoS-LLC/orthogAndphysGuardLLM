@@ -1,0 +1,56 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "orthog-physguard"
+version = "0.1.0"
+description = "First-principles Clifford Cl(N,0) orthogonal subspace decoding and exact 7D SI dimensional verification engine for LLMs."
+readme = "README.md"
+requires-python = ">=3.9"
+license = {text = "AGPL-3.0-only OR Commercial"}
+authors = [
+    {name = "Ahmed Hussein (AReCoS LLC)"}
+]
+keywords = [
+    "physics-guided-ai",
+    "dimensional-analysis",
+    "clifford-algebra",
+    "constrained-decoding",
+    "llm-verification",
+    "pytorch",
+    "si-units",
+    "orthogonal-subspace"
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: C++",
+    "Topic :: Scientific/Engineering :: Physics",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "License :: Other/Proprietary License"
+]
+dependencies = []
+
+[project.optional-dependencies]
+torch = ["torch>=2.0"]
+numpy = ["numpy>=1.23"]
+dev = ["numpy>=1.23", "torch>=2.0", "pytest>=7.0"]
+
+[project.urls]
+Homepage = "https://github.com/AReCoS-LLC/orthogAndphysGuardLLM"
+Repository = "https://github.com/AReCoS-LLC/orthogAndphysGuardLLM"
+"Commercial Licensing" = "https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/COMMERCIAL_LICENSE.md"
+
+[tool.setuptools]
+package-dir = {"" = "python"}
+
+[tool.setuptools.packages.find]
+where = ["python"]

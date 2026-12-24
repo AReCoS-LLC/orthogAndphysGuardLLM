@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  cpp-core:
+    name: C++17 Core (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure CMake (Release)
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DOPG_BUILD_TESTS=ON -DOPG_BUILD_CLI=ON
+
+      - name: Build
+        run: cmake --build build --config Release
+
+      - name: Run CTest
+        run: ctest --test-dir build --output-on-failure -C Release
+
+      - name: Smoke-test physguard_cli
+        shell: bash
+        run: |
+          if [ -x "./build/Release/physguard_cli.exe" ]; then
+            CLI="./build/Release/physguard_cli.exe"
+          else
+            CLI="./build/physguard_cli"
+          fi
+          "$CLI" --demo
+          "$CLI" --verify "P1 + 0.5*rho*v1^2 + rho*g*z1 = P2 + 0.5*rho*v2^2 + rho*g*z2"
+
+  python-sdk:
+    name: Python & PyTorch SDK (${{ matrix.os }}, py${{ matrix.python-version }})
+    needs: cpp-core
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python-version: ["3.11", "3.12"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Build native C++17 library for ctypes bridge
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DOPG_BUILD_TESTS=OFF -DOPG_BUILD_CLI=OFF
+          cmake --build build --config Release
+
+      - name: Install Python package and test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install numpy torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -e .
+
+      - name: Run unit tests (native bridge active)
+        run: python -m unittest discover -s tests -v

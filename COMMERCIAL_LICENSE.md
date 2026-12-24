@@ -11,8 +11,8 @@
 | Tier | License | Who It Covers | Cost / Checkout |
 | :--- | :--- | :--- | :--- |
 | **Open-Source / Academic** | **GNU AGPL-3.0** (`LICENSE`) | Universities, open-source projects, and non-commercial research that disclose full modified source code (including network/SaaS services under Section 13 of AGPL-3.0). | **Free** (optional [GitHub Sponsors](.github/FUNDING.yml)) |
-| **Commercial Developer Pro** | **AReCoS Commercial License** | Individual commercial developers and startups shipping closed-source products, proprietary AI pipelines, or commercial SaaS APIs without AGPL-3.0 copyleft disclosure obligations. | `PLACEHOLDER_STRIPE_PAYMENT_LINK_PRO` *(replace with live Stripe Payment Link)* |
-| **Enterprise Site License & Custom Verification** | **AReCoS Enterprise License + SLA** | Organization-wide closed-source deployment across unlimited internal teams/products, priority SLA support, custom physics/control/thermal dimensional catalogs, and bespoke C++/PyTorch/ONNX integration. | `PLACEHOLDER_STRIPE_PAYMENT_LINK_ENTERPRISE` *(or invoice via email below)* |
+| **Commercial Developer Pro** | **AReCoS Commercial License** | Individual commercial developers and startups shipping closed-source products, proprietary AI pipelines, or commercial SaaS APIs without AGPL-3.0 copyleft disclosure obligations. | **$299 / year** — [Purchase Pro License (Stripe)](https://buy.stripe.com/4gMcN53q506jbY62U000000) |
+| **Enterprise Site License & Custom Verification** | **AReCoS Enterprise License + SLA** | Organization-wide closed-source deployment across unlimited internal teams/products, priority SLA support, custom physics/control/thermal dimensional catalogs, and bespoke C++/PyTorch/ONNX integration. | **$2,500 / year** — [Purchase Enterprise License (Stripe)](https://buy.stripe.com/7sYdR9bWB4mz2nw52800001) *(or invoice via email below)* |
 
 > **Commercial Sales & Invoicing Contact:** [`ahmed.hussein@arecos.net`](mailto:ahmed.hussein@arecos.net) | **Website:** [https://arecos.net](https://arecos.net)
 
@@ -30,22 +30,12 @@ Upon full payment of the applicable tier fee (or execution of a countersigned En
 
 ---
 
-## 3. Owner Payment Setup Guide (3 Steps — AReCoS LLC)
+## 3. License Fulfillment (After Checkout)
 
-Follow these three steps before publishing the repository publicly to wire revenue directly to AReCoS LLC's business bank account (never commit secret API keys, webhook signing secrets, or bank routing numbers to Git):
-
-1. **Create AReCoS LLC Stripe Payment Links:**
-   - Sign in to the **AReCoS LLC Stripe Dashboard** (connected to AReCoS LLC's business bank account under *Settings → Payouts*).
-   - Create two products under *Product catalog*:
-     - **Orthog-PhysGuard Commercial Developer Pro** (annual or one-time seat license).
-     - **Orthog-PhysGuard Enterprise Site License** (annual site license; enable invoicing / tax ID collection as desired).
-   - Generate a **Payment Link** for each product, then paste those public `https://buy.stripe.com/...` URLs into the `PLACEHOLDER_STRIPE_PAYMENT_LINK_PRO` and `PLACEHOLDER_STRIPE_PAYMENT_LINK_ENTERPRISE` fields above and into `README.md`.
-2. **Enable GitHub Sponsors for AReCoS LLC:**
-   - Enroll `AReCoS-LLC` (and/or `ahmedaaahussein`) at GitHub Sponsors and link the **AReCoS LLC** Stripe Connect payout account.
-   - Uncomment the `custom:` entry in [`.github/FUNDING.yml`](.github/FUNDING.yml) with your live Stripe Payment Link URL so the repository's **Sponsor** button exposes both GitHub Sponsors and direct commercial checkout.
-3. **Configure Commercial Invoice Email & Automated Fulfillment:**
-   - Replace `PLACEHOLDER_INVOICE_EMAIL` in this file and `README.md` with AReCoS LLC's dedicated billing/licensing address (for purchase orders, W-9 requests, and signed Enterprise Order Forms).
-   - In Stripe Payment Link settings, add a post-payment confirmation message instructing buyers to email their Stripe receipt ID and legal entity name to that address to receive a countersigned PDF Commercial License certificate.
+After completing checkout via Stripe:
+1. Save your **Stripe Receipt ID** and confirmation email.
+2. Email your **Stripe Receipt ID** and **legal entity / company name** to [`ahmed.hussein@arecos.net`](mailto:ahmed.hussein@arecos.net).
+3. AReCoS LLC will issue a countersigned **PDF Commercial License Certificate** (and W-9 / Enterprise Order Form upon request for corporate procurement).
 
 ---
 

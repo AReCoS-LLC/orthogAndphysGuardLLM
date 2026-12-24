@@ -1,4 +1,5 @@
 # GitHub Sponsors & Commercial Checkout configuration for AReCoS LLC
 github: [AReCoS-LLC, ahmedaaahussein]
-# Uncomment after creating your live AReCoS LLC Stripe Payment Link (never commit secrets):
-# custom: ["https://buy.stripe.com/YOUR_ARECOS_LLC_CHECKOUT_LINK"]
+custom:
+  - "https://buy.stripe.com/4gMcN53q506jbY62U000000"
+  - "https://buy.stripe.com/7sYdR9bWB4mz2nw52800001"

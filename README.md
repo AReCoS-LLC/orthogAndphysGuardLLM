@@ -137,10 +137,15 @@ y = layer(torch.randn(2, 10, 64))
 
 ## Dual Licensing & Commercial Support
 
-`orthogAndphysGuardLLM` is **dual-licensed** by **AReCoS LLC**:
+`orthogAndphysGuardLLM` is **dual-licensed** by **[AReCoS LLC](https://arecos.net)**:
 
-- **Free (Open-Source & Academic):** Licensed under the **[GNU Affero General Public License v3.0 (AGPL-3.0)](LICENSE)**. Network/SaaS deployments and derivative works distributed under AGPL-3.0 must disclose corresponding modified source code.
-- **Commercial License (Closed-Source / Proprietary / Enterprise SaaS):** Organizations deploying `orthog-physguard` in proprietary software or commercial hosted services without AGPL-3.0 copyleft obligations must purchase a commercial license from **AReCoS LLC**. See **[COMMERCIAL_LICENSE.md](COMMERCIAL_LICENSE.md)** for **Commercial Developer Pro** and **Enterprise Site License & Custom Physics/Control/Thermal Verification** tiers, Stripe checkout placeholders, and invoicing details.
+| Tier | License | Price | Direct Checkout |
+| :--- | :--- | :---: | :--- |
+| **Open-Source / Academic** | **[GNU AGPL-3.0](LICENSE)** | **Free** | Full source & research use (copyleft disclosure applies to network/SaaS derivatives) |
+| **Commercial Developer Pro** | **[AReCoS Commercial License](COMMERCIAL_LICENSE.md)** | **$299 / year** | **[Buy Pro License (Stripe)](https://buy.stripe.com/4gMcN53q506jbY62U000000)** |
+| **Enterprise Site License & Custom Verification** | **[AReCoS Enterprise License](COMMERCIAL_LICENSE.md)** | **$2,500 / year** | **[Buy Enterprise License (Stripe)](https://buy.stripe.com/7sYdR9bWB4mz2nw52800001)** |
+
+For purchase orders, W-9 forms, or custom physics/thermal/control verification integrations, contact **[`ahmed.hussein@arecos.net`](mailto:ahmed.hussein@arecos.net)**.
 
 ---
 

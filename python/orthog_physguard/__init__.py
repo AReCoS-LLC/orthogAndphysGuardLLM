@@ -54,6 +54,11 @@ from .server import (
     dispatch_api_request,
     serve_forever,
 )
+from .mcp_server import (
+    MCP_TOOLS,
+    handle_mcp_message,
+    run_mcp_stdio,
+)
 from .expr_engine import (
     ExpressionAnalysis,
     SUPPORTED_FUNCTIONS,
@@ -118,6 +123,9 @@ __all__ = [
     "DomainPackage",
     "ElectricalCircuitsDomain",
     "EngineeringContext",
+    "MCP_TOOLS",
+    "handle_mcp_message",
+    "run_mcp_stdio",
     "EngineeringVerificationLoop",
     "EquipmentContext",
     "ExpressionAnalysis",

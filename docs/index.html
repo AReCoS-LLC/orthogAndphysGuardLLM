@@ -401,6 +401,7 @@
         <a href="#interactive">Live Demo</a>
         <a href="#orthogonal-core">Cl(N,0) Core</a>
         <a href="#domain-kits">Domains</a>
+        <a href="#free-plugin">Free Plugin</a>
         <a href="#benchmarks">Evidence</a>
         <a href="#licensing">Pricing</a>
         <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM">GitHub</a>
@@ -485,7 +486,8 @@
 
         <div class="cta-row">
           <a class="btn btn-primary" href="#interactive">Try Live Demo</a>
-          <a class="btn btn-teal" href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM">Explore GitHub</a>
+          <a class="btn btn-teal" href="#free-plugin">Free Plugin (Claude &middot; Gemini &middot; Codex)</a>
+          <a class="btn btn-outline" href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM">Explore GitHub</a>
           <a class="btn btn-outline" href="#licensing">Commercial Licensing</a>
         </div>
 
@@ -900,6 +902,50 @@
             </p>
           </div>
         </details>
+      </div>
+    </section>
+
+    <!-- FREE AI PLUGIN FOR CLAUDE, GEMINI & CODEX -->
+    <section class="band" id="free-plugin">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="section-kicker">Free Open-Source MCP Plugin &middot; Zero Extra Dependencies</div>
+          <h2>Add Orthog-PhysGuard to Claude, Gemini &amp; Codex in 30 Seconds</h2>
+          <p class="lead">
+            Download the free open-source plugin bundle (AGPL-3.0) or drop one config block into your AI assistant.
+            One built-in <code>stdio</code> MCP server exposes all four verification stages and Clifford <code>Cl(N,0)</code> role-swap detection directly inside Claude Desktop, Claude Code, Google Antigravity, Gemini CLI, and OpenAI Codex CLI.
+          </p>
+        </div>
+
+        <div class="studio-card">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:18px;">
+            <div class="preset-row" style="margin-bottom:0;">
+              <button class="preset-btn active" onclick="selectPluginTab('claude', this)">Claude (Code &amp; Desktop)</button>
+              <button class="preset-btn" onclick="selectPluginTab('gemini', this)">Gemini (Antigravity &amp; CLI)</button>
+              <button class="preset-btn" onclick="selectPluginTab('codex', this)">OpenAI Codex CLI</button>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:10px;">
+              <a class="btn btn-teal btn-sm" href="downloads/orthog-physguard-plugin.zip" download>Download Free Plugin (.zip)</a>
+              <a class="btn btn-outline btn-sm" href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/tree/main/plugins/orthog-physguard">Plugin Docs on GitHub</a>
+            </div>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:8px;">
+            <div id="pluginTabTitle" style="font-size:0.9rem; font-weight:700; color:var(--navy);">Claude Code &amp; Claude Desktop Setup</div>
+            <button id="copyPluginBtn" class="btn btn-outline btn-sm" onclick="copyPluginSnippet()">Copy Config</button>
+          </div>
+          <pre id="pluginCodeBox"></pre>
+
+          <div class="vars-strip" style="margin-top:16px; margin-bottom:10px;">
+            <span class="var-chip"><strong>verify_engineering_equation</strong> &mdash; 4-stage 7D SI + domain rules</span>
+            <span class="var-chip"><strong>verify_role_bindings</strong> &mdash; Cl(N,0) same-unit swap check</span>
+            <span class="var-chip"><strong>verify_engineering_batch</strong> &mdash; Multi-equation audit report</span>
+            <span class="var-chip"><strong>list_domains_and_units</strong> &mdash; 4 domains &amp; SI units</span>
+          </div>
+          <p class="meta-note">
+            <strong>Free vs. Commercial:</strong> Free for individual, academic, and AGPL-3.0 open-source use. Need closed-source/SaaS embedding, private air-gapped Docker, or custom proprietary domain rules? See <a href="#licensing">Commercial Licensing</a> below.
+          </p>
+        </div>
       </div>
     </section>
 
@@ -2105,8 +2151,85 @@ python checks/publish_gate.py</pre>
         r.recoveredVector.map(x => x.toFixed(4)).join(", ") + `]`;
     }
 
+    const PLUGIN_TABS = {
+      claude: {
+        title: "Claude Code & Claude Desktop Setup",
+        code: `# 1. Install the Python verification engine (once)
+pip install "git+https://github.com/AReCoS-LLC/orthogAndphysGuardLLM.git" numpy
+
+# 2a. Claude Code (1-line install)
+claude mcp add orthog-physguard -- orthog-physguard mcp
+
+# 2b. Or Claude Desktop (add to claude_desktop_config.json)
+{
+  "mcpServers": {
+    "orthog-physguard": {
+      "command": "orthog-physguard",
+      "args": ["mcp"]
+    }
+  }
+}`
+      },
+      gemini: {
+        title: "Google Antigravity (Native Plugin) & Gemini CLI Setup",
+        code: `# 1. Install the Python verification engine (once)
+pip install "git+https://github.com/AReCoS-LLC/orthogAndphysGuardLLM.git" numpy
+
+# 2a. Google Antigravity — unzip orthog-physguard-plugin.zip into:
+#     ~/.gemini/config/plugins/orthog-physguard/   (or run: python install.py --client antigravity)
+#     Includes plugin.json, mcp_config.json, verify-engineering SKILL.md, rules & logo.
+
+# 2b. Or Gemini CLI — add to ~/.gemini/settings.json (or run: python install.py --client gemini-cli)
+{
+  "mcpServers": {
+    "orthog-physguard": {
+      "command": "orthog-physguard",
+      "args": ["mcp"]
+    }
+  }
+}`
+      },
+      codex: {
+        title: "OpenAI Codex CLI Setup",
+        code: `# 1. Install the Python verification engine (once)
+pip install "git+https://github.com/AReCoS-LLC/orthogAndphysGuardLLM.git" numpy
+
+# 2. Add to ~/.codex/config.toml (or run: python install.py --client codex)
+[mcp_servers.orthog_physguard]
+command = "orthog-physguard"
+args = ["mcp"]`
+      }
+    };
+
+    let activePluginTab = "claude";
+    function selectPluginTab(key, btn) {
+      activePluginTab = PLUGIN_TABS[key] ? key : "claude";
+      if (btn && btn.parentElement) {
+        btn.parentElement.querySelectorAll(".preset-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+      }
+      const tab = PLUGIN_TABS[activePluginTab];
+      const titleEl = document.getElementById("pluginTabTitle");
+      const codeEl = document.getElementById("pluginCodeBox");
+      if (titleEl) titleEl.textContent = tab.title;
+      if (codeEl) codeEl.textContent = tab.code;
+    }
+
+    function copyPluginSnippet() {
+      const code = (PLUGIN_TABS[activePluginTab] || PLUGIN_TABS.claude).code;
+      if (typeof navigator !== "undefined" && navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code);
+      }
+      const btn = document.getElementById("copyPluginBtn");
+      if (btn) {
+        btn.textContent = "Copied ✓";
+        setTimeout(() => { btn.textContent = "Copy Config"; }, 1800);
+      }
+    }
+
     loadPreset("missing_area", document.querySelector(".preset-btn"));
     onOrthDomainChange();
+    selectPluginTab("claude");
   </script>
 </body>
 </html>

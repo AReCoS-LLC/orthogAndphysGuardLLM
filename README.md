@@ -58,6 +58,29 @@ python -m orthog_physguard serve --host 127.0.0.1 --port 8080
 
 ---
 
+## Free Plugin for Claude, Gemini & Codex (Built-In MCP Server)
+
+Use Orthog-PhysGuard directly inside **Claude Code**, **Claude Desktop**, **Google Antigravity**, **Gemini CLI**, and **OpenAI Codex CLI** via our zero-dependency `stdio` MCP plugin (`python -m orthog_physguard mcp`).
+
+- **Download ready-to-drop plugin bundle:** [`orthog-physguard-plugin.zip`](docs/downloads/orthog-physguard-plugin.zip) · Full setup guide: [`plugins/orthog-physguard/README.md`](plugins/orthog-physguard/README.md)
+- **Tools exposed:** `verify_engineering_equation`, `verify_role_bindings` (Clifford `Cl(N,0)` same-unit swap check), `verify_engineering_batch`, and `list_domains_and_units`.
+
+```bash
+# 1. Install the Python engine (once)
+pip install "git+https://github.com/AReCoS-LLC/orthogAndphysGuardLLM.git" numpy
+
+# 2. Connect to your AI client:
+claude mcp add orthog-physguard -- orthog-physguard mcp          # Claude Code
+python plugins/orthog-physguard/install.py --client antigravity  # Google Antigravity native plugin
+python plugins/orthog-physguard/install.py --client gemini-cli   # Gemini CLI (~/.gemini/settings.json)
+python plugins/orthog-physguard/install.py --client codex        # OpenAI Codex CLI (~/.codex/config.toml)
+python plugins/orthog-physguard/install.py --client claude-desktop # Claude Desktop
+```
+
+*Free for personal, academic, and AGPL-3.0 open-source use. Closed-source/SaaS embedding, private Docker deployments, and custom domain rules require a [Commercial License](COMMERCIAL_LICENSE.md).*
+
+---
+
 ## Concrete Example (Worked Domain: Heat Transfer): LLM Proposes → PhysGuard Checks → LLM Revises → PhysGuard Rechecks
 
 **Variable definitions:** `Q_dot [W]` (heat transfer rate), `h_conv [W/(m²·K)]` (convective heat transfer coefficient), `A_area [m²]` (surface area), `T1, T2 [K]` (surface & fluid temperatures).

@@ -10,13 +10,14 @@ from pathlib import Path
 
 from . import __version__, verify_batch, verify_engineering_answer
 from .batch import load_custom_rules
+from .mcp_server import run_mcp_stdio
 from .server import serve_forever
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="orthog-physguard",
-        description="Orthog-PhysGuard Engineering Verification CLI & REST Server (AReCoS LLC)",
+        description="Orthog-PhysGuard Engineering Verification CLI, REST Server & MCP Plugin (AReCoS LLC)",
     )
     parser.add_argument("--version", action="version", version=f"orthog-physguard {__version__}")
     sub = parser.add_subparsers(dest="cmd")
@@ -42,7 +43,12 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--host", default="127.0.0.1")
     s.add_argument("--port", type=int, default=8080)
 
+    sub.add_parser("mcp", help="Run the stdio MCP plugin server for Claude, Gemini (Antigravity/CLI), and Codex")
+
     args = parser.parse_args(argv)
+    if args.cmd == "mcp":
+        return run_mcp_stdio()
+
     if args.cmd == "serve":
         serve_forever(host=args.host, port=args.port)
         return 0

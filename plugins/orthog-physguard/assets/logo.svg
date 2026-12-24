@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="Orthog-PhysGuard Logo">
+  <rect x="12" y="12" width="104" height="104" rx="24" fill="#0F2744"/>
+  <!-- Orthogonal Cl(N,0) axes -->
+  <line x1="36" y1="90" x2="94" y2="90" stroke="#60A5FA" stroke-width="6" stroke-linecap="round"/>
+  <line x1="36" y1="90" x2="36" y2="34" stroke="#2DD4BF" stroke-width="6" stroke-linecap="round"/>
+  <!-- 90-degree orthogonality corner -->
+  <rect x="36" y="74" width="16" height="16" fill="none" stroke="#94A3B8" stroke-width="3"/>
+  <!-- Basis tips -->
+  <circle cx="36" cy="34" r="7" fill="#2DD4BF"/>
+  <circle cx="94" cy="90" r="7" fill="#60A5FA"/>
+  <!-- Verification shield check -->
+  <circle cx="84" cy="46" r="19" fill="#0F766E" stroke="#FFFFFF" stroke-width="3.5"/>
+  <path d="M 75 46 L 81 52 L 94 39" fill="none" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "orthog-physguard": {
+      "command": "orthog-physguard",
+      "args": ["mcp"]
+    }
+  }
+}

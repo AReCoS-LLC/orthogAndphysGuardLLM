@@ -1,0 +1,21 @@
+{
+  "name": "orthog-physguard",
+  "displayName": "Orthog-PhysGuard Engineering Verifier",
+  "version": "0.2.1",
+  "description": "Free engineering verification plugin (MCP + skill): 7D rational SI dimensions, independent numeric checks, domain physics laws (HVAC-R, mechanics, circuits, fluids), and Clifford Cl(N,0) same-unit component-role swap detection.",
+  "author": {
+    "name": "Ahmed Hussein (AReCoS LLC)",
+    "url": "https://arecos.net"
+  },
+  "homepage": "https://arecos-llc.github.io/orthogAndphysGuardLLM/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/AReCoS-LLC/orthogAndphysGuardLLM"
+  },
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Verify Q_dot = h_conv*(T1 - T2) with Q_dot [W], h_conv [W/(m^2*K)], T1, T2 [K] and fix any error",
+    "Check M_wall = F_bolt * L_beam for a same-unit role swap between F_tip [N] and F_bolt [N]",
+    "Audit our HVAC-R heat exchanger and compressor calculations in batch mode"
+  ]
+}

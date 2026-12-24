@@ -1,4 +1,6 @@
 {
+  "evaluation_mode": "deterministic_verification_and_scripted_feedback_fixtures_no_live_llm",
+  "disclaimer": "The 24-case table below evaluates deterministic verification on pre-supplied equations and scripted revision fixtures (NO live LLM inference). Live pretrained ONNX decoding results are reported separately under 'realistic_onnx_orthogonal_study', distinguishing deployment-derived dimensional tries from caller-supplied oracle constraint enforcement. All latency figures for the 24-case suite measure verifier overhead only, not LLM generation latency.",
   "config": {
     "n_cases": 24,
     "n_defective": 15,
@@ -17,68 +19,68 @@
     "CoolProp": "7.2.0",
     "sympy": "1.14.0"
   },
-  "four_way_comparison": {
-    "llm_alone": {
+  "deterministic_verification_comparison": {
+    "unverified_input_fixtures": {
       "missed_errors": 15,
       "false_rejections": 0,
-      "corrected": 0,
+      "scripted_corrected": 0,
       "unresolved": 0,
-      "additional_llm_calls": 0,
-      "mean_latency_ms": 0.0
+      "scripted_retry_rounds": 0,
+      "mean_verifier_overhead_ms": 0.0
     },
     "basic_dimensional_checker": {
       "missed_errors": 9,
       "false_rejections": 2,
-      "corrected": 0,
+      "scripted_corrected": 0,
       "unresolved": 0,
-      "additional_llm_calls": 0,
-      "mean_latency_ms": 0.4208
+      "scripted_retry_rounds": 0,
+      "mean_verifier_overhead_ms": 0.4151
     },
     "grammar_constraints_only": {
       "missed_errors": 13,
       "false_rejections": 0,
-      "corrected": 0,
+      "scripted_corrected": 0,
       "unresolved": 0,
-      "additional_llm_calls": 0,
-      "mean_latency_ms": 0.33
+      "scripted_retry_rounds": 0,
+      "mean_verifier_overhead_ms": 0.4608
     },
     "complete_orthog_physguard": {
       "missed_errors": 0,
       "false_rejections": 0,
       "exact_status_match": "24/24",
-      "corrected": "8/15",
+      "scripted_corrected": "8/15",
       "unresolved": "7/15",
-      "additional_llm_calls": 22,
-      "mean_latency_ms": 6.1587,
-      "std_latency_ms": 0.0694,
-      "peak_python_memory_kb": 389.78
+      "scripted_retry_rounds": 22,
+      "mean_verifier_overhead_ms": 9.8182,
+      "std_verifier_overhead_ms": 0.6664,
+      "peak_python_memory_kb": 388.24
     }
   },
   "component_ablation": {
     "full_orthog_physguard": {
       "missed_errors": 0,
       "false_rejections": 0,
-      "mean_latency_ms": 2.1866
+      "mean_latency_ms": 2.735
     },
     "minus_coolprop": {
       "missed_errors": 1,
       "false_rejections": 0,
-      "mean_latency_ms": 1.6312
+      "mean_latency_ms": 2.6656
     },
     "minus_hvac_domain_rules": {
       "missed_errors": 4,
       "false_rejections": 0,
-      "mean_latency_ms": 1.4044
+      "mean_latency_ms": 2.1102
     },
     "minus_unit_scales_gauge_affine_and_domain": {
       "missed_errors": 7,
       "false_rejections": 0,
-      "mean_latency_ms": 0.825
+      "mean_latency_ms": 0.9967
     },
     "basic_integer_si_only": {
       "missed_errors": 9,
       "false_rejections": 2,
-      "mean_latency_ms": 0.4208
+      "mean_latency_ms": 0.4151
     }
   },
   "realistic_onnx_orthogonal_study": {
@@ -92,98 +94,190 @@
         "n_runs": 3,
         "modes": {
           "llm_alone": {
-            "exact_unit_accuracy": "0/6",
-            "mean_accuracy_pct": 0.0,
+            "constraint_source": "none",
+            "exact_string_accuracy": "0/6",
+            "dimensional_equivalence_accuracy": "0/6",
+            "mean_exact_accuracy_pct": 0.0,
+            "mean_dim_accuracy_pct": 0.0,
             "mean_guard_overhead_ms": 0.0,
-            "std_guard_overhead_ms": 0.0,
+            "mean_total_llm_plus_guard_ms": 1020.22,
             "sample_outputs": [
               {
                 "expected": "W/(m^2*K)",
-                "got": "the heat transfer coefficient of the convective"
+                "got": "the heat transfer coefficient of the convective heat transfer coefficient h_conv is the",
+                "exact_string_match": false,
+                "dimensionally_equivalent": false
               },
               {
                 "expected": "J/(kg*K)",
-                "got": "the heat source of the unit. The"
+                "got": "the heat source of the unit. The unit is the heat source of the unit",
+                "exact_string_match": false,
+                "dimensionally_equivalent": false
               },
               {
                 "expected": "W/(m*K)",
-                "got": "a unit of thermal conductivity k_"
+                "got": "a unit of thermal conductivity k_th is a unit of thermal conductivity",
+                "exact_string_match": false,
+                "dimensionally_equivalent": false
               },
               {
                 "expected": "W",
-                "got": "a non-linear linear linear linear linear"
+                "got": "a non-linear linear linear linear linear linear linear linear linear linear linear linear linear",
+                "exact_string_match": false,
+                "dimensionally_equivalent": false
               },
               {
                 "expected": "J/kg",
-                "got": "the name of the unit of the unit"
+                "got": "the name of the unit of the unit of the unit of the unit of the",
+                "exact_string_match": false,
+                "dimensionally_equivalent": false
               },
               {
                 "expected": "Pa",
-                "got": "the most important factor in the field of"
+                "got": "the most important factor in the field of thermodynamic pressure P.",
+                "exact_string_match": false,
+                "dimensionally_equivalent": false
               }
             ]
           },
-          "grammar_trie": {
-            "exact_unit_accuracy": "3/6",
-            "mean_accuracy_pct": 50.0,
-            "mean_guard_overhead_ms": 0.4738,
-            "std_guard_overhead_ms": 0.0142,
+          "grammar_trie_all_units": {
+            "constraint_source": "all_6_unit_syntax_only",
+            "exact_string_accuracy": "3/6",
+            "dimensional_equivalence_accuracy": "3/6",
+            "mean_exact_accuracy_pct": 50.0,
+            "mean_dim_accuracy_pct": 50.0,
+            "mean_guard_overhead_ms": 0.5372,
+            "mean_total_llm_plus_guard_ms": 173.33,
             "sample_outputs": [
               {
                 "expected": "W/(m^2*K)",
-                "got": "W/(m^2*K)"
+                "got": "W/(m^2*K)",
+                "exact_string_match": true,
+                "dimensionally_equivalent": true
               },
               {
                 "expected": "J/(kg*K)",
-                "got": "W"
+                "got": "W",
+                "exact_string_match": false,
+                "dimensionally_equivalent": false
               },
               {
                 "expected": "W/(m*K)",
-                "got": "W"
+                "got": "W",
+                "exact_string_match": false,
+                "dimensionally_equivalent": false
               },
               {
                 "expected": "W",
-                "got": "W"
+                "got": "W",
+                "exact_string_match": true,
+                "dimensionally_equivalent": true
               },
               {
                 "expected": "J/kg",
-                "got": "J/kg"
+                "got": "J/kg",
+                "exact_string_match": true,
+                "dimensionally_equivalent": true
               },
               {
                 "expected": "Pa",
-                "got": "W"
+                "got": "W",
+                "exact_string_match": false,
+                "dimensionally_equivalent": false
               }
             ]
           },
-          "orthog_physguard_trie": {
-            "exact_unit_accuracy": "6/6",
-            "mean_accuracy_pct": 100.0,
-            "mean_guard_overhead_ms": 0.6874,
-            "std_guard_overhead_ms": 0.0297,
+          "deployment_derived_dim_trie": {
+            "constraint_source": "deployment_prompt_7d_si_equivalents_no_oracle",
+            "exact_string_accuracy": "1/6",
+            "dimensional_equivalence_accuracy": "6/6",
+            "mean_exact_accuracy_pct": 16.7,
+            "mean_dim_accuracy_pct": 100.0,
+            "mean_guard_overhead_ms": 1.1458,
+            "mean_total_llm_plus_guard_ms": 373.35,
             "sample_outputs": [
               {
                 "expected": "W/(m^2*K)",
-                "got": "W/(m^2*K)"
+                "got": "W/(m^2*dK)",
+                "exact_string_match": false,
+                "dimensionally_equivalent": true
               },
               {
                 "expected": "J/(kg*K)",
-                "got": "J/(kg*K)"
+                "got": "m^2/(s^2*K)",
+                "exact_string_match": false,
+                "dimensionally_equivalent": true
               },
               {
                 "expected": "W/(m*K)",
-                "got": "W/(m*K)"
+                "got": "W/(m*K)",
+                "exact_string_match": true,
+                "dimensionally_equivalent": true
               },
               {
                 "expected": "W",
-                "got": "W"
+                "got": "N*m/s",
+                "exact_string_match": false,
+                "dimensionally_equivalent": true
               },
               {
                 "expected": "J/kg",
-                "got": "J/kg"
+                "got": "N*m/kg",
+                "exact_string_match": false,
+                "dimensionally_equivalent": true
               },
               {
                 "expected": "Pa",
-                "got": "Pa"
+                "got": "N/m^2",
+                "exact_string_match": false,
+                "dimensionally_equivalent": true
+              }
+            ]
+          },
+          "supplied_constraint_trie_oracle": {
+            "constraint_source": "caller_supplied_exact_target_unit_oracle",
+            "exact_string_accuracy": "6/6",
+            "dimensional_equivalence_accuracy": "6/6",
+            "mean_exact_accuracy_pct": 100.0,
+            "mean_dim_accuracy_pct": 100.0,
+            "mean_guard_overhead_ms": 0.7383,
+            "mean_total_llm_plus_guard_ms": 217.37,
+            "sample_outputs": [
+              {
+                "expected": "W/(m^2*K)",
+                "got": "W/(m^2*K)",
+                "exact_string_match": true,
+                "dimensionally_equivalent": true
+              },
+              {
+                "expected": "J/(kg*K)",
+                "got": "J/(kg*K)",
+                "exact_string_match": true,
+                "dimensionally_equivalent": true
+              },
+              {
+                "expected": "W/(m*K)",
+                "got": "W/(m*K)",
+                "exact_string_match": true,
+                "dimensionally_equivalent": true
+              },
+              {
+                "expected": "W",
+                "got": "W",
+                "exact_string_match": true,
+                "dimensionally_equivalent": true
+              },
+              {
+                "expected": "J/kg",
+                "got": "J/kg",
+                "exact_string_match": true,
+                "dimensionally_equivalent": true
+              },
+              {
+                "expected": "Pa",
+                "got": "Pa",
+                "exact_string_match": true,
+                "dimensionally_equivalent": true
               }
             ]
           }
@@ -197,98 +291,190 @@
         "n_runs": 3,
         "modes": {
           "llm_alone": {
-            "exact_unit_accuracy": "0/6",
-            "mean_accuracy_pct": 0.0,
+            "constraint_source": "none",
+            "exact_string_accuracy": "0/6",
+            "dimensional_equivalence_accuracy": "0/6",
+            "mean_exact_accuracy_pct": 0.0,
+            "mean_dim_accuracy_pct": 0.0,
             "mean_guard_overhead_ms": 0.0,
-            "std_guard_overhead_ms": 0.0,
+            "mean_total_llm_plus_guard_ms": 2913.93,
             "sample_outputs": [
               {
                 "expected": "W/(m^2*K)",
-                "got": "a function of the coefficient of the heat"
+                "got": "a function of the coefficient of the heat transfer coefficient of the SI unit of the",
+                "exact_string_match": false,
+                "dimensionally_equivalent": false
               },
               {
                 "expected": "J/(kg*K)",
-                "got": "the unit of specific heat capacity c_"
+                "got": "the unit of specific heat capacity c_p is the unit of specific heat capacity",
+                "exact_string_match": false,
+                "dimensionally_equivalent": false
               },
               {
                 "expected": "W/(m*K)",
-                "got": "the unit of thermal conductivity of the"
+                "got": "the unit of thermal conductivity of the thermal conductivity of the thermal conductivity",
+                "exact_string_match": false,
+                "dimensionally_equivalent": false
               },
               {
                 "expected": "W",
-                "got": "a function that takes a heat transfer rate"
+                "got": "a function that takes a heat transfer rate and returns a value.\n\nQ",
+                "exact_string_match": false,
+                "dimensionally_equivalent": false
               },
               {
                 "expected": "J/kg",
-                "got": "the unit of specific enthalpy h"
+                "got": "the unit of specific enthalpy h, which is the unit of specific ent",
+                "exact_string_match": false,
+                "dimensionally_equivalent": false
               },
               {
                 "expected": "Pa",
-                "got": "the unit of absolute pressure P is the"
+                "got": "the unit of absolute pressure P is the unit of absolute pressure P is the unit",
+                "exact_string_match": false,
+                "dimensionally_equivalent": false
               }
             ]
           },
-          "grammar_trie": {
-            "exact_unit_accuracy": "2/6",
-            "mean_accuracy_pct": 33.3,
-            "mean_guard_overhead_ms": 1.6295,
-            "std_guard_overhead_ms": 0.7559,
+          "grammar_trie_all_units": {
+            "constraint_source": "all_6_unit_syntax_only",
+            "exact_string_accuracy": "2/6",
+            "dimensional_equivalence_accuracy": "2/6",
+            "mean_exact_accuracy_pct": 33.3,
+            "mean_dim_accuracy_pct": 33.3,
+            "mean_guard_overhead_ms": 1.6685,
+            "mean_total_llm_plus_guard_ms": 1337.03,
             "sample_outputs": [
               {
                 "expected": "W/(m^2*K)",
-                "got": "W/(m^2*K)"
+                "got": "W/(m^2*K)",
+                "exact_string_match": true,
+                "dimensionally_equivalent": true
               },
               {
                 "expected": "J/(kg*K)",
-                "got": "W/(m^2*K)"
+                "got": "W/(m^2*K)",
+                "exact_string_match": false,
+                "dimensionally_equivalent": false
               },
               {
                 "expected": "W/(m*K)",
-                "got": "W/(m^2*K)"
+                "got": "W/(m^2*K)",
+                "exact_string_match": false,
+                "dimensionally_equivalent": false
               },
               {
                 "expected": "W",
-                "got": "W/(m^2*K)"
+                "got": "W/(m^2*K)",
+                "exact_string_match": false,
+                "dimensionally_equivalent": false
               },
               {
                 "expected": "J/kg",
-                "got": "J/kg"
+                "got": "J/kg",
+                "exact_string_match": true,
+                "dimensionally_equivalent": true
               },
               {
                 "expected": "Pa",
-                "got": "W/(m^2*K)"
+                "got": "W/(m^2*K)",
+                "exact_string_match": false,
+                "dimensionally_equivalent": false
               }
             ]
           },
-          "orthog_physguard_trie": {
-            "exact_unit_accuracy": "6/6",
-            "mean_accuracy_pct": 100.0,
-            "mean_guard_overhead_ms": 1.3805,
-            "std_guard_overhead_ms": 1.0199,
+          "deployment_derived_dim_trie": {
+            "constraint_source": "deployment_prompt_7d_si_equivalents_no_oracle",
+            "exact_string_accuracy": "1/6",
+            "dimensional_equivalence_accuracy": "6/6",
+            "mean_exact_accuracy_pct": 16.7,
+            "mean_dim_accuracy_pct": 100.0,
+            "mean_guard_overhead_ms": 1.5879,
+            "mean_total_llm_plus_guard_ms": 1521.05,
             "sample_outputs": [
               {
                 "expected": "W/(m^2*K)",
-                "got": "W/(m^2*K)"
+                "got": "W/(m^2*dK)",
+                "exact_string_match": false,
+                "dimensionally_equivalent": true
               },
               {
                 "expected": "J/(kg*K)",
-                "got": "J/(kg*K)"
+                "got": "m^2/(s^2*K)",
+                "exact_string_match": false,
+                "dimensionally_equivalent": true
               },
               {
                 "expected": "W/(m*K)",
-                "got": "W/(m*K)"
+                "got": "W/(m*K)",
+                "exact_string_match": true,
+                "dimensionally_equivalent": true
               },
               {
                 "expected": "W",
-                "got": "W"
+                "got": "N*m/s",
+                "exact_string_match": false,
+                "dimensionally_equivalent": true
               },
               {
                 "expected": "J/kg",
-                "got": "J/kg"
+                "got": "N*m/kg",
+                "exact_string_match": false,
+                "dimensionally_equivalent": true
               },
               {
                 "expected": "Pa",
-                "got": "Pa"
+                "got": "N/m^2",
+                "exact_string_match": false,
+                "dimensionally_equivalent": true
+              }
+            ]
+          },
+          "supplied_constraint_trie_oracle": {
+            "constraint_source": "caller_supplied_exact_target_unit_oracle",
+            "exact_string_accuracy": "6/6",
+            "dimensional_equivalence_accuracy": "6/6",
+            "mean_exact_accuracy_pct": 100.0,
+            "mean_dim_accuracy_pct": 100.0,
+            "mean_guard_overhead_ms": 1.8599,
+            "mean_total_llm_plus_guard_ms": 1311.19,
+            "sample_outputs": [
+              {
+                "expected": "W/(m^2*K)",
+                "got": "W/(m^2*K)",
+                "exact_string_match": true,
+                "dimensionally_equivalent": true
+              },
+              {
+                "expected": "J/(kg*K)",
+                "got": "J/(kg*K)",
+                "exact_string_match": true,
+                "dimensionally_equivalent": true
+              },
+              {
+                "expected": "W/(m*K)",
+                "got": "W/(m*K)",
+                "exact_string_match": true,
+                "dimensionally_equivalent": true
+              },
+              {
+                "expected": "W",
+                "got": "W",
+                "exact_string_match": true,
+                "dimensionally_equivalent": true
+              },
+              {
+                "expected": "J/kg",
+                "got": "J/kg",
+                "exact_string_match": true,
+                "dimensionally_equivalent": true
+              },
+              {
+                "expected": "Pa",
+                "got": "Pa",
+                "exact_string_match": true,
+                "dimensionally_equivalent": true
               }
             ]
           }
@@ -313,7 +499,7 @@
       },
       "exact_match": true,
       "loop_final_status": null,
-      "latency_ms": 1.5039
+      "latency_ms": 1.2109
     },
     {
       "case_id": "HT-02",
@@ -331,7 +517,7 @@
       },
       "exact_match": true,
       "loop_final_status": null,
-      "latency_ms": 2.3827
+      "latency_ms": 1.8678
     },
     {
       "case_id": "HT-03",
@@ -349,7 +535,7 @@
       },
       "exact_match": true,
       "loop_final_status": null,
-      "latency_ms": 1.7974
+      "latency_ms": 1.9996
     },
     {
       "case_id": "HT-04",
@@ -367,7 +553,7 @@
       },
       "exact_match": true,
       "loop_final_status": null,
-      "latency_ms": 0.6359
+      "latency_ms": 0.5186
     },
     {
       "case_id": "HT-05",
@@ -385,7 +571,7 @@
       },
       "exact_match": true,
       "loop_final_status": null,
-      "latency_ms": 5.8242
+      "latency_ms": 5.2802
     },
     {
       "case_id": "HT-06",
@@ -403,7 +589,7 @@
       },
       "exact_match": true,
       "loop_final_status": null,
-      "latency_ms": 0.3946
+      "latency_ms": 0.301
     },
     {
       "case_id": "HT-07",
@@ -421,7 +607,7 @@
       },
       "exact_match": true,
       "loop_final_status": null,
-      "latency_ms": 2.3188
+      "latency_ms": 7.12
     },
     {
       "case_id": "HT-08",
@@ -439,7 +625,7 @@
       },
       "exact_match": true,
       "loop_final_status": null,
-      "latency_ms": 0.5816
+      "latency_ms": 0.6016
     },
     {
       "case_id": "HT-09",
@@ -457,7 +643,7 @@
       },
       "exact_match": true,
       "loop_final_status": null,
-      "latency_ms": 1.4219
+      "latency_ms": 2.3897
     },
     {
       "case_id": "HT-10",
@@ -470,12 +656,12 @@
       "stages": {
         "syntax": "passed",
         "dimensions": "failed",
-        "numerical": "failed",
+        "numerical": "unverified",
         "physical_constraints": "passed"
       },
       "exact_match": true,
       "loop_final_status": "VERIFIED",
-      "latency_ms": 4.683
+      "latency_ms": 3.5535
     },
     {
       "case_id": "HT-11",
@@ -493,7 +679,7 @@
       },
       "exact_match": true,
       "loop_final_status": "VERIFIED",
-      "latency_ms": 3.8892
+      "latency_ms": 8.2159
     },
     {
       "case_id": "HT-12",
@@ -506,12 +692,12 @@
       "stages": {
         "syntax": "passed",
         "dimensions": "failed",
-        "numerical": "failed",
+        "numerical": "unverified",
         "physical_constraints": "passed"
       },
       "exact_match": true,
       "loop_final_status": "VERIFIED",
-      "latency_ms": 2.6918
+      "latency_ms": 3.4667
     },
     {
       "case_id": "HT-13",
@@ -529,7 +715,7 @@
       },
       "exact_match": true,
       "loop_final_status": "VERIFIED",
-      "latency_ms": 0.489
+      "latency_ms": 9.1137
     },
     {
       "case_id": "HT-14",
@@ -542,12 +728,12 @@
       "stages": {
         "syntax": "passed",
         "dimensions": "failed",
-        "numerical": "passed",
+        "numerical": "unverified",
         "physical_constraints": "passed"
       },
       "exact_match": true,
       "loop_final_status": "UNRESOLVED",
-      "latency_ms": 1.5342
+      "latency_ms": 1.7344
     },
     {
       "case_id": "HT-15",
@@ -560,12 +746,12 @@
       "stages": {
         "syntax": "passed",
         "dimensions": "failed",
-        "numerical": "failed",
+        "numerical": "unverified",
         "physical_constraints": "passed"
       },
       "exact_match": true,
       "loop_final_status": "UNRESOLVED",
-      "latency_ms": 2.8159
+      "latency_ms": 22.2773
     },
     {
       "case_id": "HT-16",
@@ -583,7 +769,7 @@
       },
       "exact_match": true,
       "loop_final_status": "UNRESOLVED",
-      "latency_ms": 1.4071
+      "latency_ms": 12.5849
     },
     {
       "case_id": "HT-17",
@@ -601,7 +787,7 @@
       },
       "exact_match": true,
       "loop_final_status": "UNRESOLVED",
-      "latency_ms": 0.5052
+      "latency_ms": 0.6343
     },
     {
       "case_id": "HT-18",
@@ -619,7 +805,7 @@
       },
       "exact_match": true,
       "loop_final_status": "UNRESOLVED",
-      "latency_ms": 1.1372
+      "latency_ms": 1.6629
     },
     {
       "case_id": "HT-19",
@@ -637,7 +823,7 @@
       },
       "exact_match": true,
       "loop_final_status": "VERIFIED",
-      "latency_ms": 0.3084
+      "latency_ms": 0.6207
     },
     {
       "case_id": "HT-20",
@@ -655,7 +841,7 @@
       },
       "exact_match": true,
       "loop_final_status": "UNRESOLVED",
-      "latency_ms": 5.9786
+      "latency_ms": 3.4526
     },
     {
       "case_id": "HT-21",
@@ -673,7 +859,7 @@
       },
       "exact_match": true,
       "loop_final_status": "UNRESOLVED",
-      "latency_ms": 1.1939
+      "latency_ms": 1.0025
     },
     {
       "case_id": "HT-22",
@@ -686,12 +872,12 @@
       "stages": {
         "syntax": "passed",
         "dimensions": "failed",
-        "numerical": "failed",
+        "numerical": "unverified",
         "physical_constraints": "passed"
       },
       "exact_match": true,
       "loop_final_status": "VERIFIED",
-      "latency_ms": 2.809
+      "latency_ms": 2.8254
     },
     {
       "case_id": "HT-23",
@@ -709,7 +895,7 @@
       },
       "exact_match": true,
       "loop_final_status": "DIMENSIONALLY_CONSISTENT_UNVERIFIED",
-      "latency_ms": 0.082
+      "latency_ms": 0.068
     },
     {
       "case_id": "HT-24",
@@ -727,7 +913,7 @@
       },
       "exact_match": true,
       "loop_final_status": "DIMENSIONALLY_CONSISTENT_UNVERIFIED",
-      "latency_ms": 0.0636
+      "latency_ms": 0.0774
     }
   ]
 }

@@ -6,10 +6,16 @@ from __future__ import annotations
 
 from typing import Dict
 
+from .electrical_circuits import ElectricalCircuitsDomain
+from .fluid_systems import FluidSystemsDomain
+from .mechanics_structures import MechanicsStructuresDomain
 from .thermo_hvac import DomainCheckResult, DomainPackage, ThermoHVACDomain
 
 DOMAIN_REGISTRY: Dict[str, DomainPackage] = {
     "thermo_hvac": ThermoHVACDomain(),
+    "mechanics_structures": MechanicsStructuresDomain(),
+    "electrical_circuits": ElectricalCircuitsDomain(),
+    "fluid_systems": FluidSystemsDomain(),
 }
 
 
@@ -29,6 +35,9 @@ __all__ = [
     "DOMAIN_REGISTRY",
     "DomainCheckResult",
     "DomainPackage",
+    "ElectricalCircuitsDomain",
+    "FluidSystemsDomain",
+    "MechanicsStructuresDomain",
     "ThermoHVACDomain",
     "get_domain_package",
     "register_domain_package",

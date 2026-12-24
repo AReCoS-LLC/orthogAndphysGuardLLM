@@ -53,6 +53,10 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
       - name: Build native C++17 library for ctypes bridge
         run: |
           cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DOPG_BUILD_TESTS=OFF -DOPG_BUILD_CLI=OFF
@@ -67,8 +71,7 @@ jobs:
       - name: Run unit tests (native bridge active)
         run: python -m unittest discover -s tests -v
 
-      - name: Smoke-test evaluation kit & reproducible benchmarks
+      - name: Run 4-domain evaluation kits & pre-publish integrity gate
         run: |
-          python evaluation_kit/run_eval_kit.py
-          python benchmarks/hvac_comprehensive_benchmark.py --skip-onnx --n-runs 1
-          python benchmarks/algebraic_capacity_and_binding_benchmark.py
+          python evaluation_kit/run_all_kits.py
+          python checks/publish_gate.py

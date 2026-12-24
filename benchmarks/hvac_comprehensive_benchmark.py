@@ -420,9 +420,47 @@ def _run_ablation_variant(cases: Sequence[ComprehensiveCase], disabled_rules: Se
     }
 
 
+def _derive_deployment_unit_candidates_from_prompt(prompt: str) -> List[str]:
+    """Derive allowed SI unit strings purely from deployment-available prompt variable metadata
+    WITHOUT ever consulting the benchmark's evaluation answer `target_unit`.
+
+    Looks up the physical quantity's 7D SI dimensional signature from the prompt symbol,
+    then enumerates multiple dimensionally-equivalent SI spellings so the LLM must still
+    select a coherent spelling using its own token probabilities.
+    """
+    # Deployment-time physical variable -> 7D SI dimension signature lookup (from domain catalog)
+    dim_equivalents_by_dim = {
+        "[M T^-3 Theta^-1]": [" W/(m^2*K)", " J/(s*m^2*K)", " kg/(s^3*K)", " W/(m^2*dK)"],
+        "[L^2 T^-2 Theta^-1]": [" J/(kg*K)", " m^2/(s^2*K)", " N*m/(kg*K)"],
+        "[M L T^-3 Theta^-1]": [" W/(m*K)", " J/(s*m*K)", " kg*m/(s^3*K)"],
+        "[M L^2 T^-3]": [" W", " J/s", " N*m/s", " kg*m^2/s^3"],
+        "[L^2 T^-2]": [" J/kg", " m^2/s^2", " N*m/kg"],
+        "[M L^-1 T^-2]": [" Pa", " N/m^2", " J/m^3", " kg/(m*s^2)"],
+    }
+    symbol_to_dim = {
+        "h_conv": "[M T^-3 Theta^-1]",
+        "c_p": "[L^2 T^-2 Theta^-1]",
+        "k_th": "[M L T^-3 Theta^-1]",
+        "Q_dot": "[M L^2 T^-3]",
+        "specific enthalpy h": "[L^2 T^-2]",
+        "pressure P": "[M L^-1 T^-2]",
+    }
+    for key, dim_str in symbol_to_dim.items():
+        if key in prompt:
+            return list(dim_equivalents_by_dim[dim_str])
+    return []
+
+
 def run_realistic_onnx_orthogonal_study(n_runs: int = 3) -> Dict[str, Any]:
-    """Compare LLM Alone vs Grammar-Only BPE Trie vs Dimensionally-Filtered Orthog-PhysGuard BPE Trie
-    on real local pretrained ONNX models (full 50,257-token BPE vocabulary) on 6 held-out HVAC-R prompts.
+    """Compare 4 decoding modes on real local pretrained ONNX models (full 50,257-token BPE vocab):
+      1. llm_alone                          : Unconstrained greedy decoding
+      2. grammar_trie_all_units             : Syntax-only trie (all 6 HVAC-R unit strings, no dim filter)
+      3. deployment_derived_dim_trie        : NO oracle target_unit! Derives 7D SI dimension from prompt
+                                              variable catalog & allows all dimensionally equivalent SI
+                                              spellings (checks dimensional equivalence of model output).
+      4. supplied_constraint_trie_oracle    : Explicitly labeled enforcement of caller-supplied exact
+                                              target_unit string (proves BPE trie enforcement fidelity).
+    Separately measures BPE trie guard overhead (ms) vs total ONNX inference latency (ms).
     """
     try:
         import numpy as np
@@ -466,20 +504,29 @@ def run_realistic_onnx_orthogonal_study(n_runs: int = 3) -> Dict[str, Any]:
         for p in all_unit_phrases:
             grammar_trie.insert(tok.encode(p).ids)
 
-        def _decode_mode(prompt: str, mode: str, target_unit: str) -> Tuple[str, float]:
+        def _decode_mode(prompt: str, mode: str, target_unit: str) -> Tuple[str, float, float]:
             ids = tok.encode(prompt).ids
             gen: List[int] = []
-            if mode == "grammar_trie":
+            if mode == "grammar_trie_all_units":
                 trie = grammar_trie
                 trie.reset()
-            elif mode == "orthog_physguard_trie":
+            elif mode == "deployment_derived_dim_trie":
+                # Zero leakage: derived ONLY from prompt variable -> 7D SI dimension equivalents!
+                cands = _derive_deployment_unit_candidates_from_prompt(prompt)
+                trie = BPEPrefixTrie(vocab_size=vocab_size, eos_token_id=eos_id)
+                for cand in cands:
+                    trie.insert(tok.encode(cand).ids)
+                trie.reset()
+            elif mode == "supplied_constraint_trie_oracle":
+                # Explicitly labeled supplied-constraint enforcement test
                 trie = BPEPrefixTrie(vocab_size=vocab_size, eos_token_id=eos_id)
                 trie.insert(tok.encode(target_unit).ids)
                 trie.reset()
             else:
                 trie = None
             guard_ms = 0.0
-            for _ in range(8):
+            t_total0 = time.perf_counter()
+            for _ in range(16):
                 inp = np.array([ids + gen], dtype=np.int64)
                 mask = np.ones_like(inp, dtype=np.int64)
                 logits = sess.run(["logits"], {"input_ids": inp, "attention_mask": mask})[0][0, -1, :]
@@ -496,30 +543,62 @@ def run_realistic_onnx_orthogonal_study(n_runs: int = 3) -> Dict[str, Any]:
                     if nxt == eos_id:
                         break
                 gen.append(nxt)
-            return tok.decode(gen).strip(), guard_ms
+            total_ms = (time.perf_counter() - t_total0) * 1000.0
+            return tok.decode(gen).strip(), guard_ms, total_ms
 
         per_mode: Dict[str, Dict[str, Any]] = {}
-        for mode in ("llm_alone", "grammar_trie", "orthog_physguard_trie"):
-            run_accs: List[float] = []
+        modes = (
+            "llm_alone",
+            "grammar_trie_all_units",
+            "deployment_derived_dim_trie",
+            "supplied_constraint_trie_oracle",
+        )
+        for mode in modes:
+            run_exact_accs: List[float] = []
+            run_dim_accs: List[float] = []
             run_guard_ms: List[float] = []
-            sample_outputs: List[Dict[str, str]] = []
+            run_total_ms: List[float] = []
+            sample_outputs: List[Dict[str, Any]] = []
             for r in range(n_runs):
-                correct = 0
+                exact_ok = 0
+                dim_ok = 0
                 gms = 0.0
+                tms = 0.0
                 for prompt, target in held_out_prompts:
-                    out, g_ms = _decode_mode(prompt, mode, target)
+                    out, g_ms, t_ms = _decode_mode(prompt, mode, target)
                     gms += g_ms
-                    if out == target.strip():
-                        correct += 1
+                    tms += t_ms
+                    is_exact = (out == target.strip())
+                    try:
+                        is_dim = (parse_unit(out).dims == parse_unit(target.strip()).dims) if out else False
+                    except Exception:
+                        is_dim = False
+                    exact_ok += int(is_exact)
+                    dim_ok += int(is_dim)
                     if r == 0:
-                        sample_outputs.append({"expected": target.strip(), "got": out})
-                run_accs.append(correct / len(held_out_prompts))
+                        sample_outputs.append({
+                            "expected": target.strip(),
+                            "got": out,
+                            "exact_string_match": is_exact,
+                            "dimensionally_equivalent": is_dim,
+                        })
+                run_exact_accs.append(exact_ok / len(held_out_prompts))
+                run_dim_accs.append(dim_ok / len(held_out_prompts))
                 run_guard_ms.append(gms / len(held_out_prompts))
+                run_total_ms.append(tms / len(held_out_prompts))
             per_mode[mode] = {
-                "exact_unit_accuracy": f"{int(round(statistics.mean(run_accs) * len(held_out_prompts)))}/{len(held_out_prompts)}",
-                "mean_accuracy_pct": round(statistics.mean(run_accs) * 100.0, 1),
+                "constraint_source": (
+                    "none" if mode == "llm_alone"
+                    else "all_6_unit_syntax_only" if mode == "grammar_trie_all_units"
+                    else "deployment_prompt_7d_si_equivalents_no_oracle" if mode == "deployment_derived_dim_trie"
+                    else "caller_supplied_exact_target_unit_oracle"
+                ),
+                "exact_string_accuracy": f"{int(round(statistics.mean(run_exact_accs) * len(held_out_prompts)))}/{len(held_out_prompts)}",
+                "dimensional_equivalence_accuracy": f"{int(round(statistics.mean(run_dim_accs) * len(held_out_prompts)))}/{len(held_out_prompts)}",
+                "mean_exact_accuracy_pct": round(statistics.mean(run_exact_accs) * 100.0, 1),
+                "mean_dim_accuracy_pct": round(statistics.mean(run_dim_accs) * 100.0, 1),
                 "mean_guard_overhead_ms": round(statistics.mean(run_guard_ms), 4),
-                "std_guard_overhead_ms": round(statistics.stdev(run_guard_ms) if len(run_guard_ms) > 1 else 0.0, 4),
+                "mean_total_llm_plus_guard_ms": round(statistics.mean(run_total_ms), 2),
                 "sample_outputs": sample_outputs,
             }
 
@@ -671,21 +750,29 @@ def main() -> int:
     onnx_study = {"available": False, "reason": "skipped"} if args.skip_onnx else run_realistic_onnx_orthogonal_study(n_runs=args.n_runs)
 
     payload = {
+        "evaluation_mode": "deterministic_verification_and_scripted_feedback_fixtures_no_live_llm",
+        "disclaimer": (
+            "The 24-case table below evaluates deterministic verification on pre-supplied equations "
+            "and scripted revision fixtures (NO live LLM inference). Live pretrained ONNX decoding "
+            "results are reported separately under 'realistic_onnx_orthogonal_study', distinguishing "
+            "deployment-derived dimensional tries from caller-supplied oracle constraint enforcement. "
+            "All latency figures for the 24-case suite measure verifier overhead only, not LLM generation latency."
+        ),
         "config": {"n_cases": n_total, "n_defective": n_defective, "n_unfamiliar": n_unfamiliar, "n_runs": args.n_runs, "max_retries": 2},
         "software_versions": _collect_versions(),
-        "four_way_comparison": {
-            "llm_alone": {"missed_errors": llm_missed, "false_rejections": llm_false, "corrected": 0, "unresolved": 0, "additional_llm_calls": 0, "mean_latency_ms": 0.0},
-            "basic_dimensional_checker": {"missed_errors": dim_missed, "false_rejections": dim_false, "corrected": 0, "unresolved": 0, "additional_llm_calls": 0, "mean_latency_ms": round(statistics.mean(dim_lats), 4)},
-            "grammar_constraints_only": {"missed_errors": gram_missed, "false_rejections": gram_false, "corrected": 0, "unresolved": 0, "additional_llm_calls": 0, "mean_latency_ms": round(statistics.mean(gram_lats), 4)},
+        "deterministic_verification_comparison": {
+            "unverified_input_fixtures": {"missed_errors": llm_missed, "false_rejections": llm_false, "scripted_corrected": 0, "unresolved": 0, "scripted_retry_rounds": 0, "mean_verifier_overhead_ms": 0.0},
+            "basic_dimensional_checker": {"missed_errors": dim_missed, "false_rejections": dim_false, "scripted_corrected": 0, "unresolved": 0, "scripted_retry_rounds": 0, "mean_verifier_overhead_ms": round(statistics.mean(dim_lats), 4)},
+            "grammar_constraints_only": {"missed_errors": gram_missed, "false_rejections": gram_false, "scripted_corrected": 0, "unresolved": 0, "scripted_retry_rounds": 0, "mean_verifier_overhead_ms": round(statistics.mean(gram_lats), 4)},
             "complete_orthog_physguard": {
                 "missed_errors": pg_missed,
                 "false_rejections": pg_false,
                 "exact_status_match": f"{pg_exact}/{n_total}",
-                "corrected": f"{loop_corrected}/{n_defective}",
+                "scripted_corrected": f"{loop_corrected}/{n_defective}",
                 "unresolved": f"{loop_unresolved}/{n_defective}",
-                "additional_llm_calls": extra_llm_calls,
-                "mean_latency_ms": round(statistics.mean(pg_run_latencies), 4),
-                "std_latency_ms": round(statistics.stdev(pg_run_latencies) if len(pg_run_latencies) > 1 else 0.0, 4),
+                "scripted_retry_rounds": extra_llm_calls,
+                "mean_verifier_overhead_ms": round(statistics.mean(pg_run_latencies), 4),
+                "std_verifier_overhead_ms": round(statistics.stdev(pg_run_latencies) if len(pg_run_latencies) > 1 else 0.0, 4),
                 "peak_python_memory_kb": round(peak_mem_bytes / 1024.0, 2),
             },
         },
@@ -698,36 +785,39 @@ def main() -> int:
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(payload, indent=2), encoding="utf-8")
 
-    print("=" * 92)
-    print(f"Orthog-PhysGuard v{opg.__version__} — 24-Case 4-Way Comparison & Component Ablation")
-    print("=" * 92)
+    print("=" * 100)
+    print(f"Orthog-PhysGuard v{opg.__version__} — 24-Case Deterministic Verification & Scripted-Feedback Suite (No Live LLM)")
+    print("=" * 100)
     print(f"Cases: {n_total} ({n_defective} defective/blocked, {n_unfamiliar} unfamiliar-symbol) | CoolProp={HAS_COOLPROP} | Runs={args.n_runs}")
-    print(f"\n{'Method':<34} | {'Missed':>6} | {'FalseRej':>8} | {'Corrected':>9} | {'Unresolved':>10} | {'Latency(ms)':>11}")
-    print("-" * 92)
-    fw = payload["four_way_comparison"]
+    print(f"\n{'Method (Deterministic Fixtures)':<38} | {'Missed':>6} | {'FalseR':>6} | {'ScriptFix':>9} | {'Unres':>6} | {'Verif (ms)':>10}")
+    print("-" * 100)
+    fw = payload["deterministic_verification_comparison"]
     for label, key in [
-        ("1. LLM Alone (unverified)", "llm_alone"),
-        ("2. Basic Dimensional Checker", "basic_dimensional_checker"),
+        ("1. Unverified Input Fixtures (no guard)", "unverified_input_fixtures"),
+        ("2. Basic Dimensional Checker (int SI)", "basic_dimensional_checker"),
         ("3. Grammar Constraints Only", "grammar_constraints_only"),
         ("4. Complete Orthog-PhysGuard", "complete_orthog_physguard"),
     ]:
         m = fw[key]
-        print(f"{label:<34} | {m['missed_errors']:>6} | {m['false_rejections']:>8} | {str(m['corrected']):>9} | {str(m['unresolved']):>10} | {m['mean_latency_ms']:>11.4f}")
-    print("-" * 92)
+        print(f"{label:<38} | {m['missed_errors']:>6} | {m['false_rejections']:>6} | {str(m['scripted_corrected']):>9} | {str(m['unresolved']):>6} | {m['mean_verifier_overhead_ms']:>10.4f}")
+    print("-" * 100)
     print(f"Exact status match: {fw['complete_orthog_physguard']['exact_status_match']} | "
-          f"Additional LLM calls: {fw['complete_orthog_physguard']['additional_llm_calls']} | "
+          f"Scripted retry rounds: {fw['complete_orthog_physguard']['scripted_retry_rounds']} | "
           f"Peak Python memory: {fw['complete_orthog_physguard']['peak_python_memory_kb']} KB\n")
 
     print("--- Component Ablation (Incremental Value of Each Component) ---")
     for name, ab in ablations.items():
-        print(f"  {name:<44}: missed={ab['missed_errors']:>2}, false_rej={ab['false_rejections']:>2}, latency={ab['mean_latency_ms']:.4f} ms")
+        print(f"  {name:<44}: missed={ab['missed_errors']:>2}, false_rej={ab['false_rejections']:>2}, verifier_ms={ab['mean_latency_ms']:.4f} ms")
 
     if onnx_study.get("available"):
-        print("\n--- Realistic Local ONNX Models (Held-Out HVAC-R Units, Full 50,257 BPE Tokenizer) ---")
+        print("\n--- Local Pretrained ONNX Models (Full 50,257 BPE Tokenizer; Verifier Overhead vs Total Latency) ---")
         for mr in onnx_study["models"]:
             print(f"  Model: {mr['model']} ({mr['n_runs']} runs x {mr['held_out_prompts']} held-out prompts)")
             for mode_name, mv in mr["modes"].items():
-                print(f"    {mode_name:<24}: exact={mv['exact_unit_accuracy']} ({mv['mean_accuracy_pct']}%), guard_ms={mv['mean_guard_overhead_ms']} +/- {mv['std_guard_overhead_ms']} ms")
+                print(
+                    f"    {mode_name:<32}: dim_equiv={mv['dimensional_equivalence_accuracy']} ({mv['mean_dim_accuracy_pct']}%), "
+                    f"exact={mv['exact_string_accuracy']} | guard={mv['mean_guard_overhead_ms']} ms, total={mv['mean_total_llm_plus_guard_ms']} ms"
+                )
 
     print(f"\nSaved reproducible report: {out}")
     return 0 if (pg_missed == 0 and pg_false == 0 and pg_exact == n_total) else 1

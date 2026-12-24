@@ -1,130 +1,289 @@
 {
+  "description": "Identical 16-dimensional payload capacity and binding comparison across Clifford Cl(N,0), exact Sparse TPR, exact Direct Role-Indexed storage, HRR, MAP VSA, and non-orthogonal projection, including actual memory bytes for sparse indices and role representations.",
+  "identical_payloads_across_all_methods": true,
+  "software_manifest": {
+    "orthog_physguard": "0.2.0",
+    "python": "3.13.2",
+    "numpy": "2.5.1",
+    "torch": "2.16.0+cpu"
+  },
+  "engineering_tradeoff_note": "In classical CPU code, Direct Role-Indexed arrays and Sparse TPR also achieve exact 0.00e+00 recovery at lower memory (8 B/float vs 16 B/blade for sparse Clifford). Clifford Cl(N,0) and Cayley SO(K) provide continuous, differentiable algebraic superposition and recursive multi-level blade collapse inside neural representations where a discrete hash table cannot backpropagate.",
   "capacity_and_binding_comparison": [
     {
       "K_bindings": 2,
-      "filler_dim": 16,
-      "matched_floats": 32,
-      "clifford_axes_required": 18,
-      "clifford_active_blades": 32,
-      "clifford_max_l2_err": 0.0,
-      "clifford_min_cosine": 1.0,
-      "clifford_ms": 1.368,
-      "hrr_mean_l2_err": 1.36741,
-      "hrr_min_cosine": 0.62205,
-      "hrr_ms": 16.698,
-      "map_vsa_mean_l2_err": 1.0,
-      "map_vsa_min_cosine": 0.76137,
-      "map_vsa_ms": 0.19,
-      "tpr_depth1_max_l2_err": 0.0,
-      "tpr_depth3_dense_floats": 128,
-      "clifford_depth3_sparse_blades": 32,
-      "non_orth_mean_l2_err": 0.15489,
-      "non_orth_min_cosine": 0.99004
+      "identical_payload_dim": 16,
+      "matched_superposition_floats": 32,
+      "clifford_cl_n0": {
+        "axes_required": 18,
+        "active_blades": 32,
+        "max_l2_err": 0.0,
+        "min_cosine": 1.0,
+        "total_bytes_incl_indices_and_roles": 528,
+        "depth3_sparse_bytes_incl_indices": 512,
+        "ms": 0.92
+      },
+      "sparse_tpr_exact_baseline": {
+        "max_l2_err": 0.0,
+        "min_cosine": 1.0,
+        "total_bytes_incl_keys": 288,
+        "ms": 0.0416
+      },
+      "direct_role_indexed_exact_baseline": {
+        "max_l2_err": 0.0,
+        "min_cosine": 1.0,
+        "total_bytes": 256,
+        "ms": 0.027
+      },
+      "hrr_identical_payload": {
+        "mean_l2_err": 1.37167,
+        "min_cosine": 0.46153,
+        "superposition_bytes": 256,
+        "total_bytes_incl_roles": 768,
+        "ms": 16.412
+      },
+      "map_vsa_identical_payload": {
+        "mean_l2_err": 0.71531,
+        "min_cosine": 0.79616,
+        "superposition_bytes": 256,
+        "total_bytes_incl_roles": 320,
+        "ms": 0.188
+      },
+      "non_orth_linear": {
+        "mean_l2_err": 0.23365,
+        "min_cosine": 0.97865,
+        "total_bytes_incl_roles": 288
+      },
+      "dense_tpr_depth3_bytes": 1024
     },
     {
       "K_bindings": 4,
-      "filler_dim": 16,
-      "matched_floats": 64,
-      "clifford_axes_required": 20,
-      "clifford_active_blades": 64,
-      "clifford_max_l2_err": 0.0,
-      "clifford_min_cosine": 1.0,
-      "clifford_ms": 2.391,
-      "hrr_mean_l2_err": 2.00576,
-      "hrr_min_cosine": 0.29559,
-      "hrr_ms": 1.04,
-      "map_vsa_mean_l2_err": 1.68085,
-      "map_vsa_min_cosine": 0.39157,
-      "map_vsa_ms": 0.18,
-      "tpr_depth1_max_l2_err": 0.0,
-      "tpr_depth3_dense_floats": 1024,
-      "clifford_depth3_sparse_blades": 64,
-      "non_orth_mean_l2_err": 0.94961,
-      "non_orth_min_cosine": 0.55223
+      "identical_payload_dim": 16,
+      "matched_superposition_floats": 64,
+      "clifford_cl_n0": {
+        "axes_required": 20,
+        "active_blades": 64,
+        "max_l2_err": 0.0,
+        "min_cosine": 1.0,
+        "total_bytes_incl_indices_and_roles": 1056,
+        "depth3_sparse_bytes_incl_indices": 1024,
+        "ms": 2.64
+      },
+      "sparse_tpr_exact_baseline": {
+        "max_l2_err": 0.0,
+        "min_cosine": 1.0,
+        "total_bytes_incl_keys": 576,
+        "ms": 0.074
+      },
+      "direct_role_indexed_exact_baseline": {
+        "max_l2_err": 0.0,
+        "min_cosine": 1.0,
+        "total_bytes": 512,
+        "ms": 0.061
+      },
+      "hrr_identical_payload": {
+        "mean_l2_err": 0.89625,
+        "min_cosine": 0.48048,
+        "superposition_bytes": 512,
+        "total_bytes_incl_roles": 2560,
+        "ms": 1.729
+      },
+      "map_vsa_identical_payload": {
+        "mean_l2_err": 0.86832,
+        "min_cosine": 0.56754,
+        "superposition_bytes": 512,
+        "total_bytes_incl_roles": 768,
+        "ms": 0.252
+      },
+      "non_orth_linear": {
+        "mean_l2_err": 0.69075,
+        "min_cosine": 0.67848,
+        "total_bytes_incl_roles": 640
+      },
+      "dense_tpr_depth3_bytes": 8192
     },
     {
       "K_bindings": 8,
-      "filler_dim": 16,
-      "matched_floats": 128,
-      "clifford_axes_required": 24,
-      "clifford_active_blades": 128,
-      "clifford_max_l2_err": 0.0,
-      "clifford_min_cosine": 1.0,
-      "clifford_ms": 6.192,
-      "hrr_mean_l2_err": 2.93826,
-      "hrr_min_cosine": 0.20472,
-      "hrr_ms": 2.19,
-      "map_vsa_mean_l2_err": 2.65297,
-      "map_vsa_min_cosine": 0.28232,
-      "map_vsa_ms": 0.281,
-      "tpr_depth1_max_l2_err": 0.0,
-      "tpr_depth3_dense_floats": 8192,
-      "clifford_depth3_sparse_blades": 128,
-      "non_orth_mean_l2_err": 0.86711,
-      "non_orth_min_cosine": 0.59027
+      "identical_payload_dim": 16,
+      "matched_superposition_floats": 128,
+      "clifford_cl_n0": {
+        "axes_required": 24,
+        "active_blades": 128,
+        "max_l2_err": 0.0,
+        "min_cosine": 1.0,
+        "total_bytes_incl_indices_and_roles": 2112,
+        "depth3_sparse_bytes_incl_indices": 2048,
+        "ms": 9.82
+      },
+      "sparse_tpr_exact_baseline": {
+        "max_l2_err": 0.0,
+        "min_cosine": 1.0,
+        "total_bytes_incl_keys": 1152,
+        "ms": 0.1174
+      },
+      "direct_role_indexed_exact_baseline": {
+        "max_l2_err": 0.0,
+        "min_cosine": 1.0,
+        "total_bytes": 1024,
+        "ms": 0.118
+      },
+      "hrr_identical_payload": {
+        "mean_l2_err": 1.10024,
+        "min_cosine": 0.59604,
+        "superposition_bytes": 1024,
+        "total_bytes_incl_roles": 9216,
+        "ms": 2.776
+      },
+      "map_vsa_identical_payload": {
+        "mean_l2_err": 1.03059,
+        "min_cosine": 0.503,
+        "superposition_bytes": 1024,
+        "total_bytes_incl_roles": 2048,
+        "ms": 0.273
+      },
+      "non_orth_linear": {
+        "mean_l2_err": 0.80897,
+        "min_cosine": 0.57433,
+        "total_bytes_incl_roles": 1536
+      },
+      "dense_tpr_depth3_bytes": 65536
     },
     {
       "K_bindings": 16,
-      "filler_dim": 16,
-      "matched_floats": 256,
-      "clifford_axes_required": 32,
-      "clifford_active_blades": 256,
-      "clifford_max_l2_err": 0.0,
-      "clifford_min_cosine": 1.0,
-      "clifford_ms": 23.145,
-      "hrr_mean_l2_err": 4.18378,
-      "hrr_min_cosine": 0.11136,
-      "hrr_ms": 4.858,
-      "map_vsa_mean_l2_err": 3.60633,
-      "map_vsa_min_cosine": 0.12081,
-      "map_vsa_ms": 0.581,
-      "tpr_depth1_max_l2_err": 0.0,
-      "tpr_depth3_dense_floats": 65536,
-      "clifford_depth3_sparse_blades": 256,
-      "non_orth_mean_l2_err": 1.02129,
-      "non_orth_min_cosine": 0.30351
+      "identical_payload_dim": 16,
+      "matched_superposition_floats": 256,
+      "clifford_cl_n0": {
+        "axes_required": 32,
+        "active_blades": 256,
+        "max_l2_err": 0.0,
+        "min_cosine": 1.0,
+        "total_bytes_incl_indices_and_roles": 4224,
+        "depth3_sparse_bytes_incl_indices": 4096,
+        "ms": 24.294
+      },
+      "sparse_tpr_exact_baseline": {
+        "max_l2_err": 0.0,
+        "min_cosine": 1.0,
+        "total_bytes_incl_keys": 2304,
+        "ms": 0.2519
+      },
+      "direct_role_indexed_exact_baseline": {
+        "max_l2_err": 0.0,
+        "min_cosine": 1.0,
+        "total_bytes": 2048,
+        "ms": 0.2164
+      },
+      "hrr_identical_payload": {
+        "mean_l2_err": 0.91676,
+        "min_cosine": 0.44407,
+        "superposition_bytes": 2048,
+        "total_bytes_incl_roles": 34816,
+        "ms": 10.819
+      },
+      "map_vsa_identical_payload": {
+        "mean_l2_err": 0.98644,
+        "min_cosine": 0.49524,
+        "superposition_bytes": 2048,
+        "total_bytes_incl_roles": 6144,
+        "ms": 0.916
+      },
+      "non_orth_linear": {
+        "mean_l2_err": 0.92532,
+        "min_cosine": 0.44669,
+        "total_bytes_incl_roles": 4096
+      },
+      "dense_tpr_depth3_bytes": 524288
     },
     {
       "K_bindings": 32,
-      "filler_dim": 16,
-      "matched_floats": 512,
-      "clifford_axes_required": 48,
-      "clifford_active_blades": 512,
-      "clifford_max_l2_err": 0.0,
-      "clifford_min_cosine": 1.0,
-      "clifford_ms": 111.106,
-      "hrr_mean_l2_err": 5.48849,
-      "hrr_min_cosine": 0.11201,
-      "hrr_ms": 11.878,
-      "map_vsa_mean_l2_err": 5.74903,
-      "map_vsa_min_cosine": 0.08896,
-      "map_vsa_ms": 1.102,
-      "tpr_depth1_max_l2_err": 0.0,
-      "tpr_depth3_dense_floats": 524288,
-      "clifford_depth3_sparse_blades": 512,
-      "non_orth_mean_l2_err": 0.98017,
-      "non_orth_min_cosine": 0.21435
+      "identical_payload_dim": 16,
+      "matched_superposition_floats": 512,
+      "clifford_cl_n0": {
+        "axes_required": 48,
+        "active_blades": 512,
+        "max_l2_err": 0.0,
+        "min_cosine": 1.0,
+        "total_bytes_incl_indices_and_roles": 8448,
+        "depth3_sparse_bytes_incl_indices": 8192,
+        "ms": 119.697
+      },
+      "sparse_tpr_exact_baseline": {
+        "max_l2_err": 0.0,
+        "min_cosine": 1.0,
+        "total_bytes_incl_keys": 4608,
+        "ms": 0.3606
+      },
+      "direct_role_indexed_exact_baseline": {
+        "max_l2_err": 0.0,
+        "min_cosine": 1.0,
+        "total_bytes": 4096,
+        "ms": 0.3076
+      },
+      "hrr_identical_payload": {
+        "mean_l2_err": 0.99031,
+        "min_cosine": 0.32068,
+        "superposition_bytes": 4096,
+        "total_bytes_incl_roles": 135168,
+        "ms": 13.335
+      },
+      "map_vsa_identical_payload": {
+        "mean_l2_err": 0.95185,
+        "min_cosine": 0.38519,
+        "superposition_bytes": 4096,
+        "total_bytes_incl_roles": 20480,
+        "ms": 1.629
+      },
+      "non_orth_linear": {
+        "mean_l2_err": 0.97557,
+        "min_cosine": 0.41708,
+        "total_bytes_incl_roles": 12288
+      },
+      "dense_tpr_depth3_bytes": 4194304
     },
     {
       "K_bindings": 64,
-      "filler_dim": 16,
-      "matched_floats": 1024,
-      "clifford_axes_required": 80,
-      "clifford_active_blades": 1024,
-      "clifford_max_l2_err": 0.0,
-      "clifford_min_cosine": 1.0,
-      "clifford_ms": 418.883,
-      "hrr_mean_l2_err": 7.95036,
-      "hrr_min_cosine": 0.05203,
-      "hrr_ms": 32.672,
-      "map_vsa_mean_l2_err": 8.07559,
-      "map_vsa_min_cosine": 0.06156,
-      "map_vsa_ms": 2.604,
-      "tpr_depth1_max_l2_err": 0.0,
-      "tpr_depth3_dense_floats": 4194304,
-      "clifford_depth3_sparse_blades": 1024,
-      "non_orth_mean_l2_err": 0.99708,
-      "non_orth_min_cosine": 0.18853
+      "identical_payload_dim": 16,
+      "matched_superposition_floats": 1024,
+      "clifford_cl_n0": {
+        "axes_required": 80,
+        "active_blades": 1024,
+        "max_l2_err": 0.0,
+        "min_cosine": 1.0,
+        "total_bytes_incl_indices_and_roles": 16896,
+        "depth3_sparse_bytes_incl_indices": 16384,
+        "ms": 662.901
+      },
+      "sparse_tpr_exact_baseline": {
+        "max_l2_err": 0.0,
+        "min_cosine": 1.0,
+        "total_bytes_incl_keys": 9216,
+        "ms": 0.7711
+      },
+      "direct_role_indexed_exact_baseline": {
+        "max_l2_err": 0.0,
+        "min_cosine": 1.0,
+        "total_bytes": 8192,
+        "ms": 0.633
+      },
+      "hrr_identical_payload": {
+        "mean_l2_err": 1.00829,
+        "min_cosine": 0.33127,
+        "superposition_bytes": 8192,
+        "total_bytes_incl_roles": 532480,
+        "ms": 83.902
+      },
+      "map_vsa_identical_payload": {
+        "mean_l2_err": 1.03229,
+        "min_cosine": 0.25586,
+        "superposition_bytes": 8192,
+        "total_bytes_incl_roles": 73728,
+        "ms": 7.313
+      },
+      "non_orth_linear": {
+        "mean_l2_err": 0.93241,
+        "min_cosine": 0.43979,
+        "total_bytes_incl_roles": 40960
+      },
+      "dense_tpr_depth3_bytes": 33554432
     }
   ],
   "numerical_limitations": {

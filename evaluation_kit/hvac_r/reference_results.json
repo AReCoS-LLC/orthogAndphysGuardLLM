@@ -1,0 +1,401 @@
+{
+  "kit_id": "hvac_r",
+  "domain": "thermo_hvac",
+  "title": "HVAC-R & Heat Transfer",
+  "evaluation_mode": "deterministic_verification_and_scripted_fixtures_no_live_llm",
+  "software_manifest": {
+    "orthog_physguard": "0.2.0",
+    "python": "3.13.2",
+    "os": "Windows 11",
+    "numpy": "2.5.1",
+    "torch": "2.16.0+cpu",
+    "CoolProp": "7.2.0",
+    "sympy": "1.14.0"
+  },
+  "orthogonal_core_demonstration": {
+    "bindings": [
+      {
+        "component": "evaporator",
+        "role": "heat_rate",
+        "expected_symbol": "Q_evap",
+        "recovered_symbol": "Q_evap",
+        "unit": "W",
+        "exact_match": true,
+        "l2_error": 0.0,
+        "max_crosstalk_interference": 0.0
+      },
+      {
+        "component": "condenser",
+        "role": "heat_rate",
+        "expected_symbol": "Q_cond",
+        "recovered_symbol": "Q_cond",
+        "unit": "W",
+        "exact_match": true,
+        "l2_error": 0.0,
+        "max_crosstalk_interference": 0.0
+      },
+      {
+        "component": "hx_hot_side",
+        "role": "inlet_temp",
+        "expected_symbol": "T_hot_in",
+        "recovered_symbol": "T_hot_in",
+        "unit": "K",
+        "exact_match": true,
+        "l2_error": 0.0,
+        "max_crosstalk_interference": 0.0
+      },
+      {
+        "component": "hx_cold_side",
+        "role": "inlet_temp",
+        "expected_symbol": "T_cold_in",
+        "recovered_symbol": "T_cold_in",
+        "unit": "K",
+        "exact_match": true,
+        "l2_error": 0.0,
+        "max_crosstalk_interference": 0.0
+      },
+      {
+        "component": "compressor",
+        "role": "shaft_power",
+        "expected_symbol": "W_comp",
+        "recovered_symbol": "W_comp",
+        "unit": "W",
+        "exact_match": true,
+        "l2_error": 0.0,
+        "max_crosstalk_interference": 0.0
+      },
+      {
+        "component": "wall_conv",
+        "role": "htc",
+        "expected_symbol": "h_conv",
+        "recovered_symbol": "h_conv",
+        "unit": "W/(m^2*K)",
+        "exact_match": true,
+        "l2_error": 0.0,
+        "max_crosstalk_interference": 0.0
+      },
+      {
+        "component": "wall_conv",
+        "role": "surface_area",
+        "expected_symbol": "A_area",
+        "recovered_symbol": "A_area",
+        "unit": "m^2",
+        "exact_match": true,
+        "l2_error": 0.0,
+        "max_crosstalk_interference": 0.0
+      }
+    ],
+    "matched_payload_comparison": {
+      "k_bindings": 7,
+      "payload_dim": 8,
+      "matched_vector_dim": 56,
+      "clifford_cl_n0": {
+        "max_l2_error": 0.0,
+        "min_cosine": 1.0,
+        "exact_recovery_rate": 1.0,
+        "active_blades": 56,
+        "storage_bytes_with_indices": 896
+      },
+      "hrr_matched_payload": {
+        "mean_l2_error": 0.984304,
+        "min_cosine": 0.45885,
+        "storage_bytes": 448
+      },
+      "map_vsa_matched_payload": {
+        "mean_l2_error": 1.159066,
+        "min_cosine": 0.631472,
+        "storage_bytes": 448
+      }
+    }
+  },
+  "summary": {
+    "n_cases": 12,
+    "n_defective_or_blocked": 8,
+    "exact_status_match": 12,
+    "accuracy_pct": 100.0,
+    "missed_errors": 0,
+    "false_rejections": 0,
+    "scripted_fixture_corrected": 5,
+    "unresolved_cases": 3,
+    "same_unit_role_swaps_total": 1,
+    "same_unit_role_swaps_caught": 1,
+    "same_unit_swaps_missed_by_dim_check_alone": 1,
+    "mean_verifier_latency_ms": 7.6207,
+    "peak_python_memory_kb": 230.07
+  },
+  "live_llm_evaluation": {
+    "enabled": false,
+    "status": "not_requested"
+  },
+  "cases": [
+    {
+      "case_id": "HV-01",
+      "category": "correct",
+      "description": "Valid convective heat transfer rate (SI operating point)",
+      "unfamiliar_symbols": false,
+      "reordered_clause": false,
+      "same_unit_role_swap": false,
+      "expected_status": "VERIFIED",
+      "got_status": "VERIFIED",
+      "exact_match": true,
+      "dimensional_consistent": true,
+      "stages": {
+        "syntax": "passed",
+        "dimensions": "passed",
+        "numerical": "passed",
+        "physical_constraints": "passed"
+      },
+      "scripted_fixture_loop_status": null,
+      "verifier_latency_ms": 25.859,
+      "detected_errors": []
+    },
+    {
+      "case_id": "HV-02",
+      "category": "correct",
+      "description": "Valid counterflow HX LMTD equation with ln(dT1/dT2)",
+      "unfamiliar_symbols": false,
+      "reordered_clause": false,
+      "same_unit_role_swap": false,
+      "expected_status": "VERIFIED",
+      "got_status": "VERIFIED",
+      "exact_match": true,
+      "dimensional_consistent": true,
+      "stages": {
+        "syntax": "passed",
+        "dimensions": "passed",
+        "numerical": "passed",
+        "physical_constraints": "passed"
+      },
+      "scripted_fixture_loop_status": null,
+      "verifier_latency_ms": 6.5241,
+      "detected_errors": []
+    },
+    {
+      "case_id": "HV-03",
+      "category": "correct_unfamiliar_reordered",
+      "description": "Held-out unfamiliar symbols in reordered algebraic form",
+      "unfamiliar_symbols": true,
+      "reordered_clause": true,
+      "same_unit_role_swap": false,
+      "expected_status": "VERIFIED",
+      "got_status": "VERIFIED",
+      "exact_match": true,
+      "dimensional_consistent": true,
+      "stages": {
+        "syntax": "passed",
+        "dimensions": "passed",
+        "numerical": "passed",
+        "physical_constraints": "passed"
+      },
+      "scripted_fixture_loop_status": null,
+      "verifier_latency_ms": 6.9287,
+      "detected_errors": []
+    },
+    {
+      "case_id": "HV-04",
+      "category": "dimensional_error",
+      "description": "Convection missing surface area A_area (W vs W/m^2)",
+      "unfamiliar_symbols": false,
+      "reordered_clause": false,
+      "same_unit_role_swap": false,
+      "expected_status": "ERROR_DETECTED",
+      "got_status": "ERROR_DETECTED",
+      "exact_match": true,
+      "dimensional_consistent": false,
+      "stages": {
+        "syntax": "passed",
+        "dimensions": "failed",
+        "numerical": "unverified",
+        "physical_constraints": "passed"
+      },
+      "scripted_fixture_loop_status": "VERIFIED",
+      "verifier_latency_ms": 12.2609,
+      "detected_errors": [
+        "Dimensional mismatch: expected W [M L^2 T^-3], received W/m^2 [M T^-3] (missing factor m^2 [L^2])."
+      ]
+    },
+    {
+      "case_id": "HV-05",
+      "category": "numerical_mistake",
+      "description": "Counterflow LMTD multiplied by erroneous factor 2",
+      "unfamiliar_symbols": false,
+      "reordered_clause": false,
+      "same_unit_role_swap": false,
+      "expected_status": "ERROR_DETECTED",
+      "got_status": "ERROR_DETECTED",
+      "exact_match": true,
+      "dimensional_consistent": true,
+      "stages": {
+        "syntax": "passed",
+        "dimensions": "passed",
+        "numerical": "failed",
+        "physical_constraints": "passed"
+      },
+      "scripted_fixture_loop_status": "VERIFIED",
+      "verifier_latency_ms": 6.4819,
+      "detected_errors": [
+        "Numeric equation mismatch: LHS evaluates to 115416 SI while RHS evaluates to 230831 SI (residual 1.154e+05 SI, relative error 50.00% > rel_tol 0.10%)."
+      ]
+    },
+    {
+      "case_id": "HV-06",
+      "category": "same_unit_role_swap",
+      "description": "Swapped condenser Q_cond [W] for evaporator Q_evap [W] in cooling COP",
+      "unfamiliar_symbols": false,
+      "reordered_clause": false,
+      "same_unit_role_swap": true,
+      "expected_status": "ERROR_DETECTED",
+      "got_status": "ERROR_DETECTED",
+      "exact_match": true,
+      "dimensional_consistent": true,
+      "stages": {
+        "syntax": "passed",
+        "dimensions": "passed",
+        "numerical": "passed",
+        "physical_constraints": "failed"
+      },
+      "scripted_fixture_loop_status": "UNRESOLVED",
+      "verifier_latency_ms": 7.5298,
+      "detected_errors": [
+        "Orthogonal role mismatch (same-unit swap): required 'Q_evap' for (evaporator.heat_rate) [W], but equation used 'Q_cond' from (condenser.heat_rate) [W]. Dimensional analysis alone cannot catch this."
+      ]
+    },
+    {
+      "case_id": "HV-07",
+      "category": "unit_scale_error",
+      "description": "Unit-scale mismatch equating kW directly to W",
+      "unfamiliar_symbols": false,
+      "reordered_clause": false,
+      "same_unit_role_swap": false,
+      "expected_status": "ERROR_DETECTED",
+      "got_status": "ERROR_DETECTED",
+      "exact_match": true,
+      "dimensional_consistent": true,
+      "stages": {
+        "syntax": "passed",
+        "dimensions": "failed",
+        "numerical": "unverified",
+        "physical_constraints": "passed"
+      },
+      "scripted_fixture_loop_status": "UNRESOLVED",
+      "verifier_latency_ms": 7.4265,
+      "detected_errors": [
+        "Unit-scale mismatch across '=': LHS unit scale is 1000 while RHS unit scale is 1 (factor of 1000x missing \u2014 explicit unit conversion required, e.g. kW vs W or BTU/h vs W)."
+      ]
+    },
+    {
+      "case_id": "HV-08",
+      "category": "violated_assumption",
+      "description": "2nd-Law Carnot cooling COP ceiling exceeded (COP_c=8.5 > 6.875)",
+      "unfamiliar_symbols": false,
+      "reordered_clause": false,
+      "same_unit_role_swap": false,
+      "expected_status": "ERROR_DETECTED",
+      "got_status": "ERROR_DETECTED",
+      "exact_match": true,
+      "dimensional_consistent": true,
+      "stages": {
+        "syntax": "passed",
+        "dimensions": "passed",
+        "numerical": "passed",
+        "physical_constraints": "failed"
+      },
+      "scripted_fixture_loop_status": "UNRESOLVED",
+      "verifier_latency_ms": 4.4138,
+      "detected_errors": [
+        "2nd-Law Carnot violation: cooling COP_c = 8.500 exceeds the Carnot ceiling T_evap/(T_cond - T_evap) = 6.875 (at T_evap=275.00 K, T_cond=315.00 K)."
+      ]
+    },
+    {
+      "case_id": "HV-09",
+      "category": "violated_assumption",
+      "description": "Transient control volume omits storage term dE_dt",
+      "unfamiliar_symbols": false,
+      "reordered_clause": false,
+      "same_unit_role_swap": false,
+      "expected_status": "ERROR_DETECTED",
+      "got_status": "ERROR_DETECTED",
+      "exact_match": true,
+      "dimensional_consistent": true,
+      "stages": {
+        "syntax": "passed",
+        "dimensions": "passed",
+        "numerical": "failed",
+        "physical_constraints": "failed"
+      },
+      "scripted_fixture_loop_status": "VERIFIED",
+      "verifier_latency_ms": 6.0113,
+      "detected_errors": [
+        "Numeric equation mismatch: LHS evaluates to 5000 SI while RHS evaluates to 1000 SI (residual 4000 SI, relative error 80.00% > rel_tol 0.10%).",
+        "Transient control-volume error (regime='transient'): energy/mass balance equation omits a storage/accumulation term (e.g. dE_dt, dU_dt, dm_dt, or C_th * dT_dt)."
+      ]
+    },
+    {
+      "case_id": "HV-10",
+      "category": "dim_consistent_unverified",
+      "description": "Arbitrary unexplained 1.7x multiplier flagged honestly as unverified",
+      "unfamiliar_symbols": false,
+      "reordered_clause": false,
+      "same_unit_role_swap": false,
+      "expected_status": "DIMENSIONALLY_CONSISTENT_UNVERIFIED",
+      "got_status": "DIMENSIONALLY_CONSISTENT_UNVERIFIED",
+      "exact_match": true,
+      "dimensional_consistent": true,
+      "stages": {
+        "syntax": "passed",
+        "dimensions": "passed",
+        "numerical": "passed",
+        "physical_constraints": "unverified"
+      },
+      "scripted_fixture_loop_status": null,
+      "verifier_latency_ms": 6.4368,
+      "detected_errors": []
+    },
+    {
+      "case_id": "HV-11",
+      "category": "missing_definitions",
+      "description": "Undefined view factor F_view triggers explicit MISSING_DEFINITIONS",
+      "unfamiliar_symbols": false,
+      "reordered_clause": false,
+      "same_unit_role_swap": false,
+      "expected_status": "MISSING_DEFINITIONS",
+      "got_status": "MISSING_DEFINITIONS",
+      "exact_match": true,
+      "dimensional_consistent": false,
+      "stages": {
+        "syntax": "passed",
+        "dimensions": "unverified",
+        "numerical": "unverified",
+        "physical_constraints": "unverified"
+      },
+      "scripted_fixture_loop_status": "DIMENSIONALLY_CONSISTENT_UNVERIFIED",
+      "verifier_latency_ms": 0.8197,
+      "detected_errors": [
+        "Missing variable definitions/units for: F_view. Explicit units are required (undefined symbols are never guessed)."
+      ]
+    },
+    {
+      "case_id": "HV-12",
+      "category": "unsupported_expression",
+      "description": "Calculus integral operator explicitly refused as UNSUPPORTED_EXPRESSION",
+      "unfamiliar_symbols": false,
+      "reordered_clause": false,
+      "same_unit_role_swap": false,
+      "expected_status": "UNSUPPORTED_EXPRESSION",
+      "got_status": "UNSUPPORTED_EXPRESSION",
+      "exact_match": true,
+      "dimensional_consistent": false,
+      "stages": {
+        "syntax": "unverified",
+        "dimensions": "unverified",
+        "numerical": "unverified",
+        "physical_constraints": "unverified"
+      },
+      "scripted_fixture_loop_status": "DIMENSIONALLY_CONSISTENT_UNVERIFIED",
+      "verifier_latency_ms": 0.7561,
+      "detected_errors": [
+        "Unsupported function or symbolic construct(s): integrate. Supported functions: abs, cbrt, cos, exp, ln, log, log10, max, min, sin, sqrt, tan."
+      ]
+    }
+  ]
+}

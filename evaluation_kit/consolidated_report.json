@@ -1,0 +1,140 @@
+{
+  "title": "Orthog-PhysGuard Multi-Domain Evaluation Kit Consolidated Report",
+  "evaluation_mode": "deterministic_verification_and_scripted_fixtures_no_live_llm",
+  "live_llm_requested": false,
+  "software_manifest": {
+    "orthog_physguard": "0.2.0",
+    "python": "3.13.2",
+    "os": "Windows 11",
+    "numpy": "2.5.1",
+    "torch": "2.16.0+cpu",
+    "CoolProp": "7.2.0",
+    "sympy": "1.14.0"
+  },
+  "totals": {
+    "n_cases": 48,
+    "exact_status_match": 48,
+    "missed_errors": 0,
+    "false_rejections": 0,
+    "scripted_fixture_corrected": 12,
+    "unresolved_cases": 20,
+    "same_unit_role_swaps_total": 7,
+    "same_unit_role_swaps_caught": 7,
+    "same_unit_swaps_missed_by_dim_check_alone": 7,
+    "overall_accuracy_pct": 100.0
+  },
+  "domains": {
+    "hvac_r": {
+      "domain": "thermo_hvac",
+      "title": "HVAC-R & Heat Transfer",
+      "reference_results_path": "evaluation_kit/hvac_r/reference_results.json",
+      "summary": {
+        "n_cases": 12,
+        "n_defective_or_blocked": 8,
+        "exact_status_match": 12,
+        "accuracy_pct": 100.0,
+        "missed_errors": 0,
+        "false_rejections": 0,
+        "scripted_fixture_corrected": 5,
+        "unresolved_cases": 3,
+        "same_unit_role_swaps_total": 1,
+        "same_unit_role_swaps_caught": 1,
+        "same_unit_swaps_missed_by_dim_check_alone": 1,
+        "mean_verifier_latency_ms": 7.6207,
+        "peak_python_memory_kb": 230.07
+      },
+      "orthogonal_recovery": {
+        "k_bindings": 7,
+        "clifford_max_l2_error": 0.0,
+        "clifford_storage_bytes": 896,
+        "hrr_matched_payload_l2": 0.984304,
+        "map_matched_payload_l2": 1.159066
+      },
+      "live_llm_status": "not_requested"
+    },
+    "mechanics_structures": {
+      "domain": "mechanics_structures",
+      "title": "Mechanics & Structures",
+      "reference_results_path": "evaluation_kit/mechanics_structures/reference_results.json",
+      "summary": {
+        "n_cases": 12,
+        "n_defective_or_blocked": 8,
+        "exact_status_match": 12,
+        "accuracy_pct": 100.0,
+        "missed_errors": 0,
+        "false_rejections": 0,
+        "scripted_fixture_corrected": 4,
+        "unresolved_cases": 4,
+        "same_unit_role_swaps_total": 2,
+        "same_unit_role_swaps_caught": 2,
+        "same_unit_swaps_missed_by_dim_check_alone": 2,
+        "mean_verifier_latency_ms": 8.7772,
+        "peak_python_memory_kb": 248.84
+      },
+      "orthogonal_recovery": {
+        "k_bindings": 9,
+        "clifford_max_l2_error": 0.0,
+        "clifford_storage_bytes": 1152,
+        "hrr_matched_payload_l2": 0.92728,
+        "map_matched_payload_l2": 1.007478
+      },
+      "live_llm_status": "not_requested"
+    },
+    "electrical_circuits": {
+      "domain": "electrical_circuits",
+      "title": "Electrical Circuits",
+      "reference_results_path": "evaluation_kit/electrical_circuits/reference_results.json",
+      "summary": {
+        "n_cases": 12,
+        "n_defective_or_blocked": 8,
+        "exact_status_match": 12,
+        "accuracy_pct": 100.0,
+        "missed_errors": 0,
+        "false_rejections": 0,
+        "scripted_fixture_corrected": 2,
+        "unresolved_cases": 6,
+        "same_unit_role_swaps_total": 2,
+        "same_unit_role_swaps_caught": 2,
+        "same_unit_swaps_missed_by_dim_check_alone": 2,
+        "mean_verifier_latency_ms": 4.9351,
+        "peak_python_memory_kb": 101.33
+      },
+      "orthogonal_recovery": {
+        "k_bindings": 10,
+        "clifford_max_l2_error": 0.0,
+        "clifford_storage_bytes": 1280,
+        "hrr_matched_payload_l2": 1.002409,
+        "map_matched_payload_l2": 0.941448
+      },
+      "live_llm_status": "not_requested"
+    },
+    "fluid_systems": {
+      "domain": "fluid_systems",
+      "title": "Fluid Systems",
+      "reference_results_path": "evaluation_kit/fluid_systems/reference_results.json",
+      "summary": {
+        "n_cases": 12,
+        "n_defective_or_blocked": 8,
+        "exact_status_match": 12,
+        "accuracy_pct": 100.0,
+        "missed_errors": 0,
+        "false_rejections": 0,
+        "scripted_fixture_corrected": 1,
+        "unresolved_cases": 7,
+        "same_unit_role_swaps_total": 2,
+        "same_unit_role_swaps_caught": 2,
+        "same_unit_swaps_missed_by_dim_check_alone": 2,
+        "mean_verifier_latency_ms": 8.9447,
+        "peak_python_memory_kb": 277.28
+      },
+      "orthogonal_recovery": {
+        "k_bindings": 10,
+        "clifford_max_l2_error": 0.0,
+        "clifford_storage_bytes": 1280,
+        "hrr_matched_payload_l2": 0.983294,
+        "map_matched_payload_l2": 0.804483
+      },
+      "live_llm_status": "not_requested"
+    }
+  }
+}

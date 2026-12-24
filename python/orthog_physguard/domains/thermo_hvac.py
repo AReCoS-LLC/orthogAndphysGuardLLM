@@ -138,6 +138,7 @@ class ThermoHVACDomain(DomainPackage):
         "hx_thermodynamics",
         "correlations",
         "coolprop_properties",
+        "role_consistency",
     )
 
     def check(
@@ -169,7 +170,10 @@ class ThermoHVACDomain(DomainPackage):
             elif "steady_state" in (assumptions or {}):
                 merged["regime"] = "steady_state" if bool(merged["steady_state"]) else "transient"
 
-        res.active_assumptions = merged
+        res.active_assumptions = {
+            k: v for k, v in merged.items()
+            if k not in ("orthogonal_store", "required_roles")
+        }
 
         enabled: Set[str] = set(self.available_rules) if rules is None else set(rules)
         unknown_rules = enabled - set(self.available_rules)
@@ -199,6 +203,17 @@ class ThermoHVACDomain(DomainPackage):
             self._check_correlations(equation, analysis, variables, res)
         if "coolprop_properties" in enabled:
             self._check_coolprop(variables, merged, equipment, state_points, max(rel_tol, 1e-2), abs_tol, res)
+        if "role_consistency" in enabled:
+            store = merged.get("orthogonal_store")
+            req_roles = merged.get("required_roles")
+            if store is not None and req_roles:
+                ok, errs = store.verify_equation_roles(analysis.used_variables, req_roles)
+                if ok:
+                    res.satisfied_constraints.append(
+                        f"Orthogonal Cl(N,0) component-role verification passed for {len(req_roles)} required binding(s)."
+                    )
+                else:
+                    res.detected_errors.extend(errs)
 
         self._collect_unverified_aspects(equation, analysis, variables, merged, res)
         return res
@@ -268,6 +283,22 @@ class ThermoHVACDomain(DomainPackage):
         abs_tol: float,
         res: DomainCheckResult,
     ) -> None:
+        if not analysis.dimensional_consistent:
+            res.numerical_status = "unverified"
+            res.numerical_details.append(
+                "Numeric comparison skipped: dimensional mismatch prevents meaningful comparison "
+                "across incompatible physical dimensions."
+            )
+            return
+
+        if not analysis.unit_scale_consistent:
+            res.numerical_status = "unverified"
+            res.numerical_details.append(
+                "Numeric comparison skipped: unit-scale or reference-convention mismatch must be "
+                "resolved before evaluating numeric equality."
+            )
+            return
+
         if "=" not in equation or analysis.lhs_value_si is None or analysis.rhs_value_si is None:
             res.numerical_status = "unverified"
             res.numerical_details.append(

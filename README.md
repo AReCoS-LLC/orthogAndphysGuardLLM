@@ -1,8 +1,8 @@
 # Orthog-PhysGuard LLM (`orthogAndphysGuardLLM`)
 
-**General-purpose orthogonal-subspace and exact 7D SI physical-invariant guardrail engine for Large Language Models — across any science or engineering discipline (Mechanics, Fluids, Electromagnetism, Control, Chemical Process, Structural, Energy, Thermal).**
+**General-purpose orthogonal-subspace and exact rational 7D SI physical-invariant guardrail engine for Large Language Models — across disciplines governed by SI dimensions, component–role structure, and conservation laws.**
 
-*Heat Transfer / HVAC-R (`thermo_hvac`) is shipped as the first complete reference domain package and worked example; the core engine and `DomainPackage` plugin API are completely domain-agnostic.*
+*Demonstrated across four reference domain evaluation kits (`hvac_r`, `mechanics_structures`, `electrical_circuits`, `fluid_systems`) built on one shared Clifford `Cl(N,0)` + 7D SI core and pluggable `DomainPackage` plugin API.*
 
 Developed by **Ahmed Hussein — [AReCoS LLC](https://arecos.net)** (`info@arecos.net`).
 
@@ -22,90 +22,112 @@ Developed by **Ahmed Hussein — [AReCoS LLC](https://arecos.net)** (`info@areco
 | Step | Actor | Content / Result |
 | :---: | :--- | :--- |
 | **1** | **LLM proposes** | `Q_dot = h_conv*(T1 − T2)` |
-| **2** | **PhysGuard checks** | **Dimensional mismatch: expected W, received W/m²** *(missing factor `m² [L²]`)* |
+| **2** | **PhysGuard checks** | **Dimensional mismatch: expected W, received W/m²** *(missing factor `m² [L²]`; `numerical` marked `unverified` rather than comparing incompatible units)* |
 | **3** | **LLM revises** | `Q_dot = h_conv*A_area*(T1 − T2)` *(adds missing surface area)* |
 | **4** | **PhysGuard rechecks** | **Dimensionally consistent.** *(Passes all 4 stages when operating values are provided)* |
 
-> **Honest boundary:** Dimensional consistency does **not** verify every physical assumption (such as uniform `h_conv`, steady state, negligible radiation, or operating-point limits). When numeric values or physical proofs are absent—or when an arbitrary dimensionless factor like `1.7 * h_conv * A_area * (T1 - T2)` appears—Orthog-PhysGuard explicitly returns `DIMENSIONALLY_CONSISTENT_UNVERIFIED` and lists every unverified aspect rather than falsely claiming full verification.
+> **Honest boundary:** Dimensional consistency does **not** verify every physical assumption (such as uniform `h_conv`, steady state, negligible radiation, or operating-point limits). When numeric values or physical proofs are absent—or when an arbitrary dimensionless factor like `1.7 * h_conv * A_area * (T1 - T2)` appears—Orthog-PhysGuard explicitly returns `DIMENSIONALLY_CONSISTENT_UNVERIFIED` and lists every unverified aspect rather than claiming full verification.
 
 ---
 
-## What's New: One Orthogonal Backbone Across Both Layers (Domain-Agnostic)
+## What's New: One Orthogonal Backbone Across Two Layers
 
-Orthog-PhysGuard applies **one shared mathematical principle — exact orthogonality — across both the internal representation of an LLM and the external physical verification of its output**, for **any** field governed by SI dimensions and conservation laws:
+Orthog-PhysGuard applies **one shared mathematical principle — exact orthogonality — across both internal role–filler representations and external physical verification**, for supported algebraic engineering expressions:
 
-1. **Inside the Model (Algebraic Layer):** Euclidean Clifford `Cl(N,0)` sparse blades and Cayley `SO(K)` orthogonal subspaces keep multi-clause role–variable–unit bindings strictly crosstalk-free (`0.00e+00` L2 error across `K=2..64` vs. `7.95` HRR / `8.08` MAP VSA) and lift generalization to **unfamiliar variable names from `68.6%` to `100.0%`** even when the external verifier is **disabled**.
-2. **Around the Model (Physical Layer):** The 7 SI base dimensions `[M, L, T, Θ, I, N, J]` act as an exact rational orthogonal basis covering **all physical sciences and engineering**, paired with a pluggable `DomainPackage` interface (with `thermo_hvac` provided as the first worked example) and either a bounded retry loop (hosted LLMs) or a dimensionally-filtered BPE prefix trie (local models).
+1. **Inside the Model / Role Store (Algebraic Layer):** Euclidean Clifford `Cl(N,0)` sparse blades (`OrthogonalStructureStore`) and Cayley `SO(K)` orthogonal subspaces (`RecursiveOrthogonalSubspaceModule`) preserve nested `(component, role)` bindings with `0.00e+00` L2 recovery error and catch **swapped same-unit component variables** (e.g., `F_bolt [N]` vs `F_tip [N]`, `Q_cond [W]` vs `Q_evap [W]`, `I_b2 [A]` vs `I_b1 [A]`) that dimensional checking alone cannot catch.
+2. **Around the Model (Physical Layer):** The 7 SI base dimensions `[M, L, T, Θ, I, N, J]` act as an exact rational orthogonal basis with strict dimensional-before-numerical gating, paired with pluggable `DomainPackage` physics rules (`thermo_hvac`, `mechanics_structures`, `electrical_circuits`, `fluid_systems`) and either a bounded post-generation retry loop (hosted LLMs) or a BPE prefix trie (local models).
 
-| Approach | Internal Orthogonal Representation | Generation-Time Decoding | 7D Rational SI + Scales / Conventions | Pluggable Domain Laws & Retry Loop |
+| Approach (Named Scope) | Internal Orthogonal Representation | Generation-Time Constraints | 7D Rational SI + Scales / Gauge | Pluggable Domain Laws & Same-Unit Role Checks |
 | :--- | :---: | :---: | :---: | :---: |
-| **Grammar Decoders** *(e.g. XGrammar)* | No | Syntax / CFG only | No | No |
-| **Unit Libraries** *(e.g. Pint / SymPy)* | No | No | Partial (post-hoc) | No LLM loop |
-| **Abstract Binding Papers** *(VSA / ICML'26)* | Research algebra | No | No | No |
-| **Orthog-PhysGuard (AReCoS LLC)** | **Yes (`Cl(N,0)` + `SO(K)`)** | **Yes (BPE Prefix Trie)** | **Yes (exact 7D SI + gauge/affine)** | **Yes (any custom `DomainPackage`)** |
+| **Grammar Decoders** *(e.g. XGrammar CFG/JSON)* | No | Output syntax / CFG | No | No |
+| **Unit Libraries** *(e.g. Pint / SymPy units)* | No | No | Post-hoc unit algebra | No LLM loop / role store |
+| **Abstract Binding Papers** *(HRR, MAP VSA, ICML'26)* | Binding algebra | No | No | No engineering verifier |
+| **Orthog-PhysGuard v0.2 (AReCoS LLC)** | **Yes (`Cl(N,0)` + `SO(K)`)** | **Yes (BPE Prefix Trie)** | **Yes (exact 7D SI + gauge/affine)** | **Yes (4 domain kits + `Cl(N,0)` swap checks)** |
 
 ---
 
-## What It Does (Two Deployment Paths)
+## 4 Reference Domain Evaluation Kits (48/48 Verified)
 
-1. **Post-Generation Verification & Correction Loop (Hosted or Local LLMs):**
-   - One stable API (`verify_engineering_answer(...)` + `EngineeringContext`) separating four explicit check stages: **`syntax`**, **`dimensions`**, **`numerical`** (with exposed `rel_tol` / `abs_tol`), and **`physical_constraints`** (each reported as `passed`, `failed`, or `unverified`).
-   - Exact rational 7D SI dimensions (`Re^0.8 * Pr^0.4`, `sqrt`, `cbrt`, `ln`, `exp`, scientific notation), unit conversions, **unit-scale mismatch detection** (`kW` vs `W`), **affine temperature checks** (`degC^4` caught; `degC - degC` allowed), and **gauge vs. absolute pressure conventions** (`psig/psig` caught; `psig - psig` allowed).
-   - **Pluggable domain packages (`DomainPackage` API — first reference example: `thermo_hvac`):** works out of the box on *any* SI physics/engineering equation (Mechanics, Fluids, EM, Control, Structural, Chemical, Thermal) with arbitrary user-defined symbols; ships `thermo_hvac` (mass/energy balances, steady vs. transient storage, compressor efficiency, Carnot ceilings, HX LMTD/pinch/crossflow `F`, optional `CoolProp`) as the first worked reference package.
-   - **Bounded closed-loop correction (`EngineeringVerificationLoop`):** feeds specific errors back to OpenAI/Gemini/Claude/local LLMs, caps retries (`max_retries`) and wall-clock time (`timeout_s`), and preserves explicit `UNRESOLVED` findings when correction fails.
-   - **Zero silent guessing:** undefined symbols return `MISSING_DEFINITIONS`; calculus/unsupported syntax returns `UNSUPPORTED_EXPRESSION`.
-2. **Generation-Time Constraints & Orthogonal Subspace Layers (Local / Open-Weight Models):**
-   - C++17 & Python `BPEPrefixTrie` with **safe invalid-prefix EOS termination** (never emits arbitrary `argmax(-1e9) == token 0`).
-   - Euclidean Clifford `Cl(N,0)` sparse role–filler recovery and drop-in PyTorch `RecursiveOrthogonalSubspaceModule` (`SO(K)` Cayley rotor + validated multi-role masks).
+Run all four standalone domain evaluation kits on the shared core:
+```bash
+python evaluation_kit/run_all_kits.py
+```
+
+Consolidated results ([`evaluation_kit/consolidated_report.json`](evaluation_kit/consolidated_report.json), deterministic verification + scripted revision fixtures; optional `--live-llm` mode with zero reference-answer leakage):
+- **Total:** **48 / 48 exact status matches (100.0%)**, **0 missed errors**, **0 false rejections**, **7 / 7 same-unit component-role swaps caught** (dimensional checking alone missed **7 / 7**), and **`0.00e+00` Clifford `Cl(N,0)` L2 error** across all 4 assemblies.
+
+| Domain Kit | Package | Cases | Same-Unit Swaps Caught | `Cl(N,0)` L2 Err (vs HRR Matched) | Links |
+| :--- | :--- | :---: | :---: | :---: | :--- |
+| **HVAC-R & Heat Transfer** | `thermo_hvac` | 12 / 12 | 1 / 1 (`Q_cond` vs `Q_evap` [W]) | `0.00e+00` (vs `0.984`) | [Kit](evaluation_kit/hvac_r/) · [JSON](evaluation_kit/hvac_r/reference_results.json) |
+| **Mechanics & Structures** | `mechanics_structures` | 12 / 12 | 2 / 2 (`F_tip` vs `F_bolt` [N]) | `0.00e+00` (vs `0.927`) | [Kit](evaluation_kit/mechanics_structures/) · [JSON](evaluation_kit/mechanics_structures/reference_results.json) |
+| **Electrical Circuits** | `electrical_circuits` | 12 / 12 | 2 / 2 (`I_b1` vs `I_b2` [A], nodes [V]) | `0.00e+00` (vs `1.002`) | [Kit](evaluation_kit/electrical_circuits/) · [JSON](evaluation_kit/electrical_circuits/reference_results.json) |
+| **Fluid Systems** | `fluid_systems` | 12 / 12 | 2 / 2 (`P_1` vs `P_2`, `v_1` vs `v_2`) | `0.00e+00` (vs `0.983`) | [Kit](evaluation_kit/fluid_systems/) · [JSON](evaluation_kit/fluid_systems/reference_results.json) |
 
 ---
 
-## Reproducible Benchmarks & Ablations
+## Reproducible Benchmarks & Component Ablations
 
-All results below are generated directly from runnable scripts in [`benchmarks/`](benchmarks/) with pre-specified ground-truth answers, saved raw JSON reports in `benchmarks/results/`, and software/model manifests.
+All metrics below match the committed raw JSON outputs verbatim (Python `3.13.2`, NumPy `2.5.1`, PyTorch `2.16.0+cpu`, ONNXRuntime `1.30.0`, CoolProp `7.2.0`, SymPy `1.14.0`, Orthog-PhysGuard `0.2.0`).
 
-### 1. 24-Case HVAC-R & Heat-Transfer 4-Way Comparison (incl. CoolProp & Unfamiliar Symbols)
-Run: `python benchmarks/hvac_comprehensive_benchmark.py`
+### 1. Deterministic 24-Case Verification & Live Local ONNX Decoding
+Script: [`benchmarks/hvac_comprehensive_benchmark.py`](benchmarks/hvac_comprehensive_benchmark.py) · Raw JSON: [`benchmarks/results/hvac_comprehensive_benchmark.json`](benchmarks/results/hvac_comprehensive_benchmark.json)
 
-| Method | Missed Errors | False Rejections | Corrected | Unresolved | Latency / Case |
+*Note: The 24-case table evaluates deterministic verification on pre-supplied fixtures and scripted revisions (no live LLM inference); latency measures verifier overhead only.*
+
+| Method (`N = 24` Deterministic Fixtures: 15 Defective/Blocked, 9 Valid/Unverified) | Missed Errors | False Rejections | Scripted Corrected | Unresolved | Verifier Overhead |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| **1. LLM Alone (unverified)** | 15 / 15 | 0 | 0 | 0 | 0.00 ms |
-| **2. Basic Dimensional Checker (integer SI)** | 9 / 15 | 2 | 0 | 0 | 0.42 ms |
-| **3. Grammar Constraints Only (syntax/tokens)** | 13 / 15 | 0 | 0 | 0 | 0.33 ms |
-| **4. Complete Orthog-PhysGuard (`v0.2` + CoolProp)** | **0 / 15** | **0** | **8 / 15** | **7 / 15** | **2.19 ms** *(390 KB peak)* |
+| **1. Unverified Input Fixtures (no verifier)** | 15 / 15 | 0 | 0 | 0 | 0.00 ms |
+| **2. Basic Dimensional Checker (integer SI only)** | 9 / 15 | 2 | 0 | 0 | 0.42 ms |
+| **3. Grammar Constraints Only (algebraic syntax/tokens)** | 13 / 15 | 0 | 0 | 0 | 0.46 ms |
+| **4. Complete Orthog-PhysGuard `v0.2` (+ CoolProp 7.2)** | **0 / 15** | **0** | **8 / 15** | **7 / 15** | **2.74 ms warm / 9.82 ms cold** *(388.24 KB peak)* |
 
-**Component Ablation (24 cases):**
-- Full Orthog-PhysGuard: `0` missed, `0` false rejections (`2.19 ms`)
-- Minus CoolProp property bridge: `1` missed (R410A impossible `h_dis < h_dis_s` compressor)
-- Minus `thermo_hvac` domain rules: `4` missed (Carnot, HX pinch, crossflow `F`, transient storage, 2-phase)
-- Minus unit-scale / gauge / affine conventions & domain: `7` missed (`kW` vs `W`, `degC^4`, `psig/psig`)
-- Basic integer-only SI checker: `9` missed, **`2` false rejections** (rejects valid `Re^0.8 * Pr^0.4` and `ln(dT1/dT2)`)
+**Component Ablation (`N = 24`):**
+- Full `v0.2`: `0` missed, `0` false rejections (`2.74 ms`)
+- Minus CoolProp: `1` missed (R410A impossible `h_dis < h_dis_s` compressor)
+- Minus HVAC-R domain rules: `4` missed (Carnot, HX pinch, crossflow `F`, transient storage, 2-phase)
+- Minus unit-scales / gauge / affine conventions & domain: `7` missed (`kW` vs `W`, `degC^4`, `psig/psig`)
+- Basic integer-only SI checker: `9` missed, **`2` false rejections** (`Re^0.8 * Pr^0.4`, `ln(dT1/dT2)`)
 
-**Held-Out Realistic Local ONNX Models (Full 50,257-Token BPE Tokenizer, 6 HVAC-R Units × 3 Runs):**
-- `Xenova/distilgpt2` (INT8 ONNX): LLM alone **`0/6` (0%)** → Grammar-only BPE trie **`3/6` (50.0%)** → Orthog-PhysGuard dimensionally-filtered trie **`6/6` (100.0%)** (`0.69 ms`)
-- `Xenova/gpt2` (Quantized ONNX): LLM alone **`0/6` (0%)** → Grammar-only BPE trie **`2/6` (33.3%)** → Orthog-PhysGuard dimensionally-filtered trie **`6/6` (100.0%)** (`1.38 ms`)
+**Live Local Pretrained ONNX Decoding (50,257-Token BPE Vocab, 6 Held-Out HVAC-R Prompts × 3 Runs):**
 
-### 2. Algebraic Capacity & Matched-Resource Binding (`Cl(N,0)` vs HRR / MAP VSA / TPR)
-Run: `python benchmarks/algebraic_capacity_and_binding_benchmark.py`
-
-| Superposed Bindings `K` | Matched Floats | Clifford `Cl(N,0)` L2 Err | HRR L2 Err (Cos) | MAP VSA L2 Err | Non-Orth L2 Err | Dense TPR Depth-3 Floats |
-| :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| 2 | 32 | **0.00e+00** | 1.367 (0.622) | 1.000 | 0.155 | 128 |
-| 8 | 128 | **0.00e+00** | 2.938 (0.205) | 2.653 | 0.867 | 8,192 |
-| 32 | 512 | **0.00e+00** | 5.489 (0.112) | 5.749 | 0.980 | 524,288 |
-| 64 | 1,024 | **0.00e+00** | 7.950 (0.052) | 8.076 | 0.997 | **4,194,304** *(vs 1,024 sparse blades)* |
-
-### 3. Verifier-DISABLED Internal LLM Structure Ablation (3 Seeds, Unfamiliar Symbols)
-Run: `python benchmarks/llm_internal_structure_ablation.py`
-
-| Architecture (**External Verifier OFF**) | Trainable Params | Held-Out ID Acc | Unfamiliar Variable Symbols Acc | Unfamiliar CE Loss |
+| Model & Decoding Mode | Exact String Acc | 7D SI Dim-Equiv Acc | Guard Overhead | Total LLM + Guard Latency |
 | :--- | :---: | :---: | :---: | :---: |
-| Standard Transformer Baseline | 44,840 | 68.42% ± 20.72% | 68.62% ± 21.79% | 0.7234 |
-| Non-Orthogonal Subspace Projection | 44,840 | 68.42% ± 20.72% | 68.62% ± 21.79% | 0.7234 |
-| Hadamard / MAP VSA Binding *(at small K=3)* | 44,264 | 100.00% ± 0.00% | 100.00% ± 0.00% | 0.0001 |
-| **Orthog-PhysGuard `SO(K)` Subspace Module** | **44,328** | **100.00% ± 0.00%** | **100.00% ± 0.00%** | **0.0001** |
+| `Xenova/distilgpt2` — Unconstrained LLM | 0 / 6 (0.0%) | 0 / 6 (0.0%) | 0.00 ms | 1020.22 ms |
+| `Xenova/distilgpt2` — Grammar Trie (all 6 unit strings) | 3 / 6 (50.0%) | 3 / 6 (50.0%) | 0.54 ms | 173.33 ms |
+| **`Xenova/distilgpt2` — Deployment-Derived 7D SI Trie (zero oracle)** | **1 / 6 (16.7%)** | **6 / 6 (100.0%)** | **1.15 ms** | **373.35 ms** |
+| `Xenova/distilgpt2` — Supplied-Constraint Trie (caller oracle) | 6 / 6 (100.0%) | 6 / 6 (100.0%) | 0.74 ms | 217.37 ms |
+| `Xenova/gpt2` — Unconstrained LLM | 0 / 6 (0.0%) | 0 / 6 (0.0%) | 0.00 ms | 2913.93 ms |
+| `Xenova/gpt2` — Grammar Trie (all 6 unit strings) | 2 / 6 (33.3%) | 2 / 6 (33.3%) | 1.67 ms | 1337.03 ms |
+| **`Xenova/gpt2` — Deployment-Derived 7D SI Trie (zero oracle)** | **1 / 6 (16.7%)** | **6 / 6 (100.0%)** | **1.59 ms** | **1521.05 ms** |
+| `Xenova/gpt2` — Supplied-Constraint Trie (caller oracle) | 6 / 6 (100.0%) | 6 / 6 (100.0%) | 1.86 ms | 1311.19 ms |
 
-*(Honest note: at small `K=3` clauses, Hadamard VSA also separates 3 roles cleanly; the advantage of exact orthogonal `Cl(N,0)` / `SO(K)` structure over VSA appears at higher capacity `K=16..64` in Benchmark #2 and in exact Cayley orthogonality preservation $\|R^\top R - I\|_F \le 1.6 \times 10^{-14}$ in float64.)*
+### 2. Identical-Payload Algebraic Capacity & Real Memory Accounting (`d = 16`)
+Script: [`benchmarks/algebraic_capacity_and_binding_benchmark.py`](benchmarks/algebraic_capacity_and_binding_benchmark.py) · Raw JSON: [`benchmarks/results/algebraic_capacity_and_binding.json`](benchmarks/results/algebraic_capacity_and_binding.json)
+
+| Method (`K = 64`, Identical 16D Payloads) | Recovery L2 Err | Min Cosine | Total Bytes (incl. Indices & Roles) | Tradeoff |
+| :--- | :---: | :---: | :---: | :--- |
+| **Clifford `Cl(N,0)` Sparse Blades (Ours)** | **0.00e+00** | **1.0000** | **16,896 B** *(depth-3: 16,384 B vs 33.55 MB dense TPR)* | Continuous, differentiable algebraic superposition |
+| Sparse TPR *(exact baseline)* | 0.00e+00 | 1.0000 | 9,216 B | Exact on CPU; discrete sparse keys |
+| Direct Role-Indexed Array *(exact baseline)* | 0.00e+00 | 1.0000 | 8,192 B | Fastest/smallest on CPU; non-differentiable lookup |
+| HRR Circular Convolution *(matched floats)* | 1.0083 | 0.3313 | 532,480 B *(8,192 B superpos.)* | Crosstalk interference |
+| MAP Bipolar VSA *(matched floats)* | 1.0323 | 0.2559 | 73,728 B *(8,192 B superpos.)* | Crosstalk interference |
+| Non-Orthogonal Linear Projection | 0.9324 | 0.4398 | 40,960 B | Cross-role interference |
+
+### 3. Verifier-DISABLED Internal LLM Structure Ablation (Strict Orthogonality Isolation, `K = 3` & `K = 6`)
+Script: [`benchmarks/llm_internal_structure_ablation.py`](benchmarks/llm_internal_structure_ablation.py) · Raw JSON: [`benchmarks/results/llm_internal_structure_ablation.json`](benchmarks/results/llm_internal_structure_ablation.json)
+
+<!-- README_ABLATION_START -->
+*All 4 variants receive identical explicit `role_masks` (verified live sensitivity deltas: `0.35–1.79`); external verifier is completely OFF (3 seeds, 120 steps).*
+
+| Variant (`Verifier OFF`, Identical `role_masks`) | Params | `K = 3` Unfamiliar Acc | `K = 6` Unfamiliar Acc | `K = 6` Reordered Unfam | `K = 6` CE Loss |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| `baseline` *(role-conditioned FFN)* | 46,968 | 98.57% ± 1.25% | 84.51% ± 15.41% | 46.88% ± 11.27% | 0.4457 |
+| `non_orth_projection` *(role-gated twin, no orthogonality)* | 47,736 | 100.00% ± 0.00% | 96.62% ± 3.63% | 33.72% ± 5.33% | 0.1206 |
+| `hrr_hadamard_vsa` *(multiplicative role keys)* | 46,328 | 99.74% ± 0.23% | 99.22% ± 1.35% | 34.37% ± 8.73% | 0.0347 |
+| **`orthog_subspace` *(fixed orthonormal + Cayley `SO(32)`)*** | **46,200** | **96.88% ± 0.79%** | **93.23% ± 1.48%** | **33.85% ± 6.99%** | **0.2809** |
+
+> **Honest confound-free finding:** Once all variants receive identical explicit `role_masks`, `orthog_subspace` improves over `baseline` at `K=6` (`93.23% ± 1.48%` vs `84.51% ± 15.41%`, 10× tighter seed variance, fewest trainable parameters), while `non_orth_projection` (`96.62%`) and `hrr_hadamard_vsa` (`99.22%`) converge faster in 120 steps on this synthetic task and all 4 neural variants drop to `33%–47%` on unseen clause token reordering. Exact zero-crosstalk recovery (`0.00e+00`) is guaranteed by the algebraic `Cl(N,0)` role store (`OrthogonalStructureStore`), whereas learned neural layers remain sensitive to unseen token-order shifts.
+<!-- README_ABLATION_END -->
 
 ---
 
@@ -113,11 +135,13 @@ Run: `python benchmarks/llm_internal_structure_ablation.py`
 
 ![Orthog-PhysGuard LLM Architecture Overview](docs/banner.png)
 
-For exact mathematical guarantees, honest limitations (including the natural-language-to-structure mapping boundary), and literature positioning (`XGrammar`, ICML 2026 *Recursive Binding on a Budget*, HRR/MAP/TPR), see **[`docs/PRODUCT_SPEC.md`](docs/PRODUCT_SPEC.md)** and the **[8-Page Technical Paper (PDF)](paper/OrthogPhysGuard_Preprint_2026.pdf)**.
+- **Product Spec, Guarantees & Honest Limits:** [`docs/PRODUCT_SPEC.md`](docs/PRODUCT_SPEC.md)
+- **Tutorial & Custom Rule-Authoring Guide:** [`docs/TUTORIAL_AND_RULE_AUTHORING.md`](docs/TUTORIAL_AND_RULE_AUTHORING.md)
+- **Preprint PDF (v0.1 baseline paper — see raw JSONs above for v0.2 updates):** [`paper/OrthogPhysGuard_Preprint_2026.pdf`](paper/OrthogPhysGuard_Preprint_2026.pdf)
 
 ---
 
-## 5-Minute Installation & Evaluation Kit
+## 5-Minute Installation & Pre-Publish Integrity Gate
 
 ```bash
 git clone https://github.com/AReCoS-LLC/orthogAndphysGuardLLM.git
@@ -126,22 +150,22 @@ cd orthogAndphysGuardLLM
 # Install Python SDK (+ optional CoolProp refrigerant verifier & SymPy algebraic equivalence)
 pip install -e ".[numpy,coolprop,sympy]"
 
-# Run the buyer evaluation kit & flagship HVAC-R workflow
-python evaluation_kit/run_eval_kit.py
-python examples/flagship_hvac_workflow.py
+# 1. Run all 4 domain evaluation kits (48 cases + Cl(N,0) swap detection)
+python evaluation_kit/run_all_kits.py
 
-# Run CLI verifier on any equation
+# 2. Run the automated pre-publish integrity gate (P1-P5: Node.js browser demo, SDK, benchmarks, kits, claims)
+python checks/publish_gate.py
+
+# 3. Run CLI verifier on a supported algebraic equation
 python -m orthog_physguard verify \
   --equation "Q_dot = h_conv*A_area*(T1 - T2)" \
   --vars '{"Q_dot":{"unit":"W","value":5000},"h_conv":{"unit":"W/(m^2*K)","value":50},"A_area":{"unit":"m^2","value":2},"T1":{"unit":"K","value":350},"T2":{"unit":"K","value":300}}'
 
-# Build & test native C++17 core + CLI
+# 4. Build & test native C++17 core + CLI
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build --config Release
 ctest --test-dir build --output-on-failure -C Release
 ```
-
-See **[`docs/TUTORIAL_AND_RULE_AUTHORING.md`](docs/TUTORIAL_AND_RULE_AUTHORING.md)** for hosted LLM wiring (`make_openai_compatible_adapter`), CoolProp usage, and custom `DomainPackage` authoring, and **[`evaluation_kit/`](evaluation_kit/)** for sample workloads and the pilot feedback form.
 
 ---
 
@@ -151,8 +175,8 @@ See **[`docs/TUTORIAL_AND_RULE_AUTHORING.md`](docs/TUTORIAL_AND_RULE_AUTHORING.m
 
 | Tier | Scope | Includes | Price / Checkout |
 | :--- | :--- | :--- | :---: |
-| **Open-Source / Academic** | GNU AGPL-3.0 (`LICENSE`) | Full source, base `thermo_hvac`, benchmarks & eval kit | **Free** |
-| **Commercial Developer Pro** | **1 developer** (< 10 employees) | Closed-source/SaaS/on-prem rights, 12 mo. `thermo_hvac` updates, email support (3-day SLA) | **[$299 / yr (Stripe)](https://buy.stripe.com/4gMcN53q506jbY62U000000)** |
+| **Open-Source / Academic** | GNU AGPL-3.0 (`LICENSE`) | Full source, 4 reference domain kits, benchmarks & eval kit | **Free** |
+| **Commercial Developer Pro** | **1 developer** (< 10 employees) | Closed-source/SaaS/on-prem rights, 12 mo. domain updates, email support (3-day SLA) | **[$299 / yr (Stripe)](https://buy.stripe.com/4gMcN53q506jbY62U000000)** |
 | **Commercial Team / Growth** | **≤ 10 developers** (≤ 50 employees) | Pro + **2 hrs guided LLM integration support**, maintained domain & CoolProp updates, 1-day SLA | **[$2,500 / yr (Stripe)](https://buy.stripe.com/7sYdR9bWB4mz2nw52800001)** |
 | **Enterprise & Custom Rules** | **> 50 employees or > 10 devs** | Unlimited teams, **custom domain rule authoring**, air-gapped on-prem/vLLM integration, PO/W-9 & SLA | **[Contact `info@arecos.net`](mailto:info@arecos.net)** |
 

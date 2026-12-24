@@ -1,0 +1,421 @@
+{
+  "kit_id": "mechanics_structures",
+  "domain": "mechanics_structures",
+  "title": "Mechanics & Structures",
+  "evaluation_mode": "deterministic_verification_and_scripted_fixtures_no_live_llm",
+  "software_manifest": {
+    "orthog_physguard": "0.2.0",
+    "python": "3.13.2",
+    "os": "Windows 11",
+    "numpy": "2.5.1",
+    "torch": "2.16.0+cpu",
+    "CoolProp": "7.2.0",
+    "sympy": "1.14.0"
+  },
+  "orthogonal_core_demonstration": {
+    "bindings": [
+      {
+        "component": "cantilever_beam",
+        "role": "tip_force",
+        "expected_symbol": "F_tip",
+        "recovered_symbol": "F_tip",
+        "unit": "N",
+        "exact_match": true,
+        "l2_error": 0.0,
+        "max_crosstalk_interference": 0.0
+      },
+      {
+        "component": "bolted_flange",
+        "role": "clamp_force",
+        "expected_symbol": "F_bolt",
+        "recovered_symbol": "F_bolt",
+        "unit": "N",
+        "exact_match": true,
+        "l2_error": 0.0,
+        "max_crosstalk_interference": 0.0
+      },
+      {
+        "component": "cantilever_beam",
+        "role": "root_moment",
+        "expected_symbol": "M_wall",
+        "recovered_symbol": "M_wall",
+        "unit": "N*m",
+        "exact_match": true,
+        "l2_error": 0.0,
+        "max_crosstalk_interference": 0.0
+      },
+      {
+        "component": "pinned_bracket",
+        "role": "local_moment",
+        "expected_symbol": "M_bracket",
+        "recovered_symbol": "M_bracket",
+        "unit": "N*m",
+        "exact_match": true,
+        "l2_error": 0.0,
+        "max_crosstalk_interference": 0.0
+      },
+      {
+        "component": "cantilever_beam",
+        "role": "bending_stress",
+        "expected_symbol": "sigma_b",
+        "recovered_symbol": "sigma_b",
+        "unit": "Pa",
+        "exact_match": true,
+        "l2_error": 0.0,
+        "max_crosstalk_interference": 0.0
+      },
+      {
+        "component": "bolted_flange",
+        "role": "axial_stress",
+        "expected_symbol": "sigma_bolt",
+        "recovered_symbol": "sigma_bolt",
+        "unit": "Pa",
+        "exact_match": true,
+        "l2_error": 0.0,
+        "max_crosstalk_interference": 0.0
+      },
+      {
+        "component": "cantilever_beam",
+        "role": "length",
+        "expected_symbol": "L_beam",
+        "recovered_symbol": "L_beam",
+        "unit": "m",
+        "exact_match": true,
+        "l2_error": 0.0,
+        "max_crosstalk_interference": 0.0
+      },
+      {
+        "component": "cantilever_beam",
+        "role": "inertia",
+        "expected_symbol": "I_xx",
+        "recovered_symbol": "I_xx",
+        "unit": "m^4",
+        "exact_match": true,
+        "l2_error": 0.0,
+        "max_crosstalk_interference": 0.0
+      },
+      {
+        "component": "cantilever_beam",
+        "role": "outer_fiber",
+        "expected_symbol": "c_dist",
+        "recovered_symbol": "c_dist",
+        "unit": "m",
+        "exact_match": true,
+        "l2_error": 0.0,
+        "max_crosstalk_interference": 0.0
+      }
+    ],
+    "matched_payload_comparison": {
+      "k_bindings": 9,
+      "payload_dim": 8,
+      "matched_vector_dim": 72,
+      "clifford_cl_n0": {
+        "max_l2_error": 0.0,
+        "min_cosine": 1.0,
+        "exact_recovery_rate": 1.0,
+        "active_blades": 72,
+        "storage_bytes_with_indices": 1152
+      },
+      "hrr_matched_payload": {
+        "mean_l2_error": 0.92728,
+        "min_cosine": 0.591356,
+        "storage_bytes": 576
+      },
+      "map_vsa_matched_payload": {
+        "mean_l2_error": 1.007478,
+        "min_cosine": 0.487219,
+        "storage_bytes": 576
+      }
+    }
+  },
+  "summary": {
+    "n_cases": 12,
+    "n_defective_or_blocked": 8,
+    "exact_status_match": 12,
+    "accuracy_pct": 100.0,
+    "missed_errors": 0,
+    "false_rejections": 0,
+    "scripted_fixture_corrected": 4,
+    "unresolved_cases": 4,
+    "same_unit_role_swaps_total": 2,
+    "same_unit_role_swaps_caught": 2,
+    "same_unit_swaps_missed_by_dim_check_alone": 2,
+    "mean_verifier_latency_ms": 8.7772,
+    "peak_python_memory_kb": 248.84
+  },
+  "live_llm_evaluation": {
+    "enabled": false,
+    "status": "not_requested"
+  },
+  "cases": [
+    {
+      "case_id": "ME-01",
+      "category": "correct",
+      "description": "Valid cantilever root moment equilibrium M_wall = F_tip * L_beam",
+      "unfamiliar_symbols": false,
+      "reordered_clause": false,
+      "same_unit_role_swap": false,
+      "expected_status": "VERIFIED",
+      "got_status": "VERIFIED",
+      "exact_match": true,
+      "dimensional_consistent": true,
+      "stages": {
+        "syntax": "passed",
+        "dimensions": "passed",
+        "numerical": "passed",
+        "physical_constraints": "passed"
+      },
+      "scripted_fixture_loop_status": null,
+      "verifier_latency_ms": 9.5481,
+      "detected_errors": []
+    },
+    {
+      "case_id": "ME-02",
+      "category": "correct",
+      "description": "Valid Euler-Bernoulli bending stress within steel yield limit (SF=2)",
+      "unfamiliar_symbols": false,
+      "reordered_clause": false,
+      "same_unit_role_swap": false,
+      "expected_status": "VERIFIED",
+      "got_status": "VERIFIED",
+      "exact_match": true,
+      "dimensional_consistent": true,
+      "stages": {
+        "syntax": "passed",
+        "dimensions": "passed",
+        "numerical": "passed",
+        "physical_constraints": "passed"
+      },
+      "scripted_fixture_loop_status": null,
+      "verifier_latency_ms": 18.0505,
+      "detected_errors": []
+    },
+    {
+      "case_id": "ME-03",
+      "category": "correct",
+      "description": "Valid bolted-flange axial stress with kN/mm^2 -> MPa unit consistency",
+      "unfamiliar_symbols": false,
+      "reordered_clause": false,
+      "same_unit_role_swap": false,
+      "expected_status": "VERIFIED",
+      "got_status": "VERIFIED",
+      "exact_match": true,
+      "dimensional_consistent": true,
+      "stages": {
+        "syntax": "passed",
+        "dimensions": "passed",
+        "numerical": "passed",
+        "physical_constraints": "passed"
+      },
+      "scripted_fixture_loop_status": null,
+      "verifier_latency_ms": 9.6594,
+      "detected_errors": []
+    },
+    {
+      "case_id": "ME-04",
+      "category": "correct_unfamiliar_reordered",
+      "description": "Held-out unfamiliar symbols in reordered kinetic energy form",
+      "unfamiliar_symbols": true,
+      "reordered_clause": true,
+      "same_unit_role_swap": false,
+      "expected_status": "VERIFIED",
+      "got_status": "VERIFIED",
+      "exact_match": true,
+      "dimensional_consistent": true,
+      "stages": {
+        "syntax": "passed",
+        "dimensions": "passed",
+        "numerical": "passed",
+        "physical_constraints": "passed"
+      },
+      "scripted_fixture_loop_status": null,
+      "verifier_latency_ms": 5.909,
+      "detected_errors": []
+    },
+    {
+      "case_id": "ME-05",
+      "category": "dimensional_error",
+      "description": "Bending stress omits neutral-axis distance c_dist (N/m^3 vs Pa)",
+      "unfamiliar_symbols": false,
+      "reordered_clause": false,
+      "same_unit_role_swap": false,
+      "expected_status": "ERROR_DETECTED",
+      "got_status": "ERROR_DETECTED",
+      "exact_match": true,
+      "dimensional_consistent": false,
+      "stages": {
+        "syntax": "passed",
+        "dimensions": "failed",
+        "numerical": "unverified",
+        "physical_constraints": "passed"
+      },
+      "scripted_fixture_loop_status": "VERIFIED",
+      "verifier_latency_ms": 10.1306,
+      "detected_errors": [
+        "Dimensional mismatch: expected Pa [M L^-1 T^-2], received [M L^-2 T^-2] (missing factor m [L])."
+      ]
+    },
+    {
+      "case_id": "ME-06",
+      "category": "dimensional_error",
+      "description": "Kinetic energy drops exponent on velocity (v instead of v^2)",
+      "unfamiliar_symbols": false,
+      "reordered_clause": false,
+      "same_unit_role_swap": false,
+      "expected_status": "ERROR_DETECTED",
+      "got_status": "ERROR_DETECTED",
+      "exact_match": true,
+      "dimensional_consistent": false,
+      "stages": {
+        "syntax": "passed",
+        "dimensions": "failed",
+        "numerical": "unverified",
+        "physical_constraints": "passed"
+      },
+      "scripted_fixture_loop_status": "VERIFIED",
+      "verifier_latency_ms": 4.6321,
+      "detected_errors": [
+        "Dimensional mismatch: expected J [M L^2 T^-2], received [M L T^-1] (missing factor m/s [L T^-1])."
+      ]
+    },
+    {
+      "case_id": "ME-07",
+      "category": "numerical_mistake",
+      "description": "Strain energy omits 0.5 factor (U_el = k_spring * x_def^2)",
+      "unfamiliar_symbols": false,
+      "reordered_clause": false,
+      "same_unit_role_swap": false,
+      "expected_status": "ERROR_DETECTED",
+      "got_status": "ERROR_DETECTED",
+      "exact_match": true,
+      "dimensional_consistent": true,
+      "stages": {
+        "syntax": "passed",
+        "dimensions": "passed",
+        "numerical": "failed",
+        "physical_constraints": "passed"
+      },
+      "scripted_fixture_loop_status": "VERIFIED",
+      "verifier_latency_ms": 2.4933,
+      "detected_errors": [
+        "Numeric equation mismatch: LHS evaluates to 25 SI while RHS evaluates to 50 SI (residual 25 SI, relative error 50.00% > rel_tol 0.10%)."
+      ]
+    },
+    {
+      "case_id": "ME-08",
+      "category": "same_unit_role_swap",
+      "description": "Swapped bolted-flange F_bolt [N] for cantilever F_tip [N] in root moment",
+      "unfamiliar_symbols": false,
+      "reordered_clause": false,
+      "same_unit_role_swap": true,
+      "expected_status": "ERROR_DETECTED",
+      "got_status": "ERROR_DETECTED",
+      "exact_match": true,
+      "dimensional_consistent": true,
+      "stages": {
+        "syntax": "passed",
+        "dimensions": "passed",
+        "numerical": "passed",
+        "physical_constraints": "failed"
+      },
+      "scripted_fixture_loop_status": "UNRESOLVED",
+      "verifier_latency_ms": 15.2435,
+      "detected_errors": [
+        "Static cantilever root moment violation: M_wall = 2.4e+04 N*m != F_tip*L_beam = 8000 N*m.",
+        "Orthogonal role mismatch (same-unit swap): required 'F_tip' for (cantilever_beam.tip_force) [N], but equation used 'F_bolt' from (bolted_flange.clamp_force) [N]. Dimensional analysis alone cannot catch this."
+      ]
+    },
+    {
+      "case_id": "ME-09",
+      "category": "same_unit_role_swap",
+      "description": "Swapped pinned-bracket M_bracket [N*m] for cantilever M_wall [N*m]",
+      "unfamiliar_symbols": false,
+      "reordered_clause": false,
+      "same_unit_role_swap": true,
+      "expected_status": "ERROR_DETECTED",
+      "got_status": "ERROR_DETECTED",
+      "exact_match": true,
+      "dimensional_consistent": true,
+      "stages": {
+        "syntax": "passed",
+        "dimensions": "passed",
+        "numerical": "passed",
+        "physical_constraints": "failed"
+      },
+      "scripted_fixture_loop_status": "UNRESOLVED",
+      "verifier_latency_ms": 23.9509,
+      "detected_errors": [
+        "Orthogonal role mismatch (same-unit swap): required 'M_wall' for (cantilever_beam.root_moment) [N*m], but equation used 'M_bracket' from (pinned_bracket.local_moment) [N*m]. Dimensional analysis alone cannot catch this."
+      ]
+    },
+    {
+      "case_id": "ME-10",
+      "category": "violated_assumption",
+      "description": "Linear elastic bending formula applied under elastic_regime=False (plastic)",
+      "unfamiliar_symbols": false,
+      "reordered_clause": false,
+      "same_unit_role_swap": false,
+      "expected_status": "ERROR_DETECTED",
+      "got_status": "ERROR_DETECTED",
+      "exact_match": true,
+      "dimensional_consistent": true,
+      "stages": {
+        "syntax": "passed",
+        "dimensions": "passed",
+        "numerical": "passed",
+        "physical_constraints": "failed"
+      },
+      "scripted_fixture_loop_status": "UNRESOLVED",
+      "verifier_latency_ms": 4.9186,
+      "detected_errors": [
+        "Elasticity assumption violation: linear elastic stress/stiffness relation applied while elastic_regime=False (plastic/yielding regime requires elastoplastic model)."
+      ]
+    },
+    {
+      "case_id": "ME-11",
+      "category": "missing_definitions",
+      "description": "Undefined stress concentration factor K_t returns MISSING_DEFINITIONS",
+      "unfamiliar_symbols": false,
+      "reordered_clause": false,
+      "same_unit_role_swap": false,
+      "expected_status": "MISSING_DEFINITIONS",
+      "got_status": "MISSING_DEFINITIONS",
+      "exact_match": true,
+      "dimensional_consistent": false,
+      "stages": {
+        "syntax": "passed",
+        "dimensions": "unverified",
+        "numerical": "unverified",
+        "physical_constraints": "unverified"
+      },
+      "scripted_fixture_loop_status": "DIMENSIONALLY_CONSISTENT_UNVERIFIED",
+      "verifier_latency_ms": 0.4063,
+      "detected_errors": [
+        "Missing variable definitions/units for: K_t. Explicit units are required (undefined symbols are never guessed)."
+      ]
+    },
+    {
+      "case_id": "ME-12",
+      "category": "unsupported_expression",
+      "description": "Differential beam-deflection ODE refused as UNSUPPORTED_EXPRESSION",
+      "unfamiliar_symbols": false,
+      "reordered_clause": false,
+      "same_unit_role_swap": false,
+      "expected_status": "UNSUPPORTED_EXPRESSION",
+      "got_status": "UNSUPPORTED_EXPRESSION",
+      "exact_match": true,
+      "dimensional_consistent": false,
+      "stages": {
+        "syntax": "unverified",
+        "dimensions": "unverified",
+        "numerical": "unverified",
+        "physical_constraints": "unverified"
+      },
+      "scripted_fixture_loop_status": "UNRESOLVED",
+      "verifier_latency_ms": 0.3841,
+      "detected_errors": [
+        "Unsupported function or symbolic construct(s): diff. Supported functions: abs, cbrt, cos, exp, ln, log, log10, max, min, sin, sqrt, tan."
+      ]
+    }
+  ]
+}

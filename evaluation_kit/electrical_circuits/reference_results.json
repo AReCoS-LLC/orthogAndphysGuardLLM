@@ -1,0 +1,431 @@
+{
+  "kit_id": "electrical_circuits",
+  "domain": "electrical_circuits",
+  "title": "Electrical Circuits",
+  "evaluation_mode": "deterministic_verification_and_scripted_fixtures_no_live_llm",
+  "software_manifest": {
+    "orthog_physguard": "0.2.0",
+    "python": "3.13.2",
+    "os": "Windows 11",
+    "numpy": "2.5.1",
+    "torch": "2.16.0+cpu",
+    "CoolProp": "7.2.0",
+    "sympy": "1.14.0"
+  },
+  "orthogonal_core_demonstration": {
+    "bindings": [
+      {
+        "component": "source",
+        "role": "voltage",
+        "expected_symbol": "V_src",
+        "recovered_symbol": "V_src",
+        "unit": "V",
+        "exact_match": true,
+        "l2_error": 0.0,
+        "max_crosstalk_interference": 0.0
+      },
+      {
+        "component": "node_A",
+        "role": "voltage",
+        "expected_symbol": "V_nodeA",
+        "recovered_symbol": "V_nodeA",
+        "unit": "V",
+        "exact_match": true,
+        "l2_error": 0.0,
+        "max_crosstalk_interference": 0.0
+      },
+      {
+        "component": "resistor_R1",
+        "role": "voltage_drop",
+        "expected_symbol": "V_R1",
+        "recovered_symbol": "V_R1",
+        "unit": "V",
+        "exact_match": true,
+        "l2_error": 0.0,
+        "max_crosstalk_interference": 0.0
+      },
+      {
+        "component": "source",
+        "role": "current",
+        "expected_symbol": "I_src",
+        "recovered_symbol": "I_src",
+        "unit": "A",
+        "exact_match": true,
+        "l2_error": 0.0,
+        "max_crosstalk_interference": 0.0
+      },
+      {
+        "component": "branch_1",
+        "role": "current",
+        "expected_symbol": "I_b1",
+        "recovered_symbol": "I_b1",
+        "unit": "A",
+        "exact_match": true,
+        "l2_error": 0.0,
+        "max_crosstalk_interference": 0.0
+      },
+      {
+        "component": "branch_2",
+        "role": "current",
+        "expected_symbol": "I_b2",
+        "recovered_symbol": "I_b2",
+        "unit": "A",
+        "exact_match": true,
+        "l2_error": 0.0,
+        "max_crosstalk_interference": 0.0
+      },
+      {
+        "component": "branch_1",
+        "role": "resistance",
+        "expected_symbol": "R_2",
+        "recovered_symbol": "R_2",
+        "unit": "Ohm",
+        "exact_match": true,
+        "l2_error": 0.0,
+        "max_crosstalk_interference": 0.0
+      },
+      {
+        "component": "branch_2",
+        "role": "resistance",
+        "expected_symbol": "R_3",
+        "recovered_symbol": "R_3",
+        "unit": "Ohm",
+        "exact_match": true,
+        "l2_error": 0.0,
+        "max_crosstalk_interference": 0.0
+      },
+      {
+        "component": "branch_1",
+        "role": "power",
+        "expected_symbol": "P_R2",
+        "recovered_symbol": "P_R2",
+        "unit": "W",
+        "exact_match": true,
+        "l2_error": 0.0,
+        "max_crosstalk_interference": 0.0
+      },
+      {
+        "component": "branch_2",
+        "role": "power",
+        "expected_symbol": "P_R3",
+        "recovered_symbol": "P_R3",
+        "unit": "W",
+        "exact_match": true,
+        "l2_error": 0.0,
+        "max_crosstalk_interference": 0.0
+      }
+    ],
+    "matched_payload_comparison": {
+      "k_bindings": 10,
+      "payload_dim": 8,
+      "matched_vector_dim": 80,
+      "clifford_cl_n0": {
+        "max_l2_error": 0.0,
+        "min_cosine": 1.0,
+        "exact_recovery_rate": 1.0,
+        "active_blades": 80,
+        "storage_bytes_with_indices": 1280
+      },
+      "hrr_matched_payload": {
+        "mean_l2_error": 1.002409,
+        "min_cosine": 0.266689,
+        "storage_bytes": 640
+      },
+      "map_vsa_matched_payload": {
+        "mean_l2_error": 0.941448,
+        "min_cosine": 0.092335,
+        "storage_bytes": 640
+      }
+    }
+  },
+  "summary": {
+    "n_cases": 12,
+    "n_defective_or_blocked": 8,
+    "exact_status_match": 12,
+    "accuracy_pct": 100.0,
+    "missed_errors": 0,
+    "false_rejections": 0,
+    "scripted_fixture_corrected": 2,
+    "unresolved_cases": 6,
+    "same_unit_role_swaps_total": 2,
+    "same_unit_role_swaps_caught": 2,
+    "same_unit_swaps_missed_by_dim_check_alone": 2,
+    "mean_verifier_latency_ms": 4.9351,
+    "peak_python_memory_kb": 101.33
+  },
+  "live_llm_evaluation": {
+    "enabled": false,
+    "status": "not_requested"
+  },
+  "cases": [
+    {
+      "case_id": "EL-01",
+      "category": "correct",
+      "description": "Valid KCL balance at Node A (I_src = I_b1 + I_b2)",
+      "unfamiliar_symbols": false,
+      "reordered_clause": false,
+      "same_unit_role_swap": false,
+      "expected_status": "VERIFIED",
+      "got_status": "VERIFIED",
+      "exact_match": true,
+      "dimensional_consistent": true,
+      "stages": {
+        "syntax": "passed",
+        "dimensions": "passed",
+        "numerical": "passed",
+        "physical_constraints": "passed"
+      },
+      "scripted_fixture_loop_status": null,
+      "verifier_latency_ms": 7.2218,
+      "detected_errors": []
+    },
+    {
+      "case_id": "EL-02",
+      "category": "correct",
+      "description": "Valid KVL loop balance (V_src = V_R1 + V_nodeA)",
+      "unfamiliar_symbols": false,
+      "reordered_clause": false,
+      "same_unit_role_swap": false,
+      "expected_status": "VERIFIED",
+      "got_status": "VERIFIED",
+      "exact_match": true,
+      "dimensional_consistent": true,
+      "stages": {
+        "syntax": "passed",
+        "dimensions": "passed",
+        "numerical": "passed",
+        "physical_constraints": "passed"
+      },
+      "scripted_fixture_loop_status": null,
+      "verifier_latency_ms": 8.0688,
+      "detected_errors": []
+    },
+    {
+      "case_id": "EL-03",
+      "category": "correct",
+      "description": "Valid Joule power with matched SI scales (P_R2 = I_b1^2 * R_2)",
+      "unfamiliar_symbols": false,
+      "reordered_clause": false,
+      "same_unit_role_swap": false,
+      "expected_status": "VERIFIED",
+      "got_status": "VERIFIED",
+      "exact_match": true,
+      "dimensional_consistent": true,
+      "stages": {
+        "syntax": "passed",
+        "dimensions": "passed",
+        "numerical": "passed",
+        "physical_constraints": "passed"
+      },
+      "scripted_fixture_loop_status": null,
+      "verifier_latency_ms": 7.9599,
+      "detected_errors": []
+    },
+    {
+      "case_id": "EL-04",
+      "category": "correct_unfamiliar_reordered",
+      "description": "Held-out unfamiliar symbols in reordered Ohm's law (u_bus / r_shunt = j_arm)",
+      "unfamiliar_symbols": true,
+      "reordered_clause": true,
+      "same_unit_role_swap": false,
+      "expected_status": "VERIFIED",
+      "got_status": "VERIFIED",
+      "exact_match": true,
+      "dimensional_consistent": true,
+      "stages": {
+        "syntax": "passed",
+        "dimensions": "passed",
+        "numerical": "passed",
+        "physical_constraints": "passed"
+      },
+      "scripted_fixture_loop_status": null,
+      "verifier_latency_ms": 1.7529,
+      "detected_errors": []
+    },
+    {
+      "case_id": "EL-05",
+      "category": "dimensional_error",
+      "description": "Power equation drops square on current (P_R2 = I_b1 * R_2 gives V, not W)",
+      "unfamiliar_symbols": false,
+      "reordered_clause": false,
+      "same_unit_role_swap": false,
+      "expected_status": "ERROR_DETECTED",
+      "got_status": "ERROR_DETECTED",
+      "exact_match": true,
+      "dimensional_consistent": false,
+      "stages": {
+        "syntax": "passed",
+        "dimensions": "failed",
+        "numerical": "unverified",
+        "physical_constraints": "passed"
+      },
+      "scripted_fixture_loop_status": "VERIFIED",
+      "verifier_latency_ms": 4.2122,
+      "detected_errors": [
+        "Dimensional mismatch: expected W [M L^2 T^-3], received [M L^2 T^-3 I^-1] (missing factor [I])."
+      ]
+    },
+    {
+      "case_id": "EL-06",
+      "category": "unit_scale_error",
+      "description": "Unit-scale mismatch: V [V] = I [mA] * R [Ohm] without 1e-3 factor",
+      "unfamiliar_symbols": false,
+      "reordered_clause": false,
+      "same_unit_role_swap": false,
+      "expected_status": "ERROR_DETECTED",
+      "got_status": "ERROR_DETECTED",
+      "exact_match": true,
+      "dimensional_consistent": true,
+      "stages": {
+        "syntax": "passed",
+        "dimensions": "failed",
+        "numerical": "unverified",
+        "physical_constraints": "passed"
+      },
+      "scripted_fixture_loop_status": "UNRESOLVED",
+      "verifier_latency_ms": 2.2561,
+      "detected_errors": [
+        "Unit-scale mismatch across '=': LHS unit scale is 1 while RHS unit scale is 0.001 (factor of 1000x missing \u2014 explicit unit conversion required, e.g. kW vs W or BTU/h vs W)."
+      ]
+    },
+    {
+      "case_id": "EL-07",
+      "category": "numerical_mistake",
+      "description": "KVL numerical violation (V_src = 12 V vs V_R1 + V_nodeA = 14 V)",
+      "unfamiliar_symbols": false,
+      "reordered_clause": false,
+      "same_unit_role_swap": false,
+      "expected_status": "ERROR_DETECTED",
+      "got_status": "ERROR_DETECTED",
+      "exact_match": true,
+      "dimensional_consistent": true,
+      "stages": {
+        "syntax": "passed",
+        "dimensions": "passed",
+        "numerical": "failed",
+        "physical_constraints": "failed"
+      },
+      "scripted_fixture_loop_status": "UNRESOLVED",
+      "verifier_latency_ms": 1.8415,
+      "detected_errors": [
+        "Numeric equation mismatch: LHS evaluates to 12 SI while RHS evaluates to 14 SI (residual 2 SI, relative error 14.29% > rel_tol 0.10%).",
+        "Kirchhoff Voltage Law (KVL) violation: V_src (12 V) != V_R1 + V_nodeA (14 V)."
+      ]
+    },
+    {
+      "case_id": "EL-08",
+      "category": "same_unit_role_swap",
+      "description": "Swapped Branch 2 current I_b2 [A] into Branch 1 power P_R2 [W]",
+      "unfamiliar_symbols": false,
+      "reordered_clause": false,
+      "same_unit_role_swap": true,
+      "expected_status": "ERROR_DETECTED",
+      "got_status": "ERROR_DETECTED",
+      "exact_match": true,
+      "dimensional_consistent": true,
+      "stages": {
+        "syntax": "passed",
+        "dimensions": "passed",
+        "numerical": "passed",
+        "physical_constraints": "failed"
+      },
+      "scripted_fixture_loop_status": "UNRESOLVED",
+      "verifier_latency_ms": 14.9613,
+      "detected_errors": [
+        "Orthogonal role mismatch (same-unit swap): required 'I_b1' for (branch_1.current) [A], but equation used 'I_b2' from (branch_2.current) [A]. Dimensional analysis alone cannot catch this."
+      ]
+    },
+    {
+      "case_id": "EL-09",
+      "category": "same_unit_role_swap",
+      "description": "Swapped source V_src [V] for Node A voltage V_nodeA [V] on Branch 2",
+      "unfamiliar_symbols": false,
+      "reordered_clause": false,
+      "same_unit_role_swap": true,
+      "expected_status": "ERROR_DETECTED",
+      "got_status": "ERROR_DETECTED",
+      "exact_match": true,
+      "dimensional_consistent": true,
+      "stages": {
+        "syntax": "passed",
+        "dimensions": "passed",
+        "numerical": "passed",
+        "physical_constraints": "failed"
+      },
+      "scripted_fixture_loop_status": "UNRESOLVED",
+      "verifier_latency_ms": 7.5174,
+      "detected_errors": [
+        "Orthogonal role mismatch (same-unit swap): required 'V_nodeA' for (node_A.voltage) [V], but equation used 'V_src' from (source.voltage) [V]. Dimensional analysis alone cannot catch this."
+      ]
+    },
+    {
+      "case_id": "EL-10",
+      "category": "violated_assumption",
+      "description": "Linear Ohm's law applied under nonlinear diode assumption (linear_dc=False)",
+      "unfamiliar_symbols": false,
+      "reordered_clause": false,
+      "same_unit_role_swap": false,
+      "expected_status": "ERROR_DETECTED",
+      "got_status": "ERROR_DETECTED",
+      "exact_match": true,
+      "dimensional_consistent": true,
+      "stages": {
+        "syntax": "passed",
+        "dimensions": "passed",
+        "numerical": "passed",
+        "physical_constraints": "failed"
+      },
+      "scripted_fixture_loop_status": "UNRESOLVED",
+      "verifier_latency_ms": 2.1725,
+      "detected_errors": [
+        "Linear DC assumption violation: constant-resistance Ohm's law V = I*R cannot be applied when linear_dc=False (nonlinear device/diode regime)."
+      ]
+    },
+    {
+      "case_id": "EL-11",
+      "category": "missing_definitions",
+      "description": "Undefined thermal derating factor k_temp returns MISSING_DEFINITIONS",
+      "unfamiliar_symbols": false,
+      "reordered_clause": false,
+      "same_unit_role_swap": false,
+      "expected_status": "MISSING_DEFINITIONS",
+      "got_status": "MISSING_DEFINITIONS",
+      "exact_match": true,
+      "dimensional_consistent": false,
+      "stages": {
+        "syntax": "passed",
+        "dimensions": "unverified",
+        "numerical": "unverified",
+        "physical_constraints": "unverified"
+      },
+      "scripted_fixture_loop_status": "DIMENSIONALLY_CONSISTENT_UNVERIFIED",
+      "verifier_latency_ms": 0.6868,
+      "detected_errors": [
+        "Missing variable definitions/units for: k_temp. Explicit units are required (undefined symbols are never guessed)."
+      ]
+    },
+    {
+      "case_id": "EL-12",
+      "category": "unsupported_expression",
+      "description": "Time-domain inductor differential equation refused as UNSUPPORTED_EXPRESSION",
+      "unfamiliar_symbols": false,
+      "reordered_clause": false,
+      "same_unit_role_swap": false,
+      "expected_status": "UNSUPPORTED_EXPRESSION",
+      "got_status": "UNSUPPORTED_EXPRESSION",
+      "exact_match": true,
+      "dimensional_consistent": false,
+      "stages": {
+        "syntax": "unverified",
+        "dimensions": "unverified",
+        "numerical": "unverified",
+        "physical_constraints": "unverified"
+      },
+      "scripted_fixture_loop_status": "UNRESOLVED",
+      "verifier_latency_ms": 0.5699,
+      "detected_errors": [
+        "Unsupported function or symbolic construct(s): diff. Supported functions: abs, cbrt, cos, exp, ln, log, log10, max, min, sin, sqrt, tan."
+      ]
+    }
+  ]
+}

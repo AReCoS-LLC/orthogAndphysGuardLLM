@@ -1,0 +1,430 @@
+{
+  "kit_id": "fluid_systems",
+  "domain": "fluid_systems",
+  "title": "Fluid Systems",
+  "evaluation_mode": "deterministic_verification_and_scripted_fixtures_no_live_llm",
+  "software_manifest": {
+    "orthog_physguard": "0.2.0",
+    "python": "3.13.2",
+    "os": "Windows 11",
+    "numpy": "2.5.1",
+    "torch": "2.16.0+cpu",
+    "CoolProp": "7.2.0",
+    "sympy": "1.14.0"
+  },
+  "orthogonal_core_demonstration": {
+    "bindings": [
+      {
+        "component": "pump_suction",
+        "role": "pressure",
+        "expected_symbol": "P_suc",
+        "recovered_symbol": "P_suc",
+        "unit": "Pa",
+        "exact_match": true,
+        "l2_error": 0.0,
+        "max_crosstalk_interference": 0.0
+      },
+      {
+        "component": "pump_discharge",
+        "role": "pressure",
+        "expected_symbol": "P_dis",
+        "recovered_symbol": "P_dis",
+        "unit": "Pa",
+        "exact_match": true,
+        "l2_error": 0.0,
+        "max_crosstalk_interference": 0.0
+      },
+      {
+        "component": "pipe_1",
+        "role": "velocity",
+        "expected_symbol": "v_1",
+        "recovered_symbol": "v_1",
+        "unit": "m/s",
+        "exact_match": true,
+        "l2_error": 0.0,
+        "max_crosstalk_interference": 0.0
+      },
+      {
+        "component": "pipe_2",
+        "role": "velocity",
+        "expected_symbol": "v_2",
+        "recovered_symbol": "v_2",
+        "unit": "m/s",
+        "exact_match": true,
+        "l2_error": 0.0,
+        "max_crosstalk_interference": 0.0
+      },
+      {
+        "component": "pipe_1",
+        "role": "elevation",
+        "expected_symbol": "z_1",
+        "recovered_symbol": "z_1",
+        "unit": "m",
+        "exact_match": true,
+        "l2_error": 0.0,
+        "max_crosstalk_interference": 0.0
+      },
+      {
+        "component": "pipe_2",
+        "role": "elevation",
+        "expected_symbol": "z_2",
+        "recovered_symbol": "z_2",
+        "unit": "m",
+        "exact_match": true,
+        "l2_error": 0.0,
+        "max_crosstalk_interference": 0.0
+      },
+      {
+        "component": "pump",
+        "role": "added_head",
+        "expected_symbol": "H_p",
+        "recovered_symbol": "H_p",
+        "unit": "m",
+        "exact_match": true,
+        "l2_error": 0.0,
+        "max_crosstalk_interference": 0.0
+      },
+      {
+        "component": "pipe_network",
+        "role": "head_loss",
+        "expected_symbol": "h_f",
+        "recovered_symbol": "h_f",
+        "unit": "m",
+        "exact_match": true,
+        "l2_error": 0.0,
+        "max_crosstalk_interference": 0.0
+      },
+      {
+        "component": "pump",
+        "role": "flow_rate",
+        "expected_symbol": "Q_vol",
+        "recovered_symbol": "Q_vol",
+        "unit": "m^3/s",
+        "exact_match": true,
+        "l2_error": 0.0,
+        "max_crosstalk_interference": 0.0
+      },
+      {
+        "component": "pump",
+        "role": "shaft_power",
+        "expected_symbol": "P_shaft",
+        "recovered_symbol": "P_shaft",
+        "unit": "W",
+        "exact_match": true,
+        "l2_error": 0.0,
+        "max_crosstalk_interference": 0.0
+      }
+    ],
+    "matched_payload_comparison": {
+      "k_bindings": 10,
+      "payload_dim": 8,
+      "matched_vector_dim": 80,
+      "clifford_cl_n0": {
+        "max_l2_error": 0.0,
+        "min_cosine": 1.0,
+        "exact_recovery_rate": 1.0,
+        "active_blades": 80,
+        "storage_bytes_with_indices": 1280
+      },
+      "hrr_matched_payload": {
+        "mean_l2_error": 0.983294,
+        "min_cosine": 0.283039,
+        "storage_bytes": 640
+      },
+      "map_vsa_matched_payload": {
+        "mean_l2_error": 0.804483,
+        "min_cosine": 0.355186,
+        "storage_bytes": 640
+      }
+    }
+  },
+  "summary": {
+    "n_cases": 12,
+    "n_defective_or_blocked": 8,
+    "exact_status_match": 12,
+    "accuracy_pct": 100.0,
+    "missed_errors": 0,
+    "false_rejections": 0,
+    "scripted_fixture_corrected": 1,
+    "unresolved_cases": 7,
+    "same_unit_role_swaps_total": 2,
+    "same_unit_role_swaps_caught": 2,
+    "same_unit_swaps_missed_by_dim_check_alone": 2,
+    "mean_verifier_latency_ms": 8.9447,
+    "peak_python_memory_kb": 277.28
+  },
+  "live_llm_evaluation": {
+    "enabled": false,
+    "status": "not_requested"
+  },
+  "cases": [
+    {
+      "case_id": "FL-01",
+      "category": "correct",
+      "description": "Valid extended Bernoulli head balance with pump head and Darcy head loss",
+      "unfamiliar_symbols": false,
+      "reordered_clause": false,
+      "same_unit_role_swap": false,
+      "expected_status": "VERIFIED",
+      "got_status": "VERIFIED",
+      "exact_match": true,
+      "dimensional_consistent": true,
+      "stages": {
+        "syntax": "passed",
+        "dimensions": "passed",
+        "numerical": "passed",
+        "physical_constraints": "passed"
+      },
+      "scripted_fixture_loop_status": null,
+      "verifier_latency_ms": 30.7597,
+      "detected_errors": []
+    },
+    {
+      "case_id": "FL-02",
+      "category": "correct",
+      "description": "Valid Darcy-Weisbach friction head loss h_f = f_darcy*(L_pipe/D_pipe)*(v_1^2/(2*g))",
+      "unfamiliar_symbols": false,
+      "reordered_clause": false,
+      "same_unit_role_swap": false,
+      "expected_status": "VERIFIED",
+      "got_status": "VERIFIED",
+      "exact_match": true,
+      "dimensional_consistent": true,
+      "stages": {
+        "syntax": "passed",
+        "dimensions": "passed",
+        "numerical": "passed",
+        "physical_constraints": "passed"
+      },
+      "scripted_fixture_loop_status": null,
+      "verifier_latency_ms": 9.163,
+      "detected_errors": []
+    },
+    {
+      "case_id": "FL-03",
+      "category": "correct",
+      "description": "Valid pump shaft power P_shaft = rho * g * Q_vol * H_p / eta_p",
+      "unfamiliar_symbols": false,
+      "reordered_clause": false,
+      "same_unit_role_swap": false,
+      "expected_status": "VERIFIED",
+      "got_status": "VERIFIED",
+      "exact_match": true,
+      "dimensional_consistent": true,
+      "stages": {
+        "syntax": "passed",
+        "dimensions": "passed",
+        "numerical": "passed",
+        "physical_constraints": "passed"
+      },
+      "scripted_fixture_loop_status": null,
+      "verifier_latency_ms": 12.9435,
+      "detected_errors": []
+    },
+    {
+      "case_id": "FL-04",
+      "category": "correct_unfamiliar_reordered",
+      "description": "Held-out unfamiliar symbols in reordered continuity form",
+      "unfamiliar_symbols": true,
+      "reordered_clause": true,
+      "same_unit_role_swap": false,
+      "expected_status": "VERIFIED",
+      "got_status": "VERIFIED",
+      "exact_match": true,
+      "dimensional_consistent": true,
+      "stages": {
+        "syntax": "passed",
+        "dimensions": "passed",
+        "numerical": "passed",
+        "physical_constraints": "passed"
+      },
+      "scripted_fixture_loop_status": null,
+      "verifier_latency_ms": 4.8111,
+      "detected_errors": []
+    },
+    {
+      "case_id": "FL-05",
+      "category": "dimensional_error",
+      "description": "Darcy-Weisbach head loss omits gravity g (m^2/s^2 vs m)",
+      "unfamiliar_symbols": false,
+      "reordered_clause": false,
+      "same_unit_role_swap": false,
+      "expected_status": "ERROR_DETECTED",
+      "got_status": "ERROR_DETECTED",
+      "exact_match": true,
+      "dimensional_consistent": false,
+      "stages": {
+        "syntax": "passed",
+        "dimensions": "failed",
+        "numerical": "unverified",
+        "physical_constraints": "passed"
+      },
+      "scripted_fixture_loop_status": "VERIFIED",
+      "verifier_latency_ms": 6.0466,
+      "detected_errors": [
+        "Dimensional mismatch: expected m [L], received J/kg [L^2 T^-2] (missing factor [L^-1 T^2])."
+      ]
+    },
+    {
+      "case_id": "FL-06",
+      "category": "numerical_mistake",
+      "description": "Pump shaft power multiplies by eta_p instead of dividing by eta_p (P_shaft < P_hyd)",
+      "unfamiliar_symbols": false,
+      "reordered_clause": false,
+      "same_unit_role_swap": false,
+      "expected_status": "ERROR_DETECTED",
+      "got_status": "ERROR_DETECTED",
+      "exact_match": true,
+      "dimensional_consistent": true,
+      "stages": {
+        "syntax": "passed",
+        "dimensions": "passed",
+        "numerical": "passed",
+        "physical_constraints": "failed"
+      },
+      "scripted_fixture_loop_status": "UNRESOLVED",
+      "verifier_latency_ms": 5.5802,
+      "detected_errors": [
+        "2nd-Law pump power violation: shaft power P_shaft (10987.2 W) < hydraulic power P_hyd (13734 W), implying eta_pump > 100%."
+      ]
+    },
+    {
+      "case_id": "FL-07",
+      "category": "same_unit_role_swap",
+      "description": "Swapped Pipe 2 velocity v_2 [m/s] into Pipe 1 Darcy-Weisbach head loss",
+      "unfamiliar_symbols": false,
+      "reordered_clause": false,
+      "same_unit_role_swap": true,
+      "expected_status": "ERROR_DETECTED",
+      "got_status": "ERROR_DETECTED",
+      "exact_match": true,
+      "dimensional_consistent": true,
+      "stages": {
+        "syntax": "passed",
+        "dimensions": "passed",
+        "numerical": "passed",
+        "physical_constraints": "failed"
+      },
+      "scripted_fixture_loop_status": "UNRESOLVED",
+      "verifier_latency_ms": 15.4408,
+      "detected_errors": [
+        "Orthogonal role mismatch (same-unit swap): required 'v_1' for (pipe_1.velocity) [m/s], but equation used 'v_2' from (pipe_2.velocity) [m/s]. Dimensional analysis alone cannot catch this."
+      ]
+    },
+    {
+      "case_id": "FL-08",
+      "category": "same_unit_role_swap",
+      "description": "Swapped discharge pressure P_dis [Pa] for suction P_suc [Pa] in static suction head",
+      "unfamiliar_symbols": false,
+      "reordered_clause": false,
+      "same_unit_role_swap": true,
+      "expected_status": "ERROR_DETECTED",
+      "got_status": "ERROR_DETECTED",
+      "exact_match": true,
+      "dimensional_consistent": true,
+      "stages": {
+        "syntax": "passed",
+        "dimensions": "passed",
+        "numerical": "passed",
+        "physical_constraints": "failed"
+      },
+      "scripted_fixture_loop_status": "UNRESOLVED",
+      "verifier_latency_ms": 7.6988,
+      "detected_errors": [
+        "Orthogonal role mismatch (same-unit swap): required 'P_suc' for (pump_suction.pressure) [Pa], but equation used 'P_dis' from (pump_discharge.pressure) [Pa]. Dimensional analysis alone cannot catch this."
+      ]
+    },
+    {
+      "case_id": "FL-09",
+      "category": "violated_assumption",
+      "description": "Laminar friction f = 64/Re applied to turbulent pipe flow (Re=320,000)",
+      "unfamiliar_symbols": false,
+      "reordered_clause": false,
+      "same_unit_role_swap": false,
+      "expected_status": "ERROR_DETECTED",
+      "got_status": "ERROR_DETECTED",
+      "exact_match": true,
+      "dimensional_consistent": true,
+      "stages": {
+        "syntax": "passed",
+        "dimensions": "passed",
+        "numerical": "passed",
+        "physical_constraints": "failed"
+      },
+      "scripted_fixture_loop_status": "UNRESOLVED",
+      "verifier_latency_ms": 3.5468,
+      "detected_errors": [
+        "Flow-regime assumption violation: laminar Hagen-Poiseuille relation f = 64/Re applied in turbulent regime (Re = 3.2e+05 > 4000)."
+      ]
+    },
+    {
+      "case_id": "FL-10",
+      "category": "violated_assumption",
+      "description": "Viscous Bernoulli balance omits head loss h_f despite inviscid=False",
+      "unfamiliar_symbols": false,
+      "reordered_clause": false,
+      "same_unit_role_swap": false,
+      "expected_status": "ERROR_DETECTED",
+      "got_status": "ERROR_DETECTED",
+      "exact_match": true,
+      "dimensional_consistent": true,
+      "stages": {
+        "syntax": "passed",
+        "dimensions": "passed",
+        "numerical": "passed",
+        "physical_constraints": "failed"
+      },
+      "scripted_fixture_loop_status": "UNRESOLVED",
+      "verifier_latency_ms": 10.22,
+      "detected_errors": [
+        "Viscous head-loss omission: Bernoulli energy balance omits head loss term h_f = 2.548 m despite inviscid=False."
+      ]
+    },
+    {
+      "case_id": "FL-11",
+      "category": "missing_definitions",
+      "description": "Undefined minor-loss coefficient K_elbow returns MISSING_DEFINITIONS",
+      "unfamiliar_symbols": false,
+      "reordered_clause": false,
+      "same_unit_role_swap": false,
+      "expected_status": "MISSING_DEFINITIONS",
+      "got_status": "MISSING_DEFINITIONS",
+      "exact_match": true,
+      "dimensional_consistent": false,
+      "stages": {
+        "syntax": "passed",
+        "dimensions": "unverified",
+        "numerical": "unverified",
+        "physical_constraints": "unverified"
+      },
+      "scripted_fixture_loop_status": "UNRESOLVED",
+      "verifier_latency_ms": 0.5074,
+      "detected_errors": [
+        "Missing variable definitions/units for: K_elbow. Explicit units are required (undefined symbols are never guessed)."
+      ]
+    },
+    {
+      "case_id": "FL-12",
+      "category": "unsupported_expression",
+      "description": "Navier-Stokes PDE operator refused as UNSUPPORTED_EXPRESSION",
+      "unfamiliar_symbols": false,
+      "reordered_clause": false,
+      "same_unit_role_swap": false,
+      "expected_status": "UNSUPPORTED_EXPRESSION",
+      "got_status": "UNSUPPORTED_EXPRESSION",
+      "exact_match": true,
+      "dimensional_consistent": false,
+      "stages": {
+        "syntax": "unverified",
+        "dimensions": "unverified",
+        "numerical": "unverified",
+        "physical_constraints": "unverified"
+      },
+      "scripted_fixture_loop_status": "UNRESOLVED",
+      "verifier_latency_ms": 0.618,
+      "detected_errors": [
+        "Unsupported function or symbolic construct(s): diff. Supported functions: abs, cbrt, cos, exp, ln, log, log10, max, min, sin, sqrt, tan."
+      ]
+    }
+  ]
+}

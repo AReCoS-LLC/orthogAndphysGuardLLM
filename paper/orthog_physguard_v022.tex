@@ -248,6 +248,7 @@ Figure~\ref{fig:clifford} and Table~\ref{tab:capacity_ablation} report our ident
 
 \begin{table}[H]
 \centering
+\renewcommand{\arraystretch}{0.92}
 \caption{\textbf{Top:} Identical 16D payload algebraic binding ($K=64$) with real byte accounting. \textbf{Bottom:} Verifier-OFF neural ablation (3 seeds, 120 steps, identical \texttt{role\_masks} for all variants).}
 \label{tab:capacity_ablation}
 \resizebox{\textwidth}{!}{%
@@ -280,7 +281,7 @@ Non-Orthogonal Linear Projection & 0.9324 & 0.4398 & 40,960 B & Cross-role inter
 
 \subsectionhead{Production Interfaces \& Free MCP Plugin (Claude, Gemini, Codex)}
 Orthog-PhysGuard \texttt{v0.2.2} ships with 60 passing unit tests, C++17 CTest checks, cross-platform GitHub Actions CI, and a 5-gate pre-publish integrity check (\texttt{checks/publish\_gate.py}). Engineers can deploy immediately via:
-\begin{itemize}[leftmargin=1.4em,itemsep=1pt,topsep=1pt]
+\begin{itemize}[leftmargin=1.4em,itemsep=0pt,topsep=0pt,parsep=1pt]
   \item \textbf{Free Zero-Dependency MCP Plugin (\texttt{python -m orthog\_physguard mcp}):} Exposes five tools---equation verification, Stage~5 governing-law verification, Clifford $\mathrm{Cl}(N,0)$ role-binding checks, batch auditing, and domain/unit discovery---over newline-delimited and \texttt{Content-Length} JSON-RPC~2.0 \texttt{stdio}, packaged with native manifests and a 5-minute onboarding tutorial for \textbf{Claude Code / Desktop}, \textbf{Google Antigravity / Gemini CLI}, and \textbf{OpenAI Codex CLI}.
   \item \textbf{Standardized REST API \& Air-Gapped Docker (\texttt{orthog-physguard:0.2.2}):} Pure-stdlib HTTP endpoints (\texttt{/v1/verify}, \texttt{/v1/verify/batch}, \texttt{/openapi.json}) plus declarative JSON custom rules and live adapters for OpenAI, Anthropic Claude, and Google Gemini.
   \item \textbf{Downloadable Verification Certificates:} \texttt{report.to\_certificate\_html()} and the browser studio's \textbf{Export Certificate} button emit print-to-PDF HTML audit records carrying a SHA-256 digest, UTC timestamp, stage-by-stage pass/fail/unverified statuses, declared units/bindings, and explicit unverified scope boundaries.
@@ -289,14 +290,13 @@ Orthog-PhysGuard \texttt{v0.2.2} ships with 60 passing unit tests, C++17 CTest c
 
 \subsectionhead{Honest Scope Boundaries and Ongoing Research}
 To maintain rigorous scientific integrity, we state four explicit boundaries of \texttt{v0.2.2}:
-\begin{enumerate}[leftmargin=1.4em,itemsep=1pt,topsep=1pt]
+\begin{enumerate}[leftmargin=1.4em,itemsep=0pt,topsep=0pt,parsep=1pt]
   \item \textbf{Algebraic grammar scope:} Supported expressions cover arithmetic, rational powers, and elementary functions; differential/integral operators (\texttt{integrate}, \texttt{diff}) are explicitly refused (\texttt{UNSUPPORTED\_EXPRESSION}), and undefined symbols return \texttt{MISSING\_DEFINITIONS} rather than being guessed.
   \item \textbf{Opt-in Stage 5 latency:} Exact SymPy symbolic law verification runs at $\text{p50} = 444.6\text{ ms}$ ($\text{p95} = 3592\text{ ms}$ on transcendental LMTD/conduction), compared to $\text{p50} = 1.07\text{ ms}$ for Stages~1--4; Stage~5 is therefore opt-in when checking canonical laws.
   \item \textbf{Classical CPU dict vs.\ differentiable Clifford algebra:} For deterministic CPU-only lookup, plain role-indexed dictionaries match $\mathrm{Cl}(N,0)$ accuracy at lower memory and latency; $\mathrm{Cl}(N,0)$ and Cayley $\mathrm{SO}(K)$ are designed for continuous, differentiable composition inside neural architectures.
   \item \textbf{Open-domain natural language generalization:} In confound-free neural ablations, all four neural variants degrade to $33\%$--$47\%$ under unseen token/clause reordering. Investigating why orthogonal discrete subspaces struggle to generalize to open-domain English (polysemy, latent role routing, continuous semantic superposition) remains active ongoing research separate from the deterministic engineering verifier.
 \end{enumerate}
 
-\vspace{3pt}
-\noindent\textbf{\color{arecosNavy}Reproducibility \& Availability:} All source code (Python/PyTorch, C++17, REST API, MCP plugin), evaluation kits, benchmark scripts, raw JSON outputs, and pre-publish CI gates are openly available at \url{https://github.com/AReCoS-LLC/orthogAndphysGuardLLM}, with an interactive 5-stage browser studio and downloadable plugin bundle at \url{https://arecos-llc.github.io/orthogAndphysGuardLLM/}.
+\noindent\textbf{\color{arecosNavy}Reproducibility \& Availability:} Source code, kits, benchmarks, raw JSONs, and CI gates: \url{https://github.com/AReCoS-LLC/orthogAndphysGuardLLM} \quad$\cdot$\quad Live studio \& free plugin: \url{https://arecos-llc.github.io/orthogAndphysGuardLLM/}.
 
 \end{document}

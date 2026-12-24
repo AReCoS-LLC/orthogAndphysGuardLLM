@@ -5,6 +5,7 @@
 Developed by **Ahmed Hussein — [AReCoS LLC](https://arecos.net)** (`info@arecos.net`).
 
 [![Dual License: AGPL-3.0 OR Commercial](https://img.shields.io/badge/license-AGPL--3.0%20OR%20Commercial-1F4E9E.svg)](COMMERCIAL_LICENSE.md)
+[![Technical Paper (PDF)](https://img.shields.io/badge/Paper-PDF%20(8%20pages)-0F766E.svg)](paper/OrthogPhysGuard_Preprint_2026.pdf)
 [![C++17](https://img.shields.io/badge/C%2B%2B-17-blue.svg)](CMakeLists.txt)
 [![Python 3.9+](https://img.shields.io/badge/Python-3.9%2B-blue.svg)](pyproject.toml)
 
@@ -54,7 +55,9 @@ orthogAndphysGuardLLM/
 ├── CMakeLists.txt
 ├── pyproject.toml
 ├── LICENSE                          # Full GNU AGPL-3.0 license text
-├── COMMERCIAL_LICENSE.md            # AReCoS LLC commercial tiers & Stripe setup guide
+├── COMMERCIAL_LICENSE.md            # AReCoS LLC commercial tiers & Stripe checkout
+├── paper/
+│   └── OrthogPhysGuard_Preprint_2026.pdf  # Full 8-page technical paper (VCPM figures + all benchmarks)
 ├── .github/
 │   ├── FUNDING.yml                  # GitHub Sponsors & Stripe checkout config
 │   └── workflows/ci.yml             # Ubuntu / Windows / macOS C++17 + Python/PyTorch CI

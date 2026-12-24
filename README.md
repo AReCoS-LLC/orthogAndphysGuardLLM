@@ -1,6 +1,8 @@
 # Orthog-PhysGuard LLM (`orthogAndphysGuardLLM`)
 
-**Plug-in engineering verification, physical-invariant, and orthogonal-subspace constraint layer that helps existing Large Language Models produce dependable engineering calculations.**
+**General-purpose orthogonal-subspace and exact 7D SI physical-invariant guardrail engine for Large Language Models — across any science or engineering discipline (Mechanics, Fluids, Electromagnetism, Control, Chemical Process, Structural, Energy, Thermal).**
+
+*Heat Transfer / HVAC-R (`thermo_hvac`) is shipped as the first complete reference domain package and worked example; the core engine and `DomainPackage` plugin API are completely domain-agnostic.*
 
 Developed by **Ahmed Hussein — [AReCoS LLC](https://arecos.net)** (`info@arecos.net`).
 
@@ -13,7 +15,7 @@ Developed by **Ahmed Hussein — [AReCoS LLC](https://arecos.net)** (`info@areco
 
 ---
 
-## Concrete Example: LLM Proposes → PhysGuard Checks → LLM Revises → PhysGuard Rechecks
+## Concrete Example (Worked Domain: Heat Transfer): LLM Proposes → PhysGuard Checks → LLM Revises → PhysGuard Rechecks
 
 **Variable definitions:** `Q_dot [W]` (heat transfer rate), `h_conv [W/(m²·K)]` (convective heat transfer coefficient), `A_area [m²]` (surface area), `T1, T2 [K]` (surface & fluid temperatures).
 
@@ -28,12 +30,28 @@ Developed by **Ahmed Hussein — [AReCoS LLC](https://arecos.net)** (`info@areco
 
 ---
 
+## What's New: One Orthogonal Backbone Across Both Layers (Domain-Agnostic)
+
+Orthog-PhysGuard applies **one shared mathematical principle — exact orthogonality — across both the internal representation of an LLM and the external physical verification of its output**, for **any** field governed by SI dimensions and conservation laws:
+
+1. **Inside the Model (Algebraic Layer):** Euclidean Clifford `Cl(N,0)` sparse blades and Cayley `SO(K)` orthogonal subspaces keep multi-clause role–variable–unit bindings strictly crosstalk-free (`0.00e+00` L2 error across `K=2..64` vs. `7.95` HRR / `8.08` MAP VSA) and lift generalization to **unfamiliar variable names from `68.6%` to `100.0%`** even when the external verifier is **disabled**.
+2. **Around the Model (Physical Layer):** The 7 SI base dimensions `[M, L, T, Θ, I, N, J]` act as an exact rational orthogonal basis covering **all physical sciences and engineering**, paired with a pluggable `DomainPackage` interface (with `thermo_hvac` provided as the first worked example) and either a bounded retry loop (hosted LLMs) or a dimensionally-filtered BPE prefix trie (local models).
+
+| Approach | Internal Orthogonal Representation | Generation-Time Decoding | 7D Rational SI + Scales / Conventions | Pluggable Domain Laws & Retry Loop |
+| :--- | :---: | :---: | :---: | :---: |
+| **Grammar Decoders** *(e.g. XGrammar)* | No | Syntax / CFG only | No | No |
+| **Unit Libraries** *(e.g. Pint / SymPy)* | No | No | Partial (post-hoc) | No LLM loop |
+| **Abstract Binding Papers** *(VSA / ICML'26)* | Research algebra | No | No | No |
+| **Orthog-PhysGuard (AReCoS LLC)** | **Yes (`Cl(N,0)` + `SO(K)`)** | **Yes (BPE Prefix Trie)** | **Yes (exact 7D SI + gauge/affine)** | **Yes (any custom `DomainPackage`)** |
+
+---
+
 ## What It Does (Two Deployment Paths)
 
 1. **Post-Generation Verification & Correction Loop (Hosted or Local LLMs):**
    - One stable API (`verify_engineering_answer(...)` + `EngineeringContext`) separating four explicit check stages: **`syntax`**, **`dimensions`**, **`numerical`** (with exposed `rel_tol` / `abs_tol`), and **`physical_constraints`** (each reported as `passed`, `failed`, or `unverified`).
    - Exact rational 7D SI dimensions (`Re^0.8 * Pr^0.4`, `sqrt`, `cbrt`, `ln`, `exp`, scientific notation), unit conversions, **unit-scale mismatch detection** (`kW` vs `W`), **affine temperature checks** (`degC^4` caught; `degC - degC` allowed), and **gauge vs. absolute pressure conventions** (`psig/psig` caught; `psig - psig` allowed).
-   - **First maintained domain package (`thermo_hvac`):** mass & 1st-Law energy balances, steady-state vs. transient storage terms, compressor shaft power & isentropic efficiency, 2nd-Law Carnot ceilings, heat-exchanger LMTD/pinch/temperature-cross & crossflow `F`-factor, operating limits, and **optional `CoolProp` refrigerant property verification** (R410A, R134a, R32, CO2, Water, etc.).
+   - **Pluggable domain packages (`DomainPackage` API — first reference example: `thermo_hvac`):** works out of the box on *any* SI physics/engineering equation (Mechanics, Fluids, EM, Control, Structural, Chemical, Thermal) with arbitrary user-defined symbols; ships `thermo_hvac` (mass/energy balances, steady vs. transient storage, compressor efficiency, Carnot ceilings, HX LMTD/pinch/crossflow `F`, optional `CoolProp`) as the first worked reference package.
    - **Bounded closed-loop correction (`EngineeringVerificationLoop`):** feeds specific errors back to OpenAI/Gemini/Claude/local LLMs, caps retries (`max_retries`) and wall-clock time (`timeout_s`), and preserves explicit `UNRESOLVED` findings when correction fails.
    - **Zero silent guessing:** undefined symbols return `MISSING_DEFINITIONS`; calculus/unsupported syntax returns `UNSUPPORTED_EXPRESSION`.
 2. **Generation-Time Constraints & Orthogonal Subspace Layers (Local / Open-Weight Models):**

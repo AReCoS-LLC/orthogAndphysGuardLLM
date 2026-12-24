@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Orthog-PhysGuard LLM — Engineering Verification &amp; Orthogonal Constraint Layer | AReCoS LLC</title>
-  <meta name="description" content="Plug-in physics, dimensional, CoolProp, and orthogonal-subspace verification layer that helps existing LLMs produce dependable engineering calculations." />
-  <meta property="og:title" content="Orthog-PhysGuard LLM — Plug-In Engineering Verification Layer for LLMs" />
-  <meta property="og:description" content="Catches dimensional, unit-scale, gauge-pressure, 2nd-Law Carnot, HX pinch, and CoolProp refrigerant errors in LLM calculations. 0 missed errors, 0 false alarms on 24 HVAC-R cases." />
+  <title>Orthog-PhysGuard LLM — General-Purpose Orthogonal &amp; Physics Guardrails for LLMs | AReCoS LLC</title>
+  <meta name="description" content="General-purpose orthogonal subspace and exact 7D SI physical-invariant guardrail engine for LLMs across any physics or engineering domain, with Heat Transfer / HVAC-R as its first reference domain package." />
+  <meta property="og:title" content="Orthog-PhysGuard LLM — Orthogonal Algebra + 7D SI Physics Guardrails for LLMs" />
+  <meta property="og:description" content="One orthogonal backbone connecting internal Cl(N,0)/SO(K) role-filler subspaces with exact 7D SI dimensional and pluggable physical-law verification for any engineering LLM workflow." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://arecos-llc.github.io/orthogAndphysGuardLLM/" />
   <meta property="og:image" content="https://arecos-llc.github.io/orthogAndphysGuardLLM/banner.png" />
@@ -186,12 +186,10 @@
 
   <main class="wrap">
     <section class="hero" style="border-top:none;">
-      <div class="pill">v0.2.0 &middot; Plug-In Engineering Verification &amp; Orthogonal Constraint Layer for Existing LLMs</div>
-      <h1>Catch Physical &amp; Dimensional Mistakes in LLM Engineering Calculations</h1>
+      <div class="pill">v0.2.0 &middot; Domain-Agnostic Orthogonal Subspace &amp; 7D SI Physics Guardrail Engine for LLMs</div>
+      <h1>One Orthogonal Backbone for Dependable Scientific &amp; Engineering LLMs</h1>
       <p class="sub">
-        Orthog-PhysGuard sits beside hosted LLMs (post-generation check &amp; retry) or inside open-weight decoders
-        (BPE prefix trie &amp; PyTorch <code>SO(K)</code> orthogonal subspace layers) to catch missing factors,
-        unit-scale bugs, affine/gauge errors, 2nd-Law thermodynamic violations, and refrigerant enthalpy mistakes.
+        A general-purpose engine for <strong>any</strong> physics or engineering domain (Mechanics, Fluids, Electromagnetism, Control, Chemical Process, Structural, Thermal) &mdash; combining internal <code>Cl(N,0)</code> / <code>SO(K)</code> orthogonal role subspaces with exact rational 7D SI dimensional checks and pluggable domain rule packages (starting with Heat Transfer / HVAC-R as our first worked example).
       </p>
       <div class="cta-row">
         <a class="btn btn-primary" href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM">View on GitHub</a>
@@ -201,7 +199,7 @@
 
       <!-- Concrete Before-and-After Demonstration (Static Example ABOVE the Technical Banner) -->
       <div class="demo-box" id="before-after">
-        <div class="demo-label">Concrete Example (Static Walkthrough) &mdash; Heat Transfer Calculation</div>
+        <div class="demo-label">Concrete Example (Worked Domain: Heat Transfer) &mdash; Static Walkthrough</div>
         <h3>LLM proposes &rarr; PhysGuard checks &rarr; LLM revises &rarr; PhysGuard rechecks</h3>
 
         <div class="vars-strip" aria-label="Variable Definitions">
@@ -249,6 +247,37 @@
           <code>DIMENSIONALLY_CONSISTENT_UNVERIFIED</code> and lists what could not be verified.
         </div>
       </div>
+    </section>
+
+    <!-- What's New: Unifying Orthogonal Contribution Across Any Domain -->
+    <section id="whats-new">
+      <h2>What&rsquo;s New: One Orthogonal Backbone Across Both Layers (Any Domain)</h2>
+      <p class="lead">
+        Orthog-PhysGuard is <strong>not</strong> an HVAC-only script and <strong>not</strong> a standalone unit wrapper.
+        Its core contribution applies one unifying mathematical principle &mdash; <strong>exact orthogonality</strong> &mdash;
+        across both the <em>internal representation</em> of an LLM and the <em>external physical verification</em> of its output, for <strong>any</strong> field governed by SI dimensions and conservation laws:
+      </p>
+      <div class="grid" style="margin-bottom:14px;">
+        <div class="card">
+          <h3>1. Inside the Model: <code>Cl(N,0)</code> &amp; <code>SO(K)</code></h3>
+          <p>Assigns clauses and engineering roles to mutually orthogonal subspaces for <strong>zero algebraic crosstalk</strong> (<code>0.00e+00</code> L2 error across <code>K=2..64</code> vs <code>7.95</code> HRR / <code>8.08</code> MAP VSA) and lifts generalization to unfamiliar symbols from <code>68.6%</code> to <code>100.0%</code> even with the external verifier <em>disabled</em>.</p>
+        </div>
+        <div class="card teal">
+          <h3>2. Around the Model: Exact 7D SI + Pluggable Laws</h3>
+          <p>Treats the 7 SI base dimensions <code>[M, L, T, &Theta;, I, N, J]</code> as an exact rational orthogonal basis covering <strong>all physical sciences &amp; engineering</strong>, paired with a pluggable <code>DomainPackage</code> API (with <code>thermo_hvac</code> shipped first as a complete reference example).</p>
+        </div>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Approach</th><th>Internal Orthogonal Representation</th><th>Generation-Time Decoding</th><th>7D Rational SI + Scales/Conventions</th><th>Pluggable Domain Laws &amp; Retry Loop</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Grammar Decoders (e.g. XGrammar)</td><td>No</td><td>Syntax / CFG only</td><td>No</td><td>No</td></tr>
+          <tr><td>Unit Libraries (e.g. Pint / SymPy)</td><td>No</td><td>No</td><td>Partial (post-hoc)</td><td>No LLM loop</td></tr>
+          <tr><td>Abstract Binding Papers (VSA / ICML&rsquo;26)</td><td>Research algebra</td><td>No</td><td>No</td><td>No</td></tr>
+          <tr class="highlight"><td>Orthog-PhysGuard (AReCoS LLC)</td><td>Yes (<code>Cl(N,0)</code> + <code>SO(K)</code>)</td><td>Yes (BPE Prefix Trie)</td><td>Yes (exact 7D SI + gauge/affine)</td><td>Yes (any custom <code>DomainPackage</code>)</td></tr>
+        </tbody>
+      </table>
     </section>
 
     <!-- Interactive Demonstration -->
@@ -299,8 +328,8 @@
           <p>C++17 flat-arena <code>BPEPrefixTrie</code> (safe EOS stop on invalid prefixes) and PyTorch <code>RecursiveOrthogonalSubspaceModule</code> with exact <code>SO(K)</code> Cayley rotors that improve generalization even with external verification disabled.</p>
         </div>
         <div class="card">
-          <h3>First Maintained Package: <code>thermo_hvac</code></h3>
-          <p>Covers mass &amp; energy balances, steady-state vs. transient storage terms, gauge vs. absolute pressure (<code>psig</code> vs <code>psia</code>), affine <code>&deg;C/&deg;F</code>, compressor isentropic checks, Carnot ceilings, HX pinch/crossflow <code>F</code>, and optional CoolProp state verification.</p>
+          <h3>Pluggable Domain Packages (1st Example: <code>thermo_hvac</code>)</h3>
+          <p>The core 7D SI engine works out of the box for <strong>any</strong> physics/engineering discipline (Mechanics, Fluids, EM, Control, Chemical, Structural). <code>thermo_hvac</code> is our first reference domain package, and teams can register custom packages in ~30 lines of Python.</p>
         </div>
       </div>
       <img class="banner-img" src="banner.png" alt="Orthog-PhysGuard LLM Architecture Overview" />
@@ -314,7 +343,7 @@
         saved raw JSON outputs, and exact software/model versions (Python 3.13, CoolProp 7.2, PyTorch 2.16 CPU, ONNXRuntime 1.30).
       </p>
 
-      <h3>1. 24-Case HVAC-R &amp; Heat-Transfer 4-Way Comparison (incl. CoolProp &amp; Unfamiliar Symbols)</h3>
+      <h3>1. Reference Domain Benchmark (24-Case Heat Transfer / HVAC-R Example, incl. Unfamiliar Symbols)</h3>
       <table>
         <thead>
           <tr><th>Method</th><th>Missed Errors</th><th>False Rejections</th><th>Corrected</th><th>Unresolved</th><th>Latency / Case</th></tr>

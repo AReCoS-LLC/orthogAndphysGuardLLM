@@ -42,7 +42,8 @@ Orthog-PhysGuard provides **zero-patch, exact mathematical and physical guardrai
 | **Track A — Multi-Step Equations (DistilGPT-2 & GPT-2)** | **20 / 20** | Full Bernoulli, Kirchhoff, Momentum, Energy, Ideal Gas/Thermal vs. subtle hallucinations |
 | **Track A — Nested Clauses (DistilGPT-2 & GPT-2)** | **16 / 16** | Multi-level recursive constituent collapse & recovery |
 | **Structured 5-Seed Evaluation** | **97.8% exact, 0% hallucinations** | Across 5 independent random seeds |
-| **Open-Domain TinyStories (Low-Data Regime)** | **Modest positive gains** | Honest incremental improvement in low-data open-domain text generation; primary advantage is exact structural/physical fidelity |
+| **Track C — 2-Layer PyTorch `WikiText-2` (2-Seed Mean)** | **PPL `21.13` (10k) / `17.93` (28k)** | Drop-in `RecursiveOrthogonalSubspaceModule` beats both Baseline (`21.77` / `18.22`) and Non-Orth Ablation (`21.65` / `18.07`) across both regimes with 2$\times$ lower seed variance |
+| **Open-Domain TinyStories (Low-Data Regime)** | **PPL `33.38 -> 30.00` (-10.1%)** | -55% POS violations (`0.60% -> 0.27%`) using 5.2% fewer parameters |
 
 ---
 

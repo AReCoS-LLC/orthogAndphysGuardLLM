@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-only OR Commercial
 # Copyright (c) 2026 Ahmed Hussein (AReCoS LLC)
-"""CLI entry point: ``demo``, ``verify``, ``batch``, ``serve``, and ``mcp``."""
+"""CLI entry point: ``demo``, ``gate``, ``verify``, ``verify-cert``, ``batch``, ``serve``, and ``mcp``."""
 
 from __future__ import annotations
 
@@ -14,7 +14,9 @@ from . import (
     RoleSlotConstraint,
     VariableSpec,
     __version__,
+    run_physics_gate,
     verify_batch,
+    verify_certificate_file,
     verify_engineering_answer,
 )
 from .batch import load_custom_rules
@@ -140,6 +142,20 @@ def main(argv: list[str] | None = None) -> int:
     d = sub.add_parser("demo", help="Run a 4-case instant walkthrough catching silent LLM physics bugs")
     d.add_argument("--cert-out", default=None, help="Optional path to export a printable SHA-256 HTML Verification Certificate")
 
+    g = sub.add_parser(
+        "gate",
+        help="Scan Python, MATLAB, C++, LaTeX, Markdown, or .physguard.json files for inline 'physguard:' equations and gate CI/commits",
+    )
+    g.add_argument("paths", nargs="+", help="Files or directories to scan recursively")
+    g.add_argument("--strict", action="store_true", help="Also fail gate on DIMENSIONALLY_CONSISTENT_UNVERIFIED equations")
+    g.add_argument("--custom-rules", default=None, help="Optional path to JSON file of customer-defined rules")
+    g.add_argument("--format", choices=("text", "json", "markdown", "sarif"), default="text", help="Output format (use 'sarif' for GitHub Code Scanning)")
+    g.add_argument("--out", default=None, help="Optional file path to save the gate report or SARIF file")
+
+    vc = sub.add_parser("verify-cert", help="Cryptographically verify the SHA-256 integrity of a saved HTML Verification Certificate")
+    vc.add_argument("cert_file", help="Path to HTML Verification Certificate file")
+    vc.add_argument("--format", choices=("text", "json"), default="text")
+
     v = sub.add_parser("verify", help="Verify an engineering equation with JSON variable definitions")
     v.add_argument("--equation", required=True, help="Algebraic equation, e.g. 'Q_dot = h_conv*A_area*(T1 - T2)'")
     v.add_argument("--vars", default=None, help="JSON dict mapping symbols to unit strings or {unit, value} objects")
@@ -167,6 +183,37 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.cmd == "demo":
         return _run_interactive_demo(cert_out=args.cert_out)
+
+    if args.cmd == "gate":
+        crules = load_custom_rules(args.custom_rules) if args.custom_rules else None
+        grep = run_physics_gate(args.paths, strict=args.strict, custom_rules=crules)
+        if args.format == "json":
+            text = grep.to_json()
+        elif args.format == "markdown":
+            text = grep.to_markdown()
+        elif args.format == "sarif":
+            text = grep.to_sarif(tool_version=__version__)
+        else:
+            text = grep.to_text()
+        if args.out:
+            Path(args.out).write_text(text, encoding="utf-8")
+        print(text)
+        return 0 if grep.passed else 2
+
+    if args.cmd == "verify-cert":
+        cres = verify_certificate_file(args.cert_file)
+        if args.format == "json":
+            print(json.dumps(cres.to_dict(), indent=2))
+        else:
+            tag = "AUTHENTIC" if cres.authentic else "TAMPERED / INVALID"
+            print(f"Certificate Integrity: {tag}")
+            print(f"  Status   : {cres.status}")
+            print(f"  Domain   : {cres.domain}")
+            print(f"  Equation : {cres.equation}")
+            print(f"  SHA-256  : {cres.sha256_computed}")
+            for err in cres.errors:
+                print(f"  ERROR    : {err}")
+        return 0 if cres.authentic else 2
 
     if args.cmd == "mcp":
         return run_mcp_stdio()

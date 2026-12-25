@@ -63,25 +63,65 @@ python -m orthog_physguard serve --host 127.0.0.1 --port 8080
 
 ---
 
-## Free Plugin for Claude, Gemini & Codex (Built-In MCP Server)
+## Free Plugin for Claude, Gemini, Codex, Cursor & VS Code (7-Tool MCP Server)
 
-Use Orthog-PhysGuard directly inside **Claude Code**, **Claude Desktop**, **Google Antigravity**, **Gemini CLI**, and **OpenAI Codex CLI** via our zero-dependency `stdio` MCP plugin (`python -m orthog_physguard mcp`).
+Use Orthog-PhysGuard directly inside **Claude Code**, **Claude Desktop**, **Google Antigravity**, **Gemini CLI**, **OpenAI Codex CLI**, **Cursor IDE**, and **VS Code Copilot** via our zero-dependency `stdio` MCP plugin (`orthog-physguard mcp`).
 
 - **Download ready-to-drop plugin bundle:** [`orthog-physguard-plugin.zip`](docs/downloads/orthog-physguard-plugin.zip) · **5-Minute Onboarding & Client Compatibility:** [`ONBOARDING_5MIN.md`](plugins/orthog-physguard/ONBOARDING_5MIN.md) · Full setup: [`plugins/orthog-physguard/README.md`](plugins/orthog-physguard/README.md)
-- **Tools exposed:** `verify_engineering_equation` (4+1 stages, optional `governing_law`), `verify_governing_law` (Stage 5 exact symbolic term/constant/sign verification across 32 laws: `F = m*a`, `KE = 1/2 m v^2`, Bernoulli, LMTD, Euler buckling, etc.), `verify_role_bindings` (Clifford `Cl(N,0)` same-unit swap check; requires explicit `role_slot_constraints` for `VERIFIED`), `verify_engineering_batch`, and `list_domains_and_units`.
+- **7 Tools exposed:** `verify_engineering_equation` (5-stage verifier), `verify_governing_law` (Stage 5 exact symbolic term/constant/sign check across **50 curated canonical laws**), `verify_role_bindings` (Clifford `Cl(N,0)` AST same-unit swap check), `verify_equation_chain` (coupled multi-step SI handoff propagation & upstream-failure blocking), `verify_code_or_document` (Python/MATLAB/C++/LaTeX/Markdown inline `physguard:` gate), `verify_engineering_batch`, and `list_domains_and_units`.
 
 ```bash
 # 1. Install the pinned v0.2.2 zero-dependency Python engine (once)
 pip install "git+https://github.com/AReCoS-LLC/orthogAndphysGuardLLM.git@v0.2.2"
-orthog-physguard demo   # Optional 4-case terminal walkthrough (< 10 ms)
+orthog-physguard demo --cert-out cert.html   # 4-case terminal walkthrough + SHA-256 certificate
+orthog-physguard verify-cert cert.html       # Cryptographic tamper check
 
 # 2. Connect to your AI client:
-claude mcp add orthog-physguard -- orthog-physguard mcp          # Claude Code
-python plugins/orthog-physguard/install.py --client antigravity  # Google Antigravity native plugin
-python plugins/orthog-physguard/install.py --client gemini-cli   # Gemini CLI (~/.gemini/settings.json)
-python plugins/orthog-physguard/install.py --client codex        # OpenAI Codex CLI (~/.codex/config.toml)
+claude mcp add orthog-physguard -- orthog-physguard mcp            # Claude Code
+python plugins/orthog-physguard/install.py --client antigravity    # Google Antigravity native plugin
+python plugins/orthog-physguard/install.py --client gemini-cli     # Gemini CLI (~/.gemini/settings.json)
+python plugins/orthog-physguard/install.py --client codex          # OpenAI Codex CLI (~/.codex/config.toml)
+python plugins/orthog-physguard/install.py --client cursor         # Cursor IDE (~/.cursor/mcp.json)
+python plugins/orthog-physguard/install.py --client vscode         # VS Code Copilot (.vscode/mcp.json)
 python plugins/orthog-physguard/install.py --client claude-desktop # Claude Desktop
 ```
+
+---
+
+## Mandatory Repository, CI, Pre-Commit & Runtime Physics Gate
+
+Beyond interactive chat, Orthog-PhysGuard enforces the exact same deterministic checks at **commit time**, **Pull Request CI**, and **Python function runtime**:
+
+1. **Inline Code, MATLAB, LaTeX & Markdown Gate (`orthog-physguard gate` + SARIF 2.1.0):**
+   ```python
+   # physguard: domain=thermo_hvac law=newton_cooling vars={Q_dot:W=5000, h_conv:W/(m^2*K)=50, A_area:m^2=2, T1:K=350, T2:K=300}
+   Q_dot = h_conv * A_area * (T1 - T2)
+   ```
+   ```bash
+   orthog-physguard gate src/ docs/ paper/ --format sarif --out orthog-physguard.sarif
+   ```
+   Supports Python (`.py`), MATLAB (`.m`), C/C++/JS/TS, LaTeX (`.tex` with `\frac`, `\sqrt`, Greek symbols; refuses `\int`/`\partial` honestly), Markdown (`.md`), and `.physguard.json` manifests.
+2. **Drop-In GitHub Action ([`action.yml`](action.yml)) & `pre-commit` Hook ([`.pre-commit-hooks.yaml`](.pre-commit-hooks.yaml)):**
+   ```yaml
+   # .github/workflows/physics-gate.yml
+   - uses: AReCoS-LLC/orthogAndphysGuardLLM@v0.2.2
+     with:
+       paths: "src/ docs/ paper/"
+       sarif-file: "orthog-physguard.sarif"
+   ```
+3. **Runtime Python Physics Contracts (`@physguard_verified`):**
+   ```python
+   from orthog_physguard import physguard_verified
+
+   @physguard_verified(
+       equation="COP_c = Q_evap / W_comp",
+       units={"COP_c": "1", "Q_evap": "W", "W_comp": "W", "T_evap": "K", "T_cond": "K"},
+       domain="thermo_hvac",
+   )
+   def cooling_cop(Q_evap: float, W_comp: float, T_evap: float, T_cond: float) -> float:
+       return Q_evap / W_comp  # Raises PhysicsVerificationError if COP exceeds Carnot!
+   ```
+4. **Tamper-Evident SHA-256 Verification Certificates (`orthog-physguard verify-cert`):** Every exported HTML certificate embeds a canonical JSON payload and 64-hex SHA-256 digest checked against both the payload and visible badge/equation fields.
 
 *Free for personal, academic, and AGPL-3.0 open-source use. Closed-source/SaaS embedding, private Docker deployments, and custom domain rules require a [Commercial License](COMMERCIAL_LICENSE.md).*
 

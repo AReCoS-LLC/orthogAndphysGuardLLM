@@ -22,6 +22,7 @@ from . import __version__
 from .batch import load_custom_rules, verify_batch
 from .domains import DOMAIN_REGISTRY
 from .expr_engine import SUPPORTED_FUNCTIONS
+from .gate import run_physics_gate, verify_document_text, verify_equation_chain
 from .law_verifier import GOVERNING_LAWS, list_governing_laws, verify_governing_law
 from .role_binding import OrthogonalStructureStore, RoleSlotConstraint
 from .units import ATOMIC_UNITS
@@ -212,6 +213,52 @@ MCP_TOOLS: List[Dict[str, Any]] = [
                     "type": "array",
                     "items": {"type": "object"},
                 },
+            },
+        },
+    },
+    {
+        "name": "verify_equation_chain",
+        "description": (
+            "Verify a coupled multi-step engineering derivation (Step 1 -> Step 2 -> ... -> Step M), "
+            "automatically propagating verified LHS SI outputs into downstream steps, checking numeric "
+            "handoff consistency, and flagging downstream equations blocked by upstream defects."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "required": ["steps"],
+            "properties": {
+                "steps": {
+                    "type": "array",
+                    "description": "Ordered list of {id?, equation, domain?, variables?, assumptions?, governing_law?, role_bindings?, role_slot_constraints?}.",
+                    "items": {"type": "object"},
+                },
+                "shared_variables": {
+                    "type": "object",
+                    "description": "Shared variable registry inherited by every step in the chain.",
+                },
+                "default_domain": {"type": "string", "default": "thermo_hvac"},
+                "rel_tol": {"type": "number", "default": 0.001},
+            },
+        },
+    },
+    {
+        "name": "verify_code_or_document",
+        "description": (
+            "Audit inline `physguard:` annotated engineering equations directly inside Python (.py), "
+            "MATLAB (.m), C/C++, LaTeX (.tex), or Markdown (.md) text or file paths, returning exact "
+            "line-by-line gate verdicts and optional SARIF 2.1.0 diagnostics."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "text": {"type": "string", "description": "Source code, Markdown, or LaTeX text containing inline `physguard:` annotations."},
+                "filename": {"type": "string", "default": "<document>", "description": "Filename hint (e.g. 'hx_model.py' or 'paper.tex') for comment/LaTeX parsing."},
+                "paths": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "description": "Optional list of file or directory paths to scan directly from disk instead of inline text.",
+                },
+                "strict": {"type": "boolean", "default": False, "description": "Also block on DIMENSIONALLY_CONSISTENT_UNVERIFIED equations."},
             },
         },
     },
@@ -430,6 +477,38 @@ def _call_tool(name: str, arguments: Dict[str, Any]) -> Tuple[Dict[str, Any], st
         )
         data = brep.to_dict()
         text = brep.to_markdown()
+        return data, text, False
+
+    if name == "verify_equation_chain":
+        steps = arguments.get("steps")
+        if not isinstance(steps, list) or not steps:
+            err = {"error": "Field 'steps' must be a non-empty JSON list of derivation step objects."}
+            return err, json.dumps(err), True
+        crep = verify_equation_chain(
+            steps,
+            shared_variables=arguments.get("shared_variables"),
+            default_domain=str(arguments.get("default_domain", "thermo_hvac")),
+            rel_tol=float(arguments.get("rel_tol", 1e-3)),
+        )
+        data = crep.to_dict()
+        text = crep.to_markdown() + "\n\n```json\n" + json.dumps(data, indent=2) + "\n```"
+        return data, text, False
+
+    if name == "verify_code_or_document":
+        strict = bool(arguments.get("strict", False))
+        if arguments.get("paths"):
+            grep = run_physics_gate(arguments["paths"], strict=strict)
+        elif "text" in arguments:
+            grep = verify_document_text(
+                str(arguments["text"]),
+                filename=str(arguments.get("filename", "<document>")),
+                strict=strict,
+            )
+        else:
+            err = {"error": "Supply either 'text' (inline source/Markdown/LaTeX) or 'paths' (list of files/dirs)."}
+            return err, json.dumps(err), True
+        data = grep.to_dict()
+        text = grep.to_markdown() + "\n\n```json\n" + grep.to_json() + "\n```"
         return data, text, False
 
     err = {"error": f"Unknown tool: {name}"}

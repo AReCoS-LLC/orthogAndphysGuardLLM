@@ -1361,11 +1361,11 @@
           </div>
         </details>
 
-        <!-- Searchable Catalog of 32 Canonical Governing Laws -->
+        <!-- Searchable Catalog of 50 Canonical Governing Laws -->
         <details class="tech-drawer">
-          <summary>Searchable Catalog: 32 Curated Canonical Governing Laws (Stage 5 Exact Symbolic Verifier)</summary>
+          <summary>Searchable Catalog: 50 Curated Canonical Governing Laws (Stage 5 Exact Symbolic Verifier)</summary>
           <div class="drawer-body">
-            <input id="lawSearchInput" class="eq-input" style="font-size:0.9rem; padding:10px 14px; margin-bottom:12px; width:100%;" type="text" placeholder="Filter 32 laws by name, domain, or equation (e.g. bernoulli, newton, lmtd, buckling, ohm)..." oninput="renderLawCatalog()" />
+            <input id="lawSearchInput" class="eq-input" style="font-size:0.9rem; padding:10px 14px; margin-bottom:12px; width:100%;" type="text" placeholder="Filter 50 laws by name, domain, or equation (e.g. bernoulli, newton, lmtd, buckling, capacitor, mach, poiseuille)..." oninput="renderLawCatalog()" />
             <div id="lawCatalogList" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:10px;"></div>
           </div>
         </details>
@@ -1386,15 +1386,14 @@
       </div>
     </section>
 
-    <!-- FREE AI PLUGIN FOR CLAUDE, GEMINI & CODEX -->
+    <!-- FREE AI PLUGIN FOR CLAUDE, GEMINI, CODEX, CURSOR & VS CODE -->
     <section class="band alt" id="free-plugin">
       <div class="wrap">
         <div class="section-head">
-          <div class="section-kicker">Free Open-Source MCP Plugin &middot; Zero Extra Dependencies</div>
-          <h2>Add Orthog-PhysGuard to Claude, Gemini &amp; Codex in 30 Seconds</h2>
+          <div class="section-kicker">Free Open-Source MCP Plugin &middot; 7 Deterministic Tools &middot; Zero Required Dependencies</div>
+          <h2>Enforce Physics &amp; Math Across Every AI Client, Git Commit, and Pull Request</h2>
           <p class="lead">
-            Download the free open-source plugin bundle (AGPL-3.0) or drop one config block into your AI assistant.
-            One built-in <code>stdio</code> MCP server exposes all four verification stages and Clifford <code>Cl(N,0)</code> role-swap detection directly inside Claude Desktop, Claude Code, Google Antigravity, Gemini CLI, and OpenAI Codex CLI.
+            Connect one zero-dependency <code>stdio</code> MCP server (7 tools) to <strong>Claude Code / Desktop</strong>, <strong>Google Antigravity / Gemini CLI</strong>, <strong>OpenAI Codex CLI</strong>, <strong>Cursor</strong>, and <strong>VS Code Copilot</strong>&mdash;and enforce the exact same deterministic checks automatically via GitHub Actions (SARIF 2.1.0), <code>pre-commit</code>, and Python <code>@physguard_verified</code> contracts.
           </p>
         </div>
 
@@ -1404,6 +1403,8 @@
               <button class="preset-btn active" onclick="selectPluginTab('claude', this)">Claude (Code &amp; Desktop)</button>
               <button class="preset-btn" onclick="selectPluginTab('gemini', this)">Gemini (Antigravity &amp; CLI)</button>
               <button class="preset-btn" onclick="selectPluginTab('codex', this)">OpenAI Codex CLI</button>
+              <button class="preset-btn" onclick="selectPluginTab('cursor_vscode', this)">Cursor &amp; VS Code</button>
+              <button class="preset-btn" onclick="selectPluginTab('ci_gate', this)">GitHub Action &amp; pre-commit</button>
             </div>
             <div style="display:flex; flex-wrap:wrap; gap:10px;">
               <a class="btn btn-teal btn-sm" href="downloads/orthog-physguard-plugin.zip" download>Download Free Plugin (.zip)</a>
@@ -1413,17 +1414,19 @@
           </div>
 
           <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:8px;">
-            <div id="pluginTabTitle" style="font-size:0.9rem; font-weight:700; color:var(--navy);">Claude Code &amp; Claude Desktop Setup</div>
+            <div id="pluginTabTitle" style="font-size:0.9rem; font-weight:700; color:var(--navy);">Claude Code &amp; Claude Desktop Setup (Zero Dependencies)</div>
             <button id="copyPluginBtn" class="btn btn-outline btn-sm" onclick="copyPluginSnippet()">Copy Config</button>
           </div>
           <pre id="pluginCodeBox"></pre>
 
           <div class="vars-strip" style="margin-top:16px; margin-bottom:10px;">
-            <span class="var-chip"><strong>verify_engineering_equation</strong> &mdash; 4+1 stage 7D SI, domain &amp; law check</span>
-            <span class="var-chip"><strong>verify_governing_law</strong> &mdash; Exact symbolic terms (F=m&middot;a, 32 laws)</span>
-            <span class="var-chip"><strong>verify_role_bindings</strong> &mdash; Cl(N,0) same-unit swap check</span>
-            <span class="var-chip"><strong>verify_engineering_batch</strong> &mdash; Multi-equation audit report</span>
-            <span class="var-chip"><strong>list_domains_and_units</strong> &mdash; 4 domains, 32 laws &amp; SI units</span>
+            <span class="var-chip"><strong>verify_engineering_equation</strong> &mdash; 5-stage SI, domain &amp; law check</span>
+            <span class="var-chip"><strong>verify_governing_law</strong> &mdash; 50 canonical textbook laws (0-numeric)</span>
+            <span class="var-chip"><strong>verify_role_bindings</strong> &mdash; Cl(N,0) AST same-unit swap check</span>
+            <span class="var-chip"><strong>verify_equation_chain</strong> &mdash; Coupled multi-step SI handoff audit</span>
+            <span class="var-chip"><strong>verify_code_or_document</strong> &mdash; Python/MATLAB/LaTeX/MD gate</span>
+            <span class="var-chip"><strong>verify_engineering_batch</strong> &mdash; Multi-equation audit summary</span>
+            <span class="var-chip"><strong>list_domains_and_units</strong> &mdash; 4 domains, 50 laws &amp; SI units</span>
           </div>
           <p class="meta-note">
             <strong>Free vs. Commercial:</strong> Free for individual, academic, and AGPL-3.0 open-source use. Need closed-source/SaaS embedding, private air-gapped Docker, or custom proprietary domain rules? See <a href="#licensing">Commercial Licensing</a> below.
@@ -1436,33 +1439,37 @@
     <section class="band" id="quickstart">
       <div class="wrap">
         <div class="section-head">
-          <div class="section-kicker">Developer Quickstart (Under 1 Minute)</div>
-          <h2>Install Locally, Launch the REST API, or Deploy Private Docker</h2>
+          <div class="section-kicker">Developer &amp; Repo Gate Quickstart (Under 1 Minute)</div>
+          <h2>Gate Source Code, LaTeX Papers, Runtime Functions &amp; Certificates</h2>
           <p class="lead">
-            Connect from Python, TypeScript, C#, MATLAB, or air-gapped Docker environments. Live LLM provider adapters for OpenAI, Anthropic Claude, and Google Gemini are included in <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/examples/llm_providers.py" style="color:var(--blue);font-weight:600;"><code>examples/llm_providers.py</code></a>.
+            Enforce the exact same deterministic checks in local terminals, Python simulation functions (<code>@physguard_verified</code>), CI Pull Requests (SARIF 2.1.0), REST APIs, and air-gapped Docker containers. See <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/docs/RELEASE_AND_BENCHMARK_GUIDE.md" style="color:var(--blue);font-weight:600;"><code>docs/RELEASE_AND_BENCHMARK_GUIDE.md</code></a> for PyPI publishing &amp; live frontier LLM evaluation.
           </p>
         </div>
 
         <pre>git clone https://github.com/AReCoS-LLC/orthogAndphysGuardLLM.git
 cd orthogAndphysGuardLLM
-pip install -e .                 # Zero required dependencies (pure Python core + MCP + CLI!)
+pip install -e .                 # Zero required dependencies (pure Python core + MCP + CLI + Gate!)
 # Optional extras: pip install -e ".[coolprop,sympy,numpy]"
 
-# 1. Run the 4-case instant walkthrough &amp; export a SHA-256 Verification Certificate
+# 1. Run the 4-case instant walkthrough &amp; cryptographically verify its SHA-256 certificate
 orthog-physguard demo --cert-out verification_certificate.html
+orthog-physguard verify-cert verification_certificate.html
 
-# 2. Evaluate ANY live frontier or local LLM across 40 engineering traps (zero extra deps)
+# 2. Gate Python (.py), MATLAB (.m), C++, LaTeX (.tex) &amp; Markdown (.md) inline annotations (+ SARIF 2.1.0)
+orthog-physguard gate src/ docs/ --format sarif --out orthog-physguard.sarif
+
+# 3. Evaluate ANY live frontier or local LLM across 40 engineering traps (Claude / Gemini / GPT / Ollama)
 python benchmarks/live_frontier_llm_benchmark.py --self-test
 # ANTHROPIC_API_KEY=... python benchmarks/live_frontier_llm_benchmark.py --provider anthropic
-# GEMINI_API_KEY=...    python benchmarks/live_frontier_llm_benchmark.py --provider gemini
-# python benchmarks/live_frontier_llm_benchmark.py --provider ollama --model qwen2.5:14b
 
-# 3. Start HTTP REST API (/v1/verify, /openapi.json) or air-gapped Docker container
-orthog-physguard serve --host 127.0.0.1 --port 8080
-docker build -t orthog-physguard:0.2.2 . &amp;&amp; docker run -p 8080:8080 orthog-physguard:0.2.2
+# 4. Enforce physics contracts directly on Python engineering functions at decoration &amp; runtime
+python -c "from orthog_physguard import physguard_verified
+@physguard_verified(equation='Q_dot = h_conv*A_area*(T1-T2)', units={'Q_dot':'W','h_conv':'W/(m^2*K)','A_area':'m^2','T1':'K','T2':'K'})
+def q_conv(h_conv, A_area, T1, T2): return h_conv*A_area*(T1-T2)
+print('Verified output [W]:', q_conv(50, 2, 350, 300))"
 
-# 4. Run all 4 domain evaluation kits (48 cases) &amp; pre-publish gates (P1-P5)
-python evaluation_kit/run_all_kits.py &amp;&amp; python checks/publish_gate.py</pre>
+# 5. Start HTTP REST API (/v1/verify, /openapi.json) or run air-gapped Docker
+orthog-physguard serve --host 127.0.0.1 --port 8080</pre>
       </div>
     </section>
 
@@ -2792,6 +2799,44 @@ pip install "git+https://github.com/AReCoS-LLC/orthogAndphysGuardLLM.git@v0.2.2"
 [mcp_servers.orthog_physguard]
 command = "orthog-physguard"
 args = ["mcp"]`
+      },
+      cursor_vscode: {
+        title: "Cursor IDE & VS Code Copilot MCP Setup",
+        code: `# 1. Install once (zero required dependencies)
+pip install "git+https://github.com/AReCoS-LLC/orthogAndphysGuardLLM.git@v0.2.2"
+
+# 2a. Cursor IDE (~/.cursor/mcp.json) — or run: python install.py --client cursor
+{
+  "mcpServers": {
+    "orthog-physguard": { "command": "orthog-physguard", "args": ["mcp"] }
+  }
+}
+
+# 2b. VS Code Copilot (.vscode/mcp.json) — or run: python install.py --client vscode
+{
+  "servers": {
+    "orthog-physguard": { "type": "stdio", "command": "orthog-physguard", "args": ["mcp"] }
+  }
+}`
+      },
+      ci_gate: {
+        title: "GitHub Actions PR Gate (SARIF 2.1.0) & Local pre-commit Hook",
+        code: `# 1. GitHub Actions (.github/workflows/physics-gate.yml) — blocks PRs on physics/unit/law bugs
+- uses: AReCoS-LLC/orthogAndphysGuardLLM@v0.2.2
+  with:
+    paths: "src/ docs/ paper/"
+    sarif-file: "orthog-physguard.sarif"
+
+# 2. Local Git pre-commit (.pre-commit-config.yaml)
+repos:
+  - repo: https://github.com/AReCoS-LLC/orthogAndphysGuardLLM
+    rev: v0.2.2
+    hooks:
+      - id: orthog-physguard-gate
+
+# 3. Annotate any Python, MATLAB, C++, LaTeX, or Markdown equation inline:
+# physguard: domain=thermo_hvac law=newton_cooling vars={Q_dot:W, h_conv:W/(m^2*K), A_area:m^2, T1:K, T2:K}
+Q_dot = h_conv * A_area * (T1 - T2)`
       }
     };
 
@@ -2821,7 +2866,7 @@ args = ["mcp"]`
       }
     }
 
-    const LAW_CATALOG_32 = [
+    const LAW_CATALOG_50 = [
       ["newton_second_law", "mechanics", "F = m * a"],
       ["kinetic_energy", "mechanics", "KE = (1/2) * m * v^2"],
       ["potential_energy", "mechanics", "PE = m * g * h"],
@@ -2832,6 +2877,11 @@ args = ["mcp"]`
       ["axial_stress", "mechanics", "sigma_ax = F_axial / A_sec"],
       ["hookes_law", "mechanics", "sigma_ax = E_mod * eps_ax"],
       ["harmonic_frequency", "mechanics", "omega_n = sqrt(k_stiff / m_mass)"],
+      ["spring_potential_energy", "mechanics", "U_s = (1/2) * k_s * x^2"],
+      ["torsional_shear_stress", "mechanics", "tau_max = T_torq * r_outer / J_polar"],
+      ["centripetal_acceleration", "mechanics", "a_c = v^2 / r_path"],
+      ["damped_natural_frequency", "mechanics", "omega_d = omega_n * sqrt(1 - zeta^2)"],
+      ["simply_supported_center_deflection", "mechanics", "delta_max = 5 * w_dist * L_beam^4 / (384 * E_mod * I_xx)"],
       ["newton_cooling", "thermo_hvac", "Q_dot = h_conv * A_area * (T1 - T2)"],
       ["counterflow_lmtd", "thermo_hvac", "Q_dot = U * A_area * (dT1 - dT2) / ln(dT1 / dT2)"],
       ["sensible_heat", "thermo_hvac", "Q_dot = m_dot * c_p * (T_out - T_in)"],
@@ -2841,19 +2891,32 @@ args = ["mcp"]`
       ["cooling_cop", "thermo_hvac", "COP_c = Q_evap / W_comp"],
       ["heating_cop", "thermo_hvac", "COP_h = Q_cond / W_comp"],
       ["transient_energy_balance", "thermo_hvac", "dE_dt = Q_in - Q_loss"],
+      ["fourier_conduction_1d", "thermo_hvac", "Q_dot = k_th * A_area * (T1 - T2) / L_wall"],
+      ["carnot_cooling_cop", "thermo_hvac", "COP_carnot = T_evap / (T_cond - T_evap)"],
+      ["carnot_heat_engine_efficiency", "thermo_hvac", "eta_carnot = 1 - T_cold / T_hot"],
+      ["compressor_isentropic_efficiency", "thermo_hvac", "eta_is = (h_dis_s - h_suc) / (h_dis - h_suc)"],
+      ["latent_heat_rate", "thermo_hvac", "Q_dot = m_dot * h_fg"],
       ["ohms_law", "electrical", "V = I * R"],
       ["joule_power", "electrical", "P = I^2 * R"],
       ["resistive_power_v", "electrical", "P = V^2 / R"],
       ["electric_power_vi", "electrical", "P = V * I"],
       ["voltage_divider", "electrical", "V_out = V_in * R2 / (R1 + R2)"],
       ["kcl_two_branch", "electrical", "I_total = I_b1 + I_b2"],
+      ["capacitor_energy", "electrical", "E_cap = (1/2) * C_cap * V^2"],
+      ["inductor_energy", "electrical", "E_ind = (1/2) * L_ind * I^2"],
+      ["rc_time_constant", "electrical", "tau_rc = R * C_cap"],
+      ["rlc_resonant_frequency", "electrical", "omega_0 = 1 / sqrt(L_ind * C_cap)"],
       ["bernoulli_steady", "fluids", "P_1 + (1/2)*rho*v_1^2 + rho*g*z_1 = P_2 + (1/2)*rho*v_2^2 + rho*g*z_2"],
       ["darcy_weisbach", "fluids", "h_f = f_d * (L_pipe / D_pipe) * (v^2 / (2 * g))"],
       ["reynolds_number", "fluids", "Re = rho * v * D / mu"],
       ["dynamic_pressure", "fluids", "P_dyn = (1/2) * rho * v^2"],
       ["torricelli_velocity", "fluids", "v_jet = sqrt(2 * g * H)"],
       ["pump_shaft_power", "fluids", "W_shaft = rho * g * Q_vol * H_pump / eta_pump"],
-      ["continuity_area", "fluids", "Q_vol = A_pipe * v"]
+      ["continuity_area", "fluids", "Q_vol = A_pipe * v"],
+      ["drag_force", "fluids", "F_drag = (1/2) * rho * v^2 * C_d * A_ref"],
+      ["hydrostatic_pressure", "fluids", "P_abs = P_0 + rho * g * h_depth"],
+      ["mach_number", "fluids", "Ma = v / sqrt(gamma_gas * R_spec * T_abs)"],
+      ["hagen_poiseuille_flow", "fluids", "Q_vol = pi * dP * r_pipe^4 / (8 * mu * L_pipe)"]
     ];
 
     function renderLawCatalog() {
@@ -2861,7 +2924,7 @@ args = ["mcp"]`
       if (!box) return;
       const qEl = document.getElementById("lawSearchInput");
       const q = (qEl && qEl.value ? qEl.value : "").trim().toLowerCase();
-      const rows = LAW_CATALOG_32.filter(([id, dom, eq]) => !q || id.includes(q) || dom.includes(q) || eq.toLowerCase().includes(q));
+      const rows = LAW_CATALOG_50.filter(([id, dom, eq]) => !q || id.includes(q) || dom.includes(q) || eq.toLowerCase().includes(q));
       box.innerHTML = rows.map(([id, dom, eq]) => `
         <div style="background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:9px 11px;">
           <div style="font-size:0.72rem;font-weight:700;text-transform:uppercase;color:var(--teal);">${dom} &middot; <code>${id}</code></div>

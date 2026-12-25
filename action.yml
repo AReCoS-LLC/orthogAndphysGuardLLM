@@ -1,0 +1,78 @@
+name: "Orthog-PhysGuard Physics & Math Gate"
+description: "Deterministically gate Pull Requests for 7D SI dimensional, unit-scale, affine/gauge, domain physics, same-unit AST swap, and Stage 5 governing-law defects (with optional SARIF 2.1.0 annotations)."
+author: "Ahmed Hussein (AReCoS LLC)"
+
+branding:
+  icon: "shield"
+  color: "blue"
+
+inputs:
+  paths:
+    description: "Space-separated files or directories to scan for inline `physguard:` annotations or `.physguard.json` manifests."
+    required: false
+    default: "."
+  strict:
+    description: "Also fail the gate on DIMENSIONALLY_CONSISTENT_UNVERIFIED equations ('true' or 'false')."
+    required: false
+    default: "false"
+  install-sympy:
+    description: "Install optional SymPy for Stage 5 zero-numeric symbolic governing-law checks ('true' or 'false')."
+    required: false
+    default: "true"
+  install-coolprop:
+    description: "Install optional CoolProp for refrigerant state-point & compressor checks ('true' or 'false')."
+    required: false
+    default: "false"
+  sarif-file:
+    description: "Optional output path for SARIF 2.1.0 report (e.g. 'orthog-physguard.sarif') for GitHub Code Scanning."
+    required: false
+    default: ""
+  custom-rules:
+    description: "Optional path to a JSON file of declarative custom engineering rules."
+    required: false
+    default: ""
+
+outputs:
+  sarif-file:
+    description: "Path to generated SARIF 2.1.0 report if requested."
+    value: ${{ inputs.sarif-file }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+
+    - name: Install Orthog-PhysGuard
+      shell: bash
+      run: |
+        EXTRAS=""
+        if [ "${{ inputs.install-sympy }}" = "true" ]; then EXTRAS="sympy"; fi
+        if [ "${{ inputs.install-coolprop }}" = "true" ]; then
+          EXTRAS="${EXTRAS:+${EXTRAS},}coolprop"
+        fi
+        if [ -n "$EXTRAS" ]; then
+          python -m pip install --quiet "${{ github.action_path }}[${EXTRAS}]"
+        else
+          python -m pip install --quiet "${{ github.action_path }}"
+        fi
+
+    - name: Run Orthog-PhysGuard Physics Gate
+      shell: bash
+      run: |
+        ARGS=(gate ${{ inputs.paths }})
+        if [ "${{ inputs.strict }}" = "true" ]; then
+          ARGS+=(--strict)
+        fi
+        if [ -n "${{ inputs.custom-rules }}" ]; then
+          ARGS+=(--custom-rules "${{ inputs.custom-rules }}")
+        fi
+        if [ -n "${{ inputs.sarif-file }}" ]; then
+          orthog-physguard "${ARGS[@]}" --format sarif --out "${{ inputs.sarif-file }}" || GATE_RC=$?
+          orthog-physguard "${ARGS[@]}" --format text || true
+          exit "${GATE_RC:-0}"
+        else
+          orthog-physguard "${ARGS[@]}" --format text
+        fi

@@ -108,6 +108,25 @@ from .units import (
     format_dim_human,
     parse_unit,
 )
+from .contracts import (
+    CertificateVerificationResult,
+    PhysicsVerificationError,
+    physguard_verified,
+    verify_certificate_file,
+    verify_certificate_html,
+)
+from .gate import (
+    AnnotatedEquationSpec,
+    ChainStepResult,
+    ChainVerificationReport,
+    GateFinding,
+    GateReport,
+    extract_annotated_equations,
+    latex_to_algebraic,
+    run_physics_gate,
+    verify_document_text,
+    verify_equation_chain,
+)
 from .verifier import (
     StageCheckResult,
     VerificationReport,
@@ -197,6 +216,21 @@ __all__ = [
     "verify_equation",
     "verify_governing_law",
     "verify_state_points_coolprop",
+    "AnnotatedEquationSpec",
+    "CertificateVerificationResult",
+    "ChainStepResult",
+    "ChainVerificationReport",
+    "GateFinding",
+    "GateReport",
+    "PhysicsVerificationError",
+    "extract_annotated_equations",
+    "latex_to_algebraic",
+    "physguard_verified",
+    "run_physics_gate",
+    "verify_certificate_file",
+    "verify_certificate_html",
+    "verify_document_text",
+    "verify_equation_chain",
 ]
 
 import importlib.util as _importlib_util

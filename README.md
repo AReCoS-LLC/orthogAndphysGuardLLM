@@ -6,6 +6,7 @@
 
 Developed by **Ahmed Hussein — [AReCoS LLC](https://arecos.net)** (`info@arecos.net`).
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25617324.svg)](https://doi.org/10.5281/zenodo.25617324)
 [![CI](https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/actions/workflows/ci.yml/badge.svg)](https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/actions/workflows/ci.yml)
 [![Dual License: AGPL-3.0 OR Commercial](https://img.shields.io/badge/license-AGPL--3.0%20OR%20Commercial-1F4E9E.svg)](COMMERCIAL_LICENSE.md)
 [![Interactive Demo & Docs](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-0F766E.svg)](https://arecos-llc.github.io/orthogAndphysGuardLLM/)
@@ -295,6 +296,24 @@ ctest --test-dir build --output-on-failure -C Release
 | **Commercial Team / Growth** | **≤ 10 developers** (≤ 50 employees) | Pro + **2 hrs guided LLM/REST integration**, all 4 domain packages + CoolProp updates, 1-day SLA | **[$2,500 / yr (Stripe)](https://buy.stripe.com/7sYdR9bWB4mz2nw52800001)** |
 | **Enterprise Evaluation Pilot** | **Fixed-scope 2–4 week pilot** | AReCoS integrates into your engineering AI workflow, builds custom rules, & benchmarks on your own problems | **$5,000–$10,000** — [Contact `info@arecos.net`](mailto:info@arecos.net) |
 | **Enterprise Unlimited** | **> 50 employees or > 10 devs** | Unlimited teams, custom rules & property bridges, air-gapped on-prem/vLLM, PO/W-9 & SLA | **[Contact `info@arecos.net`](mailto:info@arecos.net)** |
+
+---
+
+## Cite the Paper
+
+Preprint: [Orthog-PhysGuard: Orthogonal Mathematical Representations, Five-Stage Physical Verification, and Exact Symbolic Governing-Law Guardrails for Engineering AI](https://arecos-llc.github.io/orthogAndphysGuardLLM/paper/) ([PDF](https://arecos-llc.github.io/orthogAndphysGuardLLM/paper/OrthogPhysGuard_Preprint_2026.pdf), DOI [10.5281/zenodo.25617324](https://doi.org/10.5281/zenodo.25617324)).
+
+```bibtex
+@misc{hussein2026orthogphysguard,
+  author    = {Hussein, Ahmed},
+  title     = {{Orthog-PhysGuard: Orthogonal Mathematical Representations, Five-Stage Physical Verification, and Exact Symbolic Governing-Law Guardrails for Engineering AI}},
+  year      = {2026},
+  month     = dec,
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.25617324},
+  url       = {https://doi.org/10.5281/zenodo.25617324}
+}
+```
 
 ---
 

@@ -115,6 +115,20 @@ chk(missSym.status === "MISSING_DEFINITIONS", "Undefined symbol expected MISSING
 const unsup = api.evaluateDemoEquation("Q_dot = integrate(h_conv * (T1 - T2), A_area)", api.PRESETS.unsupported);
 chk(unsup.status === "UNSUPPORTED_EXPRESSION", "integrate() expected UNSUPPORTED_EXPRESSION, got " + unsup.status);
 
+// 9b. Unit-scale kW vs W trap MUST fail dimensions & skip numeric; coherent W revision MUST pass
+const kwBad = api.evaluateDemoEquation("Q_kW = U * A_area * dT_lm", api.PRESETS.kw_scale_fail);
+chk(kwBad.status === "ERROR_DETECTED" && kwBad.stages.dimensions[0] === "failed" && kwBad.stages.numerical[0] === "unverified",
+    "kW vs W trap failed check: " + JSON.stringify(kwBad));
+const kwOk = api.evaluateDemoEquation("Q_W = U * A_area * dT_lm", api.PRESETS.kw_scale_fail);
+chk(kwOk.status === "VERIFIED", "Coherent W revision expected VERIFIED, got " + kwOk.status);
+
+// 9c. Affine degC^4 trap MUST fail dimensions & skip numeric; Kelvin K^4 revision MUST pass
+const cBad = api.evaluateDemoEquation("Q_dot = eps_rad * sigma_SB * A_area * (T1_C^4 - T2_C^4)", api.PRESETS.affine_degc_fail);
+chk(cBad.status === "ERROR_DETECTED" && cBad.stages.dimensions[0] === "failed" && cBad.stages.numerical[0] === "unverified",
+    "Affine degC^4 trap failed check: " + JSON.stringify(cBad));
+const cOk = api.evaluateDemoEquation("Q_dot = eps_rad * sigma_SB * A_area * (T1_K^4 - T2_K^4)", api.PRESETS.affine_degc_fail);
+chk(cOk.status === "VERIFIED", "Kelvin K^4 revision expected VERIFIED, got " + cOk.status);
+
 // 10. Interactive Orthogonal Core Cl(N,0) engine MUST recover with < 1e-12 L2 error & nonzero non-orth interference
 const orthRes = api.runOrthogonalDemo("mechanics", 0, true);
 chk(orthRes && orthRes.cliffordL2Error < 1e-12, "Orthogonal core Cl(N,0) L2 error too large: " + (orthRes && orthRes.cliffordL2Error));

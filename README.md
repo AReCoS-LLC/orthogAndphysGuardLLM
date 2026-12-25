@@ -1,8 +1,8 @@
 # Orthog-PhysGuard (`orthogAndphysGuardLLM` v0.2.2)
 
-**Mathematical and physical guardrails for Engineering AI — catching same-unit component-role swaps, AST term-pairing swaps, dimensional/unit-scale bugs, and domain physics violations that conventional unit checkers miss.**
+**Catch silent LLM physics, unit-scale, 2nd-law, and same-unit component-swap bugs in ~1.8 ms — zero required Python dependencies, zero proof scripts, printable SHA-256 Verification Certificates.**
 
-*Ships with a standardized REST API, air-gapped Docker image, Python/PyTorch SDK, C++17 core, declarative JSON custom rules, batch audit reports, and four reference domain evaluation kits (`thermo_hvac`, `mechanics_structures`, `electrical_circuits`, `fluid_systems`).*
+*Frontier LLMs quietly drop `1/2` from `KE = m*v^2`, output `COP = 8.5` above Carnot, mix `kW` with `W`, raise `degC^4`, and swap a `12 kN` flange bolt into a `4 kN` beam tip (same `[N]` unit). Orthog-PhysGuard ships a pure-Python lazy-loaded core (`0` eager `torch`/`CoolProp`/`numpy` imports), free `stdio` MCP plugin for Claude/Gemini/Codex, REST API, air-gapped Docker image, C++17 core, and four domain kits (`thermo_hvac`, `mechanics_structures`, `electrical_circuits`, `fluid_systems`).*
 
 Developed by **Ahmed Hussein — [AReCoS LLC](https://arecos.net)** (`info@arecos.net`).
 
@@ -16,12 +16,16 @@ Developed by **Ahmed Hussein — [AReCoS LLC](https://arecos.net)** (`info@areco
 
 ---
 
-## 30-Second Install & Minimal Python / REST Integration
+## 30-Second Install, Instant Terminal Demo & Minimal Python / REST Integration
 
 ```bash
 git clone https://github.com/AReCoS-LLC/orthogAndphysGuardLLM.git
 cd orthogAndphysGuardLLM
-pip install -e ".[numpy,coolprop,sympy]"
+pip install -e .                        # Truly zero dependencies (core verifier, Cl(N,0), MCP, REST, CLI)
+# Optional extras: pip install -e ".[coolprop,sympy,numpy]"
+
+# Instant 4-case walkthrough catching real LLM physics bugs + SHA-256 certificate export
+orthog-physguard demo --cert-out verification_certificate.html
 ```
 
 ```python
@@ -67,8 +71,9 @@ Use Orthog-PhysGuard directly inside **Claude Code**, **Claude Desktop**, **Goog
 - **Tools exposed:** `verify_engineering_equation` (4+1 stages, optional `governing_law`), `verify_governing_law` (Stage 5 exact symbolic term/constant/sign verification across 32 laws: `F = m*a`, `KE = 1/2 m v^2`, Bernoulli, LMTD, Euler buckling, etc.), `verify_role_bindings` (Clifford `Cl(N,0)` same-unit swap check; requires explicit `role_slot_constraints` for `VERIFIED`), `verify_engineering_batch`, and `list_domains_and_units`.
 
 ```bash
-# 1. Install the pinned v0.2.2 Python engine (once)
-pip install "git+https://github.com/AReCoS-LLC/orthogAndphysGuardLLM.git@v0.2.2" numpy
+# 1. Install the pinned v0.2.2 zero-dependency Python engine (once)
+pip install "git+https://github.com/AReCoS-LLC/orthogAndphysGuardLLM.git@v0.2.2"
+orthog-physguard demo   # Optional 4-case terminal walkthrough (< 10 ms)
 
 # 2. Connect to your AI client:
 claude mcp add orthog-physguard -- orthog-physguard mcp          # Claude Code
@@ -257,7 +262,23 @@ Script: [`benchmarks/unseen_240_benchmark.py`](benchmarks/unseen_240_benchmark.p
 
 > **Clifford vs. Conventional AST Isolation (Rows 5 vs. 6):** On classical CPU verification with identical rules, AST role-tree constraints, and Stage 5 governing laws, a plain dict-backed AST checker matches `240/240` slightly faster (`1.39 ms` vs. `1.81 ms`). The accuracy jump from `64.6%` to `100.0%` is driven by the 5-stage deterministic verifier + AST role-tree + governing-law engine; Clifford `Cl(N,0)` + Cayley `SO(K)` provides continuous, differentiable algebraic superposition (`0.00e+00` crosstalk) for open-weight neural models where discrete dicts cannot backpropagate.
 
-**Downloadable Verification Certificates:** Call `report.to_certificate_html(variables=..., component_bindings=...)` (or click **Export Certificate** in the browser studio) to export a print-to-PDF ready Verification Certificate with SHA-256 digest, stage-by-stage pass/fail/unverified table, and explicit unverified scope boundaries.
+**Downloadable Verification Certificates:** Call `report.to_certificate_html(variables=..., component_bindings=...)`, run `orthog-physguard verify ... --format certificate`, or click **Export Certificate** in the browser studio to export a print-to-PDF ready Verification Certificate with SHA-256 digest, stage-by-stage pass/fail/unverified table, and explicit unverified scope boundaries.
+
+### 7. Turn-Key 40-Problem Live Frontier LLM Benchmark Harness (Claude, Gemini, GPT, Ollama)
+Script: [`benchmarks/live_frontier_llm_benchmark.py`](benchmarks/live_frontier_llm_benchmark.py) · Launch & PyPI Guide: [`docs/RELEASE_AND_BENCHMARK_GUIDE.md`](docs/RELEASE_AND_BENCHMARK_GUIDE.md)
+
+Evaluate **any live frontier or local LLM** (zero extra SDK installs — pure Python `urllib`) across 40 trap-laden engineering problems (10/domain × 4 domains: dimensional factors, unit scales/affine/gauge, domain 2nd-law bounds, same-unit AST swaps, and zero-numeric governing laws), comparing **Unverified Single-Shot LLM** vs. **LLM + Orthog-PhysGuard bounded retry loop**:
+
+```bash
+# Verify all 40 schemas & adversarial traps deterministically (no API key required — 40/40 pass)
+python benchmarks/live_frontier_llm_benchmark.py --self-test
+
+# Evaluate live on Claude, Gemini, OpenAI, OpenRouter, or local Ollama
+ANTHROPIC_API_KEY=... python benchmarks/live_frontier_llm_benchmark.py --provider anthropic --model claude-sonnet-4-20250514
+GEMINI_API_KEY=...    python benchmarks/live_frontier_llm_benchmark.py --provider gemini --model gemini-2.5-flash
+OPENAI_API_KEY=...    python benchmarks/live_frontier_llm_benchmark.py --provider openai --model gpt-4o-mini
+python benchmarks/live_frontier_llm_benchmark.py --provider ollama --model qwen2.5:14b
+```
 
 ---
 

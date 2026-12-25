@@ -23,9 +23,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 import ast
 import math
+import random
 from typing import Any, Dict, List, Mapping, Optional, Sequence, Set, Tuple
-
-import numpy as np
 
 from .clifford import Multivector, recover_two_stage
 
@@ -146,12 +145,20 @@ class RoleRecoveryResult:
     expected_value_si: Optional[float]
 
 
-def _cosine(a: np.ndarray, b: np.ndarray) -> float:
-    na = float(np.linalg.norm(a))
-    nb = float(np.linalg.norm(b))
+def _l2_norm(v: Sequence[float]) -> float:
+    return math.sqrt(sum(x * x for x in v))
+
+
+def _l2_diff(a: Sequence[float], b: Sequence[float]) -> float:
+    return math.sqrt(sum((x - y) * (x - y) for x, y in zip(a, b)))
+
+
+def _cosine(a: Sequence[float], b: Sequence[float]) -> float:
+    na = _l2_norm(a)
+    nb = _l2_norm(b)
     if na < 1e-15 or nb < 1e-15:
         return 0.0
-    return float(np.dot(a, b) / (na * nb))
+    return float(sum(x * y for x, y in zip(a, b)) / (na * nb))
 
 
 class OrthogonalStructureStore:
@@ -161,12 +168,12 @@ class OrthogonalStructureStore:
         if payload_dim < 2:
             raise ValueError(f"payload_dim must be >= 2, got {payload_dim}")
         self.payload_dim = payload_dim
-        self._rng = np.random.default_rng(seed)
+        self._rng = random.Random(seed)
         self._components: Dict[str, int] = {}
         self._roles: Dict[str, int] = {}
         self._entries: Dict[Tuple[str, str], BoundRoleEntry] = {}
         self._symbol_to_key: Dict[str, Tuple[str, str]] = {}
-        self._symbol_payloads: Dict[str, np.ndarray] = {}
+        self._symbol_payloads: Dict[str, Tuple[float, ...]] = {}
         self._superposition: Optional[Multivector] = None
         self._comp_offset = 0
         self._role_offset = 0
@@ -186,10 +193,13 @@ class OrthogonalStructureStore:
         if role not in self._roles:
             self._roles[role] = len(self._roles)
         if symbol not in self._symbol_payloads:
-            vec = self._rng.standard_normal(self.payload_dim)
-            vec = vec / np.linalg.norm(vec)
-            self._symbol_payloads[symbol] = vec
-        payload = tuple(float(x) for x in self._symbol_payloads[symbol])
+            raw = [self._rng.gauss(0.0, 1.0) for _ in range(self.payload_dim)]
+            nrm = _l2_norm(raw)
+            if nrm < 1e-15:
+                raw[0] = 1.0
+                nrm = 1.0
+            self._symbol_payloads[symbol] = tuple(x / nrm for x in raw)
+        payload = self._symbol_payloads[symbol]
         entry = BoundRoleEntry(
             component=component,
             role=role,
@@ -235,12 +245,12 @@ class OrthogonalStructureStore:
         er = Multivector.basis(self._role_offset + self._roles[role])
         rec_mv = recover_two_stage(ec, er, self._superposition)
 
-        rec_vec = np.array(
-            [rec_mv.terms.get(1 << (self._filler_offset + j), 0.0) for j in range(self.payload_dim)],
-            dtype=np.float64,
+        rec_vec = tuple(
+            float(rec_mv.terms.get(1 << (self._filler_offset + j), 0.0))
+            for j in range(self.payload_dim)
         )
-        gt_vec = np.array(entry.payload, dtype=np.float64)
-        l2_err = float(np.linalg.norm(rec_vec - gt_vec))
+        gt_vec = entry.payload
+        l2_err = _l2_diff(rec_vec, gt_vec)
         cos_sim = _cosine(rec_vec, gt_vec)
 
         # Decode nearest symbol from registered symbol codebook
@@ -250,8 +260,7 @@ class OrthogonalStructureStore:
         )
 
         # Measure residual leakage onto orthogonal non-target filler coordinates (must be 0.0)
-        residual = rec_vec - gt_vec
-        max_crosstalk = float(np.max(np.abs(residual)))
+        max_crosstalk = max((abs(a - b) for a, b in zip(rec_vec, gt_vec)), default=0.0)
 
         return RoleRecoveryResult(
             component=component,
@@ -399,6 +408,8 @@ class OrthogonalStructureStore:
 
     def compare_matched_payload_interference(self, seed: int = 7) -> Dict[str, Any]:
         """Compare exact Cl(N,0) recovery vs matched-payload HRR & MAP VSA on this exact assembly."""
+        import numpy as np
+
         results = self.query_all()
         k = len(results)
         d = self.payload_dim

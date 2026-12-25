@@ -9,18 +9,36 @@ explicit ``unverified`` notice when ``CoolProp`` is absent.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Dict, List, Mapping, Optional
+import importlib.util
+from typing import Any, Callable, Dict, List, Mapping, Optional
 
 from ..registry import StatePointSpec
 from ..units import parse_unit
 
-try:
-    from CoolProp.CoolProp import PropsSI  # type: ignore[import-not-found]
+HAS_COOLPROP: bool = importlib.util.find_spec("CoolProp") is not None
+_PROPS_SI_CACHE: Optional[Callable[..., Any]] = None
 
-    HAS_COOLPROP = True
-except ImportError:
-    PropsSI = None  # type: ignore[assignment]
-    HAS_COOLPROP = False
+
+def _get_props_si() -> Optional[Callable[..., Any]]:
+    """Lazy-load CoolProp.PropsSI only when a thermodynamic state check runs."""
+    global _PROPS_SI_CACHE, HAS_COOLPROP
+    if _PROPS_SI_CACHE is not None:
+        return _PROPS_SI_CACHE
+    if not HAS_COOLPROP:
+        return None
+    try:
+        from CoolProp.CoolProp import PropsSI  # type: ignore[import-not-found]
+    except ImportError:
+        HAS_COOLPROP = False
+        return None
+    _PROPS_SI_CACHE = PropsSI
+    return _PROPS_SI_CACHE
+
+
+def __getattr__(name: str) -> Any:
+    if name == "PropsSI":
+        return _get_props_si()
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 
 @dataclass
@@ -65,7 +83,8 @@ def verify_state_points_coolprop(
     """Independently verify refrigerant state points against CoolProp PropsSI."""
     if not state_points:
         return CoolPropCheckResult(available=HAS_COOLPROP)
-    if not HAS_COOLPROP:
+    props_si = _get_props_si()
+    if props_si is None:
         return CoolPropCheckResult(
             available=False,
             unverified=[
@@ -97,13 +116,13 @@ def verify_state_points_coolprop(
 
         try:
             k1, v1, k2, v2 = pair
-            h_exact = float(PropsSI("H", k1, v1, k2, v2, fluid))
-            s_exact = float(PropsSI("S", k1, v1, k2, v2, fluid))
-            rho_exact = float(PropsSI("D", k1, v1, k2, v2, fluid))
+            h_exact = float(props_si("H", k1, v1, k2, v2, fluid))
+            s_exact = float(props_si("S", k1, v1, k2, v2, fluid))
+            rho_exact = float(props_si("D", k1, v1, k2, v2, fluid))
             computed: Dict[str, float] = {"H_J_kg": h_exact, "S_J_kgK": s_exact, "rho_kg_m3": rho_exact}
             if p_si is not None:
                 try:
-                    t_sat = float(PropsSI("T", "P", p_si, "Q", 0.0, fluid))
+                    t_sat = float(props_si("T", "P", p_si, "Q", 0.0, fluid))
                     computed["T_sat_K"] = t_sat
                 except Exception:
                     pass
@@ -119,7 +138,7 @@ def verify_state_points_coolprop(
                 rep_rho = parse_unit(sp.rho_unit).to_si(sp.reported_rho)
                 _check_close(f"{name}.rho ({fluid})", rep_rho, rho_exact, "kg/m^3", rel_tol, abs_tol, res)
             if sp.reported_cp is not None:
-                cp_exact = float(PropsSI("C", k1, v1, k2, v2, fluid))
+                cp_exact = float(props_si("C", k1, v1, k2, v2, fluid))
                 computed["cp_J_kgK"] = cp_exact
                 rep_cp = parse_unit(sp.cp_unit).to_si(sp.reported_cp)
                 _check_close(f"{name}.c_p ({fluid})", rep_cp, cp_exact, "J/(kg*K)", rel_tol, abs_tol, res)
@@ -143,7 +162,8 @@ def verify_compressor_coolprop(
     rel_tol: float = 1e-2,
 ) -> CoolPropCheckResult:
     """Verify compressor suction->discharge thermodynamics via exact isentropic path."""
-    if not HAS_COOLPROP:
+    props_si = _get_props_si()
+    if props_si is None:
         return CoolPropCheckResult(
             available=False,
             unverified=[f"CoolProp not installed: {refrigerant} compressor isentropic check skipped."],
@@ -151,9 +171,9 @@ def verify_compressor_coolprop(
 
     res = CoolPropCheckResult(available=True)
     try:
-        h_suc = float(PropsSI("H", "P", p_suc_pa, "T", t_suc_k, refrigerant))
-        s_suc = float(PropsSI("S", "P", p_suc_pa, "T", t_suc_k, refrigerant))
-        h_dis_s = float(PropsSI("H", "P", p_dis_pa, "S", s_suc, refrigerant))
+        h_suc = float(props_si("H", "P", p_suc_pa, "T", t_suc_k, refrigerant))
+        s_suc = float(props_si("S", "P", p_suc_pa, "T", t_suc_k, refrigerant))
+        h_dis_s = float(props_si("H", "P", p_dis_pa, "S", s_suc, refrigerant))
         res.computed_properties["compressor"] = {
             "h_suc_J_kg": h_suc,
             "s_suc_J_kgK": s_suc,

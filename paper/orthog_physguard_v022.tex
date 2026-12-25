@@ -1,6 +1,6 @@
-\documentclass[10.5pt,letterpaper]{article}
+\documentclass[10pt,letterpaper]{article}
 
-\usepackage[top=0.70in,bottom=0.70in,left=0.76in,right=0.76in,headheight=19pt]{geometry}
+\usepackage[top=0.66in,bottom=0.66in,left=0.72in,right=0.72in,headheight=19pt]{geometry}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{booktabs}
 \usepackage{tabularx}
@@ -12,77 +12,65 @@
 \usepackage{caption}
 \usepackage{float}
 \usepackage{fancyhdr}
+\usepackage{tikz}
+\usepackage{tcolorbox}
 
-% AReCoS Corporate Typography & Colors
-\definecolor{arecosNavy}{HTML}{0F2744}
-\definecolor{arecosBlue}{HTML}{1F4E9E}
-\definecolor{arecosTeal}{HTML}{0F766E}
-\definecolor{arecosSlate}{HTML}{526370}
-\definecolor{arecosPaper}{HTML}{F7FAFC}
-\definecolor{arecosBorder}{HTML}{CBD5E1}
+% Exact VCPM Role-Color Palette, Orthogonal TikZ Diagram Grammar & tcolorbox Cards
+\input{vcpmDiagramStyles}
 
 \hypersetup{
   colorlinks=true,
-  linkcolor=arecosBlue,
-  urlcolor=arecosTeal,
-  citecolor=arecosBlue,
+  linkcolor=ctrlDeep,
+  urlcolor=modelDark,
+  citecolor=ctrlDeep,
   pdftitle={Orthog-PhysGuard v0.2.2: Orthogonal Mathematical Representations, Five-Stage Physical Verification, and Exact Symbolic Governing-Law Guardrails for Engineering AI},
   pdfauthor={Ahmed Hussein (AReCoS LLC)}
 }
 
 \captionsetup{
   font=small,
-  labelfont={bf,color=arecosNavy},
-  textfont={color=arecosSlate}
+  labelfont={bf,color=inkSlate},
+  textfont={color=inkMuted}
 }
 
 \pagestyle{fancy}
 \fancyhf{}
-\lhead{\footnotesize\color{arecosSlate}\textbf{Orthog-PhysGuard v0.2.2} --- Engineering AI Verification \& Orthogonal Architecture}
-\rhead{\footnotesize\color{arecosSlate}AReCoS LLC}
-\cfoot{\footnotesize\color{arecosSlate}\thepage}
-\renewcommand{\headrulewidth}{0.4pt}
-\renewcommand{\headrule}{\hbox to\headwidth{\color{arecosBorder}\leaders\hrule height \headrulewidth\hfill}}
+\lhead{\footnotesize\color{inkMuted}\textbf{Orthog-PhysGuard v0.2.2} --- Engineering AI Verification \& Orthogonal Architecture}
+\rhead{\footnotesize\color{inkMuted}AReCoS LLC}
+\cfoot{\footnotesize\color{inkMuted}\thepage}
+\renewcommand{\headrulewidth}{0.45pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{borderSlate}\leaders\hrule height \headrulewidth\hfill}}
 
-\newtheorem{proposition}{Proposition}
+\newcommand{\sectionhead}[1]{\section{\color{inkSlate}#1}}
+\newcommand{\subsectionhead}[1]{\subsection{\color{ctrlDeep}#1}}
 
-\newcommand{\sectionhead}[1]{\section{\color{arecosNavy}#1}}
-\newcommand{\subsectionhead}[1]{\subsection{\color{arecosBlue}#1}}
-
-\setlength{\parskip}{3pt}
+\setlength{\parskip}{2.8pt}
 \setlength{\parindent}{0pt}
 
 \begin{document}
 
 % =============================================================================
-% TITLE & FRONT MATTER
+% TITLE & FRONT MATTER (VCPM CLEAN TYPOGRAPHY)
 % =============================================================================
 \begin{center}
-  {\LARGE\bfseries\color{arecosNavy} Orthog-PhysGuard: Orthogonal Mathematical Representations, Five-Stage Physical Verification, and Exact Symbolic Governing-Law Guardrails for Engineering AI\par}
-  \vspace{8pt}
-  {\large\bfseries Ahmed Hussein\par}
+  {\LARGE\bfseries\color{inkSlate} Orthog-PhysGuard: Orthogonal Mathematical Representations, Five-Stage Physical Verification, and Exact Symbolic Governing-Law Guardrails for Engineering AI\par}
+  \vspace{7pt}
+  {\large\bfseries\color{inkSlate} Ahmed Hussein\par}
   \vspace{2pt}
-  {\normalsize\color{arecosSlate} AReCoS LLC \quad$\cdot$\quad \href{mailto:info@arecos.net}{info@arecos.net} \quad$\cdot$\quad \href{https://arecos.net}{https://arecos.net}\par}
+  {\normalsize\color{inkMuted} AReCoS LLC \quad$\cdot$\quad \href{mailto:info@arecos.net}{info@arecos.net} \quad$\cdot$\quad \href{https://arecos.net}{https://arecos.net}\par}
   \vspace{2pt}
-  {\small\color{arecosTeal}
+  {\small\color{modelDark}
     Release \texttt{v0.2.2} \quad$\cdot$\quad December 24, 2026 \quad$\cdot$\quad
     \href{https://github.com/AReCoS-LLC/orthogAndphysGuardLLM}{GitHub Repository} \quad$\cdot$\quad
     \href{https://arecos-llc.github.io/orthogAndphysGuardLLM/}{Interactive Studio \& Free MCP Plugin}
   \par}
 \end{center}
 
-\vspace{4pt}
-\noindent\fcolorbox{arecosBorder}{arecosPaper}{%
-\begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}
-\small
-\textbf{\color{arecosNavy}Abstract.}
+\begin{vcpmpaperbox}[Abstract]
 Large Language Models (LLMs) increasingly draft engineering calculations across thermodynamics, structural mechanics, electrical circuits, and fluid systems, yet unconstrained next-token generation remains prone to missing geometric factors, unit-scale and gauge/affine conventions, swapped same-unit component variables, omitted physical terms, and wrong rational prefactors (e.g., $E_k = mv^2$ missing $\tfrac{1}{2}$). We present \textbf{Orthog-PhysGuard} (\texttt{v0.2.2}), a dual-track engineering guardrail framework organized around one shared mathematical principle---exact orthogonality---delivered across two clearly separated paths: (1)~an \textbf{External Five-Stage Verifier} (drop-in Python/C++17 SDK, standardized REST API, Docker, printable SHA-256 Verification Certificates, and a free zero-dependency MCP plugin for Claude, Gemini, and OpenAI Codex) that augments any hosted or local LLM immediately; and (2)~an \textbf{Internal Differentiable Architecture} combining Euclidean Clifford algebra $\mathrm{Cl}(N,0)$ sparse blades, exact Cayley $\mathrm{SO}(K)$ rotors, and multi-token BPE prefix-trie constrained decoding for open-weight model builders.
 
 Across six reproducible benchmark suites backed by committed raw JSON reports, Orthog-PhysGuard achieves: (i)~\textbf{48/48 (100.0\%)} across four standalone domain evaluation kits (\textbf{7/7} same-unit component swaps caught where dimensional checking alone missed 7/7); (ii)~\textbf{64/64 (100.0\%)} on an unseen cross-domain suite vs.\ \textbf{44/64 (68.8\%)} for a genuine SymPy~1.14 CAS baseline and a role-set dictionary baseline, at $1.96\times$ faster warm latency than SymPy ($\text{p50} = 1.07\text{ ms}$); (iii)~\textbf{240/240 (100.0\%)} on an expanded unseen multi-domain benchmark ($0/168$ missed, $0$ false rejections, $32/32$ both-variables-present AST swaps, $24/24$ zero-numeric governing-law defects, estimated retry overhead $\$0.00127/\text{problem}$), with an explicit \textbf{Clifford vs.\ conventional AST isolation} proving that deterministic CPU accuracy is driven by the 5-stage AST/symbolic engine while $\mathrm{Cl}(N,0)$ supplies differentiable algebraic superposition ($0.00\text{e+00}$ L2 error at $K=64$ vs.\ $1.008$ HRR / $1.032$ MAP VSA); (iv)~\textbf{40/40 (100.0\%)} on zero-numeric Stage~5 symbolic governing-law verification across 32 curated canonical laws vs.\ \textbf{10/40 (25.0\%)} for dimensional analysis alone; (v)~\textbf{8/8} coupled 3-equation engineering chains, \textbf{0/500} adversarial fuzz crashes ($331.1\text{ KB}$ peak RAM), and \textbf{12/12 (100.0\%)} zero-oracle 7D SI dimensional accuracy on live local DistilGPT-2 and GPT-2 ONNX decoding ($0.72$--$0.81\text{ ms}$ guard overhead vs.\ $0/12$ unconstrained). Finally, confound-free verifier-off neural ablations ($K=3,6$ with identical \texttt{role\_masks}) transparently document both the $10\times$ tighter seed variance over the baseline ($93.23\% \pm 1.48\%$ vs.\ $84.51\% \pm 15.41\%$ at $K=6$) and the current boundary where non-orthogonal/Hadamard twins converge faster and all neural variants drop to $33\%$--$47\%$ under unseen clause reordering.
-\end{minipage}%
-}
-
-\vspace{6pt}
+\end{vcpmpaperbox}
 
 % =============================================================================
 % SECTION 1: INTRODUCTION & TWO-TRACK ARCHITECTURE
@@ -90,7 +78,7 @@ Across six reproducible benchmark suites backed by committed raw JSON reports, O
 \sectionhead{Introduction: Why Engineering AI Requires Five Separated Verification Stages}
 
 General-purpose LLMs excel at drafting engineering workflows, deriving candidate equations, and explaining physical systems, but fail silently on five distinct classes of engineering defects:
-\begin{enumerate}[leftmargin=1.4em,itemsep=2pt,topsep=2pt]
+\begin{enumerate}[leftmargin=1.4em,itemsep=1.5pt,topsep=2pt]
   \item \textbf{Syntax and unsupported calculus constructs:} malformed algebra or symbolic integrals (\texttt{integrate(...)}) silently treated as valid formulas.
   \item \textbf{Dimensional, unit-scale, affine, and gauge errors:} missing geometric factors ($\dot{Q} = h(T_1 - T_2)$ equating $\mathrm{W}$ to $\mathrm{W/m^2}$), unscaled prefixes ($\mathrm{kW}$ vs.\ $\mathrm{W}$, $\mathrm{mA}$ vs.\ $\mathrm{A}$, $\mathrm{GPa}$ vs.\ $\mathrm{Pa}$), raising affine Celsius to a power ($\text{degC}^4$), or computing pressure ratios from gauge pressures ($\mathrm{bar_g}/\mathrm{bar_g}$).
   \item \textbf{Numerical arithmetic errors:} dimensionally valid formulas whose numeric evaluation disagrees with stated operating values.
@@ -100,11 +88,112 @@ General-purpose LLMs excel at drafting engineering workflows, deriving candidate
 
 Crucially, engineering organizations do \textbf{not} want to discard frontier LLMs (Claude, Gemini, GPT/Codex) to obtain reliability. Orthog-PhysGuard therefore separates into two complementary tracks illustrated in Figure~\ref{fig:arch}: an immediately deployable \textbf{External Verification Layer} (with a free MCP plugin, REST API, Docker image, and printable Verification Certificates) and a \textbf{Differentiable Internal Architecture} for open-weight model developers.
 
+% -----------------------------------------------------------------------------
+% FIGURE 1: NATIVE VECTOR TIKZ (VCPM STYLE — STRICT ORTHOGONAL ARROWS ONLY)
+% -----------------------------------------------------------------------------
 \begin{figure}[H]
-  \centering
-  \includegraphics[width=\textwidth]{figures/fig1_architecture_5stage.png}
-  \caption{Orthog-PhysGuard \texttt{v0.2.2} architecture. \textbf{Top:} clear separation between Track~1 (drop-in external verification for existing LLMs via MCP/REST/SDK) and Track~2 (differentiable $\mathrm{Cl}(N,0)$/$\mathrm{SO}(K)$ internal layers and BPE prefix-trie decoding for open-weight models). \textbf{Bottom:} five separated verification stages returning explicit \texttt{passed}, \texttt{failed}, or \texttt{unverified} verdicts.}
-  \label{fig:arch}
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[>=Stealth, font=\sffamily]
+
+  % --- TOP REGION: TWO COMPLEMENTARY TRACKS ---
+  % Track 1 whisper container (AReCoS Blue)
+  \node[slregion, fill=hlBoard, minimum width=8.0cm, minimum height=2.15cm] (trk1) at (4.05, 5.60) {};
+  \node[slregionlabel, anchor=north west, text=ctrlDeep] at ([xshift=3mm,yshift=-1.6mm]trk1.north west)
+    {TRACK 1: EXTERNAL VERIFICATION (DEPLOY TODAY)};
+
+  \node[slctrl, minimum width=3.1cm, minimum height=1.05cm] (t1a) at (2.05, 5.20)
+    {\textbf{Existing LLMs}\\{\scriptsize Claude / Gemini / GPT / Local}};
+  \node[slletter] at (t1a.north west) {A};
+
+  \node[slmodel, minimum width=3.2cm, minimum height=1.05cm] (t1b) at (6.10, 5.20)
+    {\textbf{MCP / REST / SDK}\\{\scriptsize 5-Stage Guard + Certificates}};
+
+  \draw[sig] (t1a.east) -- (t1b.west);
+
+  % Track 2 whisper container (AReCoS Sea Green)
+  \node[slregion, fill=hlMachine, minimum width=8.0cm, minimum height=2.15cm] (trk2) at (12.45, 5.60) {};
+  \node[slregionlabel, anchor=north west, text=modelDark] at ([xshift=3mm,yshift=-1.6mm]trk2.north west)
+    {TRACK 2: INTERNAL ARCHITECTURE (OPEN-WEIGHT)};
+
+  \node[slmodelsoft, minimum width=3.2cm, minimum height=1.05cm] (t2a) at (10.45, 5.20)
+    {\textbf{Orthogonal Layers}\\{\scriptsize $\mathrm{Cl}(N,0)$ + Cayley $\mathrm{SO}(K)$}};
+  \node[slletter] at (t2a.north west) {B};
+
+  \node[slctrlsoft, minimum width=3.1cm, minimum height=1.05cm] (t2b) at (14.50, 5.20)
+    {\textbf{BPE Prefix Trie}\\{\scriptsize 7D SI Constrained Decoding}};
+
+  \draw[sig] (t2a.east) -- (t2b.west);
+
+  % --- SHARED MATHEMATICAL CORE BRIDGE (CLEAN VERTICAL ARROWS, ZERO OVERLAP) ---
+  \node[sltag, fill=white, draw=ctrlLine, line width=0.65pt, text=ctrlDeep, inner sep=2.8pt] (coretag) at (8.25, 4.02)
+    {\textbf{Shared Mathematical Core:} Exact Rational 7D SI $\;\cdot\;$ $\mathrm{Cl}(N,0)$ Orthogonality $\;\cdot\;$ 32 Symbolic Laws};
+  \draw[sigsense] (trk1.south) -- (coretag.north -| trk1.south);
+  \draw[sigsense] (trk2.south) -- (coretag.north -| trk2.south);
+
+  % --- BOTTOM REGION: FIVE SEPARATED VERIFICATION STAGES ---
+  \node[slregion, fill=hlHouse, minimum width=16.4cm, minimum height=3.65cm] (pipe) at (8.25, 1.65) {};
+  \node[slregionlabel, anchor=north west, text=inkMuted] at ([xshift=3mm,yshift=-1.6mm]pipe.north west)
+    {FIVE SEPARATED VERIFICATION STAGES};
+  \node[slregionlabel, anchor=north east, text=inkMuted] at ([xshift=-3mm,yshift=-1.6mm]pipe.north east)
+    {PASSED / FAILED / UNVERIFIED PER STAGE};
+
+  % Horizontal 5-stage spine (exact 7.5 mm clean horizontal arrow gap between every block)
+  \node[slctrlsoft, minimum width=2.45cm, minimum height=1.18cm] (s1) at (1.85, 2.12)
+    {\textbf{Syntax \& AST}\\{\scriptsize Safe parser; refuses}\\{\scriptsize \texttt{integrate}/\texttt{diff}}};
+  \node[slctrlsoft, minimum width=2.45cm, minimum height=1.18cm] (s2) at (5.05, 2.12)
+    {\textbf{7D Rational SI}\\{\scriptsize Exact $\mathbb{Q}^7$, scales,}\\{\scriptsize affine/gauge check}};
+  \node[slctrlsoft, minimum width=2.45cm, minimum height=1.18cm] (s3) at (8.25, 2.12)
+    {\textbf{Numeric Check}\\{\scriptsize Independent eval;}\\{\scriptsize gated by Stage 2}};
+  \node[slmodel, minimum width=2.45cm, minimum height=1.18cm] (s4) at (11.45, 2.12)
+    {\textbf{Physics + $\mathrm{Cl}$}\\{\scriptsize Domain rules +}\\{\scriptsize AST role-swap}};
+  \node[slalloc, minimum width=2.45cm, minimum height=1.18cm] (s5) at (14.65, 2.12)
+    {\textbf{Law Verifier}\\{\scriptsize 32 exact laws;}\\{\scriptsize zero-numeric CAS}};
+
+  \node[slletter] at (s1.north west) {1};
+  \node[slletter] at (s2.north west) {2};
+  \node[slletter] at (s3.north west) {3};
+  \node[slletter] at (s4.north west) {4};
+  \node[slletter] at (s5.north west) {5};
+
+  % Vertical feed from Shared Core cleanly into Stage 3 north (zero text crossing!)
+  \draw[sigsense] (coretag.south) -- (s3.north);
+
+  % Forward orthogonal stage-to-stage arrows (7.5 mm straight stubs)
+  \draw[sig] (s1.east) -- (s2.west);
+  \draw[sig] (s2.east) -- (s3.west);
+  \draw[sig] (s3.east) -- (s4.west);
+  \draw[sig] (s4.east) -- (s5.west);
+
+  % Bottom-right verified output (strict orthogonal vertical drop)
+  \node[slmodel, draw=modelDark, line width=0.95pt, minimum width=3.15cm, minimum height=0.82cm] (cert) at (14.30, 0.55)
+    {\textbf{VERIFIED Output}\\{\scriptsize SHA-256 HTML Certificate}};
+  \draw[sigok] (s5.south) -- ([xshift=3.5mm]cert.north);
+
+  % Bottom-left & horizontal orthogonal revision loop (VCPM orange command bus)
+  \node[slalloc, minimum width=2.95cm, minimum height=0.82cm] (rev) at (2.10, 0.55)
+    {\textbf{LLM Revision}\\{\scriptsize Targeted error prompt}};
+  % Orthogonal collector taps from Stages 2, 4, 5-left down to clean feedback bus at y = 1.15 then into rev
+  \coordinate (bus2) at (5.05, 0.55);
+  \coordinate (bus4) at (11.45, 0.55);
+  \draw[line width=0.85pt, draw=allocLine] (s4.south) -- (bus4);
+  \draw[line width=0.85pt, draw=allocLine] (s2.south) -- (bus2);
+  \draw[sigcmd] (bus4) -- node[siglabel, pos=0.48] {\color{allocDark}\textbf{Structured diagnostic feedback (bounded retries; else UNRESOLVED)}} (rev.east);
+  % Orthogonal return from LLM Revision straight up into Stage 1
+  \draw[sigcmd] ([xshift=-2.5mm]rev.north) -- (s1.south);
+
+  % --- VCPM INLINE SIGNAL LEGEND STRIP ---
+  \node[slregion, fill=white, minimum width=16.3cm, minimum height=0.58cm] (leg) at (8.25, -0.58) {};
+  \node[font=\scriptsize\bfseries\sffamily, text=inkMuted, anchor=west] at ([xshift=3mm]leg.west) {Signal key:};
+  \draw[sig]      ([xshift=2.2cm]leg.west) -- ++(0.75,0) node[right=2pt, font=\scriptsize\sffamily, text=inkSlate] {Sequential stage flow};
+  \draw[sigsense] ([xshift=5.9cm]leg.west) -- ++(0.75,0) node[right=2pt, font=\scriptsize\sffamily, text=inkSlate] {Shared math / context};
+  \draw[sigok]    ([xshift=9.7cm]leg.west) -- ++(0.75,0) node[right=2pt, font=\scriptsize\sffamily, text=inkSlate] {Verified pass};
+  \draw[sigcmd]   ([xshift=12.4cm]leg.west) -- ++(0.75,0) node[right=2pt, font=\scriptsize\sffamily, text=inkSlate] {Revision feedback loop};
+
+\end{tikzpicture}%
+}
+\caption{Orthog-PhysGuard \texttt{v0.2.2} architecture in native vector VCPM notation. \textbf{Top:} separation between Track~1 (drop-in external verification for hosted/local LLMs) and Track~2 (differentiable $\mathrm{Cl}(N,0)$/$\mathrm{SO}(K)$ layers and BPE prefix-trie decoding). \textbf{Bottom:} five separated verification stages with strictly orthogonal forward flow, bounded orange revision feedback, and SHA-256 certificate emission.}
+\label{fig:arch}
 \end{figure}
 
 % =============================================================================
@@ -125,7 +214,7 @@ Querying any target $(c^*, r^*)$ applies exact two-stage grade-filtered back-pro
 \begin{equation}
   \hat{v}_{c^*, r^*} = \bigl\langle e_{r^*}^\dagger \bigl\langle e_{c^*}^\dagger S \bigr\rangle_2 \bigr\rangle_1 = v_{c^*, r^*},
 \end{equation}
-eliminating all cross-terms with exact $0.00\text{e+00}$ algebraic crosstalk (up to IEEE-754 floating-point precision) across arbitrary $K$ bindings. To catch swaps even when \emph{both} same-unit variables appear in one equation (e.g., $M_{\text{net}} = F_{\text{bolt}} L_{\text{beam}} + F_{\text{tip}} d_{\text{bolt}}$), \texttt{verify\_equation\_role\_tree} checks AST-level positional constraints (\texttt{lhs}, \texttt{rhs}, \texttt{numerator}, \texttt{denominator}, \texttt{paired\_with}, \texttt{positive\_term}, \texttt{negative\_term}). Furthermore, our hardened MCP server (\texttt{v0.2.2}) refuses to emit an unrestricted \texttt{VERIFIED} status when explicit \texttt{role\_slot\_constraints} are omitted, reporting \texttt{PARTIAL\_VERIFICATION} with explicit \texttt{unverified\_aspects}.
+eliminating all cross-terms with exact $0.00\text{e+00}$ algebraic crosstalk (up to IEEE-754 floating-point precision) across arbitrary $K$ bindings. To catch swaps even when \emph{both} same-unit variables appear in one equation (e.g., $M_{\text{net}} = F_{\text{bolt}} L_{\text{beam}} + F_{\text{tip}} d_{\text{bolt}}$), \texttt{verify\_equation\_role\_tree} checks AST-level positional constraints (\texttt{lhs}, \texttt{rhs}, \texttt{numerator}, \texttt{denominator}, \texttt{paired\_with}, \texttt{positive\_term}, \texttt{negative\_term}). Furthermore, our hardened MCP server (\texttt{v0.2.2}) refuses to emit an unrestricted \texttt{VERIFIED} status when explicit role-slot constraints (\texttt{role\_slot\_constraints}) are omitted, reporting \texttt{PARTIAL\_VERIFICATION} alongside explicit \texttt{unverified\_aspects}.
 
 \subsectionhead{Exact Rational 7D SI Basis and Dimensional-Before-Numerical Gating}
 Every physical quantity maps to an exact rational exponent vector $\mathbf{d} \in \mathbb{Q}^7$ over the seven orthogonal SI base dimensions $[\mathrm{M}, \mathrm{L}, \mathrm{T}, \Theta, \mathrm{I}, \mathrm{N}, \mathrm{J}]$, paired with an exact SI conversion scale $s \in \mathbb{R}_{>0}$ and flags for affine temperature (\texttt{degC}/\texttt{degF}) and gauge pressure (\texttt{bar\_g}/\texttt{psig}). Multiplication adds exponent vectors ($\mathbf{d}_1 + \mathbf{d}_2$), rational powers scale them ($q \mathbf{d}$), and transcendental functions ($\ln, \exp, \sin, \cos, \tan$) strictly enforce $\mathbf{d} = \mathbf{0}$. Crucially, we enforce a hard \textbf{Dimensional-Before-Numerical Invariant}: whenever $\mathbf{d}_{\text{LHS}} \neq \mathbf{d}_{\text{RHS}}$ or $s_{\text{LHS}} \neq s_{\text{RHS}}$, Stage~3 is marked \texttt{unverified} rather than computing a meaningless percentage discrepancy between incompatible physical quantities. Arbitrary non-analytical numeric multipliers (e.g., $1.37\times$ or $1.18\times$ on dimensional or dimensionless symbols) are explicitly reported as \texttt{DIMENSIONALLY\_CONSISTENT\_UNVERIFIED}.
@@ -147,34 +236,193 @@ Inside open-weight Transformers, \texttt{RecursiveOrthogonalSubspaceModule} para
 % =============================================================================
 \sectionhead{Visual Worked Examples Across Four Engineering Disciplines}
 
-Every domain package executes on the exact same rational 7D SI, Clifford $\mathrm{Cl}(N,0)$ AST, and Stage~5 governing-law engine. Figures~\ref{fig:hvac}--\ref{fig:fluids} illustrate concrete error-detection and revision examples across all four reference disciplines.
+Every domain package runs on the same rational 7D SI, Clifford $\mathrm{Cl}(N,0)$ AST, and Stage~5 governing-law engine. Figures~\ref{fig:hvac}--\ref{fig:elecfluids} present representative defect-detection scenarios across all four reference disciplines using clean VCPM engineering schematics.
 
+% -----------------------------------------------------------------------------
+% FIGURE 2: HVAC-R VAPOR-COMPRESSION LOOP + 3-STEP COUPLED CHAIN (VCPM TIKZ)
+% -----------------------------------------------------------------------------
 \begin{figure}[H]
-  \centering
-  \includegraphics[width=\textwidth]{figures/fig2_domain_hvac.png}
-  \caption{\textbf{HVAC-R \& Heat Transfer (\texttt{thermo\_hvac}).} (a)~Vapor-compression cycle catching a same-unit swap ($Q_{\text{cond}}\;[\mathrm{W}]$ placed in the evaporator slot expecting $Q_{\text{evap}}\;[\mathrm{W}]$) plus a Second-Law Carnot violation ($\mathrm{COP}_c = 8.50 > 6.88$). (b)~Generate--revise--recheck loop for missing surface area ($A_{\text{area}}$), coupled 3-equation chain catching an upstream $\mathrm{kW}/\mathrm{W}$ scale mismatch at Step~2, and Stage~5 catching $\dot{Q} = hA(T_1 + T_2)$ sign inversion with zero numbers.}
-  \label{fig:hvac}
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[>=Stealth, font=\sffamily]
+
+  % LEFT PANEL: VCPM Vapor-Compression Cycle
+  \node[slregion, fill=hlMachine, minimum width=8.1cm, minimum height=5.15cm] (hvacbox) at (4.15, 2.75) {};
+  \node[slregionlabel, anchor=north west, text=modelDark] at ([xshift=3mm,yshift=-1.8mm]hvacbox.north west)
+    {(a) VAPOR-COMPRESSION CYCLE (\texttt{thermo\_hvac})};
+
+  % 4 Equipment nodes forming crisp orthogonal loop
+  \node[slmodel, minimum width=2.40cm, minimum height=0.98cm] (comp) at (1.80, 3.85)
+    {\textbf{Compressor}\\{\scriptsize $W_{\text{comp}} = 1.6\text{ kW}$}};
+  \node[slmodel, minimum width=2.45cm, minimum height=0.98cm] (cond) at (6.50, 3.85)
+    {\textbf{Condenser}\\{\scriptsize $Q_{\text{cond}} = 7.6\text{ kW}\;[\mathrm{W}]$}};
+  \node[slmodelsoft, minimum width=2.40cm, minimum height=0.98cm] (evap) at (1.80, 1.35)
+    {\textbf{Evaporator}\\{\scriptsize $Q_{\text{evap}} = 6.0\text{ kW}\;[\mathrm{W}]$}};
+  \node[slext, minimum width=2.45cm, minimum height=0.98cm] (exv) at (6.50, 1.35)
+    {\textbf{Expansion Valve}\\{\scriptsize Isenthalpic throttle}};
+
+  \node[slletter] at (comp.north west) {A};
+  \node[slletter] at (cond.north west) {B};
+  \node[slletter] at (exv.north west) {C};
+  \node[slletter] at (evap.north west) {D};
+
+  % Authentic VCPM refrigerant loop lines (strict orthogonal)
+  \draw[hotline]  (comp.east) -- node[siglabel, above=2pt] {\color{modelDark}Discharge vapor} (cond.west);
+  \draw[tpline]   (cond.south) -- node[siglabel, right=2pt] {\color{modelDark}Liquid} (exv.north);
+  \draw[coldline] (exv.west) -- node[siglabel, below=2pt] {\color{modelDark}Two-phase feed} (evap.east);
+  \draw[coldline] (evap.north) -- node[siglabel, left=2pt] {\color{modelDark}Suction} (comp.south);
+
+  % Orthogonal dashed red swap callout (clean gap from Condenser liquid line!)
+  \draw[sigfault] ([xshift=-7mm]cond.south) -- ++(0,-0.70) -| ([xshift=6mm]evap.north);
+  \node[slfault, minimum width=3.20cm, minimum height=0.62cm, inner sep=2.0pt] at (4.15, 2.66)
+    {\textbf{Same-Unit Swap Caught}\\{\scriptsize $Q_{\text{cond}}\;[\mathrm{W}] \to$ Evap ($\mathrm{Cl}$)}};
+
+  % Carnot tag at bottom of left panel
+  \node[sltag, draw=allocLine, fill=allocTint, text=allocDark] at (4.15, 0.48)
+    {\textbf{2nd Law:} Carnot $\mathrm{COP}_c \le 6.88$ enforced ($\mathrm{COP} = 8.50 \to$ \textbf{FAILED})};
+
+  % RIGHT PANEL: Coupled 3-Equation Chain + Stage 5
+  \node[slregion, fill=hlBoard, minimum width=7.9cm, minimum height=5.15cm] (chainbox) at (12.45, 2.75) {};
+  \node[slregionlabel, anchor=north west, text=ctrlDeep] at ([xshift=3mm,yshift=-1.8mm]chainbox.north west)
+    {(b) COUPLED 3-EQ CHAIN \& STAGE 5 LAW CHECK};
+
+  \node[slmodel, minimum width=6.7cm, minimum height=0.88cm, align=left] (c1) at (12.45, 4.15)
+    {\textbf{Step 1 --- LMTD:} $\Delta T_{\text{lm}} = (\Delta T_1 - \Delta T_2)/\ln(\Delta T_1/\Delta T_2)$ \hfill \textbf{\color{modelDark}[PASSED]}};
+  \node[slfault, minimum width=6.7cm, minimum height=0.88cm, align=left] (c2) at (12.45, 2.80)
+    {\textbf{Step 2 --- HX Duty:} $Q_{\text{kW}} = U A \Delta T_{\text{lm}}$ \hfill \textbf{\color{colFaultDark}[FAILED: kW vs W]}};
+  \node[slalloc, minimum width=6.7cm, minimum height=0.88cm, align=left] (c3) at (12.45, 1.45)
+    {\textbf{Step 3 --- Cycle COP:} $\mathrm{COP} = Q_{\text{kW}} / W_{\text{comp}}$ \hfill \textbf{\color{allocDark}[BLOCKED]}};
+
+  \draw[sigok]    (c1.south) -- (c2.north);
+  \draw[sigfault] (c2.south) -- (c3.north);
+
+  \node[sltag, draw=ctrlLine, fill=white, text=ctrlDeep] at (12.45, 0.48)
+    {\textbf{Stage 5 (0-num):} catches $\dot{Q} = hA(T_1 + T_2)$ sign inversion};
+
+\end{tikzpicture}%
+}
+\caption{\textbf{HVAC-R \& Heat Transfer (\texttt{thermo\_hvac}).} (a)~VCPM refrigerant loop illustrating same-unit component swap detection ($Q_{\text{cond}}\;[\mathrm{W}]$ substituted into the evaporator slot) and Second-Law Carnot bounding. (b)~Coupled 3-equation chain halting propagation at an upstream $\mathrm{kW}/\mathrm{W}$ scale mismatch, alongside Stage~5 zero-numeric sign-inversion detection.}
+\label{fig:hvac}
 \end{figure}
 
+% -----------------------------------------------------------------------------
+% FIGURE 3: MECHANICS & STRUCTURES (VECTOR CHART + VCPM TCOLORBOX CARDS)
+% -----------------------------------------------------------------------------
 \begin{figure}[H]
+\centering
+\begin{minipage}[c]{0.57\textwidth}
   \centering
-  \includegraphics[width=\textwidth]{figures/fig3_domain_mechanics.png}
-  \caption{\textbf{Mechanics \& Structures (\texttt{mechanics\_structures}).} (a)~Exact analytical Euler--Bernoulli cantilever deflection $w(\xi) = -\delta(\tfrac{3}{2}\xi^2 - \tfrac{1}{2}\xi^3)$ comparing normal tip load ($F_{\text{tip}} = 4\text{ kN}$, $\delta = 10.7\text{ mm}$) against a $3\times$ over-deflection ($\delta = 32.0\text{ mm}$) when flange bolt force ($F_{\text{bolt}} = 12\text{ kN}$) is swapped in $M_{\text{net}} = F_{\text{bolt}} L_{\text{beam}} + F_{\text{tip}} d_{\text{bolt}}$; both $[\mathrm{N}]$ variables appear so unit checking and set-membership dicts pass while $\mathrm{Cl}(N,0)$ AST catches it. (b)~Stage~5 zero-numeric detection of missing $\tfrac{1}{2}$, $\tfrac{1}{3}$, and $\pi^2$ factors plus elastic yield safety-factor enforcement ($\mathrm{SF} \ge 1.0$).}
-  \label{fig:mech}
+  \includegraphics[width=\textwidth]{figures/chart_beam_deflection.pdf}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.41\textwidth}
+  \begin{vcpmgreenbox}[{Same-Unit AST Swap (Both $[\mathrm{N}]$ Present)}]
+    \footnotesize
+    $M_{\text{net}} = F_{\text{bolt}} L_{\text{beam}} + F_{\text{tip}} d_{\text{bolt}}$\\[2pt]
+    $\bullet$ \textbf{7D SI / Role-Set Dict:} \texttt{PASSED} (valid $[\mathrm{N}\cdot\mathrm{m}]$, both symbols present).\\
+    $\bullet$ \textbf{$\mathrm{Cl}(N,0)$ AST Pairing:} \textbf{\color{colFaultDark}FAILED} ($F_{\text{bolt}}$ paired with $L_{\text{beam}}$ instead of $d_{\text{bolt}}$, causing $3\times$ over-deflection).
+  \end{vcpmgreenbox}
+  \begin{vcpmbluebox}[Stage 5 Zero-Numeric Laws \& Elastic Yield]
+    \footnotesize
+    $\bullet$ $E_k = mv^2 \;\to\;$ missing $\tfrac{1}{2}$ (\texttt{constant\_factor}).\\
+    $\bullet$ $\delta = FL^3/(EI) \;\to\;$ missing $\tfrac{1}{3}$ (\texttt{constant\_factor}).\\
+    $\bullet$ $P_{\text{cr}} = EI/L^2 \;\to\;$ missing $\pi^2$ (\texttt{constant\_factor}).\\
+    $\bullet$ Elastic yield rule enforces $\mathrm{SF} \ge 1.0$ (blocks $\mathrm{SF} < 1$ inflating $\sigma_{\text{allow}}$).
+  \end{vcpmbluebox}
+\end{minipage}
+\caption{\textbf{Mechanics \& Structures (\texttt{mechanics\_structures}).} Left: exact analytical Euler--Bernoulli deflection $w(\xi) = -\delta(\tfrac{3}{2}\xi^2 - \tfrac{1}{2}\xi^3)$ comparing normal tip load ($4\text{ kN}$) vs.\ $3\times$ overload ($12\text{ kN}$) under a same-unit swap. Right: AST positional verification and zero-numeric Stage~5 rational-prefactor trapping.}
+\label{fig:mech}
 \end{figure}
 
+% -----------------------------------------------------------------------------
+% FIGURE 4: ELECTRICAL CIRCUITS & FLUID SYSTEMS (COMBINED VCPM VECTOR TIKZ)
+% -----------------------------------------------------------------------------
 \begin{figure}[H]
-  \centering
-  \includegraphics[width=\textwidth]{figures/fig4_domain_electrical.png}
-  \caption{\textbf{Electrical Circuits (\texttt{electrical\_circuits}).} (a)~DC parallel resistor network where $P_{\text{tot}} = I_{b2} V_{b1} + I_{b1} V_{b2}$ swaps branch currents and voltages while retaining all four symbols and valid $[\mathrm{W}]$ units---missed by dimensional and set-membership checks, caught by $\mathrm{Cl}(N,0)$ AST term-pairing. (b)~Unit-scale trapping ($\mathrm{mA}$ vs.\ $\mathrm{A}$), Stage~5 KCL/voltage-divider sign inversions with zero numbers, and passive resistance positivity ($R > 0$).}
-  \label{fig:elec}
-\end{figure}
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[>=Stealth, font=\sffamily]
 
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=\textwidth]{figures/fig5_domain_fluids.png}
-  \caption{\textbf{Fluid Systems (\texttt{fluid\_systems}).} (a)~Centrifugal pump and tapered continuity piping ($A_1 v_1 = A_2 v_2$): catches swapped station pairs in $Q_{\text{check}} = A_1 v_2 - A_2 v_1$ plus Second-Law pump efficiency breaches ($\eta_p = 1.15 > 1.0$). (b)~Stage~5 zero-numeric detection of omitted kinetic-head terms ($\tfrac{1}{2}\rho v_1^2, \tfrac{1}{2}\rho v_2^2$) in steady Bernoulli, Darcy--Weisbach missing factors, and honest \texttt{UNVERIFIED} flagging of an arbitrary $1.18\times$ minor-loss multiplier.}
-  \label{fig:fluids}
+  % --- PANEL (a): ELECTRICAL DC PARALLEL NETWORK ---
+  \node[slregion, fill=hlBoard, minimum width=8.0cm, minimum height=4.75cm] (ebox) at (4.10, 2.55) {};
+  \node[slregionlabel, anchor=north west, text=ctrlDeep] at ([xshift=3mm,yshift=-1.8mm]ebox.north west)
+    {(a) ELECTRICAL CIRCUITS (\texttt{electrical\_circuits})};
+
+  % Clean orthogonal DC rails
+  \draw[line width=1.1pt, draw=inkSlate] (1.30, 1.35) -- (1.30, 3.85) -- (6.50, 3.85);
+  \draw[line width=1.1pt, draw=inkSlate] (1.30, 1.35) -- (6.50, 1.35);
+
+  % Voltage source circle
+  \node[circle, draw=ctrlDeep, line width=1.0pt, fill=white, minimum size=0.95cm, font=\scriptsize\bfseries\sffamily, text=ctrlDeep]
+    (vsrc) at (1.30, 2.60) {$24\text{ V}$};
+  \node[font=\tiny\bfseries, text=ctrlDeep] at (1.02, 3.22) {$+$};
+  \node[font=\tiny\bfseries, text=ctrlDeep] at (1.02, 1.98) {$-$};
+
+  % Junction dots
+  \fill[inkSlate] (3.65, 3.85) circle (1.8pt);
+  \fill[inkSlate] (3.65, 1.35) circle (1.8pt);
+  \fill[inkSlate] (6.50, 3.85) circle (1.8pt);
+  \fill[inkSlate] (6.50, 1.35) circle (1.8pt);
+
+  % Branch 1 (R1 = 4 Ohm, I_b1 = 6 A)
+  \draw[line width=1.0pt, draw=ctrlLine] (3.65, 3.85) -- (3.65, 3.22);
+  \node[slctrlsoft, minimum width=1.45cm, minimum height=1.22cm] (r1) at (3.65, 2.60)
+    {\textbf{$R_1 = 4\,\Omega$}\\{\scriptsize $I_{b1} = 6\text{ A}$}};
+  \draw[line width=1.0pt, draw=ctrlLine] (r1.south) -- (3.65, 1.35);
+
+  % Branch 2 (R2 = 12 Ohm, I_b2 = 2 A)
+  \draw[line width=1.0pt, draw=modelLine] (6.50, 3.85) -- (6.50, 3.22);
+  \node[slmodelsoft, minimum width=1.45cm, minimum height=1.22cm] (r2) at (6.50, 2.60)
+    {\textbf{$R_2 = 12\,\Omega$}\\{\scriptsize $I_{b2} = 2\text{ A}$}};
+  \draw[line width=1.0pt, draw=modelLine] (r2.south) -- (6.50, 1.35);
+
+  % Orthogonal dashed red swap callout between Branch 1 & Branch 2
+  \draw[sigfault] (r1.east) -- (r2.west);
+  \draw[sigfault] (r2.west) -- (r1.east);
+  \node[font=\scriptsize\bfseries\sffamily, text=colFaultDark, fill=colFaultSoft, draw=colFault, rounded corners=1.2pt, inner sep=1.8pt]
+    at (5.08, 3.28) {AST term swap};
+
+  % Bottom diagnostic summary box cleanly inside panel (a)
+  \node[sltag, draw=colFault, fill=white, text=inkSlate, text width=7.25cm, align=center, inner sep=2.2pt] at (4.10, 0.72)
+    {\textbf{\color{colFaultDark}Caught:} $P_{\text{tot}} = I_{b2}V_{b1} + I_{b1}V_{b2}$ (valid $[\mathrm{W}]$)\\\texttt{mA}/\texttt{A} scale mismatch $\;\cdot\;$ Stage 5 KCL sign error};
+
+  % --- PANEL (b): FLUID PUMP & CONTINUITY PIPING ---
+  \node[slregion, fill=hlHouse, minimum width=8.0cm, minimum height=4.75cm] (fbox) at (12.45, 2.55) {};
+  \node[slregionlabel, anchor=north west, text=colWater] at ([xshift=3mm,yshift=-1.8mm]fbox.north west)
+    {(b) FLUID SYSTEMS (\texttt{fluid\_systems})};
+
+  % Wider suction pipe (Station 1) seamlessly meeting pump volute
+  \draw[fill=ctrlTint, draw=colWater, line width=1.0pt] (8.85, 2.24) rectangle (11.46, 3.16);
+  \draw[waterline] (9.12, 2.70) -- (11.20, 2.70);
+  \node[font=\scriptsize\bfseries\sffamily, text=colWater, align=center] at (10.15, 3.55)
+    {Station 1: $A_1, v_1$};
+
+  % Centrifugal pump symbol (clean circle + impeller blades)
+  \node[circle, draw=colWater, line width=1.25pt, fill=white, minimum size=1.42cm] (pump) at (12.15, 2.70) {};
+  \draw[line width=0.9pt, draw=colWater] (12.15, 2.70) -- ++(35:0.52cm);
+  \draw[line width=0.9pt, draw=colWater] (12.15, 2.70) -- ++(155:0.52cm);
+  \draw[line width=0.9pt, draw=colWater] (12.15, 2.70) -- ++(275:0.52cm);
+  \fill[colWater] (12.15, 2.70) circle (2.0pt);
+  \node[font=\scriptsize\bfseries\sffamily, text=inkSlate, align=center] at (12.15, 1.65)
+    {Pump ($\eta_p \le 1$)};
+
+  % Narrower discharge pipe (Station 2)
+  \draw[fill=modelFillLight, draw=colWater, line width=1.0pt] (12.86, 2.42) rectangle (16.05, 2.98);
+  \draw[waterline] (13.15, 2.70) -- (15.80, 2.70);
+  \node[font=\scriptsize\bfseries\sffamily, text=colWater, align=center] at (14.48, 3.55)
+    {Station 2: $A_2, v_2$};
+
+  % Orthogonal dashed red swap callout linking Station 1 & Station 2
+  \draw[sigfault] (10.15, 3.80) -- (10.15, 4.12) -- (14.48, 4.12) -- (14.48, 3.80);
+  \node[font=\scriptsize\bfseries\sffamily, text=colFaultDark, fill=colFaultSoft, draw=colFault, rounded corners=1.2pt, inner sep=1.8pt]
+    at (12.32, 4.12) {Swap caught: $Q = A_1 v_2 - A_2 v_1$};
+
+  % Bottom diagnostic summary cleanly inside panel (b)
+  \node[sltag, draw=colWater, fill=white, text=inkSlate, text width=7.25cm, align=center, inner sep=2.2pt] at (12.45, 0.72)
+    {\textbf{\color{colWater}Also checks:} $\eta_p = 1.15 > 1$ $\;\cdot\;$ Bernoulli missing $\tfrac{1}{2}\rho v^2$\\Arbitrary $1.18\times$ minor-loss factor $\to$ \texttt{UNVERIFIED}};
+
+\end{tikzpicture}%
+}
+\caption{\textbf{Electrical Circuits \& Fluid Systems.} (a)~DC parallel network catching AST branch-term swaps in $P_{\text{tot}} = I_{b2}V_{b1} + I_{b1}V_{b2}$, $\mathrm{mA}/\mathrm{A}$ scale mismatches, and KCL sign errors. (b)~Pump-and-piping network catching swapped station pairs ($A_1 v_2 - A_2 v_1$), Second-Law pump efficiency breaches ($\eta_p > 1$), omitted Bernoulli kinetic heads, and arbitrary non-analytical multipliers.}
+\label{fig:elecfluids}
 \end{figure}
 
 % =============================================================================
@@ -182,7 +430,7 @@ Every domain package executes on the exact same rational 7D SI, Clifford $\mathr
 % =============================================================================
 \sectionhead{Reproducible Benchmarks, Strong Baselines, and Transparent Ablations}
 
-All numbers reported below are read verbatim from committed raw JSON outputs in \texttt{benchmarks/results/} and \texttt{evaluation\_kit/} (Python~3.13.2, NumPy~2.5.1, PyTorch~2.16.0+cpu, ONNXRuntime~1.30.0, CoolProp~7.2.0, SymPy~1.14.0, Orthog-PhysGuard~\texttt{v0.2.2}) and continuously enforced by the automated CI gate \texttt{checks/publish\_gate.py} (\texttt{P1}--\texttt{P5}).
+All numbers below are read verbatim from committed raw JSON outputs in \texttt{benchmarks/results/} and \texttt{evaluation\_kit/} (Python~3.13.2, NumPy~2.5.1, PyTorch~2.16.0, ONNXRuntime~1.30.0, CoolProp~7.2.0, SymPy~1.14.0, \texttt{v0.2.2}) and enforced continuously by \texttt{checks/publish\_gate.py} (\texttt{P1}--\texttt{P5}).
 
 \subsectionhead{$N = 240$ Unseen Cross-Domain Suite, Clifford vs.\ AST Isolation, and Retry Cost}
 To evaluate generalization on independently generated problems with zero overlap against the 24-case HVAC suite, 48-case domain kits, or 64-case cross-domain suite, we constructed \texttt{benchmarks/unseen\_240\_benchmark.py} ($60$ problems/domain $\times 4$ domains, deterministic seed \texttt{20261224}: $64$ valid, $168$ defective including $32$ both-variables-present AST swaps and $24$ zero-numeric governing-law defects, and $8$ honest-boundary unverified cases). We compare six methods---including a genuine \textbf{SymPy 1.14 CAS baseline}, an \textbf{ordinary role-set dict + 7D SI baseline}, and an explicit \textbf{Clifford-OFF isolation baseline} running identical 7D SI, domain laws, AST role-tree checks (backed by a plain Python \texttt{dict}), and Stage~5 laws.
@@ -206,17 +454,19 @@ To evaluate generalization on independently generated problems with zero overlap
 \end{tabular}}
 \end{table}
 
-\textbf{Key Scientific Isolation Finding (Rows 5 vs.\ 6):} On deterministic CPU checking with identical domain rules, AST role-tree constraints, and Stage~5 laws, a plain dict-backed AST checker matches 240/240 slightly faster ($1.39\text{ ms}$ vs.\ $1.81\text{ ms}$). The leap from $64.6\%$ (SymPy CAS / role-set dict, missing $77/168$ defects) to $100.0\%$ ($0/168$ missed) is driven by the 5-stage engineering verifier, AST role-tree, and governing-law engine; Clifford $\mathrm{Cl}(N,0)$ and Cayley $\mathrm{SO}(K)$ contribute continuous, differentiable algebraic superposition ($0.00\text{e+00}$ crosstalk) for open-weight neural models where discrete hash tables cannot backpropagate.
+\begin{vcpmbluebox}[Scientific Isolation Finding: Conventional AST Dict vs.\ Clifford $\mathrm{Cl}(N,0)$]
+On deterministic CPU checking with identical domain rules, AST role-tree constraints, and Stage~5 laws (Rows~5 vs.~6), a plain dict-backed AST checker matches 240/240 slightly faster ($1.39\text{ ms}$ vs.\ $1.81\text{ ms}$). The leap from $64.6\%$ (SymPy CAS / role-set dict, missing $77/168$ defects) to $100.0\%$ ($0/168$ missed) is driven by the 5-stage engineering verifier, AST role-tree, and governing-law engine; Clifford $\mathrm{Cl}(N,0)$ and Cayley $\mathrm{SO}(K)$ contribute continuous, differentiable algebraic superposition ($0.00\text{e+00}$ crosstalk) for open-weight neural models where discrete hash tables cannot backpropagate.
+\end{vcpmbluebox}
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=\textwidth]{figures/fig6_benchmarks_240_and_law.png}
-  \caption{(a)~$N=240$ unseen 4-domain accuracy and defect recall across all 6 baselines including explicit Clifford-vs-AST isolation. (b)~Stage~5 zero-numeric governing-law accuracy ($N=40$, 30/30 defects passing 7D SI) alongside live local GPT-2 ONNX decoding across 12 unseen cross-domain prompts.}
+  \includegraphics[width=\textwidth]{figures/chart_benchmarks_240.pdf}
+  \caption{(a)~$N=240$ unseen 4-domain accuracy and missed-error counts across all six baselines, isolating Clifford $\mathrm{Cl}(N,0)$ vs.\ conventional AST dicts. (b)~Stage~5 zero-numeric governing-law accuracy ($N=40$, 30/30 defects passing 7D SI) alongside live local GPT-2 ONNX decoding across 12 unseen cross-domain prompts.}
   \label{fig:bench240}
 \end{figure}
 
 \subsectionhead{Complementary Suites: 64-Case Cross-Domain, 40-Case Stage~5 Laws, Coupled Chains, Fuzz, Kits, and ONNX}
-Table~\ref{tab:suites} summarizes the full verification portfolio across all six benchmark scripts.
+Table~\ref{tab:suites} summarizes the full verification portfolio across all six reproducible benchmark scripts.
 
 \begin{table}[H]
 \centering
@@ -241,7 +491,7 @@ Figure~\ref{fig:clifford} and Table~\ref{tab:capacity_ablation} report our ident
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=\textwidth]{figures/fig7_clifford_and_ablation.png}
+  \includegraphics[width=\textwidth]{figures/chart_clifford_ablation.pdf}
   \caption{(a)~Identical 16D payload recovery L2 error across $K=2..64$: $\mathrm{Cl}(N,0)$ maintains $0.00\text{e+00}$ error while HRR ($1.008$) and MAP VSA ($1.032$) saturate under crosstalk. (b)~Confound-free Verifier-OFF neural ablation with identical \texttt{role\_masks}: \texttt{orthog\_subspace} improves over \texttt{baseline} at $K=6$ with $10\times$ tighter seed variance, while non-orthogonal and Hadamard twins converge faster in 120 steps and all variants drop to $33\%$--$47\%$ under unseen clause reordering.}
   \label{fig:clifford}
 \end{figure}
@@ -276,12 +526,11 @@ Non-Orthogonal Linear Projection & 0.9324 & 0.4398 & 40,960 B & Cross-role inter
 % =============================================================================
 % SECTION 5: ECOSYSTEM, FREE MCP PLUGIN, CERTIFICATES & SCOPE BOUNDARIES
 % =============================================================================
-\vspace{-4pt}
 \sectionhead{Software Ecosystem, MCP Plugin \& Scope Boundaries}
 
 \subsectionhead{Production Interfaces \& Free MCP Plugin (Claude, Gemini, Codex)}
 Orthog-PhysGuard \texttt{v0.2.2} ships with 60 passing unit tests, C++17 CTest checks, cross-platform GitHub Actions CI, and a 5-gate pre-publish integrity check (\texttt{checks/publish\_gate.py}). Engineers can deploy immediately via:
-\begin{itemize}[leftmargin=1.4em,itemsep=0pt,topsep=0pt,parsep=1pt]
+\begin{itemize}[leftmargin=1.4em,itemsep=1pt,topsep=1pt,parsep=1pt]
   \item \textbf{Free Zero-Dependency MCP Plugin (\texttt{python -m orthog\_physguard mcp}):} Exposes five tools---equation verification, Stage~5 governing-law verification, Clifford $\mathrm{Cl}(N,0)$ role-binding checks, batch auditing, and domain/unit discovery---over newline-delimited and \texttt{Content-Length} JSON-RPC~2.0 \texttt{stdio}, packaged with native manifests and a 5-minute onboarding tutorial for \textbf{Claude Code / Desktop}, \textbf{Google Antigravity / Gemini CLI}, and \textbf{OpenAI Codex CLI}.
   \item \textbf{Standardized REST API \& Air-Gapped Docker (\texttt{orthog-physguard:0.2.2}):} Pure-stdlib HTTP endpoints (\texttt{/v1/verify}, \texttt{/v1/verify/batch}, \texttt{/openapi.json}) plus declarative JSON custom rules and live adapters for OpenAI, Anthropic Claude, and Google Gemini.
   \item \textbf{Downloadable Verification Certificates:} \texttt{report.to\_certificate\_html()} and the browser studio's \textbf{Export Certificate} button emit print-to-PDF HTML audit records carrying a SHA-256 digest, UTC timestamp, stage-by-stage pass/fail/unverified statuses, declared units/bindings, and explicit unverified scope boundaries.
@@ -289,14 +538,16 @@ Orthog-PhysGuard \texttt{v0.2.2} ships with 60 passing unit tests, C++17 CTest c
 \end{itemize}
 
 \subsectionhead{Honest Scope Boundaries and Ongoing Research}
-To maintain rigorous scientific integrity, we state four explicit boundaries of \texttt{v0.2.2}:
-\begin{enumerate}[leftmargin=1.4em,itemsep=0pt,topsep=0pt,parsep=1pt]
+\begin{vcpmorangebox}[Explicit Engineering \& Research Scope Boundaries (\texttt{v0.2.2})]
+\begin{enumerate}[leftmargin=1.3em,itemsep=1pt,topsep=1pt,parsep=1pt]
   \item \textbf{Algebraic grammar scope:} Supported expressions cover arithmetic, rational powers, and elementary functions; differential/integral operators (\texttt{integrate}, \texttt{diff}) are explicitly refused (\texttt{UNSUPPORTED\_EXPRESSION}), and undefined symbols return \texttt{MISSING\_DEFINITIONS} rather than being guessed.
   \item \textbf{Opt-in Stage 5 latency:} Exact SymPy symbolic law verification runs at $\text{p50} = 444.6\text{ ms}$ ($\text{p95} = 3592\text{ ms}$ on transcendental LMTD/conduction), compared to $\text{p50} = 1.07\text{ ms}$ for Stages~1--4; Stage~5 is therefore opt-in when checking canonical laws.
   \item \textbf{Classical CPU dict vs.\ differentiable Clifford algebra:} For deterministic CPU-only lookup, plain role-indexed dictionaries match $\mathrm{Cl}(N,0)$ accuracy at lower memory and latency; $\mathrm{Cl}(N,0)$ and Cayley $\mathrm{SO}(K)$ are designed for continuous, differentiable composition inside neural architectures.
   \item \textbf{Open-domain natural language generalization:} In confound-free neural ablations, all four neural variants degrade to $33\%$--$47\%$ under unseen token/clause reordering. Investigating why orthogonal discrete subspaces struggle to generalize to open-domain English (polysemy, latent role routing, continuous semantic superposition) remains active ongoing research separate from the deterministic engineering verifier.
 \end{enumerate}
+\end{vcpmorangebox}
 
-\noindent\textbf{\color{arecosNavy}Reproducibility \& Availability:} Source code, kits, benchmarks, raw JSONs, and CI gates: \url{https://github.com/AReCoS-LLC/orthogAndphysGuardLLM} \quad$\cdot$\quad Live studio \& free plugin: \url{https://arecos-llc.github.io/orthogAndphysGuardLLM/}.
+\vspace{2pt}
+\noindent\textbf{\color{inkSlate}Reproducibility \& Availability:} Source code, kits, benchmarks, raw JSONs, and CI gates: \url{https://github.com/AReCoS-LLC/orthogAndphysGuardLLM} \quad$\cdot$\quad Live studio \& free plugin: \url{https://arecos-llc.github.io/orthogAndphysGuardLLM/}.
 
 \end{document}

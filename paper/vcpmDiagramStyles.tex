@@ -1,0 +1,131 @@
+% VCPM Unified Role-Color & TikZ Diagram Language (mirrored from
+% vaporCompressionPhysicsModels/modelingPdf/source/diagramStyles.tex
+% and arecosWebsite/marketingPdf/DESIGN_GUIDE.md).
+%
+% Strict role discipline & orthogonal routing only:
+%   - AReCoS Blue   (#2F6DB0 family): Verifier/controller, architecture, inputs (dotted blue)
+%   - Sea Green     (#2E8B57 family): Validated physics models & refrigerant lines
+%   - AReCoS Orange (#E0701F family): Feedback/commands out, revision actions, cautions
+%   - Neutral Grey  (#14212A / #F4F5F7): Calm backgrounds, baselines, frames (85-90% of page)
+%   - Signal Red    (#DC2626): Detected faults / hard violations ONLY (never decorative)
+%   - Water/Fluid   (#12698F): Hydraulic pipe flows
+
+\definecolor{inkSlate}{HTML}{14212A}
+\definecolor{inkMuted}{HTML}{4E5E69}
+\definecolor{borderSlate}{HTML}{B9C6CC}
+\definecolor{fillPaper}{HTML}{F4F5F7}
+\definecolor{fillWall}{HTML}{E7EDEE}
+
+% Role 1: Verifier / Controller / Architecture (AReCoS Blue)
+\definecolor{ctrlTint}{HTML}{EEF4FB}
+\definecolor{ctrlFill}{HTML}{D3E6F8}
+\definecolor{ctrlLine}{HTML}{2F6DB0}
+\definecolor{ctrlDeep}{HTML}{1F4E9E}
+
+% Role 2: Physics Model / Validated / Refrigerant (AReCoS Sea Green)
+\definecolor{modelFillLight}{HTML}{F6FBF8}
+\definecolor{modelFillMid}{HTML}{E6F4EC}
+\definecolor{modelFillDark}{HTML}{CCE9D8}
+\definecolor{modelLight}{HTML}{5C9F7B}
+\definecolor{modelLine}{HTML}{2E8B57}
+\definecolor{modelDark}{HTML}{175636}
+
+% Role 3: Feedback / Revision Commands / Caution (AReCoS Orange)
+\definecolor{allocTint}{HTML}{FEF6F0}
+\definecolor{allocFill}{HTML}{FCEBDD}
+\definecolor{allocLine}{HTML}{E0701F}
+\definecolor{allocDark}{HTML}{B55410}
+
+% Faults / violations ONLY
+\definecolor{colFault}{HTML}{DC2626}
+\definecolor{colFaultDark}{HTML}{991B1B}
+\definecolor{colFaultSoft}{HTML}{FEE2E2}
+
+% Region whisper backgrounds
+\definecolor{hlBoard}{HTML}{EEF4FB}
+\definecolor{hlMachine}{HTML}{F3FAF6}
+\definecolor{hlAlloc}{HTML}{FEF6F0}
+\definecolor{hlHouse}{HTML}{F4F5F7}
+
+% Refrigerant & secondary fluid strokes
+\definecolor{colCold}{HTML}{175636}
+\definecolor{colTp}{HTML}{2E8B57}
+\definecolor{colHot}{HTML}{5C9F7B}
+\definecolor{colWater}{HTML}{12698F}
+
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc,patterns}
+
+\tikzset{
+  % Regions & frames
+  slregion/.style={rectangle,rounded corners=2.2mm,draw=borderSlate,line width=0.5pt},
+  slregionlabel/.style={font=\scriptsize\bfseries\sffamily,text=inkMuted,align=right},
+  % Functional blocks
+  slblock/.style={draw=inkSlate!75,line width=0.6pt,fill=white,rectangle,rounded corners=1.8pt,
+    minimum height=8.5mm,minimum width=18mm,align=center,font=\scriptsize\sffamily,text=inkSlate,inner sep=3.2pt},
+  slctrl/.style={slblock,draw=ctrlLine,line width=0.9pt,fill=ctrlFill,text=inkSlate},
+  slctrlsoft/.style={slblock,draw=ctrlLine,line width=0.75pt,fill=ctrlTint,text=inkSlate},
+  slmodel/.style={slblock,draw=modelLine,line width=0.8pt,fill=modelFillMid,text=inkSlate},
+  slmodelsoft/.style={slblock,draw=modelLine,line width=0.75pt,fill=modelFillLight,text=inkSlate},
+  slalloc/.style={slblock,draw=allocLine,line width=0.8pt,fill=allocFill,text=inkSlate},
+  slfault/.style={slblock,draw=colFault,line width=0.9pt,fill=colFaultSoft,text=colFaultDark},
+  slext/.style={slblock,draw=borderSlate,line width=0.75pt,fill=fillPaper,text=inkSlate},
+  % Badges & tags
+  slletter/.style={circle,draw=inkSlate!80,line width=0.55pt,fill=white,font=\tiny\bfseries\sffamily,
+    text=inkSlate,inner sep=0pt,minimum size=3.8mm},
+  sltag/.style={draw=borderSlate,line width=0.45pt,fill=white,rounded corners=1.4mm,font=\scriptsize\sffamily,
+    text=inkSlate,inner sep=1.8pt,minimum height=4.2mm},
+  % Strict orthogonal arrow grammar (VCPM standard)
+  sig/.style={-{Stealth[length=1.9mm,width=1.3mm]},line width=0.65pt,draw=inkSlate},
+  sigcmd/.style={-{Stealth[length=2.0mm,width=1.4mm]},line width=0.85pt,draw=allocLine},
+  sigsense/.style={-{Stealth[length=1.9mm,width=1.3mm]},line width=0.75pt,draw=ctrlLine,densely dotted},
+  sigok/.style={-{Stealth[length=1.9mm,width=1.3mm]},line width=0.8pt,draw=modelLine},
+  sigfault/.style={-{Stealth[length=2.0mm,width=1.4mm]},line width=0.85pt,draw=colFault,densely dashed},
+  siglabel/.style={font=\scriptsize\sffamily,text=inkSlate,fill=white,fill opacity=0.94,text opacity=1,inner sep=1.3pt},
+  % Fluid pipes
+  hotline/.style={-{Latex[length=2.0mm,width=1.35mm]},line width=1.1pt,draw=colHot},
+  tpline/.style={-{Latex[length=2.0mm,width=1.35mm]},line width=1.15pt,draw=colTp},
+  coldline/.style={-{Latex[length=2.0mm,width=1.35mm]},line width=1.3pt,draw=colCold},
+  waterline/.style={-{Latex[length=2.0mm,width=1.35mm]},line width=1.15pt,draw=colWater},
+}
+
+% VCPM whisper-tinted left-accent boxes (matching modelingPdfCommon.tex)
+\tcbuselibrary{skins,breakable}
+\tcbset{
+  vcpmcard/.style={
+    enhanced, breakable,
+    boxrule=0.45pt, arc=1.8pt,
+    left=7pt, right=7pt, top=4.5pt, bottom=4.5pt,
+    toptitle=2.4pt, bottomtitle=2.4pt,
+    before skip=4pt, after skip=4pt,
+    fonttitle=\bfseries\footnotesize\sffamily,
+    fontupper=\small
+  }
+}
+\newtcolorbox{vcpmbluebox}[1][]{%
+  vcpmcard,
+  colback=ctrlTint, colframe=borderSlate,
+  borderline west={2.6pt}{0pt}{ctrlDeep},
+  colbacktitle=ctrlFill, coltitle=ctrlDeep,
+  title={#1}
+}
+\newtcolorbox{vcpmgreenbox}[1][]{%
+  vcpmcard,
+  colback=modelFillLight, colframe=borderSlate,
+  borderline west={2.6pt}{0pt}{modelLine},
+  colbacktitle=modelFillMid, coltitle=modelDark,
+  title={#1}
+}
+\newtcolorbox{vcpmorangebox}[1][]{%
+  vcpmcard,
+  colback=allocTint, colframe=borderSlate,
+  borderline west={2.6pt}{0pt}{allocLine},
+  colbacktitle=allocFill, coltitle=allocDark,
+  title={#1}
+}
+\newtcolorbox{vcpmpaperbox}[1][]{%
+  vcpmcard,
+  colback=fillPaper, colframe=borderSlate,
+  borderline west={2.6pt}{0pt}{ctrlDeep},
+  title={#1},
+  colbacktitle=fillPaper, coltitle=ctrlDeep
+}

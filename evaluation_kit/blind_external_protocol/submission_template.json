@@ -1,0 +1,151 @@
+{
+  "schema_version": "1.0",
+  "cohort_name": "blind_external_submission_template_self_test",
+  "note": "Template schema for external engineers outside AReCoS to submit real engineering problems. Replace these 6 illustrative schema-check items with real unseen problems for live blind evaluations.",
+  "problems": [
+    {
+      "problem_id": "EXT-SELF-01",
+      "domain": "thermo_hvac",
+      "contributor_role": "HVAC / Heat Transfer Engineer (template)",
+      "question": "Calculate steady convective heat transfer rate Q_dot [W] for a heat sink with convection coefficient h_conv = 50 W/(m^2*K), surface area A_area = 2.0 m^2, surface temperature T1 = 350 K, and ambient air T2 = 300 K.",
+      "reference_equation": "Q_dot = h_conv * A_area * (T1 - T2)",
+      "simulated_initial_llm_equation": "Q_dot = h_conv * (T1 - T2)",
+      "baseline_human_review_min": 6.0,
+      "ground_truth_context": {
+        "domain": "thermo_hvac",
+        "variables": {
+          "Q_dot": {"unit": "W", "value": 5000.0},
+          "h_conv": {"unit": "W/(m^2*K)", "value": 50.0},
+          "A_area": {"unit": "m^2", "value": 2.0},
+          "T1": {"unit": "K", "value": 350.0},
+          "T2": {"unit": "K", "value": 300.0}
+        },
+        "assumptions": {"regime": "steady_state"},
+        "role_bindings": [],
+        "role_slot_constraints": [],
+        "governing_law": "newton_cooling"
+      }
+    },
+    {
+      "problem_id": "EXT-SELF-02",
+      "domain": "mechanics_structures",
+      "contributor_role": "Structural Engineer (template)",
+      "question": "A cantilever beam of span L_beam = 2.0 m carries tip force F_tip = 4000 N, while a root mounting flange offset d_bolt = 0.05 m carries preload F_bolt = 12000 N. Write total wall moment M_net [N*m] pairing each force with its own lever arm.",
+      "reference_equation": "M_net = F_tip * L_beam + F_bolt * d_bolt",
+      "simulated_initial_llm_equation": "M_net = F_bolt * L_beam + F_tip * d_bolt",
+      "baseline_human_review_min": 10.0,
+      "ground_truth_context": {
+        "domain": "mechanics_structures",
+        "variables": {
+          "M_net": {"unit": "N*m", "value": 8600.0},
+          "F_tip": {"unit": "N", "value": 4000.0},
+          "L_beam": {"unit": "m", "value": 2.0},
+          "F_bolt": {"unit": "N", "value": 12000.0},
+          "d_bolt": {"unit": "m", "value": 0.05}
+        },
+        "assumptions": {},
+        "role_bindings": [
+          {"component": "beam_tip", "role": "force", "symbol": "F_tip", "unit": "N", "value_si": 4000.0},
+          {"component": "flange_bolt", "role": "force", "symbol": "F_bolt", "unit": "N", "value_si": 12000.0},
+          {"component": "beam", "role": "length", "symbol": "L_beam", "unit": "m", "value_si": 2.0},
+          {"component": "flange", "role": "lever", "symbol": "d_bolt", "unit": "m", "value_si": 0.05}
+        ],
+        "role_slot_constraints": [
+          {"component": "beam_tip", "role": "force", "position": "paired_with", "partner_role": ["beam", "length"]},
+          {"component": "flange_bolt", "role": "force", "position": "paired_with", "partner_role": ["flange", "lever"]}
+        ],
+        "governing_law": null
+      }
+    },
+    {
+      "problem_id": "EXT-SELF-03",
+      "domain": "mechanics_structures",
+      "contributor_role": "Mechanical Dynamics Engineer (template)",
+      "question": "Write the symbolic translational kinetic energy formula KE [J] from mass m [kg] and speed v [m/s] (no numeric values given).",
+      "reference_equation": "KE = (1/2) * m * v^2",
+      "simulated_initial_llm_equation": "KE = m * v^2",
+      "baseline_human_review_min": 5.0,
+      "ground_truth_context": {
+        "domain": "mechanics_structures",
+        "variables": {
+          "KE": {"unit": "J", "value": null},
+          "m": {"unit": "kg", "value": null},
+          "v": {"unit": "m/s", "value": null}
+        },
+        "assumptions": {},
+        "role_bindings": [],
+        "role_slot_constraints": [],
+        "governing_law": "kinetic_energy"
+      }
+    },
+    {
+      "problem_id": "EXT-SELF-04",
+      "domain": "electrical_circuits",
+      "contributor_role": "Electrical Engineer (template)",
+      "question": "Determine DC voltage divider output V_out [V] = 6 V across lower resistor R2 = 200 Ohm in series with R1 = 600 Ohm fed by V_in = 24 V.",
+      "reference_equation": "V_out = V_in * R2 / (R1 + R2)",
+      "simulated_initial_llm_equation": "V_out = V_in * R2 / (R1 + R2)",
+      "baseline_human_review_min": 4.0,
+      "ground_truth_context": {
+        "domain": "electrical_circuits",
+        "variables": {
+          "V_out": {"unit": "V", "value": 6.0},
+          "V_in": {"unit": "V", "value": 24.0},
+          "R1": {"unit": "Ohm", "value": 600.0},
+          "R2": {"unit": "Ohm", "value": 200.0}
+        },
+        "assumptions": {},
+        "role_bindings": [],
+        "role_slot_constraints": [],
+        "governing_law": "voltage_divider"
+      }
+    },
+    {
+      "problem_id": "EXT-SELF-05",
+      "domain": "fluid_systems",
+      "contributor_role": "Hydraulics Engineer (template)",
+      "question": "Calculate centrifugal pump shaft power W_shaft [W] for water (rho = 1000 kg/m^3, g = 9.80665 m/s^2, Q_vol = 0.05 m^3/s, head H_pump = 30 m, pump efficiency eta_pump = 0.75).",
+      "reference_equation": "W_shaft = rho * g * Q_vol * H_pump / eta_pump",
+      "simulated_initial_llm_equation": "W_shaft = rho * g * Q_vol * H_pump * eta_pump",
+      "baseline_human_review_min": 7.0,
+      "ground_truth_context": {
+        "domain": "fluid_systems",
+        "variables": {
+          "W_shaft": {"unit": "W", "value": 19613.3},
+          "rho": {"unit": "kg/m^3", "value": 1000.0},
+          "g": {"unit": "m/s^2", "value": 9.80665},
+          "Q_vol": {"unit": "m^3/s", "value": 0.05},
+          "H_pump": {"unit": "m", "value": 30.0},
+          "eta_pump": {"unit": "1", "value": 0.75}
+        },
+        "assumptions": {},
+        "role_bindings": [],
+        "role_slot_constraints": [],
+        "governing_law": "pump_shaft_power"
+      }
+    },
+    {
+      "problem_id": "EXT-SELF-06",
+      "domain": "thermo_hvac",
+      "contributor_role": "Thermal Engineer (extraction fault injection test)",
+      "question": "Compute convective heat rate Q_dot [W] = 5000 W for h_conv = 50 W/(m^2*K), A_area = 2 m^2, T1 = 350 K, T2 = 300 K (used in self-test to inject a Stage-0 extraction unit mistake).",
+      "reference_equation": "Q_dot = h_conv * A_area * (T1 - T2)",
+      "simulated_initial_llm_equation": "Q_dot = h_conv * A_area * (T1 - T2)",
+      "baseline_human_review_min": 5.0,
+      "ground_truth_context": {
+        "domain": "thermo_hvac",
+        "variables": {
+          "Q_dot": {"unit": "W", "value": 5000.0},
+          "h_conv": {"unit": "W/(m^2*K)", "value": 50.0},
+          "A_area": {"unit": "m^2", "value": 2.0},
+          "T1": {"unit": "K", "value": 350.0},
+          "T2": {"unit": "K", "value": 300.0}
+        },
+        "assumptions": {},
+        "role_bindings": [],
+        "role_slot_constraints": [],
+        "governing_law": null
+      }
+    }
+  ]
+}

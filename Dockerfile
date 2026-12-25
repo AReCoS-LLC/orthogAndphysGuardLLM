@@ -18,7 +18,7 @@ FROM python:3.12-slim
 WORKDIR /app
 COPY --from=builder /src /app
 
-RUN pip install --no-cache-dir numpy && pip install --no-cache-dir --no-deps -e .
+RUN pip install --no-cache-dir --no-deps .
 
 EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 \

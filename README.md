@@ -1,8 +1,8 @@
-# Orthog-PhysGuard (`orthogAndphysGuardLLM` v0.2.2)
+# Orthog-PhysGuard (`orthogAndphysGuardLLM` v0.2.3)
 
-**Catch silent LLM physics, unit-scale, 2nd-law, and same-unit component-swap bugs in ~1.8 ms — zero required Python dependencies, zero proof scripts, printable SHA-256 Verification Certificates.**
+**Deterministic physics, 7D SI unit, same-unit AST swap, and symbolic governing-law verification for Engineering AI — routine checks (Stages 1–4) at `p50 = 1.07–1.81 ms`, opt-in Stage 5 symbolic law checks at `p50 = 444.6 ms`, zero required Python dependencies, and tamper-evident SHA-256 Verification Certificates.**
 
-*Frontier LLMs quietly drop `1/2` from `KE = m*v^2`, output `COP = 8.5` above Carnot, mix `kW` with `W`, raise `degC^4`, and swap a `12 kN` flange bolt into a `4 kN` beam tip (same `[N]` unit). Orthog-PhysGuard ships a pure-Python lazy-loaded core (`0` eager `torch`/`CoolProp`/`numpy` imports), free `stdio` MCP plugin for Claude/Gemini/Codex, REST API, air-gapped Docker image, C++17 core, and four domain kits (`thermo_hvac`, `mechanics_structures`, `electrical_circuits`, `fluid_systems`).*
+*Separates **(1) External Verifier Product Value** — engineering coverage across 4 domains & 50 textbook laws, actionable diagnostics, 7-tool MCP plugin (Claude/Gemini/Codex/Cursor/VS Code), GitHub Action SARIF 2.1.0, `pre-commit`, `@physguard_verified`, REST/Docker, and SHA-256 audit reports — from **(2) Differentiable Orthogonal Representation** (`Cl(N,0)` + Cayley `SO(K)` for open-weight neural models, evaluated separately).*
 
 Developed by **Ahmed Hussein — [AReCoS LLC](https://arecos.net)** (`info@arecos.net`).
 
@@ -56,7 +56,7 @@ print(rep.to_markdown())     # Downloadable reviewable audit report
 ```bash
 # Or start the zero-dependency REST API (OpenAI / Claude / Gemini / MATLAB / TypeScript clients)
 python -m orthog_physguard serve --host 127.0.0.1 --port 8080
-# Or deploy air-gapped via Docker: docker build -t orthog-physguard:0.2.2 . && docker run -p 8080:8080 orthog-physguard:0.2.2
+# Or deploy air-gapped via Docker: docker build -t orthog-physguard:0.2.3 . && docker run -p 8080:8080 orthog-physguard:0.2.3
 ```
 
 *Provider adapters for OpenAI, Anthropic Claude, and Google Gemini live in [`examples/llm_providers.py`](examples/llm_providers.py). Batch auditing & declarative JSON custom rules live in [`python/orthog_physguard/batch.py`](python/orthog_physguard/batch.py).*
@@ -71,8 +71,8 @@ Use Orthog-PhysGuard directly inside **Claude Code**, **Claude Desktop**, **Goog
 - **7 Tools exposed:** `verify_engineering_equation` (5-stage verifier), `verify_governing_law` (Stage 5 exact symbolic term/constant/sign check across **50 curated canonical laws**), `verify_role_bindings` (Clifford `Cl(N,0)` AST same-unit swap check), `verify_equation_chain` (coupled multi-step SI handoff propagation & upstream-failure blocking), `verify_code_or_document` (Python/MATLAB/C++/LaTeX/Markdown inline `physguard:` gate), `verify_engineering_batch`, and `list_domains_and_units`.
 
 ```bash
-# 1. Install the pinned v0.2.2 zero-dependency Python engine (once)
-pip install "git+https://github.com/AReCoS-LLC/orthogAndphysGuardLLM.git@v0.2.2"
+# 1. Install the pinned v0.2.3 zero-dependency Python engine (once)
+pip install "git+https://github.com/AReCoS-LLC/orthogAndphysGuardLLM.git@v0.2.3"
 orthog-physguard demo --cert-out cert.html   # 4-case terminal walkthrough + SHA-256 certificate
 orthog-physguard verify-cert cert.html       # Cryptographic tamper check
 
@@ -104,7 +104,7 @@ Beyond interactive chat, Orthog-PhysGuard enforces the exact same deterministic 
 2. **Drop-In GitHub Action ([`action.yml`](action.yml)) & `pre-commit` Hook ([`.pre-commit-hooks.yaml`](.pre-commit-hooks.yaml)):**
    ```yaml
    # .github/workflows/physics-gate.yml
-   - uses: AReCoS-LLC/orthogAndphysGuardLLM@v0.2.2
+   - uses: AReCoS-LLC/orthogAndphysGuardLLM@v0.2.3
      with:
        paths: "src/ docs/ paper/"
        sarif-file: "orthog-physguard.sarif"
@@ -160,7 +160,7 @@ Orthog-PhysGuard does **not** claim to replace SymPy for open-ended symbolic alg
 | **Pint / `astropy.units` / Basic SI** *(unit-only checkers)* | Unit algebra *(integer SI fails `Re^0.8`, `ln`)* | None *(misses 7/7 kit & 32/32 AST swaps)* | None *(misses 30/30 Stage 5 defects)* | None built in *(post-hoc only)* | `p50 = 0.27–0.54 ms` *(surrogate baselines)* | **76/240 (31.7%)\*** Int-SI (`124` missed, `24` false rej); Dict+7D SI: `155/240` |
 | **XGrammar / Outlines / Guidance** *(grammar decoders)* | Syntax / CFG only | None | None | Logit masking *(no MCP / cert)* | `0.60–0.96 ms` guard *(grammar-trie surrogate)* | **1/12 (8.3%)\*** live ONNX (`DistilGPT-2` & `GPT-2`, vs. `0/12` unconstrained) |
 | **HRR / MAP VSA & Plain Dict + AST** *(binding baselines)* | None *(representation only)* | Dict+AST matches w/ same 5-stage rules | None alone *(needs Stage 5)* | Non-diff dict *(cannot backprop)* | Dict+AST `p50 = 1.39 ms` on N=240 *(CPU lookup)* | HRR **`1.0083`**, MAP **`1.0323`** L2 err at `K=64, d=16` (`0.331` / `0.256` min cos) |
-| **Orthog-PhysGuard v0.2.2 (AReCoS LLC)** | **Exact $\mathbb{Q}^7$ SI** + dim-before-numeric, scales & gauge | **Yes** (4 domains, CoolProp, `Cl(N,0)` + AST) | **Yes (opt-in Stage 5)**, 32 canonical laws | **Yes** (free MCP, REST/Docker, BPE trie, SHA-256 cert) | **`p50 = 1.07–1.81 ms`** routine *(Stage 5 opt-in `444.6 ms`)* | **64/64 · 240/240 · 40/40 · 12/12 ONNX** *(0 missed, 0 false rej, `Cl(N,0)` **`0.00e+00`** L2)* |
+| **Orthog-PhysGuard v0.2.3 (AReCoS LLC)** | **Exact $\mathbb{Q}^7$ SI** + dim-before-numeric, scales & gauge | **Yes** (4 domains, CoolProp, `Cl(N,0)` + AST) | **Yes (opt-in Stage 5)**, 50 curated laws *(32 benchmarked)* | **Yes** (free MCP, REST/Docker, Action, BPE trie, SHA-256 cert) | **`p50 = 1.07–1.81 ms`** routine *(Stage 5 opt-in `444.6 ms`)* | **64/64 · 240/240 · 40/40 · 12/12 ONNX** *(0 missed, 0 false rej, `Cl(N,0)` **`0.00e+00`** L2)* |
 
 **Measured Engineering-Workflow & Orthogonal-Basis Takeaways:**
 - **Selective CAS efficiency:** On unseen `N=64`, Orthog-PhysGuard runs in `p50 = 1.07 ms` (`mean = 2.71 ms`) vs. SymPy 1.14 CAS `4.01 ms` (`mean = 5.30 ms`) — **`1.96×` faster mean / `3.73×` faster p50**. On `N=240`, routine median is `1.81 ms` vs. `4.35 ms` (`2.40×` faster p50); mean rises to `132.4 ms` (`p95 = 587.0 ms`) only because 24 problems invoke opt-in Stage 5 SymPy law equivalence (`p50 = 444.6 ms`).
@@ -191,6 +191,50 @@ Consolidated results ([`evaluation_kit/consolidated_report.json`](evaluation_kit
 
 ---
 
+## One-Command Benchmark Reproduction & Pinned Dependencies
+
+Core usage (`pip install .`) requires **zero third-party dependencies**. To reproduce every published benchmark suite against exact pinned versions ([`requirements-benchmarks.lock.txt`](requirements-benchmarks.lock.txt)):
+
+```bash
+pip install -r requirements-benchmarks.lock.txt
+pip install --no-deps -e .
+
+# 1. Verify all committed benchmark JSON artifacts & invariants (< 2s)
+python reproduce_benchmarks.py --verify-only
+
+# 2. Reproduce all deterministic suites & gates (or pass --full to include ONNX & neural ablations)
+python reproduce_benchmarks.py --fast
+python reproduce_benchmarks.py --full
+```
+
+*(Transparency note: the `N=24`, `N=48`, `N=64`, `N=40`, and `N=240` suites use **synthetic deterministic fixtures** with scripted revisions; Pint/`astropy.units` and XGrammar/Outlines rows report **surrogate baselines**; live decoding results use local DistilGPT-2 / GPT-2 ONNX. External validation on real engineer-supplied problems is organized below.)*
+
+---
+
+## Blind External-Engineer Evaluation Program (Recruiting 3–5 Engineering AI Teams)
+
+Because synthetic fixtures cannot test natural-language context extraction or unseen real-world ambiguity, our top empirical priority is a **blind external evaluation** using real problems supplied and reviewed by engineers outside AReCoS:
+
+- **Protocol:** [`evaluation_kit/blind_external_protocol/PROTOCOL.md`](evaluation_kit/blind_external_protocol/PROTOCOL.md) · **Submission Schema:** [`submission_template.json`](evaluation_kit/blind_external_protocol/submission_template.json) · **Success Criteria & Publication Terms:** [`PARTNER_EVALUATION_AGREEMENT.md`](evaluation_kit/blind_external_protocol/PARTNER_EVALUATION_AGREEMENT.md)
+- **End-to-End 3-Way Harness ([`benchmarks/blind_external_eval_harness.py`](benchmarks/blind_external_eval_harness.py)):** Tests the complete pipeline from raw question through Stage-0 extraction of variables, units, assumptions, and component roles (scoring extraction fidelity & extraction-induced failures explicitly), comparing the exact same LLM across:
+  1. **Unverified LLM** (single-shot),
+  2. **Conventional `dict`-and-AST checker** with identical 5-stage rules, and
+  3. **Complete Orthog-PhysGuard workflow** (diagnostics, bounded revision loop, tamper-evident SHA-256 certificates).
+- **All 9 metrics measured:** errors caught, missed errors, false rejections, unresolved cases, correction success, context extraction fidelity, separated latencies (routine Stages 1–4 `p50`, opt-in Stage 5 `p50`, LLM `p50`, total `p50`), retry cost, and blinded engineer review time saved.
+
+```bash
+# Deterministic 6-problem protocol & extraction-fault self-test (no API key)
+python benchmarks/blind_external_eval_harness.py --self-test
+
+# Live blind evaluation on an external engineer cohort
+ANTHROPIC_API_KEY=... python benchmarks/blind_external_eval_harness.py \
+  --problems path/to/blind_cohort.json --provider anthropic --model claude-sonnet-4-20250514
+```
+
+*Interested engineering AI teams (with agreed upfront success criteria and named or anonymized publication permission): email **`info@arecos.net`** with subject `Orthog-PhysGuard Blind External Evaluation`.*
+
+---
+
 ## Reproducible Benchmarks & Component Ablations
 
 All metrics below match the committed raw JSON outputs verbatim (Python `3.13.2`, NumPy `2.5.1`, PyTorch `2.16.0+cpu`, ONNXRuntime `1.30.0`, CoolProp `7.2.0`, SymPy `1.14.0`, Orthog-PhysGuard `0.2.0`).
@@ -198,7 +242,7 @@ All metrics below match the committed raw JSON outputs verbatim (Python `3.13.2`
 ### 1. Deterministic 24-Case Verification & Live Local ONNX Decoding
 Script: [`benchmarks/hvac_comprehensive_benchmark.py`](benchmarks/hvac_comprehensive_benchmark.py) · Raw JSON: [`benchmarks/results/hvac_comprehensive_benchmark.json`](benchmarks/results/hvac_comprehensive_benchmark.json)
 
-*Note: The 24-case table evaluates deterministic verification on pre-supplied fixtures and scripted revisions (no live LLM inference); latency measures verifier overhead only.*
+*Note: The 24-case table evaluates deterministic verification on pre-supplied synthetic fixtures and simulated revisions (no live LLM inference); latency measures routine verifier overhead only.*
 
 | Method (`N = 24` Deterministic Fixtures: 15 Defective/Blocked, 9 Valid/Unverified) | Missed Errors | False Rejections | Scripted Corrected | Unresolved | Verifier Overhead |
 | :--- | :---: | :---: | :---: | :---: | :---: |
@@ -266,7 +310,7 @@ Script: [`benchmarks/independent_cross_domain_and_baseline_benchmark.py`](benchm
 | **2. Basic Integer-SI Checker** | 19 / 64 (29.7%) | 31 / 44 | 6 | 0 / 8 | 0.23 / 0.31 ms |
 | **3. SymPy 1.14.0 CAS Baseline** *(rational SI + numeric)* | 44 / 64 (68.8%) | 16 / 44 | 0 | 0 / 8 | 4.01 / 5.30 ms |
 | **4. Role-Set Dict + Rational 7D SI Baseline** | 44 / 64 (68.8%) | 16 / 44 | 0 | 0 / 8 | 0.42 / 0.80 ms |
-| **5. Orthog-PhysGuard (`v0.2.2` — 7D SI + Domain + `Cl(N,0)` AST)** | **64 / 64 (100.0%)** | **0 / 44** | **0** | **8 / 8** | **1.07 / 2.71 ms** *(1.96× faster than SymPy)* |
+| **5. Orthog-PhysGuard (`v0.2.3` — 7D SI + Domain + `Cl(N,0)` AST)** | **64 / 64 (100.0%)** | **0 / 44** | **0** | **8 / 8** | **1.07 / 2.71 ms** *(1.96× faster than SymPy)* |
 
 - **Study B — Coupled 3-Equation Engineering Chains (`8` chains = `24` linked equations across 4 domains):** **8 / 8 exact (100.0%)** pinpointing upstream scale, yield, power, and pump efficiency defects with 0 false alarms.
 - **Study C — 500-Equation Adversarial Fuzz & Stress Test:** **0 unhandled crashes**, `112.8 eq/s`, `p50 = 7.61 ms`, `p95 = 21.23 ms`, **`331.1 KB` peak RAM**.
@@ -293,7 +337,7 @@ Script: [`benchmarks/unseen_240_benchmark.py`](benchmarks/unseen_240_benchmark.p
 
 | Method (`N = 240` Unseen Problems) | Exact Acc | Missed | False Rej | Unresolved | AST Swaps | Zero-Num Laws | p50 Latency | Est. Retry Cost |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **1. Unverified LLM Output** | 64 / 240 (26.7%) | 168 / 168 | 0 | 0 | 0 / 32 | 0 / 24 | 0.00 ms | `$0.00000 / prob` |
+| **1. Unverified Output *(synthetic fixtures)*** | 64 / 240 (26.7%) | 168 / 168 | 0 | 0 | 0 / 32 | 0 / 24 | 0.00 ms | `$0.00000 / prob` |
 | **2. Basic Integer-SI Checker** | 76 / 240 (31.7%) | 124 / 168 | 24 | 0 | 0 / 32 | 2 / 24 | 0.27 ms | `$0.00045 / prob` |
 | **3. SymPy 1.14 CAS Baseline** | 155 / 240 (64.6%) | 77 / 168 | 0 | 8 | 0 / 32 | 0 / 24 | 4.35 ms | `$0.00055 / prob` |
 | **4. Role-Set Dict + 7D SI Baseline** | 155 / 240 (64.6%) | 77 / 168 | 0 | 8 | 0 / 32 | 0 / 24 | 0.54 ms | `$0.00056 / prob` |
@@ -328,7 +372,7 @@ python benchmarks/live_frontier_llm_benchmark.py --provider ollama --model qwen2
 
 - **Product Spec, Guarantees & Honest Limits:** [`docs/PRODUCT_SPEC.md`](docs/PRODUCT_SPEC.md)
 - **Tutorial & Custom Rule-Authoring Guide:** [`docs/TUTORIAL_AND_RULE_AUTHORING.md`](docs/TUTORIAL_AND_RULE_AUTHORING.md)
-- **Technical Preprint PDF (`v0.2.2` — 7 pages, 6 native vector TikZ/PDF figures, 4-discipline visual worked examples & all 6 benchmark suites):** [`paper/OrthogPhysGuard_Preprint_2026.pdf`](paper/OrthogPhysGuard_Preprint_2026.pdf)
+- **Technical Preprint PDF (`v0.2.3` — 7 pages, 6 native vector TikZ/PDF figures, 4-discipline visual worked examples & all 6 benchmark suites):** [`paper/OrthogPhysGuard_Preprint_2026.pdf`](paper/OrthogPhysGuard_Preprint_2026.pdf)
 
 ---
 

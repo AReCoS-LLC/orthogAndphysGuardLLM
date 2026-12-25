@@ -8,13 +8,13 @@ Add deterministic **7D rational SI dimensional verification**, **independent num
 
 ---
 
-## Step 1 — Install the Python Engine (Pinned `v0.2.2`, 30 seconds)
+## Step 1 — Install the Python Engine (Pinned `v0.2.3`, 30 seconds, Zero Required Dependencies)
 
 ```bash
-pip install "git+https://github.com/AReCoS-LLC/orthogAndphysGuardLLM.git@v0.2.2" numpy
+pip install "git+https://github.com/AReCoS-LLC/orthogAndphysGuardLLM.git@v0.2.3"
 ```
 
-*(Optional extras: add `CoolProp sympy` for refrigerant property validation and symbolic equivalence.)*
+*(Optional extras: add `numpy CoolProp sympy` for accelerated arrays, refrigerant property validation, and opt-in Stage 5 symbolic equivalence.)*
 
 ---
 
@@ -23,7 +23,7 @@ pip install "git+https://github.com/AReCoS-LLC/orthogAndphysGuardLLM.git@v0.2.2"
 ### Option A — Automated Installer (Recommended)
 
 ```bash
-python install.py --client claude-desktop   # or: claude-code | antigravity | gemini-cli | codex | all
+python install.py --client claude-desktop   # or: claude-code | antigravity | gemini-cli | codex | cursor | vscode | all
 ```
 *(Add `--dry-run` first to preview changes without editing any config file.)*
 
@@ -75,12 +75,14 @@ args = ["mcp"]
 
 ---
 
-## Tools Exposed by the Free Plugin
+## 7 Tools Exposed by the Free Plugin
 
 | Tool | What It Does |
 | :--- | :--- |
 | `verify_engineering_equation` | 4+1 stage check (syntax, exact 7D SI + scales/gauge/affine, numeric recomputation, domain laws + optional `Cl(N,0)` AST swap check + optional Stage 5 `governing_law` check) with revision feedback. |
-| `verify_governing_law` | Stage 5 exact symbolic governing-equation & term-level verification across 32 curated physics laws (`F = m*a`, `KE = 1/2 m v^2`, Bernoulli, LMTD, Euler buckling, etc.) modulo algebraic rearrangements — catching missing constants, flipped signs, and missing/spurious terms even with zero numeric values. |
+| `verify_governing_law` | Stage 5 exact symbolic governing-equation & term-level verification across 50 curated physics laws (32 benchmarked in Study E + 18 extended; `F = m*a`, `KE = 1/2 m v^2`, Bernoulli, LMTD, Euler buckling, etc.) modulo algebraic rearrangements — catching missing constants, flipped signs, and missing/spurious terms even with zero numeric values (opt-in SymPy, `p50 = 444.6 ms`). |
 | `verify_role_bindings` | Clifford `Cl(N,0)` orthogonal component-role binding (`0.00e+00` crosstalk) catching same-unit swaps (`F_bolt` vs `F_tip` [N], `Q_cond` vs `Q_evap` [W], etc.). Requires explicit `role_slot_constraints` for `VERIFIED`. |
 | `verify_engineering_batch` | Multi-equation engineering audit returning Markdown & JSON summary reports. |
-| `list_domains_and_units` | Lists installed domain packages, 32 governing laws, physics rules, functions, and SI units. |
+| `verify_equation_chain` | Coupled multi-step engineering derivation verifier with automatic SI propagation and upstream failure isolation. |
+| `verify_code_or_document` | Audits inline `physguard:` annotations across Python, MATLAB, C/C++, LaTeX, and Markdown text with SARIF 2.1.0 & Markdown reporting. |
+| `list_domains_and_units` | Lists installed domain packages, 50 curated governing laws, physics rules, functions, and SI units. |

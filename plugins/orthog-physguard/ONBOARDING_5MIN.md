@@ -4,17 +4,18 @@ Get live deterministic engineering verification running inside **Claude**, **Gem
 
 ---
 
-## Minute 1 — Install the Package (Pinned Version)
+## Minute 1 — Install the Package (Pinned Zero-Dependency Core)
 
 ```bash
-pip install "git+https://github.com/AReCoS-LLC/orthogAndphysGuardLLM.git@v0.2.2" numpy
+pip install "git+https://github.com/AReCoS-LLC/orthogAndphysGuardLLM.git@v0.2.2"
 ```
 
-Verify the CLI & MCP entry point respond cleanly:
+Verify the CLI, lazy-loaded startup, and 4-case engineering walkthrough respond cleanly:
 
 ```bash
 orthog-physguard --version
 # Expected: orthog-physguard 0.2.2
+orthog-physguard demo
 ```
 
 ---

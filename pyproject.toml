@@ -5,21 +5,24 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "orthog-physguard"
 version = "0.2.2"
-description = "First-principles engineering verification, HVAC-R physical invariants, and orthogonal subspace guardrails for Large Language Models."
+description = "Zero-dependency 5-stage physics, 7D SI unit, same-unit AST swap, and governing-law verifier + MCP plugin for Engineering AI (Claude, Gemini, Codex, REST, Docker)."
 readme = "README.md"
 requires-python = ">=3.9"
 license = {text = "AGPL-3.0-only OR Commercial"}
 authors = [
-    {name = "Ahmed Hussein (AReCoS LLC)"}
+    {name = "Ahmed Hussein (AReCoS LLC)", email = "info@arecos.net"}
 ]
 keywords = [
-    "physics-guided-ai",
+    "engineering-ai",
+    "physics-guardrails",
+    "mcp",
+    "model-context-protocol",
     "dimensional-analysis",
+    "si-units",
     "clifford-algebra",
     "constrained-decoding",
     "llm-verification",
     "pytorch",
-    "si-units",
     "orthogonal-subspace"
 ]
 classifiers = [
@@ -45,14 +48,18 @@ numpy = ["numpy>=1.23"]
 coolprop = ["CoolProp>=6.4"]
 sympy = ["sympy>=1.12"]
 onnx = ["onnxruntime>=1.16", "tokenizers>=0.15", "huggingface_hub>=0.20"]
-dev = ["numpy>=1.23", "torch>=2.0", "pytest>=7.0"]
+all = ["numpy>=1.23", "coolprop>=6.4", "sympy>=1.12"]
+dev = ["numpy>=1.23", "torch>=2.0", "sympy>=1.12", "pytest>=7.0", "build>=1.0"]
 
 [project.scripts]
 orthog-physguard = "orthog_physguard.__main__:main"
 
 [project.urls]
-Homepage = "https://github.com/AReCoS-LLC/orthogAndphysGuardLLM"
+Homepage = "https://arecos-llc.github.io/orthogAndphysGuardLLM/"
 Repository = "https://github.com/AReCoS-LLC/orthogAndphysGuardLLM"
+Documentation = "https://arecos-llc.github.io/orthogAndphysGuardLLM/"
+Paper = "https://arecos-llc.github.io/orthogAndphysGuardLLM/paper/"
+Issues = "https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/issues"
 "Commercial Licensing" = "https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/COMMERCIAL_LICENSE.md"
 
 [tool.setuptools]

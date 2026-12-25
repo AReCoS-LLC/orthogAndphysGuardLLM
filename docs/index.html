@@ -480,10 +480,10 @@
     <!-- HERO -->
     <section class="hero">
       <div class="wrap">
-        <div class="eyebrow">v0.2.2 &middot; Free Claude/Gemini/Codex Plugin &middot; REST API &middot; Docker &middot; Python &amp; C++17</div>
-        <h1>Reliable Engineering AI, Built on Mathematics and Physics.</h1>
+        <div class="eyebrow">v0.2.2 &middot; Zero-Dependency Core &middot; Free Claude / Gemini / Codex MCP Plugin &middot; REST &middot; Docker &middot; C++17</div>
+        <h1>Catch Silent LLM Physics, Unit &amp; Role-Swap Bugs in 1.8 ms.</h1>
         <p class="hero-sub">
-          Orthog-PhysGuard supports existing LLMs through orthogonal representations, physical constraints, and deterministic verification.
+          Frontier LLMs quietly drop <code>&frac12;</code> from kinetic energy, ship <code>COP = 8.5</code> above Carnot, mix <code>kW</code> with <code>W</code>, and swap same-unit component forces. Orthog-PhysGuard verifies equations deterministically around any LLM&mdash;with zero proof scripts and printable SHA-256 certificates.
         </p>
 
         <!-- Animated Workflow Diagram: LLM Proposes -> Error Caught -> LLM Revises -> Verified -->
@@ -560,9 +560,11 @@
 
         <!-- Compact Evidence Strip Directly Below Hero CTAs -->
         <div class="proof-strip" aria-label="Verified benchmark highlights">
-          <span><strong>5-Stage Verifier</strong> incl. 32 exact physics laws (<code>F=m&middot;a</code>, <code>KE=&frac12;mv&sup2;</code>)</span>
+          <span><strong>Zero-Dep Core</strong> (instant lazy MCP &amp; CLI)</span>
           <span class="proof-sep">&middot;</span>
-          <span><strong>48 / 48</strong> kits &amp; <strong>64 / 64</strong> unseen cross-domain</span>
+          <span><strong>240/240</strong> unseen &amp; <strong>48/48</strong> domain kits</span>
+          <span class="proof-sep">&middot;</span>
+          <span><strong>1.96&times; mean / 3.73&times; p50</strong> faster than SymPy CAS</span>
           <span class="proof-sep">&middot;</span>
           <span><strong>0</strong> missed errors, <strong>0</strong> false rejections <em>(tested fixtures)</em></span>
         </div>
@@ -585,8 +587,10 @@
           <div class="preset-row">
             <button class="preset-btn active" onclick="loadPreset('missing_area', this)">Missing Area (W vs W/m²)</button>
             <button class="preset-btn" onclick="loadPreset('missing_half_ke', this)">Missing ½ in KE (Stage 5 Law)</button>
-            <button class="preset-btn" onclick="loadPreset('valid_lmtd', this)">Counterflow LMTD (Valid)</button>
+            <button class="preset-btn" onclick="loadPreset('kw_scale_fail', this)">Unit-Scale Bug (kW vs W)</button>
+            <button class="preset-btn" onclick="loadPreset('affine_degc_fail', this)">Affine Temp Bug (degC⁴)</button>
             <button class="preset-btn" onclick="loadPreset('carnot_fail', this)">Carnot 2nd-Law Violation</button>
+            <button class="preset-btn" onclick="loadPreset('valid_lmtd', this)">Counterflow LMTD (Valid)</button>
             <button class="preset-btn" onclick="loadPreset('unverified_mult', this)">Unverified 1.7× Factor</button>
             <button class="preset-btn" onclick="loadPreset('unsupported', this)">Unsupported Integral</button>
           </div>
@@ -1094,9 +1098,9 @@
           </div>
           <div class="eff-card blue">
             <div class="eff-kpi">0 Proof Scripts</div>
-            <div class="eff-title">Instant Live Engineering Loop</div>
+            <div class="eff-title">Zero-Dep Core &amp; Instant MCP</div>
             <div class="eff-body">
-              Lean&nbsp;4 / Coq / Z3 excel at formal theorem proving; Orthog-PhysGuard checks engineering equations + JSON units/roles in <strong>~1&ndash;2 ms</strong> with zero tactic authoring, free Claude/Gemini/Codex MCP, <strong>SHA-256 certificates</strong>, and <strong>$0.00127/prob</strong> est. retry API overhead.
+              Lean&nbsp;4 / Coq / Z3 excel at formal theorem proving; Orthog-PhysGuard checks engineering equations in <strong>~1&ndash;2 ms</strong> with a pure-stdlib lazy-loaded core (<strong>0</strong> eager torch/CoolProp/numpy imports; cold start cut <strong>48&times;</strong>), free MCP, <strong>SHA-256 certificates</strong>, and <strong>$0.00127/prob</strong> est. retry overhead.
             </div>
           </div>
           <div class="eff-card">
@@ -1441,18 +1445,24 @@
 
         <pre>git clone https://github.com/AReCoS-LLC/orthogAndphysGuardLLM.git
 cd orthogAndphysGuardLLM
-pip install -e ".[numpy,coolprop,sympy]"
+pip install -e .                 # Zero required dependencies (pure Python core + MCP + CLI!)
+# Optional extras: pip install -e ".[coolprop,sympy,numpy]"
 
-# 1. Start standardized HTTP REST API (/v1/verify, /v1/verify/batch, /openapi.json)
-python -m orthog_physguard serve --host 127.0.0.1 --port 8080
+# 1. Run the 4-case instant walkthrough &amp; export a SHA-256 Verification Certificate
+orthog-physguard demo --cert-out verification_certificate.html
 
-# 2. Or build &amp; run air-gapped private Docker container
-docker build -t orthog-physguard:0.2.2 .
-docker run -p 8080:8080 orthog-physguard:0.2.2
+# 2. Evaluate ANY live frontier or local LLM across 40 engineering traps (zero extra deps)
+python benchmarks/live_frontier_llm_benchmark.py --self-test
+# ANTHROPIC_API_KEY=... python benchmarks/live_frontier_llm_benchmark.py --provider anthropic
+# GEMINI_API_KEY=...    python benchmarks/live_frontier_llm_benchmark.py --provider gemini
+# python benchmarks/live_frontier_llm_benchmark.py --provider ollama --model qwen2.5:14b
 
-# 3. Verify all 4 domain evaluation kits (48 cases) &amp; pre-publish gates (P1-P5)
-python evaluation_kit/run_all_kits.py
-python checks/publish_gate.py</pre>
+# 3. Start HTTP REST API (/v1/verify, /openapi.json) or air-gapped Docker container
+orthog-physguard serve --host 127.0.0.1 --port 8080
+docker build -t orthog-physguard:0.2.2 . &amp;&amp; docker run -p 8080:8080 orthog-physguard:0.2.2
+
+# 4. Run all 4 domain evaluation kits (48 cases) &amp; pre-publish gates (P1-P5)
+python evaluation_kit/run_all_kits.py &amp;&amp; python checks/publish_gate.py</pre>
       </div>
     </section>
 
@@ -1690,6 +1700,35 @@ python checks/publish_gate.py</pre>
         },
         assumptions: { governing_law: "kinetic_energy" }
       },
+      kw_scale_fail: {
+        eq: "Q_kW = U * A_area * dT_lm",
+        revised: "Q_W = U * A_area * dT_lm",
+        riskNote: "Both sides have identical SI dimensions [M L² T⁻³] (power), so a naive dimension checker passes — silently introducing a 1,000× kW-vs-W error.",
+        vars: {
+          Q_kW:   { unit: "kW", label: "HX duty (kW)", dims: [1, 2, -3, 0, 0, 0, 0], scale: 1000.0, value: 12000.0, disp: "12" },
+          Q_W:    { unit: "W", label: "HX duty (W)", dims: [1, 2, -3, 0, 0, 0, 0], scale: 1.0, value: 12000.0, disp: "12000" },
+          U:      { unit: "W/(m²·K)", label: "Overall HTC", dims: [1, 0, -3, -1, 0, 0, 0], scale: 1.0, value: 600.0 },
+          A_area: { unit: "m²", label: "HX area", dims: [0, 2, 0, 0, 0, 0, 0], scale: 1.0, value: 2.0 },
+          dT_lm:  { unit: "K", label: "LMTD", dims: [0, 0, 0, 1, 0, 0, 0], scale: 1.0, value: 10.0 }
+        },
+        assumptions: {}
+      },
+      affine_degc_fail: {
+        eq: "Q_dot = eps_rad * sigma_SB * A_area * (T1_C^4 - T2_C^4)",
+        revised: "Q_dot = eps_rad * sigma_SB * A_area * (T1_K^4 - T2_K^4)",
+        riskNote: "Raising Celsius (degC⁴) instead of Kelvin (K⁴) passes naive dimension checks but underestimates Stefan-Boltzmann radiation by over 6× (258 W vs 1687 W).",
+        vars: {
+          Q_dot:    { unit: "W", label: "Radiative rate", dims: [1, 2, -3, 0, 0, 0, 0], scale: 1.0, value: 0.85 * 5.670374419e-8 * 2.0 * (Math.pow(400, 4) - Math.pow(300, 4)) },
+          eps_rad:  { unit: "1", label: "Emissivity", dims: [0, 0, 0, 0, 0, 0, 0], scale: 1.0, value: 0.85 },
+          sigma_SB: { unit: "W/(m²·K⁴)", label: "Stefan-Boltzmann", dims: [1, 0, -3, -4, 0, 0, 0], scale: 1.0, value: 5.670374419e-8, disp: "5.67e-8" },
+          A_area:   { unit: "m²", label: "Surface area", dims: [0, 2, 0, 0, 0, 0, 0], scale: 1.0, value: 2.0 },
+          T1_C:     { unit: "degC", label: "Surface (affine °C)", dims: [0, 0, 0, 1, 0, 0, 0], scale: 1.0, value: 400.0, disp: "126.85", affine: true },
+          T2_C:     { unit: "degC", label: "Ambient (affine °C)", dims: [0, 0, 0, 1, 0, 0, 0], scale: 1.0, value: 300.0, disp: "26.85", affine: true },
+          T1_K:     { unit: "K", label: "Surface (abs K)", dims: [0, 0, 0, 1, 0, 0, 0], scale: 1.0, value: 400.0 },
+          T2_K:     { unit: "K", label: "Ambient (abs K)", dims: [0, 0, 0, 1, 0, 0, 0], scale: 1.0, value: 300.0 }
+        },
+        assumptions: {}
+      },
       valid_lmtd: {
         eq: "Q_dot = U * A_area * (dT1 - dT2) / ln(dT1 / dT2)",
         revised: null,
@@ -1896,11 +1935,14 @@ python checks/publish_gate.py</pre>
             if (!dimIsZero(base.dims)) dimErrors.push("Symbolic exponent applied to dimensional base.");
             return { dims: dimZero(), scale: 1, val: null, isZero: false, isLit: false };
           }
+          if (base.isAffine && Math.abs(expNode.val - 1.0) > 1e-9) {
+            dimErrors.push(`Affine temperature violation: '${base.affineUnit}' cannot be raised to power ${expNode.val} (convert to absolute K first).`);
+          }
           const eRat = ratFromFloat(expNode.val);
           const dims = dimScale(base.dims, eRat);
           const scale = Math.pow(base.scale, expNode.val);
           const val = base.val !== null ? Math.pow(base.val, expNode.val) : null;
-          return { dims, scale, val, isZero: false, isLit: base.isLit && expNode.isLit };
+          return { dims, scale, val, isZero: false, isLit: base.isLit && expNode.isLit, isAffine: false };
         }
         return base;
       }
@@ -1958,7 +2000,7 @@ python checks/publish_gate.py</pre>
             return { dims: dimZero(), scale: 1.0, val: builtins[name], isZero: false, isLit: true };
           }
           const v = vars[name];
-          return { dims: dimInts(v.dims), scale: v.scale || 1.0, val: v.value, isZero: false, isLit: false };
+          return { dims: dimInts(v.dims), scale: v.scale || 1.0, val: v.value, isZero: false, isLit: false, isAffine: Boolean(v.affine), affineUnit: v.unit };
         }
         throw new Error(`Unexpected token '${tk[1]}'`);
       }
@@ -2265,7 +2307,7 @@ python checks/publish_gate.py</pre>
       document.getElementById("eqInput").value = p.eq;
       document.getElementById("reviseBtn").style.display = p.revised ? "inline-flex" : "none";
       document.getElementById("demoVars").innerHTML = Object.entries(p.vars)
-        .map(([k, v]) => `<span class="var-chip"><strong>${k}</strong> [${v.unit}] &mdash; ${v.label}${v.value !== null ? " (" + (Math.round(v.value * 100) / 100) + ")" : ""}</span>`)
+        .map(([k, v]) => `<span class="var-chip"><strong>${k}</strong> [${v.unit}] &mdash; ${v.label}${v.value !== null ? " (" + (v.disp || (Math.round(v.value * 100) / 100)) + ")" : ""}</span>`)
         .join("");
       runDemoCheck();
     }
@@ -2704,9 +2746,10 @@ python checks/publish_gate.py</pre>
 
     const PLUGIN_TABS = {
       claude: {
-        title: "Claude Code & Claude Desktop Setup",
-        code: `# 1. Install the Python verification engine (once)
-pip install "git+https://github.com/AReCoS-LLC/orthogAndphysGuardLLM.git@v0.2.2" numpy
+        title: "Claude Code & Claude Desktop Setup (Zero Dependencies)",
+        code: `# 1. Install the zero-dependency Python verification engine (once)
+pip install "git+https://github.com/AReCoS-LLC/orthogAndphysGuardLLM.git@v0.2.2"
+orthog-physguard demo   # Optional 4-case walkthrough (< 10 ms)
 
 # 2a. Claude Code (1-line install)
 claude mcp add orthog-physguard -- orthog-physguard mcp
@@ -2723,8 +2766,8 @@ claude mcp add orthog-physguard -- orthog-physguard mcp
       },
       gemini: {
         title: "Google Antigravity (Native Plugin) & Gemini CLI Setup",
-        code: `# 1. Install the Python verification engine (once)
-pip install "git+https://github.com/AReCoS-LLC/orthogAndphysGuardLLM.git@v0.2.2" numpy
+        code: `# 1. Install the zero-dependency Python verification engine (once)
+pip install "git+https://github.com/AReCoS-LLC/orthogAndphysGuardLLM.git@v0.2.2"
 
 # 2a. Google Antigravity — unzip orthog-physguard-plugin.zip into:
 #     ~/.gemini/config/plugins/orthog-physguard/   (or run: python install.py --client antigravity)
@@ -2742,8 +2785,8 @@ pip install "git+https://github.com/AReCoS-LLC/orthogAndphysGuardLLM.git@v0.2.2"
       },
       codex: {
         title: "OpenAI Codex CLI Setup",
-        code: `# 1. Install the Python verification engine (once)
-pip install "git+https://github.com/AReCoS-LLC/orthogAndphysGuardLLM.git@v0.2.2" numpy
+        code: `# 1. Install the zero-dependency Python verification engine (once)
+pip install "git+https://github.com/AReCoS-LLC/orthogAndphysGuardLLM.git@v0.2.2"
 
 # 2. Add to ~/.codex/config.toml (or run: python install.py --client codex)
 [mcp_servers.orthog_physguard]

@@ -199,15 +199,31 @@ __all__ = [
     "verify_state_points_coolprop",
 ]
 
-try:
-    from .torch_module import (
-        CayleyCliffordRotor,
-        RecursiveOrthogonalSubspaceModule,
-    )
+import importlib.util as _importlib_util
 
-    __all__.extend([
-        "CayleyCliffordRotor",
-        "RecursiveOrthogonalSubspaceModule",
-    ])
-except ImportError:
-    pass
+_LAZY_TORCH_EXPORTS = (
+    "CayleyCliffordRotor",
+    "RecursiveOrthogonalSubspaceModule",
+)
+
+if _importlib_util.find_spec("torch") is not None:
+    __all__.extend(_LAZY_TORCH_EXPORTS)
+
+
+def __getattr__(name: str):
+    """PEP 562 lazy loading for heavy optional PyTorch modules.
+
+    Keeps ``import orthog_physguard`` and CLI/MCP cold startup sub-second
+    without loading PyTorch DLLs unless neural layers are explicitly accessed.
+    """
+    if name in _LAZY_TORCH_EXPORTS:
+        from . import torch_module
+
+        value = getattr(torch_module, name)
+        globals()[name] = value
+        return value
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
+
+def __dir__():
+    return sorted(set(globals().keys()) | set(__all__))

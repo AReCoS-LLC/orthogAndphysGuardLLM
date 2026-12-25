@@ -565,13 +565,13 @@ HRR / MAP VSA \& Plain Dict & None alone & Dict+AST w/ rules & None alone & Non-
 \end{vcpmbluebox}
 
 \vspace{-5pt}
-\subsectionhead{Production Interfaces \& Free MCP Plugin (Claude, Gemini, Codex)}
-{\small Orthog-PhysGuard \texttt{v0.2.2} ships with 60 passing unit tests, C++17 CTest checks, cross-platform GitHub Actions CI, and a 5-gate pre-publish integrity check (\texttt{checks/publish\_gate.py}). Engineers can deploy immediately via:
+\subsectionhead{Production Interfaces, Zero-Dependency Core \& Live LLM Harness}
+{\small Orthog-PhysGuard \texttt{v0.2.2} ships with 65 passing unit tests, C++17 CTest checks, cross-platform GitHub Actions CI, and a 5-gate pre-publish check (\texttt{checks/publish\_gate.py}). PEP~562 lazy loading eliminates eager \texttt{torch}/\texttt{CoolProp}/\texttt{numpy} startup ($54.99\text{ s} \to 1.14\text{ s}$, $48\times$ faster cold start; zero heavy modules imported for Stages~1--4):
 \begin{itemize}[leftmargin=1.3em,itemsep=0.4pt,topsep=1.2pt,parsep=0pt]
-  \item \textbf{Free Zero-Dependency MCP Plugin (\texttt{python -m orthog\_physguard mcp}):} Five tools---equation verification, Stage~5 governing-law checking, Clifford $\mathrm{Cl}(N,0)$ role-binding checks, batch auditing, and domain/unit discovery---over newline-delimited and \texttt{Content-Length} JSON-RPC~2.0 \texttt{stdio}, with native manifests and a 5-minute tutorial for \textbf{Claude Code / Desktop}, \textbf{Google Antigravity / Gemini CLI}, and \textbf{OpenAI Codex CLI}.
-  \item \textbf{Standardized REST API \& Air-Gapped Docker (\texttt{orthog-physguard:0.2.2}):} Pure-stdlib HTTP endpoints (\texttt{/v1/verify}, \texttt{/v1/verify/batch}, \texttt{/openapi.json}) plus declarative JSON custom rules and live adapters for OpenAI, Anthropic Claude, and Google Gemini.
-  \item \textbf{Downloadable Verification Certificates:} \texttt{report.to\_certificate\_html()} and the browser studio's \textbf{Export Certificate} button emit print-to-PDF HTML audit records carrying a SHA-256 digest, UTC timestamp, stage-by-stage statuses, declared units/bindings, and explicit unverified boundaries.
-  \item \textbf{Dual Licensing:} Free under GNU AGPL-3.0 for open-source, academic, and individual plugin use; commercial licenses (Developer Pro, Team, and Confidential Enterprise Evaluation Pilots under NDA) cover closed-source/SaaS embedding, custom rules, and private deployments via \href{mailto:info@arecos.net}{info@arecos.net}.
+  \item \textbf{Free Zero-Dependency MCP Plugin \& CLI Demo (\texttt{orthog-physguard mcp | demo}):} Five MCP tools over JSON-RPC~2.0 \texttt{stdio} with native manifests for \textbf{Claude Code / Desktop}, \textbf{Google Antigravity / Gemini CLI}, and \textbf{OpenAI Codex CLI}, plus a 4-case instant CLI walkthrough (\texttt{demo --cert-out}).
+  \item \textbf{40-Problem Live Frontier LLM Harness \& REST / Docker:} Zero-dependency stdlib HTTP harness for Anthropic Claude, Google Gemini, OpenAI, OpenRouter, and Ollama (\path{live_frontier_llm_benchmark.py}; $40/40$ schema/trap self-test), alongside pure-stdlib REST (\texttt{/v1/verify}, \texttt{/openapi.json}) and air-gapped Docker.
+  \item \textbf{Downloadable Verification Certificates:} \texttt{report.to\_certificate\_html()}, CLI \texttt{--format certificate}, and the browser studio emit print-to-PDF HTML records with SHA-256 digest, UTC timestamp, stage statuses, and explicit boundaries.
+  \item \textbf{Dual Licensing:} Free under GNU AGPL-3.0 for open-source, academic, and individual plugin use; commercial licenses (Developer Pro, Team, and Confidential Enterprise Evaluation Pilots under NDA) via \href{mailto:info@arecos.net}{info@arecos.net}.
 \end{itemize}\par}
 
 \vspace{-5pt}
@@ -587,7 +587,7 @@ HRR / MAP VSA \& Plain Dict & None alone & Dict+AST w/ rules & None alone & Non-
 \end{vcpmorangebox}
 
 \vspace{1.5pt}
-\noindent{\footnotesize\textbf{\color{inkSlate}Reproducibility \& Availability:} Source code, kits, benchmarks, raw JSONs \& CI gates: \url{https://github.com/AReCoS-LLC/orthogAndphysGuardLLM}\\
+\noindent{\footnotesize\textbf{\color{inkSlate}Source, Kits \& Raw JSONs:} \url{https://github.com/AReCoS-LLC/orthogAndphysGuardLLM}\\
 \textbf{\color{inkSlate}Interactive Studio \& Free MCP Plugin:} \url{https://arecos-llc.github.io/orthogAndphysGuardLLM/}}
 \endgroup
 

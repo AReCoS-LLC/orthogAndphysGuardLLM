@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Orthog-PhysGuard: Orthogonal Mathematical Representations, Five-Stage Physical Verification, and Exact Symbolic Governing-Law Guardrails for Engineering AI</title>
+  <meta name="description" content="Preprint by Ahmed Hussein, AReCoS LLC. DOI 10.5281/zenodo.25617324." />
+  <meta name="citation_title" content="Orthog-PhysGuard: Orthogonal Mathematical Representations, Five-Stage Physical Verification, and Exact Symbolic Governing-Law Guardrails for Engineering AI" />
+  <meta name="citation_author" content="Hussein, Ahmed" />
+  <meta name="citation_author_institution" content="AReCoS LLC" />
+  <meta name="citation_author_orcid" content="https://orcid.org/0000-0001-9182-7027" />
+  <meta name="citation_publication_date" content="2026/12/24" />
+  <meta name="citation_publisher" content="Zenodo" />
+  <meta name="citation_doi" content="10.5281/zenodo.25617324" />
+  <meta name="citation_language" content="en" />
+  <meta name="citation_abstract_html_url" content="https://arecos-llc.github.io/orthogAndphysGuardLLM/paper/" />
+  <meta name="citation_pdf_url" content="https://arecos-llc.github.io/orthogAndphysGuardLLM/paper/OrthogPhysGuard_Preprint_2026.pdf" />
+  <link rel="canonical" href="https://arecos-llc.github.io/orthogAndphysGuardLLM/paper/" />
+  <style>
+    body { margin: 0; background: #FFFFFF; color: #14212A; font: 16px/1.6 "Segoe UI", "IBM Plex Sans", Arial, sans-serif; }
+    main { max-width: 780px; margin: 0 auto; padding: 32px 20px 56px; }
+    header { border-bottom: 1px solid #B9C6CC; padding-bottom: 10px; margin-bottom: 28px; font-size: 14px; }
+    h1 { font-size: 27px; line-height: 1.3; margin: 0 0 14px; }
+    h2 { font-size: 18px; color: #1F4E9E; margin: 32px 0 8px; }
+    a { color: #1F4E9E; }
+    .meta { color: #4E5E69; margin: 4px 0; }
+    .pdf { display: inline-block; margin-top: 16px; padding: 9px 18px; background: #1F4E9E; color: #FFFFFF; text-decoration: none; border-radius: 3px; }
+    pre { background: #F4F5F7; border-left: 3px solid #1F4E9E; padding: 12px 14px; font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+<main>
+  <header><a href="../">Project home</a> &middot; <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM">Source code on GitHub</a></header>
+  <h1>Orthog-PhysGuard: Orthogonal Mathematical Representations, Five-Stage Physical Verification, and Exact Symbolic Governing-Law Guardrails for Engineering AI</h1>
+  <p class="meta"><strong>Ahmed Hussein</strong> (<a href="https://orcid.org/0000-0001-9182-7027">ORCID 0000-0001-9182-7027</a>), AReCoS LLC</p>
+  <p class="meta">Preprint, December 24, 2026 &middot; DOI: <a href="https://doi.org/10.5281/zenodo.25617324">10.5281/zenodo.25617324</a></p>
+  <a class="pdf" href="OrthogPhysGuard_Preprint_2026.pdf">Download the PDF</a>
+  <h2>Abstract</h2>
+  <p>Large Language Models (LLMs) increasingly draft engineering calculations across thermodynamics, structural mechanics, electrical circuits, and fluid systems, yet unconstrained next-token generation remains prone to missing geometric factors, unit-scale and gauge/affine conventions, swapped same-unit component variables, omitted physical terms, and wrong rational prefactors (e.g., E<sub>k</sub> = mv² missing ½). We present <strong>Orthog-PhysGuard (v0.2.2)</strong>, a dual-track engineering guardrail framework organized around one shared mathematical principle—exact orthogonality—delivered across two clearly separated paths: (1) an <strong>External Five-Stage Verifier</strong> (drop-in Python/C++17 SDK, standardized REST API, Docker, printable SHA-256 Verification Certificates, and a free zero-dependency MCP plugin for Claude, Gemini, and OpenAI Codex) that augments any hosted or local LLM immediately; and (2) an <strong>Internal Differentiable Architecture</strong> combining Euclidean Clifford algebra Cl(N,0) sparse blades, exact Cayley SO(K) rotors, and multi-token BPE prefix-trie constrained decoding for open-weight model builders.</p>
+  <p>Across six reproducible benchmark suites backed by committed raw JSON reports, Orthog-PhysGuard achieves: (i) 48/48 (100.0%) across four standalone domain evaluation kits (7/7 same-unit component swaps caught where dimensional checking alone missed 7/7); (ii) 64/64 (100.0%) on an unseen cross-domain suite vs. 44/64 (68.8%) for a genuine SymPy 1.14 CAS baseline and a role-set dictionary baseline, at 1.96× faster warm latency than SymPy (p50 = 1.07 ms); (iii) 240/240 (100.0%) on an expanded unseen multi-domain benchmark (0/168 missed, 0 false rejections, 32/32 both-variables-present AST swaps, 24/24 zero-numeric governing-law defects, estimated retry overhead $0.00127/problem), with an explicit Clifford vs. conventional AST isolation proving that deterministic CPU accuracy is driven by the 5-stage AST/symbolic engine while Cl(N,0) supplies differentiable algebraic superposition (0.00e+00 L2 error at K = 64 vs. 1.008 HRR / 1.032 MAP VSA); (iv) 40/40 (100.0%) on zero-numeric Stage 5 symbolic governing-law verification across 32 curated canonical laws vs. 10/40 (25.0%) for dimensional analysis alone; (v) 8/8 coupled 3-equation engineering chains, 0/500 adversarial fuzz crashes (331.1 KB peak RAM), and 12/12 (100.0%) zero-oracle 7D SI dimensional accuracy on live local DistilGPT-2 and GPT-2 ONNX decoding (0.72–0.81 ms guard overhead vs. 0/12 unconstrained). Finally, confound-free verifier-off neural ablations (K = 3, 6 with identical role_masks) transparently document both the 10× tighter seed variance over the baseline (93.23% ± 1.48% vs. 84.51% ± 15.41% at K = 6) and the current boundary where non-orthogonal/Hadamard twins converge faster and all neural variants drop to 33%–47% under unseen clause reordering.</p>
+  <h2>Cite this paper</h2>
+  <pre>@misc{hussein2026orthogphysguard,
+  author    = {Hussein, Ahmed},
+  title     = {{Orthog-PhysGuard: Orthogonal Mathematical Representations, Five-Stage Physical Verification, and Exact Symbolic Governing-Law Guardrails for Engineering AI}},
+  year      = {2026},
+  month     = dec,
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.25617324},
+  url       = {https://doi.org/10.5281/zenodo.25617324}
+}</pre>
+  <p class="meta">The paper is licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. The source code has its own license; see the <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM">repository</a>.</p>
+</main>
+</body>
+</html>

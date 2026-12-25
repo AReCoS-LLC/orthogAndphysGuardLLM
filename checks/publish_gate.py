@@ -333,8 +333,14 @@ def gate_p5_claims_and_traceability(findings: List[str]) -> None:
         for tool_tok in ("SymPy 1.14", "Lean", "Pint", "XGrammar", "HRR", "MAP VSA", "0.00e+00", "1.96"):
             if tool_tok not in text:
                 findings.append(f"P5 [{rel}] comparison matrix missing required verified entry '{tool_tok}'.")
+        for precision_tok in ("444.6", "synthetic", "surrogate", "simulated"):
+            if precision_tok not in text.lower():
+                findings.append(f"P5 [{rel}] missing claim-precision qualification '{precision_tok}' (routine vs symbolic latency & fixture labeling).")
 
     html = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
+    h1_match = re.search(r"<h1[^>]*>(.*?)</h1>", html, flags=re.S | re.I)
+    if h1_match and re.search(r"1\.8\s*ms", h1_match.group(1), flags=re.I):
+        findings.append("P5 [docs/index.html] hero <h1> must not present unqualified '1.8 ms' headline without routine-vs-symbolic separation.")
     required_links = (
         "benchmarks/hvac_comprehensive_benchmark.py",
         "benchmarks/results/hvac_comprehensive_benchmark.json",
@@ -353,14 +359,29 @@ def gate_p5_claims_and_traceability(findings: List[str]) -> None:
         "evaluation_kit/electrical_circuits",
         "evaluation_kit/fluid_systems",
         "evaluation_kit/consolidated_report.json",
+        "reproduce_benchmarks.py",
+        "requirements-benchmarks.lock.txt",
+        "benchmarks/blind_external_eval_harness.py",
+        "evaluation_kit/blind_external_protocol/PROTOCOL.md",
+        "evaluation_kit/blind_external_protocol/PARTNER_EVALUATION_AGREEMENT.md",
     )
     for req in required_links:
         if req not in html:
             findings.append(f"P5 [docs/index.html] missing traceability link to '{req}'.")
 
-    for gate_file in ("action.yml", ".pre-commit-hooks.yaml", "docs/downloads/orthog-physguard-plugin.zip"):
+    for gate_file in (
+        "action.yml",
+        ".pre-commit-hooks.yaml",
+        "docs/downloads/orthog-physguard-plugin.zip",
+        "requirements-benchmarks.lock.txt",
+        "reproduce_benchmarks.py",
+        "benchmarks/blind_external_eval_harness.py",
+        "evaluation_kit/blind_external_protocol/PROTOCOL.md",
+        "evaluation_kit/blind_external_protocol/submission_template.json",
+        "evaluation_kit/blind_external_protocol/PARTNER_EVALUATION_AGREEMENT.md",
+    ):
         if not (ROOT / gate_file).is_file():
-            findings.append(f"P5 missing required ecosystem gate artifact '{gate_file}'.")
+            findings.append(f"P5 missing required release/reproducibility artifact '{gate_file}'.")
 
 
 def main() -> int:

@@ -522,8 +522,11 @@ class GateReport:
             lines.append(f"| `{f.file}:{f.line}` | `{f.domain}` | `{f.equation}` | **{f.report.status}** | {diag} |")
         return "\n".join(lines)
 
-    def to_sarif(self, *, tool_version: str = "0.2.2") -> str:
+    def to_sarif(self, *, tool_version: Optional[str] = None) -> str:
         """Export findings in SARIF 2.1.0 format for GitHub Code Scanning / PR inline annotations."""
+        if tool_version is None:
+            from . import __version__
+            tool_version = __version__
         results: List[Dict[str, Any]] = []
         rules_map: Dict[str, Dict[str, Any]] = {}
         for f in self.findings:

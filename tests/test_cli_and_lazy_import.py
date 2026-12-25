@@ -125,6 +125,37 @@ class TestLazyImportAndCLI(unittest.TestCase):
         self.assertEqual(data["adversarial_traps_caught"], "40/40")
         self.assertEqual(data["failures"], [])
 
+    def test_one_command_reproducer_verify_only_and_blind_eval_self_test(self) -> None:
+        # 1. Verify one-command benchmark reproducer integrity mode
+        spec_r = importlib.util.spec_from_file_location("reproduce_benchmarks", ROOT / "reproduce_benchmarks.py")
+        assert spec_r and spec_r.loader
+        mod_r = importlib.util.module_from_spec(spec_r)
+        sys.modules["reproduce_benchmarks"] = mod_r
+        spec_r.loader.exec_module(mod_r)
+        rep_v = mod_r.verify_committed_artifacts()
+        self.assertTrue(rep_v["passed"], msg=rep_v.get("errors"))
+        self.assertEqual(rep_v["published_metrics"]["unseen_240"]["orthog_complete"], "240/240")
+
+        # 2. Verify 3-arm end-to-end blind external evaluation harness self-test + extraction fault detection
+        spec_b = importlib.util.spec_from_file_location(
+            "blind_external_eval_harness",
+            ROOT / "benchmarks" / "blind_external_eval_harness.py",
+        )
+        assert spec_b and spec_b.loader
+        mod_b = importlib.util.module_from_spec(spec_b)
+        sys.modules["blind_external_eval_harness"] = mod_b
+        spec_b.loader.exec_module(mod_b)
+        bres = mod_b.run_protocol_self_test()
+        self.assertEqual(bres["mode"], "deterministic_protocol_self_test_no_live_llm")
+        self.assertEqual(len(bres["blind_pack_sha256"]), 64)
+        self.assertLess(bres["stage0_context_extraction"]["exact_context_rate_pct"], 100.0)
+        a2 = bres["arms"]["2_dict_ast_same_rules"]
+        a3 = bres["arms"]["3_complete_orthog_physguard"]
+        self.assertEqual(a2["errors_caught"], a3["errors_caught"])
+        self.assertGreaterEqual(a3["errors_caught"], 4)
+        self.assertGreaterEqual(a3["extraction_induced_failures"], 1)
+        self.assertIsNotNone(a3["mean_review_time_saved_min"])
+
 
 if __name__ == "__main__":
     unittest.main()

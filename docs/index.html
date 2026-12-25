@@ -480,10 +480,10 @@
     <!-- HERO -->
     <section class="hero">
       <div class="wrap">
-        <div class="eyebrow">v0.2.2 &middot; Zero-Dependency Core &middot; Free Claude / Gemini / Codex MCP Plugin &middot; REST &middot; Docker &middot; C++17</div>
-        <h1>Catch Silent LLM Physics, Unit &amp; Role-Swap Bugs in 1.8 ms.</h1>
+        <div class="eyebrow">v0.2.3 &middot; Zero-Dependency Core &middot; Free 7-Tool MCP Plugin &middot; GitHub Action &middot; REST &middot; C++17</div>
+        <h1>Deterministic Physics, Unit &amp; Role-Swap Verification for Engineering AI.</h1>
         <p class="hero-sub">
-          Frontier LLMs quietly drop <code>&frac12;</code> from kinetic energy, ship <code>COP = 8.5</code> above Carnot, mix <code>kW</code> with <code>W</code>, and swap same-unit component forces. Orthog-PhysGuard verifies equations deterministically around any LLM&mdash;with zero proof scripts and printable SHA-256 certificates.
+          Verify algebraic equations around existing LLMs across 4 engineering domains, 50 canonical laws, and tamper-evident SHA-256 audit reports: <strong>routine checks (Stages 1&ndash;4) run at p50 1.07&ndash;1.81&nbsp;ms</strong>, while <strong>opt-in Stage 5 symbolic law checks run at p50 444.6&nbsp;ms</strong>. Differentiable Clifford <code>Cl(N,0)</code> / Cayley <code>SO(K)</code> layers for open-weight models are evaluated separately.
         </p>
 
         <!-- Animated Workflow Diagram: LLM Proposes -> Error Caught -> LLM Revises -> Verified -->
@@ -560,13 +560,13 @@
 
         <!-- Compact Evidence Strip Directly Below Hero CTAs -->
         <div class="proof-strip" aria-label="Verified benchmark highlights">
-          <span><strong>Zero-Dep Core</strong> (instant lazy MCP &amp; CLI)</span>
+          <span><strong>Routine Checks (Stages 1&ndash;4):</strong> p50 1.07&ndash;1.81&nbsp;ms</span>
           <span class="proof-sep">&middot;</span>
-          <span><strong>240/240</strong> unseen &amp; <strong>48/48</strong> domain kits</span>
+          <span><strong>Opt-In Stage 5 Symbolic Laws:</strong> p50 444.6&nbsp;ms</span>
           <span class="proof-sep">&middot;</span>
-          <span><strong>1.96&times; mean / 3.73&times; p50</strong> faster than SymPy CAS</span>
+          <span><strong>240/240</strong> &amp; <strong>48/48</strong> <em>(synthetic fixtures; 0 missed, 0 false rej)</em></span>
           <span class="proof-sep">&middot;</span>
-          <span><strong>0</strong> missed errors, <strong>0</strong> false rejections <em>(tested fixtures)</em></span>
+          <span><a href="#blind-eval" style="color:var(--teal);font-weight:700;text-decoration:none;">Join Blind External Eval &rarr;</a></span>
         </div>
       </div>
     </section>
@@ -575,11 +575,11 @@
     <section class="band" id="interactive">
       <div class="wrap">
         <div class="section-head">
-          <div class="section-kicker">Interactive Verification Studio</div>
+          <div class="section-kicker">Interactive Verification Studio &middot; Synthetic Demo Presets &amp; Simulated Revisions</div>
           <h2>See Orthog-PhysGuard in Action</h2>
           <p class="lead">
-            Edit a supported algebraic equation directly below to compare unverified output against <strong>5-stage deterministic verification</strong> (syntax, 7D SI dimensions, independent numeric recomputation, domain physics, and Stage 5 exact governing-law verification).
-            Try <strong>Missing 1/2 in Kinetic Energy</strong> (passes dimensions, caught by Stage 5!) or click <strong>Simulate Revision (Local Demo)</strong>.
+            Edit a supported algebraic equation below to compare unverified pass-through against <strong>5-stage deterministic verification</strong> (routine Stages 1&ndash;4 plus opt-in Stage 5 exact symbolic law checking).
+            Presets below are <strong>synthetic fixtures</strong> with a <strong>simulated local revision</strong> button (no live LLM API call).
           </p>
         </div>
 
@@ -633,11 +633,39 @@
     <section class="band" id="two-tracks" style="padding:52px 0;">
       <div class="wrap">
         <div class="section-head" style="margin-bottom:24px;">
-          <div class="section-kicker">Two Clear Deployment Paths</div>
-          <h2>Drop-In External Verifier Today &mdash; Differentiable Internal Architecture for Model Builders</h2>
+          <div class="section-kicker">Separated Product Value &amp; Research Evaluation</div>
+          <h2>External Verifier Product Value vs. Differentiable Orthogonal Representation</h2>
           <p class="lead">
-            Teams do <strong>not</strong> need to replace their existing LLM. Use the deterministic external verifier immediately via MCP, REST, or Python, while model developers can explore the differentiable Clifford <code>Cl(N,0)</code> / Cayley <code>SO(K)</code> internal layer for open-weight models.
+            We deliberately separate the <strong>external verification product</strong> (evaluated on engineering coverage, actionable diagnostics, CI/IDE integrations, and audit reports) from the <strong>differentiable orthogonal representation</strong> (evaluated separately for open-weight neural models). On deterministic CPU checking with identical 5-stage rules, a plain <code>dict</code> + AST checker matches accuracy (`240/240`) slightly faster (`1.39 ms` vs. `1.81 ms`).
           </p>
+        </div>
+        <div class="compare-grid" style="margin-bottom:18px;">
+          <div class="compare-col verified-pane" style="border-top:3.5px solid var(--teal);">
+            <div class="pane-kicker" style="color:var(--teal);">Track 1 &middot; External Verifier Product (Deploy Today)</div>
+            <h3 style="margin-bottom:8px;">Coverage, Actionable Diagnostics, Integrations &amp; Audit Reports</h3>
+            <p style="font-size:0.86rem; color:var(--slate); margin-bottom:8px;">
+              <strong>Engineering coverage:</strong> Exact &#8474;<sup>7</sup> SI + unit scales, affine/gauge guards, 4 domain kits (CoolProp, Carnot, SF&ge;1, &eta;<sub>p</sub>&le;1), AST same-unit swaps, and 50 canonical Stage 5 laws.
+            </p>
+            <p style="font-size:0.86rem; color:var(--slate); margin-bottom:8px;">
+              <strong>Integrations:</strong> Zero-dependency 7-tool MCP (Claude, Gemini, Codex, Cursor, VS Code), GitHub Action (SARIF 2.1.0), <code>pre-commit</code>, Python <code>@physguard_verified</code>, REST API &amp; Docker.
+            </p>
+            <p style="font-size:0.86rem; color:var(--slate);">
+              <strong>Auditability:</strong> Stage-separated diagnostics plus tamper-evident SHA-256 Verification Certificates verified offline via <code>orthog-physguard verify-cert</code>.
+            </p>
+          </div>
+          <div class="compare-col" style="border-top:3.5px solid var(--blue);">
+            <div class="pane-kicker" style="color:var(--blue);">Track 2 &middot; Differentiable Orthogonal Representation (Evaluated Separately)</div>
+            <h3 style="margin-bottom:8px;">Clifford Cl(N,0) + Cayley SO(K) for Open-Weight Model Builders</h3>
+            <p style="font-size:0.86rem; color:var(--slate); margin-bottom:8px;">
+              <strong>Algebraic capacity:</strong> <code>0.00e+00</code> L2 recovery error (<code>1.0000</code> min cosine) across <code>K=2..64</code> vs. <code>1.008</code> HRR / <code>1.032</code> MAP VSA interference at matched float budgets.
+            </p>
+            <p style="font-size:0.86rem; color:var(--slate); margin-bottom:8px;">
+              <strong>Why it is separate from Track 1:</strong> Discrete hash tables cannot backpropagate inside neural layers; <code>Cl(N,0)</code> and Cayley <code>SO(K)</code> rotors provide continuous, differentiable superposition plus BPE prefix-trie constrained decoding.
+            </p>
+            <p style="font-size:0.86rem; color:var(--slate);">
+              <strong>Honest neural boundary:</strong> Verifier-off synthetic ablations improve over baseline at <code>K=6</code> with 10&times; tighter seed variance while non-orthogonal/Hadamard twins converge faster and all neural variants drop to 33%&ndash;47% on unseen clause reordering.
+            </p>
+          </div>
         </div>
         <div class="studio-card" style="padding:22px 24px;">
           <svg viewBox="0 0 820 260" width="100%" role="img" aria-label="Orthog-PhysGuard branches into External verification for engineering companies and Internal architecture for AI model developers">
@@ -965,7 +993,7 @@
                 <tr>
                   <td>
                     <span class="cmp-tool">Pint / astropy.units / Basic SI</span>
-                    <span class="cmp-sub">Unit-only checking libraries</span>
+                    <span class="cmp-sub">Unit-only libraries &middot; <em>Surrogate baseline</em></span>
                   </td>
                   <td>
                     <span class="cmp-pill cmp-yes">Units algebra</span>
@@ -985,17 +1013,17 @@
                   </td>
                   <td>
                     <span class="cmp-score">p50 0.27&ndash;0.54 ms</span>
-                    <span class="cmp-note-line">Measured via Integer-SI &amp; Role-Set+7D SI surrogates</span>
+                    <span class="cmp-note-line">Surrogate baselines (Int-SI &amp; Role-Set+7D SI)</span>
                   </td>
                   <td>
                     <span class="cmp-score">76/240 (31.7%)*</span>
-                    <span class="cmp-note-line">Int-SI: 124 missed, 24 false rej; Dict+7D: 155/240</span>
+                    <span class="cmp-note-line">Surrogate on synthetic fixtures; Dict+7D: 155/240</span>
                   </td>
                 </tr>
                 <tr>
                   <td>
                     <span class="cmp-tool">XGrammar / Outlines / Guidance</span>
-                    <span class="cmp-sub">Grammar / CFG constrained decoders</span>
+                    <span class="cmp-sub">CFG decoders &middot; <em>Surrogate baseline</em></span>
                   </td>
                   <td>
                     <span class="cmp-pill cmp-no">Syntax only</span>
@@ -1015,11 +1043,11 @@
                   </td>
                   <td>
                     <span class="cmp-score">0.60&ndash;0.96 ms guard</span>
-                    <span class="cmp-note-line">Multi-domain grammar-trie surrogate on local ONNX</span>
+                    <span class="cmp-note-line">Grammar-only trie surrogate on live local ONNX</span>
                   </td>
                   <td>
                     <span class="cmp-score">1/12 (8.3%)* ONNX</span>
-                    <span class="cmp-note-line">Live DistilGPT-2 &amp; GPT-2 (0/12 unconstrained)</span>
+                    <span class="cmp-note-line">Surrogate on live DistilGPT-2 &amp; GPT-2 (0/12 base)</span>
                   </td>
                 </tr>
                 <tr>
@@ -1032,8 +1060,8 @@
                     <span class="cmp-note-line">Representation layer only; no SI or law engine</span>
                   </td>
                   <td>
-                    <span class="cmp-pill cmp-part">Dict+AST: CPU only</span>
-                    <span class="cmp-note-line">Plain dict+AST matches 240/240 with same 5-stage rules</span>
+                    <span class="cmp-pill cmp-part">Dict+AST: CPU parity</span>
+                    <span class="cmp-note-line">Plain dict+AST matches 240/240 with identical 5-stage rules</span>
                   </td>
                   <td>
                     <span class="cmp-pill cmp-no">None alone</span>
@@ -1045,7 +1073,7 @@
                   </td>
                   <td>
                     <span class="cmp-score">Dict+AST p50 1.39 ms</span>
-                    <span class="cmp-note-line">Faster CPU lookup than Cl(N,0) (1.81 ms on N=240)</span>
+                    <span class="cmp-note-line">Routine CPU lookup (faster than Cl(N,0) 1.81 ms)</span>
                   </td>
                   <td>
                     <span class="cmp-score">HRR 1.008 &middot; MAP 1.032 L2</span>
@@ -1054,8 +1082,8 @@
                 </tr>
                 <tr class="cmp-ours">
                   <td>
-                    <span class="cmp-tool">Orthog-PhysGuard v0.2.2</span>
-                    <span class="cmp-sub">AReCoS LLC &middot; Unified 5-stage + Cl(N,0)</span>
+                    <span class="cmp-tool">Orthog-PhysGuard v0.2.3</span>
+                    <span class="cmp-sub">AReCoS LLC &middot; 5-stage gate + Cl(N,0)</span>
                   </td>
                   <td>
                     <span class="cmp-pill cmp-yes">Exact &#8474;<sup>7</sup> SI</span>
@@ -1067,19 +1095,19 @@
                   </td>
                   <td>
                     <span class="cmp-pill cmp-yes">Opt-in Stage 5</span>
-                    <span class="cmp-note-line">32 canonical laws via selective SymPy (p50 444.6 ms)</span>
+                    <span class="cmp-note-line">50 laws via selective SymPy (<strong>p50 444.6 ms</strong>)</span>
                   </td>
                   <td>
-                    <span class="cmp-pill cmp-yes">Full workflow</span>
-                    <span class="cmp-note-line">Free MCP, REST/Docker, BPE trie &amp; SHA-256 cert</span>
+                    <span class="cmp-pill cmp-yes">Full gate stack</span>
+                    <span class="cmp-note-line">7-tool MCP, GitHub Action SARIF, pre-commit &amp; cert</span>
                   </td>
                   <td>
-                    <span class="cmp-score">p50 1.07&ndash;1.81 ms</span>
-                    <span class="cmp-note-line">Routine Stages 1&ndash;4; 331&ndash;388 KB peak RAM; $0 local</span>
+                    <span class="cmp-score">Routine p50 1.07&ndash;1.81 ms</span>
+                    <span class="cmp-note-line">Stage 5 opt-in p50 444.6 ms; 331&ndash;388 KB RAM</span>
                   </td>
                   <td>
                     <span class="cmp-score">64/64 &middot; 240/240 &middot; 40/40</span>
-                    <span class="cmp-note-line">12/12 ONNX; 0 missed, 0 false rej; Cl(N,0) 0.00e+00</span>
+                    <span class="cmp-note-line">Synthetic fixtures; 12/12 live ONNX; Cl 0.00e+00</span>
                   </td>
                 </tr>
               </tbody>
@@ -1139,33 +1167,53 @@
     <section class="band" id="benchmarks">
       <div class="wrap">
         <div class="section-head">
-          <div class="section-kicker">Verified Evidence</div>
-          <h2>Measured Results at a Glance &mdash; Complete Reproducible Data Underneath</h2>
+          <div class="section-kicker">Verified Evidence &middot; One-Command Reproducible</div>
+          <h2>Measured Results at a Glance &mdash; Routine vs. Symbolic Latency &amp; Fixture Scope</h2>
           <p class="lead">
-            Every headline figure states its exact evaluation condition. Open any technical section below for full tables, raw JSON reports, honest tradeoffs, and reproducible commands.
+            Every metric below states whether it comes from <strong>synthetic deterministic fixtures</strong>, <strong>surrogate baselines</strong>, or <strong>live local ONNX decoding</strong>, and separates routine Stages 1&ndash;4 latency from opt-in Stage 5 symbolic-law latency. Reproduce all committed JSONs in one command with pinned dependencies (<a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/requirements-benchmarks.lock.txt"><code>requirements-benchmarks.lock.txt</code></a> &middot; <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/reproduce_benchmarks.py"><code>python reproduce_benchmarks.py</code></a>).
           </p>
         </div>
 
         <div class="metric-grid">
           <div class="metric-card teal">
-            <div class="metric-val">48 / 48</div>
-            <div class="metric-title">4-Domain Evaluation Kits</div>
-            <div class="metric-cond">Deterministic fixture suite: 0 missed errors, 0 false rejections, and <strong>7/7 same-unit swaps caught</strong> (dim-only missed 7/7).</div>
+            <div class="metric-val">1.07&ndash;1.81 ms</div>
+            <div class="metric-title">Routine Checks (Stages 1&ndash;4 p50)</div>
+            <div class="metric-cond"><strong>Opt-in Stage 5 symbolic laws: p50 444.6 ms</strong> (p95 3592 ms; N=240 mean 132.4 ms across 24 Stage 5 calls). Peak RAM: 331&ndash;388 KB.</div>
           </div>
           <div class="metric-card">
-            <div class="metric-val">0 / 15 Missed</div>
-            <div class="metric-title">24-Case Verification Suite</div>
-            <div class="metric-cond">Deterministic fixtures (CoolProp 7.2): 2.74 ms warm verifier overhead (388 KB peak) vs. 9/15 missed + 2 false alarms for integer SI.</div>
+            <div class="metric-val">240/240 &middot; 48/48</div>
+            <div class="metric-title">Synthetic / Deterministic Fixtures</div>
+            <div class="metric-cond">0 missed errors, 0 false rejections, 32/32 AST swaps (N=240) &amp; 7/7 kit swaps; scripted revisions only (not live frontier LLMs).</div>
           </div>
           <div class="metric-card teal">
-            <div class="metric-val">6 / 6 (100%)</div>
+            <div class="metric-val">12 / 12 (100%)</div>
             <div class="metric-title">Live Local ONNX Decoding</div>
-            <div class="metric-cond">Held-out 7D SI unit accuracy on DistilGPT-2 &amp; GPT-2 (zero-oracle deployment trie: 1.15–1.59 ms guard vs. 0/6 unconstrained).</div>
+            <div class="metric-cond">Zero-oracle 7D SI BPE trie on DistilGPT-2 &amp; GPT-2 (0.72&ndash;0.81 ms guard) vs. 1/12 grammar-trie surrogate and 0/12 unconstrained.</div>
           </div>
           <div class="metric-card">
             <div class="metric-val">0.00e+00</div>
-            <div class="metric-title">Cl(N,0) Recovery Error</div>
-            <div class="metric-cond">Identical 16D payloads across K=2..64 vs. 1.01 HRR / 1.03 MAP interference (real byte accounting vs. Sparse TPR &amp; Direct Indexed).</div>
+            <div class="metric-title">Cl(N,0) Representation (Track 2)</div>
+            <div class="metric-cond">Evaluated separately: K=64 (d=16) L2 error vs. 1.008 HRR / 1.032 MAP; plain dict+AST matches CPU checks at 1.39 vs. 1.81 ms.</div>
+          </div>
+        </div>
+
+        <!-- Blind External-Engineer Evaluation Program (Recruiting Engineering AI Teams) -->
+        <div id="blind-eval" class="studio-card" style="margin-bottom:24px; border-left:4px solid var(--teal); background:linear-gradient(135deg, #F4FBF9 0%, #FFFFFF 100%);">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:16px;">
+            <div style="flex:1; min-width:280px;">
+              <div class="section-kicker" style="margin-bottom:4px;">Priority Next Milestone &middot; Recruiting 3&ndash;5 Engineering AI Teams</div>
+              <h3 style="font-size:1.15rem; margin-bottom:8px;">Blind External-Engineer Evaluation Program (End-to-End 3-Way Study)</h3>
+              <p style="font-size:0.88rem; color:var(--slate); margin-bottom:10px;">
+                Synthetic fixtures prove deterministic rule integrity, but real-world value must be proven on <strong>unseen engineering problems supplied and reviewed by engineers outside AReCoS</strong>&mdash;tested end-to-end from raw questions through extraction of variables, units, assumptions, and component roles.
+                Our turnkey harness (<a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/benchmarks/blind_external_eval_harness.py"><code>blind_external_eval_harness.py</code></a>) compares the exact same LLM across three arms: <strong>(1) Unverified LLM</strong>, <strong>(2) Conventional Dict+AST with identical rules</strong>, and <strong>(3) Complete Orthog-PhysGuard workflow</strong>, measuring all 9 metrics (errors caught, missed, false rejections, unresolved, correction success, extraction fidelity, separated latencies, retry cost, and blinded engineer review time saved).
+              </p>
+              <div class="kit-links" style="flex-wrap:wrap;">
+                <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/evaluation_kit/blind_external_protocol/PROTOCOL.md">Read Blind Protocol</a>
+                <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/evaluation_kit/blind_external_protocol/PARTNER_EVALUATION_AGREEMENT.md">Success Criteria &amp; Publication Terms</a>
+                <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/evaluation_kit/blind_external_protocol/submission_template.json">Submission JSON Template</a>
+                <a href="mailto:info@arecos.net?subject=Orthog-PhysGuard%20Blind%20External%20Evaluation">Join as an External Evaluation Team &rarr;</a>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -1376,7 +1424,7 @@
           <div class="drawer-body">
             <img src="banner.png" alt="Orthog-PhysGuard Architecture Overview" style="width:100%; border-radius:10px; border:1px solid var(--line);" />
             <p class="meta-note">
-              Full documentation: <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/paper/OrthogPhysGuard_Preprint_2026.pdf">v0.2.2 Technical Preprint PDF (7 pp., 6 Figs.)</a> (<a href="paper/">paper page and DOI</a>) &middot;
+              Full documentation: <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/paper/OrthogPhysGuard_Preprint_2026.pdf">v0.2.3 Technical Preprint PDF (7 pp., 6 Figs.)</a> (<a href="paper/">paper page and DOI</a>) &middot;
               <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/docs/PRODUCT_SPEC.md">Product Spec &amp; Literature Positioning</a> &middot;
               <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/docs/TUTORIAL_AND_RULE_AUTHORING.md">Rule-Authoring Guide</a> &middot;
               <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/examples/llm_providers.py">OpenAI / Claude / Gemini Adapters</a>.
@@ -1451,24 +1499,28 @@ cd orthogAndphysGuardLLM
 pip install -e .                 # Zero required dependencies (pure Python core + MCP + CLI + Gate!)
 # Optional extras: pip install -e ".[coolprop,sympy,numpy]"
 
-# 1. Run the 4-case instant walkthrough &amp; cryptographically verify its SHA-256 certificate
+# 1. Reproduce all published benchmarks in one command (pinned lockfile)
+pip install -r requirements-benchmarks.lock.txt &amp;&amp; pip install --no-deps -e .
+python reproduce_benchmarks.py --verify-only   # or --fast / --full
+
+# 2. Run the 4-case instant walkthrough &amp; cryptographically verify its SHA-256 certificate
 orthog-physguard demo --cert-out verification_certificate.html
 orthog-physguard verify-cert verification_certificate.html
 
-# 2. Gate Python (.py), MATLAB (.m), C++, LaTeX (.tex) &amp; Markdown (.md) inline annotations (+ SARIF 2.1.0)
+# 3. Gate Python (.py), MATLAB (.m), C++, LaTeX (.tex) &amp; Markdown (.md) inline annotations (+ SARIF 2.1.0)
 orthog-physguard gate src/ docs/ --format sarif --out orthog-physguard.sarif
 
-# 3. Evaluate ANY live frontier or local LLM across 40 engineering traps (Claude / Gemini / GPT / Ollama)
-python benchmarks/live_frontier_llm_benchmark.py --self-test
-# ANTHROPIC_API_KEY=... python benchmarks/live_frontier_llm_benchmark.py --provider anthropic
+# 4. Run the end-to-end 3-arm Blind External Evaluation Harness (extraction -> 3 arms -> 9 metrics)
+python benchmarks/blind_external_eval_harness.py --self-test
+# ANTHROPIC_API_KEY=... python benchmarks/blind_external_eval_harness.py --problems blind_pack.json --provider anthropic
 
-# 4. Enforce physics contracts directly on Python engineering functions at decoration &amp; runtime
+# 5. Enforce physics contracts directly on Python engineering functions at decoration &amp; runtime
 python -c "from orthog_physguard import physguard_verified
 @physguard_verified(equation='Q_dot = h_conv*A_area*(T1-T2)', units={'Q_dot':'W','h_conv':'W/(m^2*K)','A_area':'m^2','T1':'K','T2':'K'})
 def q_conv(h_conv, A_area, T1, T2): return h_conv*A_area*(T1-T2)
 print('Verified output [W]:', q_conv(50, 2, 350, 300))"
 
-# 5. Start HTTP REST API (/v1/verify, /openapi.json) or run air-gapped Docker
+# 6. Start HTTP REST API (/v1/verify, /openapi.json) or run air-gapped Docker
 orthog-physguard serve --host 127.0.0.1 --port 8080</pre>
       </div>
     </section>
@@ -2754,9 +2806,9 @@ orthog-physguard serve --host 127.0.0.1 --port 8080</pre>
     const PLUGIN_TABS = {
       claude: {
         title: "Claude Code & Claude Desktop Setup (Zero Dependencies)",
-        code: `# 1. Install the zero-dependency Python verification engine (once)
-pip install "git+https://github.com/AReCoS-LLC/orthogAndphysGuardLLM.git@v0.2.2"
-orthog-physguard demo   # Optional 4-case walkthrough (< 10 ms)
+        code: `# 1. Install the pinned v0.2.3 zero-dependency Python verification engine (once)
+pip install "git+https://github.com/AReCoS-LLC/orthogAndphysGuardLLM.git@v0.2.3"
+orthog-physguard demo   # Optional 4-case walkthrough (< 10 ms routine checks)
 
 # 2a. Claude Code (1-line install)
 claude mcp add orthog-physguard -- orthog-physguard mcp
@@ -2773,8 +2825,8 @@ claude mcp add orthog-physguard -- orthog-physguard mcp
       },
       gemini: {
         title: "Google Antigravity (Native Plugin) & Gemini CLI Setup",
-        code: `# 1. Install the zero-dependency Python verification engine (once)
-pip install "git+https://github.com/AReCoS-LLC/orthogAndphysGuardLLM.git@v0.2.2"
+        code: `# 1. Install the pinned v0.2.3 zero-dependency Python verification engine (once)
+pip install "git+https://github.com/AReCoS-LLC/orthogAndphysGuardLLM.git@v0.2.3"
 
 # 2a. Google Antigravity — unzip orthog-physguard-plugin.zip into:
 #     ~/.gemini/config/plugins/orthog-physguard/   (or run: python install.py --client antigravity)
@@ -2792,8 +2844,8 @@ pip install "git+https://github.com/AReCoS-LLC/orthogAndphysGuardLLM.git@v0.2.2"
       },
       codex: {
         title: "OpenAI Codex CLI Setup",
-        code: `# 1. Install the zero-dependency Python verification engine (once)
-pip install "git+https://github.com/AReCoS-LLC/orthogAndphysGuardLLM.git@v0.2.2"
+        code: `# 1. Install the pinned v0.2.3 zero-dependency Python verification engine (once)
+pip install "git+https://github.com/AReCoS-LLC/orthogAndphysGuardLLM.git@v0.2.3"
 
 # 2. Add to ~/.codex/config.toml (or run: python install.py --client codex)
 [mcp_servers.orthog_physguard]
@@ -2802,8 +2854,8 @@ args = ["mcp"]`
       },
       cursor_vscode: {
         title: "Cursor IDE & VS Code Copilot MCP Setup",
-        code: `# 1. Install once (zero required dependencies)
-pip install "git+https://github.com/AReCoS-LLC/orthogAndphysGuardLLM.git@v0.2.2"
+        code: `# 1. Install once (pinned v0.2.3, zero required dependencies)
+pip install "git+https://github.com/AReCoS-LLC/orthogAndphysGuardLLM.git@v0.2.3"
 
 # 2a. Cursor IDE (~/.cursor/mcp.json) — or run: python install.py --client cursor
 {
@@ -2822,7 +2874,7 @@ pip install "git+https://github.com/AReCoS-LLC/orthogAndphysGuardLLM.git@v0.2.2"
       ci_gate: {
         title: "GitHub Actions PR Gate (SARIF 2.1.0) & Local pre-commit Hook",
         code: `# 1. GitHub Actions (.github/workflows/physics-gate.yml) — blocks PRs on physics/unit/law bugs
-- uses: AReCoS-LLC/orthogAndphysGuardLLM@v0.2.2
+- uses: AReCoS-LLC/orthogAndphysGuardLLM@v0.2.3
   with:
     paths: "src/ docs/ paper/"
     sarif-file: "orthog-physguard.sarif"
@@ -2830,7 +2882,7 @@ pip install "git+https://github.com/AReCoS-LLC/orthogAndphysGuardLLM.git@v0.2.2"
 # 2. Local Git pre-commit (.pre-commit-config.yaml)
 repos:
   - repo: https://github.com/AReCoS-LLC/orthogAndphysGuardLLM
-    rev: v0.2.2
+    rev: v0.2.3
     hooks:
       - id: orthog-physguard-gate
 

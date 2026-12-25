@@ -1,0 +1,23 @@
+# Pinned Exact Dependency Lockfile for Reproducing Published Orthog-PhysGuard Benchmarks
+# Tested reference environment: Python 3.13.2 (Windows 11 x64 / Linux x64)
+#
+# Note: The core Orthog-PhysGuard engine (CLI, 7-tool MCP server, repo gate,
+# SARIF 2.1.0, @physguard_verified, REST API, and Clifford Cl(N,0) role store)
+# requires ZERO third-party dependencies (`pip install .`).
+#
+# Install this lockfile ONLY when reproducing the full published benchmark suites
+# (CoolProp refrigerant checks, Stage 5 SymPy exact laws, PyTorch neural ablation,
+# and live local ONNX DistilGPT-2 / GPT-2 constrained decoding):
+#
+#   pip install -r requirements-benchmarks.lock.txt
+#   pip install --no-deps -e .
+#   python reproduce_benchmarks.py
+
+numpy==2.5.1
+sympy==1.14.0
+CoolProp==7.2.0
+torch==2.16.0
+onnxruntime==1.30.0
+tokenizers==0.23.2
+huggingface-hub==1.33.0
+pytest==9.2.0

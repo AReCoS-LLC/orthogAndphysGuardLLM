@@ -2,7 +2,7 @@
 # Copyright (c) 2026 Ahmed Hussein (AReCoS LLC)
 """Orthog-PhysGuard: First-principles engineering verification & orthogonal subspace guardrails."""
 
-__version__ = "0.2.2"
+__version__ = "0.2.3"
 
 from .batch import (
     BatchItemResult,

@@ -27,12 +27,41 @@ from orthog_physguard import (
 
 
 class TestGoverningLawRegistry(unittest.TestCase):
-    def test_registry_has_32_laws_across_all_four_domains(self) -> None:
+    def test_registry_has_50_laws_across_all_four_domains(self) -> None:
         all_laws = list_governing_laws()
-        self.assertGreaterEqual(len(all_laws), 25)
-        self.assertEqual(len(GOVERNING_LAWS), 32)
+        self.assertGreaterEqual(len(all_laws), 50)
+        self.assertEqual(len(GOVERNING_LAWS), 50)
         for domain in ("mechanics_structures", "thermo_hvac", "electrical_circuits", "fluid_systems"):
-            self.assertGreaterEqual(len(list_governing_laws(domain)), 6, f"Domain {domain} too sparse")
+            self.assertGreaterEqual(len(list_governing_laws(domain)), 10, f"Domain {domain} too sparse")
+
+    def test_extended_laws_exact_constants_and_rearrangements(self) -> None:
+        pass_cases = [
+            ("delta_max = (5/384) * w_dist * L_beam^4 / (E_mod * I_xx)", "simply_supported_center_deflection"),
+            ("2 * E_cap = C_cap * V^2", "capacitor_energy"),
+            ("omega_0^2 * L_ind * C_cap = 1", "rlc_resonant_frequency"),
+            ("Q_vol = pi * dP * r_pipe^4 / (8 * mu * L_pipe)", "hagen_poiseuille_flow"),
+            ("Ma^2 = v^2 / (gamma_gas * R_spec * T_abs)", "mach_number"),
+            ("Q_dot * L_wall = k_th * A_area * (T1 - T2)", "fourier_conduction_1d"),
+            ("COP_carnot * (T_cond - T_evap) = T_evap", "carnot_cooling_cop"),
+            ("omega_d^2 = omega_n^2 * (1 - zeta^2)", "damped_natural_frequency"),
+            ("F_drag = 0.5 * rho * v^2 * C_d * A_ref", "drag_force"),
+        ]
+        for eq, law_id in pass_cases:
+            with self.subTest(eq=eq, law_id=law_id):
+                res = verify_governing_law(eq, law_id)
+                self.assertEqual(res.status, "passed", f"{law_id}: {res.summary}")
+
+        fail_cases = [
+            ("E_cap = C_cap * V^2", "capacitor_energy", "constant_factor"),
+            ("Q_vol = pi * dP * r_pipe^4 / (4 * mu * L_pipe)", "hagen_poiseuille_flow", "constant_factor"),
+            ("delta_max = 5 * w_dist * L_beam^4 / (192 * E_mod * I_xx)", "simply_supported_center_deflection", "constant_factor"),
+            ("F_drag = rho * v^2 * C_d * A_ref", "drag_force", "constant_factor"),
+        ]
+        for eq, law_id, want_defect in fail_cases:
+            with self.subTest(eq=eq, law_id=law_id):
+                res = verify_governing_law(eq, law_id)
+                self.assertEqual(res.status, "failed")
+                self.assertEqual(res.defect_type, want_defect)
 
     def test_register_custom_governing_law(self) -> None:
         custom = GoverningLaw(

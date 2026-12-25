@@ -1,0 +1,8 @@
+- id: orthog-physguard-gate
+  name: Orthog-PhysGuard Physics & Math Gate
+  description: Deterministically verify inline physguard-annotated equations across Python, MATLAB, C++, LaTeX, Markdown, and .physguard.json files before commit.
+  entry: orthog-physguard gate
+  language: python
+  types_or: [python, markdown, tex, c++, c, json, text]
+  files: '\.(py|m|c|cc|cpp|h|hpp|js|ts|md|tex)$|\.physguard\.json$'
+  require_serial: false

@@ -41,10 +41,12 @@ class TestMCPPluginServer(unittest.TestCase):
                 "verify_governing_law",
                 "verify_role_bindings",
                 "verify_engineering_batch",
+                "verify_equation_chain",
+                "verify_code_or_document",
                 "list_domains_and_units",
             },
         )
-        self.assertEqual(len(MCP_TOOLS), 5)
+        self.assertEqual(len(MCP_TOOLS), 7)
 
     def test_verify_equation_catches_missing_area_and_accepts_revision(self) -> None:
         bad = handle_mcp_message(

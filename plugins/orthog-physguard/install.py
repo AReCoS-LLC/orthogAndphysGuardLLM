@@ -9,12 +9,16 @@ Supports:
   - Google Antigravity (copies full plugin bundle into `~/.gemini/config/plugins/orthog-physguard/`)
   - Gemini CLI       (updates `~/.gemini/settings.json` with backup)
   - OpenAI Codex CLI (appends `[mcp_servers.orthog_physguard]` to `~/.codex/config.toml` with backup)
+  - Cursor IDE       (updates `~/.cursor/mcp.json` with backup)
+  - VS Code Copilot  (updates `.vscode/mcp.json` in current workspace with backup)
 
 Usage:
     python install.py --client antigravity
     python install.py --client claude-desktop
     python install.py --client gemini-cli
     python install.py --client codex
+    python install.py --client cursor
+    python install.py --client vscode
     python install.py --client all --dry-run
 """
 
@@ -106,14 +110,31 @@ def _install_codex(entry: Dict[str, Any], dry_run: bool) -> str:
     return f"Added [mcp_servers.orthog_physguard] to {cfg} (backup saved if file existed)."
 
 
+def _install_vscode(entry: Dict[str, Any], dry_run: bool) -> str:
+    path = Path.cwd() / ".vscode" / "mcp.json"
+    data: Dict[str, Any] = {}
+    if path.is_file():
+        data = json.loads(path.read_text(encoding="utf-8") or "{}")
+    servers = data.setdefault("servers", {})
+    servers["orthog-physguard"] = {"type": "stdio", **entry}
+    rendered = json.dumps(data, indent=2) + "\n"
+    if dry_run:
+        return f"[DRY-RUN] Would update {path} with servers['orthog-physguard']"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if path.is_file():
+        shutil.copy2(path, path.with_suffix(".json.bak"))
+    path.write_text(rendered, encoding="utf-8")
+    return f"Updated {path} for VS Code Copilot MCP (backup saved if file existed)."
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Install the free Orthog-PhysGuard MCP plugin into Claude, Gemini (Antigravity/CLI), and Codex."
+        description="Install the free Orthog-PhysGuard MCP plugin into Claude, Gemini (Antigravity/CLI), Codex, Cursor, and VS Code."
     )
     parser.add_argument(
         "--client",
         required=True,
-        choices=("claude-code", "claude-desktop", "antigravity", "gemini-cli", "codex", "all"),
+        choices=("claude-code", "claude-desktop", "antigravity", "gemini-cli", "codex", "cursor", "vscode", "all"),
         help="Target AI client to configure.",
     )
     parser.add_argument("--dry-run", action="store_true", help="Print planned changes without modifying files.")
@@ -121,7 +142,7 @@ def main(argv: list[str] | None = None) -> int:
 
     entry = _python_mcp_entry()
     targets = (
-        ["claude-code", "claude-desktop", "antigravity", "gemini-cli", "codex"]
+        ["claude-code", "claude-desktop", "antigravity", "gemini-cli", "codex", "cursor", "vscode"]
         if args.client == "all"
         else [args.client]
     )
@@ -140,6 +161,10 @@ def main(argv: list[str] | None = None) -> int:
             print(_merge_json_mcp_server(Path.home() / ".gemini" / "settings.json", entry, args.dry_run))
         elif target == "codex":
             print(_install_codex(entry, args.dry_run))
+        elif target == "cursor":
+            print(_merge_json_mcp_server(Path.home() / ".cursor" / "mcp.json", entry, args.dry_run))
+        elif target == "vscode":
+            print(_install_vscode(entry, args.dry_run))
     return 0
 
 

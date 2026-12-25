@@ -565,13 +565,13 @@ HRR / MAP VSA \& Plain Dict & None alone & Dict+AST w/ rules & None alone & Non-
 \end{vcpmbluebox}
 
 \vspace{-5pt}
-\subsectionhead{Production Interfaces, Zero-Dependency Core \& Live LLM Harness}
-{\small Orthog-PhysGuard \texttt{v0.2.2} ships with 65 passing unit tests, C++17 CTest checks, cross-platform GitHub Actions CI, and a 5-gate pre-publish check (\texttt{checks/publish\_gate.py}). PEP~562 lazy loading eliminates eager \texttt{torch}/\texttt{CoolProp}/\texttt{numpy} startup ($54.99\text{ s} \to 1.14\text{ s}$, $48\times$ faster cold start; zero heavy modules imported for Stages~1--4):
-\begin{itemize}[leftmargin=1.3em,itemsep=0.4pt,topsep=1.2pt,parsep=0pt]
-  \item \textbf{Free Zero-Dependency MCP Plugin \& CLI Demo (\texttt{orthog-physguard mcp | demo}):} Five MCP tools over JSON-RPC~2.0 \texttt{stdio} with native manifests for \textbf{Claude Code / Desktop}, \textbf{Google Antigravity / Gemini CLI}, and \textbf{OpenAI Codex CLI}, plus a 4-case instant CLI walkthrough (\texttt{demo --cert-out}).
-  \item \textbf{40-Problem Live Frontier LLM Harness \& REST / Docker:} Zero-dependency stdlib HTTP harness for Anthropic Claude, Google Gemini, OpenAI, OpenRouter, and Ollama (\path{live_frontier_llm_benchmark.py}; $40/40$ schema/trap self-test), alongside pure-stdlib REST (\texttt{/v1/verify}, \texttt{/openapi.json}) and air-gapped Docker.
-  \item \textbf{Downloadable Verification Certificates:} \texttt{report.to\_certificate\_html()}, CLI \texttt{--format certificate}, and the browser studio emit print-to-PDF HTML records with SHA-256 digest, UTC timestamp, stage statuses, and explicit boundaries.
-  \item \textbf{Dual Licensing:} Free under GNU AGPL-3.0 for open-source, academic, and individual plugin use; commercial licenses (Developer Pro, Team, and Confidential Enterprise Evaluation Pilots under NDA) via \href{mailto:info@arecos.net}{info@arecos.net}.
+\subsectionhead{Production Gate Infrastructure, Zero-Dep Core \& Live LLM Harness}
+{\small Orthog-PhysGuard \texttt{v0.2.2} ships with 72 passing unit tests, C++17 CTest checks, cross-platform CI, and a 5-gate integrity suite (\texttt{checks/publish\_gate.py}). PEP~562 lazy loading eliminates eager \texttt{torch}/\texttt{CoolProp}/\texttt{numpy} startup ($54.99\text{ s} \to 1.14\text{ s}$, $48\times$ faster cold start; zero heavy modules imported for Stages~1--4):
+\begin{itemize}[leftmargin=1.3em,itemsep=0.35pt,topsep=1pt,parsep=0pt]
+  \item \textbf{7-Tool MCP Plugin (Claude, Gemini, Codex, Cursor, VS Code):} Zero-dependency \texttt{stdio} server adding coupled chain propagation (\texttt{verify\_equation\_chain}), inline code/doc auditing (\texttt{verify\_code\_or\_document}), and 50 curated textbook laws (32 benchmarked in Study~E + 18 extended laws), plus \texttt{orthog-physguard demo}.
+  \item \textbf{Repo Gate, GitHub Action, \texttt{pre-commit} \& \texttt{@physguard\_verified}:} \texttt{orthog-physguard gate} scans Python, MATLAB, C++, LaTeX, and Markdown inline \texttt{physguard:} specs with SARIF~2.1.0 PR annotations via \path{action.yml} and \path{.pre-commit-hooks.yaml}; \texttt{@physguard\_verified} enforces static and runtime physics contracts in Python code.
+  \item \textbf{Tamper-Evident Certificates \& 40-Problem Live LLM Harness:} \texttt{verify-cert} cryptographically validates SHA-256 certificate payloads against visual spoofing; \path{live_frontier_llm_benchmark.py} ($40/40$ self-test) benchmarks live Claude, Gemini, OpenAI, OpenRouter, and Ollama alongside REST and air-gapped Docker.
+  \item \textbf{Dual Licensing:} Free under GNU AGPL-3.0 for open-source, academic, and individual plugin use; commercial licenses (Developer Pro, Team, and Confidential Enterprise Pilots under NDA) via \href{mailto:info@arecos.net}{info@arecos.net}.
 \end{itemize}\par}
 
 \vspace{-5pt}

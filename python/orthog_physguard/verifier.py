@@ -191,8 +191,11 @@ class VerificationReport:
     ) -> str:
         """Render a self-contained, print-to-PDF ready Verification Certificate with SHA-256 digest."""
         ts = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
-        payload_for_hash = json.dumps(self.to_dict(), sort_keys=True, separators=(",", ":")).encode("utf-8")
-        digest = hashlib.sha256(payload_for_hash).hexdigest()[:16].upper()
+        canonical_json = json.dumps(self.to_dict(), sort_keys=True, separators=(",", ":"))
+        payload_for_hash = canonical_json.encode("utf-8")
+        full_digest = hashlib.sha256(payload_for_hash).hexdigest()
+        digest = full_digest[:16].upper()
+        safe_embedded_json = canonical_json.replace("</", "<\\/")
         badge_bg, badge_fg = (
             ("#ECFDF3", "#067647") if self.status == "VERIFIED"
             else ("#FEF3F2", "#B42318") if self.status == "ERROR_DETECTED"
@@ -273,6 +276,7 @@ th,td{{border-bottom:1px solid #E2E8EE;padding:8px 10px;text-align:left;}} th{{b
 <table><thead><tr><th>Stage</th><th>Status</th><th>Details</th></tr></thead><tbody>{''.join(stage_rows)}</tbody></table>
 {var_section}{bind_section}{err_html}{sat_html}{unv_html}
 <div class="foot">Active Assumptions: <code>{esc(json.dumps(self.active_assumptions))}</code> &middot; Tolerances: <code>rel_tol={self.tolerances.get('rel_tol')}</code> &middot; Verifier Latency: {self.latency_ms:.3f} ms</div>
+<script type="application/json" id="orthog-physguard-certificate-payload" data-sha256="{full_digest}">{safe_embedded_json}</script>
 </body></html>"""
 
 

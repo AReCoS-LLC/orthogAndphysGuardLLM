@@ -358,6 +358,10 @@ def gate_p5_claims_and_traceability(findings: List[str]) -> None:
         if req not in html:
             findings.append(f"P5 [docs/index.html] missing traceability link to '{req}'.")
 
+    for gate_file in ("action.yml", ".pre-commit-hooks.yaml", "docs/downloads/orthog-physguard-plugin.zip"):
+        if not (ROOT / gate_file).is_file():
+            findings.append(f"P5 missing required ecosystem gate artifact '{gate_file}'.")
+
 
 def main() -> int:
     findings: List[str] = []

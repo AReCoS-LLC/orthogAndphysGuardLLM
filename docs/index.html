@@ -381,6 +381,72 @@
       .compare-grid { grid-template-columns: 1fr; }
     }
 
+    /* Comparison Matrix & Efficiency Strip */
+    .cmp-card {
+      background: var(--white); border-radius: 16px; border: 1px solid var(--line);
+      box-shadow: var(--shadow-md); overflow: hidden; margin-bottom: 24px;
+    }
+    .cmp-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table.cmp-table {
+      width: 100%; border-collapse: collapse; margin: 0; font-size: 0.825rem;
+      min-width: 880px; line-height: 1.45;
+    }
+    table.cmp-table thead th {
+      background: var(--navy); color: var(--white); font-weight: 700;
+      padding: 12px 11px; text-align: left; font-size: 0.78rem;
+      letter-spacing: 0.02em; border-bottom: 2px solid var(--teal);
+      vertical-align: bottom;
+    }
+    table.cmp-table tbody td {
+      padding: 12px 11px; vertical-align: top; border-bottom: 1px solid var(--line);
+      color: var(--ink);
+    }
+    table.cmp-table tbody tr:last-child td { border-bottom: none; }
+    table.cmp-table tbody tr.cmp-ours td {
+      background: #EDFBF6; border-top: 1.5px solid #99E6CF; border-bottom: 1.5px solid #0F766E;
+    }
+    table.cmp-table tbody tr.cmp-ours td:first-child {
+      border-left: 4px solid var(--teal);
+    }
+    .cmp-tool { font-weight: 750; color: var(--navy); display: block; font-size: 0.86rem; }
+    .cmp-sub { display: block; font-size: 0.75rem; color: var(--slate); margin-top: 2px; font-weight: 400; }
+    .cmp-pill {
+      display: inline-block; padding: 2px 8px; border-radius: 999px;
+      font-size: 0.71rem; font-weight: 700; white-space: nowrap; margin-bottom: 3px;
+    }
+    .cmp-yes { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-line); }
+    .cmp-part { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-line); }
+    .cmp-no { background: #F1F5F9; color: #475569; border: 1px solid #CBD5E1; }
+    .cmp-note-line { display: block; font-size: 0.74rem; color: var(--slate); margin-top: 2px; }
+    .cmp-score { font-weight: 700; color: var(--navy); font-size: 0.82rem; display: block; }
+    tr.cmp-ours .cmp-score { color: var(--teal); }
+    .eff-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+      gap: 16px; margin-bottom: 18px;
+    }
+    .eff-card {
+      background: var(--white); border-radius: 14px; padding: 20px 18px;
+      border: 1px solid var(--line); border-top: 3px solid var(--navy);
+      box-shadow: var(--shadow-sm);
+    }
+    .eff-card.teal { border-top-color: var(--teal); }
+    .eff-card.blue { border-top-color: var(--blue); }
+    .eff-kpi {
+      font-size: 1.55rem; font-weight: 800; color: var(--navy);
+      letter-spacing: -0.025em; line-height: 1.15; margin-bottom: 5px;
+    }
+    .eff-card.teal .eff-kpi { color: var(--teal); }
+    .eff-card.blue .eff-kpi { color: var(--blue); }
+    .eff-title { font-size: 0.9rem; font-weight: 700; color: var(--ink); margin-bottom: 5px; }
+    .eff-body { font-size: 0.8rem; color: var(--slate); line-height: 1.5; }
+    .cmp-honesty {
+      background: var(--white); border: 1px solid var(--line);
+      border-left: 3.5px solid var(--blue); border-radius: 8px;
+      padding: 13px 16px; font-size: 0.81rem; color: var(--slate); line-height: 1.55;
+    }
+    .cmp-honesty strong { color: var(--navy); }
+    .cmp-honesty a { color: var(--blue); }
+
     footer {
       border-top: 1px solid var(--line); padding: 32px 0; text-align: center;
       color: var(--slate); font-size: 0.88rem; background: var(--white);
@@ -401,6 +467,7 @@
         <a href="#interactive">Live Demo</a>
         <a href="#orthogonal-core">Cl(N,0) Core</a>
         <a href="#domain-kits">Domains</a>
+        <a href="#comparison">Compare</a>
         <a href="#free-plugin">Free Plugin</a>
         <a href="#benchmarks">Evidence</a>
         <a href="#licensing">Pricing</a>
@@ -805,8 +872,267 @@
       </div>
     </section>
 
+    <!-- HONEST TOOL POSITIONING & EFFICIENCY COMPARISON MATRIX -->
+    <section class="band alt" id="comparison">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="section-kicker">Honest Tool Positioning &amp; Engineering Efficiency</div>
+          <h2>How Orthog-PhysGuard Differs from SymPy, Lean 4, Unit Checkers &amp; XGrammar</h2>
+          <p class="lead">
+            Orthog-PhysGuard does <strong>not</strong> claim to replace SymPy for open-ended symbolic algebra or Lean&nbsp;4&nbsp;/&nbsp;Coq&nbsp;/&nbsp;Z3 for formal mathematical theorem proving. It fills the fast, zero-proof-script verification layer built specifically for live engineering AI workflows&mdash;combining one unified orthogonal basis with five deterministic checks.
+          </p>
+        </div>
+
+        <div class="cmp-card">
+          <div class="cmp-scroll">
+            <table class="cmp-table" aria-label="Comparison of Orthog-PhysGuard against existing symbolic, formal, unit, grammar, and vector-binding tools">
+              <thead>
+                <tr>
+                  <th style="width:19%;">Tool / Category</th>
+                  <th style="width:13%;">7D Rational SI + Scales / Gauge</th>
+                  <th style="width:14%;">Domain Physics &amp; AST Swaps</th>
+                  <th style="width:12%;">Zero-Numeric Symbolic Laws</th>
+                  <th style="width:13%;">LLM Loop / BPE Trie / MCP</th>
+                  <th style="width:14%;">Workflow &amp; Measured Latency</th>
+                  <th style="width:15%;">Verified Benchmark / Honest Role</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    <span class="cmp-tool">SymPy 1.14 CAS</span>
+                    <span class="cmp-sub">General-purpose symbolic algebra</span>
+                  </td>
+                  <td>
+                    <span class="cmp-pill cmp-part">Manual build</span>
+                    <span class="cmp-note-line">No built-in dim-before-numeric gate, affine/gauge flags</span>
+                  </td>
+                  <td>
+                    <span class="cmp-pill cmp-no">None built in</span>
+                    <span class="cmp-note-line">No Carnot, SF&ge;1, CoolProp, or AST role-swap checks</span>
+                  </td>
+                  <td>
+                    <span class="cmp-pill cmp-part">Engine only</span>
+                    <span class="cmp-note-line">Caller must author law rules &amp; symbol matching</span>
+                  </td>
+                  <td>
+                    <span class="cmp-pill cmp-no">None built in</span>
+                    <span class="cmp-note-line">No retry diagnostics, prefix trie, or MCP server</span>
+                  </td>
+                  <td>
+                    <span class="cmp-score">p50 4.01&ndash;4.35 ms</span>
+                    <span class="cmp-note-line">N=64 mean 5.30 ms; N=240 mean 6.98 ms (baseline)</span>
+                  </td>
+                  <td>
+                    <span class="cmp-score">44/64 (68.8%) &middot; 155/240 (64.6%)</span>
+                    <span class="cmp-note-line">77 missed, 0/32 AST swaps, 0/24 0-num laws</span>
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <span class="cmp-tool">Lean 4 / Coq / Isabelle / Z3</span>
+                    <span class="cmp-sub">Formal theorem provers &amp; SMT</span>
+                  </td>
+                  <td>
+                    <span class="cmp-pill cmp-part">Custom library</span>
+                    <span class="cmp-note-line">No out-of-the-box SI scales, degC<sup>4</sup>, or psig rules</span>
+                  </td>
+                  <td>
+                    <span class="cmp-pill cmp-part">Manual axioms</span>
+                    <span class="cmp-note-line">Must formalize thermo/CoolProp &amp; role specs by hand</span>
+                  </td>
+                  <td>
+                    <span class="cmp-pill cmp-yes">Gold standard</span>
+                    <span class="cmp-note-line">Full mathematical proofs &amp; software verification</span>
+                  </td>
+                  <td>
+                    <span class="cmp-pill cmp-no">High friction</span>
+                    <span class="cmp-note-line">Brittle auto-formalization; no plug-in engineering MCP</span>
+                  </td>
+                  <td>
+                    <span class="cmp-score">Seconds&ndash;minutes</span>
+                    <span class="cmp-note-line">Tactic / dependent-type authoring &amp; proof compilation</span>
+                  </td>
+                  <td>
+                    <span class="cmp-score">Not replaced for proofs</span>
+                    <span class="cmp-note-line">Qualitative comparison; best for kernel/proof assurance</span>
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <span class="cmp-tool">Pint / astropy.units / Basic SI</span>
+                    <span class="cmp-sub">Unit-only checking libraries</span>
+                  </td>
+                  <td>
+                    <span class="cmp-pill cmp-yes">Units algebra</span>
+                    <span class="cmp-note-line">Integer-SI fails fractional powers &amp; ln(dT1/dT2)</span>
+                  </td>
+                  <td>
+                    <span class="cmp-pill cmp-no">None built in</span>
+                    <span class="cmp-note-line">Misses 7/7 kit swaps, 32/32 AST swaps, 2nd-law bounds</span>
+                  </td>
+                  <td>
+                    <span class="cmp-pill cmp-no">None</span>
+                    <span class="cmp-note-line">Misses 30/30 Stage 5 zero-numeric law defects</span>
+                  </td>
+                  <td>
+                    <span class="cmp-pill cmp-no">None built in</span>
+                    <span class="cmp-note-line">Post-hoc unit algebra; no LLM retry loop or trie</span>
+                  </td>
+                  <td>
+                    <span class="cmp-score">p50 0.27&ndash;0.54 ms</span>
+                    <span class="cmp-note-line">Measured via Integer-SI &amp; Role-Set+7D SI surrogates</span>
+                  </td>
+                  <td>
+                    <span class="cmp-score">76/240 (31.7%)*</span>
+                    <span class="cmp-note-line">Int-SI: 124 missed, 24 false rej; Dict+7D: 155/240</span>
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <span class="cmp-tool">XGrammar / Outlines / Guidance</span>
+                    <span class="cmp-sub">Grammar / CFG constrained decoders</span>
+                  </td>
+                  <td>
+                    <span class="cmp-pill cmp-no">Syntax only</span>
+                    <span class="cmp-note-line">Enforces JSON/CFG form, not dimensional validity</span>
+                  </td>
+                  <td>
+                    <span class="cmp-pill cmp-no">None</span>
+                    <span class="cmp-note-line">No physical bounds, CoolProp, or role-swap guards</span>
+                  </td>
+                  <td>
+                    <span class="cmp-pill cmp-no">None</span>
+                    <span class="cmp-note-line">Cannot verify algebraic terms or rational constants</span>
+                  </td>
+                  <td>
+                    <span class="cmp-pill cmp-yes">Logit masking</span>
+                    <span class="cmp-note-line">Generation-time CFG mask; no MCP verifier / cert</span>
+                  </td>
+                  <td>
+                    <span class="cmp-score">0.60&ndash;0.96 ms guard</span>
+                    <span class="cmp-note-line">Multi-domain grammar-trie surrogate on local ONNX</span>
+                  </td>
+                  <td>
+                    <span class="cmp-score">1/12 (8.3%)* ONNX</span>
+                    <span class="cmp-note-line">Live DistilGPT-2 &amp; GPT-2 (0/12 unconstrained)</span>
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <span class="cmp-tool">HRR / MAP VSA &amp; Plain Dict</span>
+                    <span class="cmp-sub">Role-binding baselines (d=16, K=64)</span>
+                  </td>
+                  <td>
+                    <span class="cmp-pill cmp-no">No physics</span>
+                    <span class="cmp-note-line">Representation layer only; no SI or law engine</span>
+                  </td>
+                  <td>
+                    <span class="cmp-pill cmp-part">Dict+AST: CPU only</span>
+                    <span class="cmp-note-line">Plain dict+AST matches 240/240 with same 5-stage rules</span>
+                  </td>
+                  <td>
+                    <span class="cmp-pill cmp-no">None alone</span>
+                    <span class="cmp-note-line">Requires an external symbolic verifier (Stage 5)</span>
+                  </td>
+                  <td>
+                    <span class="cmp-pill cmp-no">Non-diff dict</span>
+                    <span class="cmp-note-line">Hash tables cannot backpropagate inside neural nets</span>
+                  </td>
+                  <td>
+                    <span class="cmp-score">Dict+AST p50 1.39 ms</span>
+                    <span class="cmp-note-line">Faster CPU lookup than Cl(N,0) (1.81 ms on N=240)</span>
+                  </td>
+                  <td>
+                    <span class="cmp-score">HRR 1.008 &middot; MAP 1.032 L2</span>
+                    <span class="cmp-note-line">Crosstalk at K=64 (0.331 / 0.256 min cosine)</span>
+                  </td>
+                </tr>
+                <tr class="cmp-ours">
+                  <td>
+                    <span class="cmp-tool">Orthog-PhysGuard v0.2.2</span>
+                    <span class="cmp-sub">AReCoS LLC &middot; Unified 5-stage + Cl(N,0)</span>
+                  </td>
+                  <td>
+                    <span class="cmp-pill cmp-yes">Exact &#8474;<sup>7</sup> SI</span>
+                    <span class="cmp-note-line">Dim-before-numeric gate, scales, affine &amp; gauge</span>
+                  </td>
+                  <td>
+                    <span class="cmp-pill cmp-yes">4 domains + AST</span>
+                    <span class="cmp-note-line">Carnot, SF&ge;1, &eta;<sub>p</sub>&le;1, CoolProp, Cl(N,0) + AST swaps</span>
+                  </td>
+                  <td>
+                    <span class="cmp-pill cmp-yes">Opt-in Stage 5</span>
+                    <span class="cmp-note-line">32 canonical laws via selective SymPy (p50 444.6 ms)</span>
+                  </td>
+                  <td>
+                    <span class="cmp-pill cmp-yes">Full workflow</span>
+                    <span class="cmp-note-line">Free MCP, REST/Docker, BPE trie &amp; SHA-256 cert</span>
+                  </td>
+                  <td>
+                    <span class="cmp-score">p50 1.07&ndash;1.81 ms</span>
+                    <span class="cmp-note-line">Routine Stages 1&ndash;4; 331&ndash;388 KB peak RAM; $0 local</span>
+                  </td>
+                  <td>
+                    <span class="cmp-score">64/64 &middot; 240/240 &middot; 40/40</span>
+                    <span class="cmp-note-line">12/12 ONNX; 0 missed, 0 false rej; Cl(N,0) 0.00e+00</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 4-Card Measured Efficiency & Orthogonal-Basis Benefit Strip -->
+        <div class="eff-grid">
+          <div class="eff-card teal">
+            <div class="eff-kpi">1.96&times; mean / 3.73&times; p50</div>
+            <div class="eff-title">Faster Than SymPy 1.14 CAS</div>
+            <div class="eff-body">
+              On unseen N=64, Orthog-PhysGuard runs in <strong>p50 1.07 ms (mean 2.71 ms)</strong> vs. SymPy CAS <strong>4.01 ms (mean 5.30 ms)</strong>. On N=240, routine median is <strong>1.81 ms vs. 4.35 ms (2.40&times;)</strong>; SymPy runs opt-in inside Stage&nbsp;5 (p50 444.6 ms) only when requested.
+            </div>
+          </div>
+          <div class="eff-card blue">
+            <div class="eff-kpi">0 Proof Scripts</div>
+            <div class="eff-title">Instant Live Engineering Loop</div>
+            <div class="eff-body">
+              Lean&nbsp;4 / Coq / Z3 excel at formal theorem proving; Orthog-PhysGuard checks engineering equations + JSON units/roles in <strong>~1&ndash;2 ms</strong> with zero tactic authoring, free Claude/Gemini/Codex MCP, <strong>SHA-256 certificates</strong>, and <strong>$0.00127/prob</strong> est. retry API overhead.
+            </div>
+          </div>
+          <div class="eff-card">
+            <div class="eff-kpi">331&ndash;388 KB &middot; 12/12</div>
+            <div class="eff-title">Low Footprint &amp; Zero-Oracle Trie</div>
+            <div class="eff-body">
+              Peak Python RAM measured at <strong>331.1 KB</strong> (500-eq fuzz) to <strong>388.2 KB</strong> (24-case CoolProp). Zero-oracle 7D SI BPE prefix trie lifts live DistilGPT-2 &amp; GPT-2 from <strong>1/12</strong> (grammar-only surrogate) to <strong>12/12 (100%)</strong> at <strong>0.72&ndash;0.81 ms</strong> guard overhead.
+            </div>
+          </div>
+          <div class="eff-card teal">
+            <div class="eff-kpi">0.00e+00 L2 Error</div>
+            <div class="eff-title">Unified Differentiable Orthogonal Basis</div>
+            <div class="eff-body">
+              At K=64 (d=16), Clifford <code>Cl(N,0)</code> gives <strong>0.00e+00 L2</strong> (1.0000 min cosine) vs. HRR (<strong>1.0083</strong>) and MAP VSA (<strong>1.0323</strong>). On CPU alone, a plain <code>dict</code>+AST matches 240/240 faster (<strong>1.39 vs. 1.81 ms</strong>)&mdash;<code>Cl(N,0)</code> + Cayley <code>SO(K)</code> enables backprop inside neural models.
+            </div>
+          </div>
+        </div>
+
+        <div class="cmp-honesty">
+          <strong>*Honest Benchmark Scope &amp; Attribution:</strong>
+          Only committed outputs from this repo are cited numerically:
+          <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/benchmarks/results/unseen_240_benchmark.json"><code>unseen_240_benchmark.json</code></a>,
+          <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/benchmarks/results/independent_cross_domain_and_baseline.json"><code>independent_cross_domain_and_baseline.json</code></a>,
+          <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/benchmarks/results/exact_governing_law_benchmark.json"><code>exact_governing_law_benchmark.json</code></a>,
+          <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/benchmarks/results/algebraic_capacity_and_binding.json"><code>algebraic_capacity_and_binding.json</code></a>, and
+          <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/evaluation_kit/consolidated_report.json"><code>consolidated_report.json</code></a>.
+          SymPy&nbsp;1.14 CAS, HRR, MAP VSA, and the plain dict+AST isolation baseline were executed directly.
+          <strong>Pint / astropy.units</strong> and <strong>XGrammar / Outlines / Guidance</strong> binaries were <em>not</em> executed directly; rows reflect our Basic Integer-SI (76/240), Role-Set+Rational 7D SI (155/240), and multi-domain grammar-only BPE prefix-trie (1/12) surrogates.
+          <strong>Lean&nbsp;4 / Coq / Isabelle / Z3</strong> are positioned qualitatively as the formal-verification gold standard.
+          On N=240, Orthog-PhysGuard&rsquo;s <em>mean</em> latency is 132.4&nbsp;ms (p95 587.0&nbsp;ms) because 24 problems invoke opt-in Stage&nbsp;5 SymPy law equivalence; the remaining routine Stages&nbsp;1&ndash;4 checks run at p50&nbsp;=&nbsp;1.81&nbsp;ms.
+        </div>
+      </div>
+    </section>
+
     <!-- EVIDENCE HIGHLIGHTS + EXPANDABLE TECHNICAL DEPTH -->
-    <section class="band alt" id="benchmarks">
+    <section class="band" id="benchmarks">
       <div class="wrap">
         <div class="section-head">
           <div class="section-kicker">Verified Evidence</div>
@@ -1057,7 +1383,7 @@
     </section>
 
     <!-- FREE AI PLUGIN FOR CLAUDE, GEMINI & CODEX -->
-    <section class="band" id="free-plugin">
+    <section class="band alt" id="free-plugin">
       <div class="wrap">
         <div class="section-head">
           <div class="section-kicker">Free Open-Source MCP Plugin &middot; Zero Extra Dependencies</div>

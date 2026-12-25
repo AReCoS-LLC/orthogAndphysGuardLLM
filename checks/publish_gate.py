@@ -304,6 +304,8 @@ def gate_p5_claims_and_traceability(findings: List[str]) -> None:
         (r"\bzero[- ]hallucination\b", "Broad 'zero hallucination' claim — state exact deterministic scope instead."),
         (r"\beliminates? (?:all )?hallucinations?\b", "Broad hallucination-elimination claim — qualify scope."),
         (r"LLM Alone \(unverified\)", "Do not label deterministic defective fixtures as 'LLM Alone (unverified)'."),
+        (r"vortex[- ]lattice|rotorcraft|aeroelasticity", "Cross-coupled personal-repo term found in AReCoS LLC public docs."),
+        (r"Authorship & Implementation Disclosure", "Internal AI-disclosure box must NOT appear in public website/README."),
     ]
     for rel in ("docs/index.html", "README.md"):
         p = ROOT / rel
@@ -314,6 +316,9 @@ def gate_p5_claims_and_traceability(findings: List[str]) -> None:
         for pat, msg in banned_overclaims:
             if re.search(pat, text, flags=re.I):
                 findings.append(f"P5 [{rel}] {msg}")
+        for tool_tok in ("SymPy 1.14", "Lean", "Pint", "XGrammar", "HRR", "MAP VSA", "0.00e+00", "1.96"):
+            if tool_tok not in text:
+                findings.append(f"P5 [{rel}] comparison matrix missing required verified entry '{tool_tok}'.")
 
     html = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
     required_links = (

@@ -524,22 +524,61 @@ Non-Orthogonal Linear Projection & 0.9324 & 0.4398 & 40,960 B & Cross-role inter
 \end{table}
 
 % =============================================================================
-% SECTION 5: ECOSYSTEM, FREE MCP PLUGIN, CERTIFICATES & SCOPE BOUNDARIES
+% SECTION 5: TOOL POSITIONING, ECOSYSTEM & SCOPE BOUNDARIES
 % =============================================================================
-\sectionhead{Software Ecosystem, MCP Plugin \& Scope Boundaries}
+\begingroup
+\setlength{\parskip}{1.8pt}
+\vspace{-4pt}
+\sectionhead{Tool Positioning, Ecosystem \& Scope Boundaries}
 
+\vspace{-4pt}
+\subsectionhead{Positioning Against Existing Tools and Engineering-Workflow Efficiency}
+{\small Orthog-PhysGuard does not claim to replace general-purpose CAS engines for open-ended symbolic algebra or formal theorem provers for mathematical proofs. Table~\ref{tab:positioning} positions our orthogonal-basis, five-stage architecture honestly against existing tool categories using committed benchmark outputs (SymPy~1.14 CAS, HRR, MAP VSA, and dict+AST executed directly; unit-library and grammar-decoder rows reflect surrogate baselines; Lean~4/Coq/Z3 positioned qualitatively).\par}
+
+\begin{table}[H]
+\centering
+\vspace{-3pt}
+\renewcommand{\arraystretch}{0.88}
+\caption{Honest positioning of Orthog-PhysGuard \texttt{v0.2.2} against existing symbolic, formal, unit, grammar, and vector-binding tools ($^\dagger$surrogate baseline; $^\ddagger$qualitative role, not benchmarked on $N=240$).}
+\label{tab:positioning}
+\vspace{-3pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\textbf{Tool / Category} & \textbf{$\mathbb{Q}^7$ SI / Gauge} & \textbf{Domain + AST Swaps} & \textbf{0-Num Laws} & \textbf{LLM Loop / Trie / MCP} & \textbf{Latency / Burden} & \textbf{Verified Score / Role} \\
+\midrule
+SymPy 1.14 CAS & Manual only & None built in & Engine only & None built in & p50 4.01--4.35\,ms & 44/64 (68.8\%); 155/240 (64.6\%) \\
+Lean 4 / Coq / Isabelle / Z3$^\ddagger$ & Custom lib. & Manual axioms & Gold standard & High formal.\ friction & sec--min; tactics & Formal proofs (not replaced) \\
+Pint / \texttt{astropy.units} / Basic SI$^\dagger$ & Units only & None (0/7 kits) & None (0/30) & None built in & p50 0.27--0.54\,ms & 76/240 Int-SI; 155/240 Dict+7D \\
+XGrammar / Outlines / Guidance$^\dagger$ & Syntax only & None & None & Logit mask only & 0.60--0.96\,ms guard & 1/12 (8.3\%) live ONNX \\
+HRR / MAP VSA \& Plain Dict & None alone & Dict+AST w/ rules & None alone & Non-diff.\ dict & Dict+AST 1.39\,ms & HRR 1.008; MAP 1.032 L2 ($K$=64) \\
+\textbf{Orthog-PhysGuard v0.2.2} & \textbf{Exact + gate} & \textbf{4 dom.\ + Cl/AST} & \textbf{Opt-in (32 laws)} & \textbf{MCP, Trie, Cert} & \textbf{p50 1.07--1.81\,ms} & \textbf{64/64; 240/240; 40/40; 12/12} \\
+\bottomrule
+\end{tabular}}
+\vspace{-4pt}
+\end{table}
+
+\begin{vcpmbluebox}[Workflow Efficiency \& Honest Orthogonal-Basis Benefit]
+\footnotesize
+\textbf{Efficiency:} $1.96\times$ faster mean / $3.73\times$ faster p50 vs.\ SymPy~1.14 on $N=64$ ($1.07$ vs.\ $4.01\text{ ms}$; mean $2.71$ vs.\ $5.30\text{ ms}$); $2.40\times$ faster p50 on $N=240$ ($1.81$ vs.\ $4.35\text{ ms}$), invoking SymPy opt-in only for Stage~5 ($444.6\text{ ms}$ p50; $N=240$ mean $132.4\text{ ms}$). Peak RAM is $331.1\text{ KB}$ (fuzz) to $388.2\text{ KB}$ (CoolProp); zero proof-script authoring; $\$0.00127/\text{prob}$ est.\ retry cost.
+\textbf{Unified basis:} At $K=64, d=16$, $\mathrm{Cl}(N,0)$ yields $0.00\text{e+00}$ L2 ($1.0000$ min cos) vs.\ HRR ($1.0083$) and MAP ($1.0323$), providing a single differentiable basis for neural layers where discrete CPU dicts ($1.39\text{ ms}$) cannot backpropagate.
+\end{vcpmbluebox}
+
+\vspace{-5pt}
 \subsectionhead{Production Interfaces \& Free MCP Plugin (Claude, Gemini, Codex)}
-Orthog-PhysGuard \texttt{v0.2.2} ships with 60 passing unit tests, C++17 CTest checks, cross-platform GitHub Actions CI, and a 5-gate pre-publish integrity check (\texttt{checks/publish\_gate.py}). Engineers can deploy immediately via:
-\begin{itemize}[leftmargin=1.4em,itemsep=1pt,topsep=1pt,parsep=1pt]
-  \item \textbf{Free Zero-Dependency MCP Plugin (\texttt{python -m orthog\_physguard mcp}):} Exposes five tools---equation verification, Stage~5 governing-law verification, Clifford $\mathrm{Cl}(N,0)$ role-binding checks, batch auditing, and domain/unit discovery---over newline-delimited and \texttt{Content-Length} JSON-RPC~2.0 \texttt{stdio}, packaged with native manifests and a 5-minute onboarding tutorial for \textbf{Claude Code / Desktop}, \textbf{Google Antigravity / Gemini CLI}, and \textbf{OpenAI Codex CLI}.
+{\small Orthog-PhysGuard \texttt{v0.2.2} ships with 60 passing unit tests, C++17 CTest checks, cross-platform GitHub Actions CI, and a 5-gate pre-publish integrity check (\texttt{checks/publish\_gate.py}). Engineers can deploy immediately via:
+\begin{itemize}[leftmargin=1.3em,itemsep=0.4pt,topsep=1.2pt,parsep=0pt]
+  \item \textbf{Free Zero-Dependency MCP Plugin (\texttt{python -m orthog\_physguard mcp}):} Five tools---equation verification, Stage~5 governing-law checking, Clifford $\mathrm{Cl}(N,0)$ role-binding checks, batch auditing, and domain/unit discovery---over newline-delimited and \texttt{Content-Length} JSON-RPC~2.0 \texttt{stdio}, with native manifests and a 5-minute tutorial for \textbf{Claude Code / Desktop}, \textbf{Google Antigravity / Gemini CLI}, and \textbf{OpenAI Codex CLI}.
   \item \textbf{Standardized REST API \& Air-Gapped Docker (\texttt{orthog-physguard:0.2.2}):} Pure-stdlib HTTP endpoints (\texttt{/v1/verify}, \texttt{/v1/verify/batch}, \texttt{/openapi.json}) plus declarative JSON custom rules and live adapters for OpenAI, Anthropic Claude, and Google Gemini.
-  \item \textbf{Downloadable Verification Certificates:} \texttt{report.to\_certificate\_html()} and the browser studio's \textbf{Export Certificate} button emit print-to-PDF HTML audit records carrying a SHA-256 digest, UTC timestamp, stage-by-stage pass/fail/unverified statuses, declared units/bindings, and explicit unverified scope boundaries.
-  \item \textbf{Dual Licensing:} Free under GNU AGPL-3.0 for open-source, academic, and individual plugin use; commercial licenses (Developer Pro, Team, and Confidential Enterprise Evaluation Pilots under NDA) cover closed-source/SaaS embedding, custom domain rules, and private deployments via \href{mailto:info@arecos.net}{info@arecos.net}.
-\end{itemize}
+  \item \textbf{Downloadable Verification Certificates:} \texttt{report.to\_certificate\_html()} and the browser studio's \textbf{Export Certificate} button emit print-to-PDF HTML audit records carrying a SHA-256 digest, UTC timestamp, stage-by-stage statuses, declared units/bindings, and explicit unverified boundaries.
+  \item \textbf{Dual Licensing:} Free under GNU AGPL-3.0 for open-source, academic, and individual plugin use; commercial licenses (Developer Pro, Team, and Confidential Enterprise Evaluation Pilots under NDA) cover closed-source/SaaS embedding, custom rules, and private deployments via \href{mailto:info@arecos.net}{info@arecos.net}.
+\end{itemize}\par}
 
+\vspace{-5pt}
 \subsectionhead{Honest Scope Boundaries and Ongoing Research}
 \begin{vcpmorangebox}[Explicit Engineering \& Research Scope Boundaries (\texttt{v0.2.2})]
-\begin{enumerate}[leftmargin=1.3em,itemsep=1pt,topsep=1pt,parsep=1pt]
+\footnotesize
+\begin{enumerate}[leftmargin=1.3em,itemsep=0.4pt,topsep=0.6pt,parsep=0pt]
   \item \textbf{Algebraic grammar scope:} Supported expressions cover arithmetic, rational powers, and elementary functions; differential/integral operators (\texttt{integrate}, \texttt{diff}) are explicitly refused (\texttt{UNSUPPORTED\_EXPRESSION}), and undefined symbols return \texttt{MISSING\_DEFINITIONS} rather than being guessed.
   \item \textbf{Opt-in Stage 5 latency:} Exact SymPy symbolic law verification runs at $\text{p50} = 444.6\text{ ms}$ ($\text{p95} = 3592\text{ ms}$ on transcendental LMTD/conduction), compared to $\text{p50} = 1.07\text{ ms}$ for Stages~1--4; Stage~5 is therefore opt-in when checking canonical laws.
   \item \textbf{Classical CPU dict vs.\ differentiable Clifford algebra:} For deterministic CPU-only lookup, plain role-indexed dictionaries match $\mathrm{Cl}(N,0)$ accuracy at lower memory and latency; $\mathrm{Cl}(N,0)$ and Cayley $\mathrm{SO}(K)$ are designed for continuous, differentiable composition inside neural architectures.
@@ -547,7 +586,9 @@ Orthog-PhysGuard \texttt{v0.2.2} ships with 60 passing unit tests, C++17 CTest c
 \end{enumerate}
 \end{vcpmorangebox}
 
-\vspace{2pt}
-\noindent\textbf{\color{inkSlate}Reproducibility \& Availability:} Source code, kits, benchmarks, raw JSONs, and CI gates: \url{https://github.com/AReCoS-LLC/orthogAndphysGuardLLM} \quad$\cdot$\quad Live studio \& free plugin: \url{https://arecos-llc.github.io/orthogAndphysGuardLLM/}.
+\vspace{1.5pt}
+\noindent{\footnotesize\textbf{\color{inkSlate}Reproducibility \& Availability:} Source code, kits, benchmarks, raw JSONs \& CI gates: \url{https://github.com/AReCoS-LLC/orthogAndphysGuardLLM}\\
+\textbf{\color{inkSlate}Interactive Studio \& Free MCP Plugin:} \url{https://arecos-llc.github.io/orthogAndphysGuardLLM/}}
+\endgroup
 
 \end{document}

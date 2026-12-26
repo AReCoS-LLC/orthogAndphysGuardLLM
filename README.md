@@ -2,7 +2,7 @@
 
 **Deterministic physics, 7D SI unit, same-unit AST swap, and symbolic governing-law verification for Engineering AI — routine checks (Stages 1–4) at `p50 = 1.07–1.81 ms`, opt-in Stage 5 symbolic law checks at `p50 = 444.6 ms`, zero required Python dependencies, and tamper-evident SHA-256 Verification Certificates.**
 
-*Separates **(1) External Verifier Product Value** — engineering coverage across 4 domains & 50 textbook laws, actionable diagnostics, 7-tool MCP plugin (Claude/Gemini/Codex/Cursor/VS Code), GitHub Action SARIF 2.1.0, `pre-commit`, `@physguard_verified`, REST/Docker, and SHA-256 audit reports — from **(2) Differentiable Orthogonal Representation** (`Cl(N,0)` + Cayley `SO(K)` for open-weight neural models, evaluated separately).*
+*Separates **(1) External Verifier Product Value** — engineering coverage across 4 domains, 60 curated textbook laws (+ opt-in Wikidata/TheorIA external laws, NIST CODATA 2022, UCUM v2.3, QUDT), actionable diagnostics, 10-tool MCP plugin (Claude/Gemini/Codex/Cursor/VS Code), GitHub Action SARIF 2.1.0, `pre-commit`, `@physguard_verified`, REST/Docker, and SHA-256 audit reports — from **(2) Differentiable Orthogonal Representation** (`Cl(N,0)` + Cayley `SO(K)` for open-weight neural models, evaluated separately).*
 
 Developed by **Ahmed Hussein — [AReCoS LLC](https://arecos.net)** (`info@arecos.net`).
 
@@ -63,12 +63,12 @@ python -m orthog_physguard serve --host 127.0.0.1 --port 8080
 
 ---
 
-## Free Plugin for Claude, Gemini, Codex, Cursor & VS Code (7-Tool MCP Server)
+## Free Plugin for Claude, Gemini, Codex, Cursor & VS Code (10-Tool MCP Server)
 
 Use Orthog-PhysGuard directly inside **Claude Code**, **Claude Desktop**, **Google Antigravity**, **Gemini CLI**, **OpenAI Codex CLI**, **Cursor IDE**, and **VS Code Copilot** via our zero-dependency `stdio` MCP plugin (`orthog-physguard mcp`).
 
 - **Download ready-to-drop plugin bundle:** [`orthog-physguard-plugin.zip`](docs/downloads/orthog-physguard-plugin.zip) · **5-Minute Onboarding & Client Compatibility:** [`ONBOARDING_5MIN.md`](plugins/orthog-physguard/ONBOARDING_5MIN.md) · Full setup: [`plugins/orthog-physguard/README.md`](plugins/orthog-physguard/README.md)
-- **7 Tools exposed:** `verify_engineering_equation` (5-stage verifier), `verify_governing_law` (Stage 5 exact symbolic term/constant/sign check across **50 curated canonical laws**), `verify_role_bindings` (Clifford `Cl(N,0)` AST same-unit swap check), `verify_equation_chain` (coupled multi-step SI handoff propagation & upstream-failure blocking), `verify_code_or_document` (Python/MATLAB/C++/LaTeX/Markdown inline `physguard:` gate), `verify_engineering_batch`, and `list_domains_and_units`.
+- **10 Tools exposed:** `verify_engineering_equation` (5-stage verifier), `verify_governing_law` (Stage 5 exact symbolic term/constant/sign check across **60 curated canonical laws** + opt-in live Wikidata/TheorIA lookup), `verify_role_bindings` (Clifford `Cl(N,0)` AST same-unit swap check), `verify_equation_chain` (coupled multi-step SI handoff propagation & upstream-failure blocking), `verify_code_or_document` (Python/MATLAB/C++/LaTeX/Markdown inline `physguard:` gate), `verify_engineering_batch`, `list_domains_and_units`, **`lookup_governing_law`**, **`lookup_unit_or_constant`**, and **`sync_knowledge_sources`**.
 
 ```bash
 # 1. Install the pinned v0.2.4 zero-dependency Python engine (once)
@@ -84,6 +84,31 @@ python plugins/orthog-physguard/install.py --client codex          # OpenAI Code
 python plugins/orthog-physguard/install.py --client cursor         # Cursor IDE (~/.cursor/mcp.json)
 python plugins/orthog-physguard/install.py --client vscode         # VS Code Copilot (.vscode/mcp.json)
 python plugins/orthog-physguard/install.py --client claude-desktop # Claude Desktop
+```
+
+---
+
+## Authoritative External Knowledge Sources (Units, Physical Constants & Un-Hardcoded Laws)
+
+Instead of manually hardcoding every physical unit, fundamental constant, or textbook equation, Orthog-PhysGuard connects cleanly to open, machine-readable global standards through a zero-dependency, SHA-256-cached `KnowledgeHub` ([`docs/EXTERNAL_KNOWLEDGE_SOURCES.md`](docs/EXTERNAL_KNOWLEDGE_SOURCES.md) · [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)):
+
+- **Units & Physical Constants:**
+  - **BIPM 2022 SI Prefix Algebra (offline, built-in):** All 24 official SI decimal prefixes (`Q` through `q`) across 40 SI/metric root units, preserving exact `ATOMIC_UNITS` precedence for affine temperatures (`degC`/`degF`), temperature intervals (`dC`/`dF`/`dK`), and non-SI US Customary units.
+  - **NIST CODATA 2022 (bundled offline snapshot + live sync):** All **355 fundamental physical constants** (`c`, `h`, `hbar`, `k_B`, `N_A`, `R_u`, `sigma_SB`, `G`, `eps_0`, `mu_0`, `g_0`, `e_charge`, etc.) with exact SI values, uncertainties, and 7D SI dimensions (355/355 verified with zero fallbacks).
+  - **UCUM v2.3 & QUDT (opt-in live sync to local SHA-256 cache):** Pure-stdlib XML compiler for Regenstrief `ucum-essence.xml` (`320` units + compositional algebra; refuses non-linear & `isArbitrary` units like `dB`/`[pH]`/`[IU]` honestly) and streaming Turtle parser for NASA/QUDT `VOCAB_QUDT-UNITS-ALL.ttl` (`2,606` linear/affine physical units with exact 7D SI dimension vectors and exact QUDT pre-offset affine temperatures).
+- **Un-Hardcoded Governing Equations (Opt-In Live Lookup + 7D SI Self-Verification):**
+  - **Wikidata Knowledge Graph (CC0 1.0):** Resolves `P2534` defining formulas + `P7235`/`P9758` symbols + `P4020` ISQ dimensions on demand (e.g., *Coulomb's law*, *Snell's law*, *Stokes' law*, *Kepler's third law*, *Tsiolkovsky rocket equation*, *Arrhenius equation*, *Planck–Einstein relation*). Every fetched equation is normalized strictly to algebraic form (refusing ODEs/PDEs/integrals/vectors honestly) and **automatically self-checked by Orthog-PhysGuard's 7D rational SI engine** before Stage 5 SymPy verification — refusing dimensionally broken or non-SI/CGS entries automatically.
+  - **TheorIA Dataset & Custom JSON Packs:** Optional live connector for TheorIA entries plus declarative JSON knowledge packs for organization/handbook units and laws.
+  - **Air-Gap Safe:** Network lookup is strictly opt-in (`allow_external_lookup=True` / `--online`) and hard-blocked when `ORTHOG_PHYSGUARD_OFFLINE=1`.
+
+```bash
+# Pre-cache authoritative standards locally for fast offline use
+orthog-physguard sync-sources --sources codata,ucum,qudt
+
+# Look up units, CODATA constants, or un-hardcoded physics laws
+orthog-physguard lookup-unit "sigma_SB"
+orthog-physguard lookup-unit "[Btu_IT]/h" --online
+orthog-physguard lookup-law "Coulomb's law" --online
 ```
 
 ---
@@ -160,7 +185,7 @@ Orthog-PhysGuard does **not** claim to replace SymPy for open-ended symbolic alg
 | **Pint / `astropy.units` / Basic SI** *(unit-only checkers)* | Unit algebra *(integer SI fails `Re^0.8`, `ln`)* | None *(misses 7/7 kit & 32/32 AST swaps)* | None *(misses 30/30 Stage 5 defects)* | None built in *(post-hoc only)* | `p50 = 0.27–0.54 ms` *(surrogate baselines)* | **76/240 (31.7%)\*** Int-SI (`124` missed, `24` false rej); Dict+7D SI: `155/240` |
 | **XGrammar / Outlines / Guidance** *(grammar decoders)* | Syntax / CFG only | None | None | Logit masking *(no MCP / cert)* | `0.60–0.96 ms` guard *(grammar-trie surrogate)* | **1/12 (8.3%)\*** live ONNX (`DistilGPT-2` & `GPT-2`, vs. `0/12` unconstrained) |
 | **HRR / MAP VSA & Plain Dict + AST** *(binding baselines)* | None *(representation only)* | Dict+AST matches w/ same 5-stage rules | None alone *(needs Stage 5)* | Non-diff dict *(cannot backprop)* | Dict+AST `p50 = 1.39 ms` on N=240 *(CPU lookup)* | HRR **`1.0083`**, MAP **`1.0323`** L2 err at `K=64, d=16` (`0.331` / `0.256` min cos) |
-| **Orthog-PhysGuard v0.2.4 (AReCoS LLC)** | **Exact $\mathbb{Q}^7$ SI** + dim-before-numeric, scales & gauge | **Yes** (4 domains, CoolProp, `Cl(N,0)` + AST) | **Yes (opt-in Stage 5)**, 50 curated laws *(32 benchmarked)* | **Yes** (free MCP, REST/Docker, Action, BPE trie, SHA-256 cert) | **`p50 = 1.07–1.81 ms`** routine *(Stage 5 opt-in `444.6 ms`)* | **64/64 · 240/240 · 40/40 · 12/12 ONNX** *(0 missed, 0 false rej, `Cl(N,0)` **`0.00e+00`** L2)* |
+| **Orthog-PhysGuard v0.2.4 (AReCoS LLC)** | **Exact $\mathbb{Q}^7$ SI** + BIPM prefixes, scales & gauge | **Yes** (4 domains, CoolProp, `Cl(N,0)` + AST) | **Yes (opt-in Stage 5)**, 60 curated laws *(32 benchmarked)* + Wikidata | **Yes** (free 10-tool MCP, REST/Docker, Action, BPE trie, SHA-256 cert) | **`p50 = 1.07–1.81 ms`** routine *(Stage 5 opt-in `444.6 ms`)* | **64/64 · 240/240 · 40/40 · 12/12 ONNX** *(0 missed, 0 false rej, `Cl(N,0)` **`0.00e+00`** L2)* |
 
 **Measured Engineering-Workflow & Orthogonal-Basis Takeaways:**
 - **Selective CAS efficiency:** On unseen `N=64`, Orthog-PhysGuard runs in `p50 = 1.07 ms` (`mean = 2.71 ms`) vs. SymPy 1.14 CAS `4.01 ms` (`mean = 5.30 ms`) — **`1.96×` faster mean / `3.73×` faster p50**. On `N=240`, routine median is `1.81 ms` vs. `4.35 ms` (`2.40×` faster p50); mean rises to `132.4 ms` (`p95 = 587.0 ms`) only because 24 problems invoke opt-in Stage 5 SymPy law equivalence (`p50 = 444.6 ms`).

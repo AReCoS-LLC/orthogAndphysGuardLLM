@@ -25,7 +25,8 @@ from .expr_engine import SUPPORTED_FUNCTIONS
 from .gate import run_physics_gate, verify_document_text, verify_equation_chain
 from .law_verifier import GOVERNING_LAWS, list_governing_laws, verify_governing_law
 from .role_binding import OrthogonalStructureStore, RoleSlotConstraint
-from .units import ATOMIC_UNITS
+from .sources import get_default_hub
+from .units import ATOMIC_UNITS, SI_PREFIXES
 from .verifier import verify_engineering_answer
 
 SUPPORTED_PROTOCOL_VERSIONS = ("2025-03-26", "2024-11-05")
@@ -108,6 +109,14 @@ MCP_TOOLS: List[Dict[str, Any]] = [
                         "when 'governing_law' is supplied."
                     ),
                 },
+                "allow_external_lookup": {
+                    "type": "boolean",
+                    "default": False,
+                    "description": (
+                        "When true, resolves un-hardcoded units (UCUM/QUDT) and governing laws (Wikidata P2534/P7235/P4020, "
+                        "TheorIA) on demand with automatic 7D SI dimensional self-verification and SHA-256 caching."
+                    ),
+                },
             },
         },
     },
@@ -117,7 +126,8 @@ MCP_TOOLS: List[Dict[str, Any]] = [
             "Stage 5 exact symbolic verification of an equation (even with zero numeric values) against a canonical "
             "first-principles governing law via SymPy exact rational algebra. Accepts valid algebraic rearrangements "
             "and unfamiliar symbol aliases (via symbol_map or Clifford Cl(N,0) role_bindings) while pinpointing "
-            "constant-factor, sign-inversion, missing-term, spurious-term, and functional-form/exponent defects."
+            "constant-factor, sign-inversion, missing-term, spurious-term, and functional-form/exponent defects. "
+            "Set allow_external_lookup=true to verify against un-hardcoded equations resolved from Wikidata/TheorIA."
         ),
         "inputSchema": {
             "type": "object",
@@ -129,7 +139,10 @@ MCP_TOOLS: List[Dict[str, Any]] = [
                 },
                 "law_id": {
                     "type": "string",
-                    "description": "Canonical governing law ID (e.g. 'kinetic_energy', 'euler_buckling', 'bernoulli_steady').",
+                    "description": (
+                        "Canonical governing law ID (e.g. 'kinetic_energy', 'euler_buckling', 'bernoulli_steady') "
+                        "or external law name / Wikidata QID (e.g. \"Coulomb's law\", 'Q83152', 'Snell\\'s law') when allow_external_lookup=true."
+                    ),
                 },
                 "symbol_map": {
                     "type": "object",
@@ -142,6 +155,11 @@ MCP_TOOLS: List[Dict[str, Any]] = [
                         "for automatic injective role-based symbol matching."
                     ),
                     "items": {"type": "object"},
+                },
+                "allow_external_lookup": {
+                    "type": "boolean",
+                    "default": False,
+                    "description": "Resolve un-hardcoded laws on demand from Wikidata/TheorIA with 7D SI dimensional self-check.",
                 },
             },
         },
@@ -268,11 +286,88 @@ MCP_TOOLS: List[Dict[str, Any]] = [
         "name": "list_domains_and_units",
         "description": (
             "List all installed Orthog-PhysGuard engineering domain packages, available physics rules, "
-            "supported algebraic functions, and recognized SI / gauge / affine engineering units."
+            "supported algebraic functions, BIPM 2022 SI prefixes, recognized SI/gauge/affine units, "
+            "and connected authoritative external knowledge sources (NIST CODATA 2022, UCUM, QUDT, Wikidata)."
         ),
         "inputSchema": {
             "type": "object",
             "properties": {},
+        },
+    },
+    {
+        "name": "lookup_governing_law",
+        "description": (
+            "Search and resolve ANY physics or engineering governing equation across Orthog-PhysGuard's "
+            "curated core, local caches, Wikidata (CC0 P2534 defining formula + P7235/P9758 symbols + "
+            "P4020 ISQ dimensions), and TheorIA, automatically running Orthog-PhysGuard's 7D rational SI "
+            "dimensional self-check and returning full source provenance."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "required": ["query"],
+            "properties": {
+                "query": {
+                    "type": "string",
+                    "description": "Law name, slug, or Wikidata QID (e.g. \"Coulomb's law\", 'Q83152', \"Snell's law\", 'tsiolkovsky rocket equation', 'arrhenius equation').",
+                },
+                "allow_online": {
+                    "type": "boolean",
+                    "default": True,
+                    "description": "Allow live HTTPS lookup when not already cached locally (respects ORTHOG_PHYSGUARD_OFFLINE=1).",
+                },
+                "sources": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "description": "Optional source priority list (default: ['curated_core', 'wikidata', 'theoria']).",
+                },
+            },
+        },
+    },
+    {
+        "name": "lookup_unit_or_constant",
+        "description": (
+            "Resolve ANY physical unit (BIPM 2022 SI prefixes, UCUM v2.3 compositional expressions like "
+            "'[Btu_IT]/h' or 'mm[Hg]', QUDT 2,800+ semantic units like 'DARCY' or 'W-PER-M2-K') or "
+            "NIST CODATA 2022 fundamental physical constant (355 constants, e.g. 'c', 'h', 'k_B', 'R_u', "
+            "'sigma_SB', 'eps_0', 'mu_0', 'G', 'e_charge', 'Avogadro constant') into exact 7D SI dimensions and values."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "required": ["query"],
+            "properties": {
+                "query": {
+                    "type": "string",
+                    "description": "Unit expression or physical constant name/alias (e.g. 'nm', 'MeV', '[Btu_IT]/h', 'DARCY', 'sigma_SB', 'eps_0').",
+                },
+                "allow_online": {
+                    "type": "boolean",
+                    "default": False,
+                    "description": "Sync UCUM/QUDT/CODATA live if not already cached locally.",
+                },
+            },
+        },
+    },
+    {
+        "name": "sync_knowledge_sources",
+        "description": (
+            "Download, compile, and SHA-256 cache authoritative metrology standards (NIST CODATA 2022, "
+            "UCUM v2.3 XML, QUDT Units Turtle) or load custom organization JSON knowledge packs for offline use."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "sources": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "default": ["codata", "ucum", "qudt"],
+                    "description": "List of standard sources to sync: 'codata', 'ucum', 'qudt'.",
+                },
+                "custom_packs": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "description": "Optional list of local JSON file paths or HTTPS URLs for custom unit/law packs.",
+                },
+            },
         },
     },
 ]
@@ -323,6 +418,7 @@ def _call_tool(name: str, arguments: Dict[str, Any]) -> Tuple[Dict[str, Any], st
             for dname, pkg in DOMAIN_REGISTRY.items()
         }
         manifest = get_ruleset_manifest()
+        hub = get_default_hub()
         data = {
             "version": __version__,
             "ruleset_version": manifest["ruleset_version"],
@@ -331,9 +427,46 @@ def _call_tool(name: str, arguments: Dict[str, Any]) -> Tuple[Dict[str, Any], st
             "supported_functions": sorted(SUPPORTED_FUNCTIONS),
             "sample_units": sorted(ATOMIC_UNITS.keys())[:45],
             "total_atomic_units": len(ATOMIC_UNITS),
+            "bipm_si_prefixes": sorted(SI_PREFIXES.keys()),
             "governing_laws_count": len(GOVERNING_LAWS),
             "governing_laws": [law.law_id for law in list_governing_laws()],
+            "knowledge_sources": hub.status(),
         }
+        return data, json.dumps(data, indent=2), False
+
+    if name == "lookup_governing_law":
+        query = str(arguments.get("query", "")).strip()
+        if not query:
+            err = {"error": "Field 'query' is required."}
+            return err, json.dumps(err), True
+        hub = get_default_hub()
+        cand = hub.lookup_law(
+            query,
+            allow_online=bool(arguments.get("allow_online", True)),
+            sources=arguments.get("sources"),
+        )
+        if cand is None:
+            data = {"query": query, "found": False, "law": None}
+        else:
+            data = {"query": query, "found": True, "law": cand.to_dict()}
+        return data, json.dumps(data, indent=2), False
+
+    if name == "lookup_unit_or_constant":
+        query = str(arguments.get("query", "")).strip()
+        if not query:
+            err = {"error": "Field 'query' is required."}
+            return err, json.dumps(err), True
+        hub = get_default_hub()
+        data = hub.lookup_unit_or_constant(query, allow_online=bool(arguments.get("allow_online", False)))
+        return data, json.dumps(data, indent=2), False
+
+    if name == "sync_knowledge_sources":
+        hub = get_default_hub()
+        sources_arg = arguments.get("sources")
+        sources_list = list(sources_arg) if isinstance(sources_arg, list) else ["codata", "ucum", "qudt"]
+        packs_arg = arguments.get("custom_packs")
+        packs_list = list(packs_arg) if isinstance(packs_arg, list) else []
+        data = hub.sync_sources(sources_list, custom_packs=packs_list)
         return data, json.dumps(data, indent=2), False
 
     if name == "verify_governing_law":
@@ -346,6 +479,7 @@ def _call_tool(name: str, arguments: Dict[str, Any]) -> Tuple[Dict[str, Any], st
             str(arguments["law_id"]),
             symbol_map=arguments.get("symbol_map"),
             orthogonal_store=store,
+            allow_external_lookup=bool(arguments.get("allow_external_lookup", False)),
         )
         data = res.to_dict()
         return data, json.dumps(data, indent=2), False
@@ -372,6 +506,7 @@ def _call_tool(name: str, arguments: Dict[str, Any]) -> Tuple[Dict[str, Any], st
             role_slot_constraints=constraints,
             governing_law=arguments.get("governing_law"),
             law_symbol_map=arguments.get("law_symbol_map"),
+            allow_external_lookup=bool(arguments.get("allow_external_lookup", False)),
         )
         data = rep.to_dict()
         text = rep.to_markdown() + "\n\n```json\n" + rep.to_json() + "\n```"

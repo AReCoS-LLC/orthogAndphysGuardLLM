@@ -1,0 +1,93 @@
+{
+  "timestamp_utc": "2026-12-26T01:57:49Z",
+  "version": "0.2.4",
+  "ruleset_version": "2026.12.v1",
+  "ruleset_sha256": "2f89f289461c371403a51f960089e20e38f5aa50d9c4e236304673a87f47512d",
+  "environment": {
+    "python": "3.13.2",
+    "os": "Windows 11",
+    "cpu_count": 8
+  },
+  "routine_stages_1_to_4_sdk": {
+    "n_checks": 400,
+    "p50_ms": 1.503,
+    "p95_ms": 4.147,
+    "p99_ms": 15.295,
+    "mean_ms": 1.835,
+    "throughput_eq_per_s": 544.1,
+    "peak_tracemalloc_kb": 253.06
+  },
+  "stage5_symbolic_laws_opt_in": {
+    "n_checks": 16,
+    "p50_ms": 240.488,
+    "p95_ms": 1316.389,
+    "mean_ms": 372.51,
+    "note": "Warm SymPy exact rational algebra (reported strictly separately from routine Stages 1-4)."
+  },
+  "batch_100_equations": {
+    "n_items": 100,
+    "total_ms": 494.22,
+    "per_item_mean_ms": 4.942,
+    "throughput_eq_per_s": 202.3
+  },
+  "concurrent_http_rest_api": [
+    {
+      "concurrent_workers": 1,
+      "requests": 48,
+      "succeeded": 48,
+      "errors": 0,
+      "throughput_req_per_s": 10.9,
+      "p50_ms": 62.513,
+      "p95_ms": 220.806
+    },
+    {
+      "concurrent_workers": 4,
+      "requests": 48,
+      "succeeded": 48,
+      "errors": 0,
+      "throughput_req_per_s": 15.5,
+      "p50_ms": 233.651,
+      "p95_ms": 394.131
+    },
+    {
+      "concurrent_workers": 8,
+      "requests": 48,
+      "succeeded": 48,
+      "errors": 0,
+      "throughput_req_per_s": 9.5,
+      "p50_ms": 759.323,
+      "p95_ms": 1341.581
+    },
+    {
+      "concurrent_workers": 16,
+      "requests": 48,
+      "succeeded": 48,
+      "errors": 0,
+      "throughput_req_per_s": 15.6,
+      "p50_ms": 886.079,
+      "p95_ms": 1006.226
+    }
+  ],
+  "bounded_execution_guards": {
+    "max_equation_chars": 4096,
+    "oversized_equation_status": "UNSUPPORTED_EXPRESSION",
+    "max_ast_depth": 64,
+    "deep_nesting_status": "UNSUPPORTED_EXPRESSION",
+    "max_request_bytes": 1048576,
+    "oversized_http_status_code": 413,
+    "max_batch_items": 500,
+    "oversized_batch_rejected": true,
+    "all_guards_passed": true
+  },
+  "cpu_ram_footprint": {
+    "routine_peak_tracemalloc_kb": 253.06,
+    "process_rss_routine_only_mb": 34.39,
+    "process_rss_after_sympy_mb": 75.45
+  },
+  "total_correction_cost_model": {
+    "local_verifier_compute_usd": 0.0,
+    "assumptions": "Frontier LLM API at $3/1M input + $15/1M output tokens; 1 bounded retry on defective drafts (~350 in + ~120 out tokens = $0.00285/retry).",
+    "est_usd_per_problem_at_30pct_defect_rate": 0.000855,
+    "est_usd_per_problem_at_70pct_defect_rate": 0.001995
+  }
+}

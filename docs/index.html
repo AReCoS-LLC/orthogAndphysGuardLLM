@@ -1418,16 +1418,45 @@
           </div>
         </details>
 
-        <!-- Expandable Technical Evidence Drawer 7 (Architecture & Literature) -->
+        <!-- Expandable Technical Evidence Drawer 7 (Production Load, Concurrency & Bounded Execution) -->
         <details class="tech-drawer">
-          <summary>System Architecture Diagram &amp; Technical Documentation Links</summary>
+          <summary>Technical Evidence 7: Production Load, Concurrent HTTP Capacity, Bounded Guards &amp; CPU RAM (v0.2.4)</summary>
+          <div class="drawer-body">
+            <p class="meta-note">
+              Script: <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/benchmarks/production_load_benchmark.py"><code>benchmarks/production_load_benchmark.py</code></a> &middot;
+              Raw JSON: <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/benchmarks/results/production_load_benchmark.json"><code>benchmarks/results/production_load_benchmark.json</code></a> &middot;
+              Ruleset: <code>2026.12.v1</code> (<code>2f89f289461c</code>, deterministic SHA-256 on <code>GET /health</code> &amp; <code>GET /v1/rules</code>).
+            </p>
+            <table>
+              <thead>
+                <tr><th>Production Workload (Measured Live, Windows 11 / Python 3.13.2)</th><th>Samples / Workers</th><th>Throughput</th><th>p50 Latency</th><th>p95 Latency</th><th>Errors / Footprint</th></tr>
+              </thead>
+              <tbody>
+                <tr class="highlight"><td>Routine Stages 1&ndash;4 SDK (mixed 4-domain)</td><td>N = 400</td><td>544.1 eq/s</td><td>1.503 ms</td><td>4.147 ms</td><td>0 errors &middot; 253.1 KB tracemalloc / 34.4 MB RSS</td></tr>
+                <tr><td>Opt-In Stage 5 Symbolic Laws (warm SymPy, separate)</td><td>N = 16 (8 laws &times; 2)</td><td>2.7 eq/s</td><td>240.5 ms</td><td>1316.4 ms</td><td>0 errors &middot; 75.5 MB RSS after SymPy load</td></tr>
+                <tr><td>Bounded Batch Verification (<code>verify_batch</code>)</td><td>N = 100 items</td><td>202.3 eq/s</td><td>4.94 ms/item mean</td><td>&mdash;</td><td>Hard cap: 500 items/batch</td></tr>
+                <tr><td>Live HTTP <code>POST /v1/verify</code> (<code>ThreadingHTTPServer</code>)</td><td>C = 1 / 4 / 8 / 16 (48 req ea.)</td><td>10.9 &ndash; 15.6 req/s</td><td>62.5 &ndash; 886.1 ms</td><td>220.8 &ndash; 1341.6 ms</td><td><strong>0 errors across all 192 requests</strong></td></tr>
+                <tr><td>Bounded Execution &amp; Hostile Input Guards</td><td>4 guard checks</td><td>&lt; 1 ms</td><td>&mdash;</td><td>&mdash;</td><td>4096-char cap, depth-64 cap, HTTP 413 (&gt;1 MiB), 500-item batch cap: <strong>all passed</strong></td></tr>
+              </tbody>
+            </table>
+            <p class="meta-note">
+              <strong>Total correction cost model:</strong> Local verifier compute is <code>$0.00</code>; estimated 1-retry frontier API token cost is <code>$0.000855/prob</code> at 30% initial defect rate and <code>$0.001995/prob</code> at 70% initial defect rate ($3/1M in, $15/1M out).
+            </p>
+          </div>
+        </details>
+
+        <!-- Expandable Technical Evidence Drawer 8 (Architecture & Literature) -->
+        <details class="tech-drawer">
+          <summary>System Architecture Diagram, Commercial Roadmap &amp; Independent Reproduction Docs</summary>
           <div class="drawer-body">
             <img src="banner.png" alt="Orthog-PhysGuard Architecture Overview" style="width:100%; border-radius:10px; border:1px solid var(--line);" />
             <p class="meta-note">
-              Full documentation: <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/paper/OrthogPhysGuard_Preprint_2026.pdf">v0.2.3 Technical Preprint PDF (7 pp., 6 Figs.)</a> (<a href="paper/">paper page and DOI</a>) &middot;
-              <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/docs/PRODUCT_SPEC.md">Product Spec &amp; Literature Positioning</a> &middot;
-              <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/docs/TUTORIAL_AND_RULE_AUTHORING.md">Rule-Authoring Guide</a> &middot;
-              <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/examples/llm_providers.py">OpenAI / Claude / Gemini Adapters</a>.
+              Full documentation: <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/paper/OrthogPhysGuard_Preprint_2026.pdf">Technical Preprint PDF (7 pp., 6 Figs.)</a> (<a href="paper/">paper page and DOI</a>) &middot;
+              <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/docs/COMMERCIAL_ROADMAP_AND_PILOTS.md">Milestones 1&ndash;7 &amp; 6-Week Joint Evaluation Offer</a> &middot;
+              <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/docs/INDEPENDENT_REPRODUCTION_GUIDE.md">Independent Reproduction Guide</a> &middot;
+              <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/docs/STANDARD_REPO_TEST_CLASS.md">Standard Repo Test Class</a> &middot;
+              <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/examples/pre_approval_workflow.py">Flagship Pre-Approval Workflow</a> &middot;
+              <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/docs/PRODUCT_SPEC.md">Product Spec</a>.
             </p>
           </div>
         </details>

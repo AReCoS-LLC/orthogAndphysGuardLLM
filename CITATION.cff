@@ -10,7 +10,7 @@ authors:
 repository-code: "https://github.com/AReCoS-LLC/orthogAndphysGuardLLM"
 url: "https://arecos.net"
 license: "AGPL-3.0-only"
-version: "0.2.3"
+version: "0.2.4"
 date-released: "2026-12-25"
 keywords:
   - large-language-models

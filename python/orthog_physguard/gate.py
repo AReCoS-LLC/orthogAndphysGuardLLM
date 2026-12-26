@@ -259,7 +259,14 @@ def _parse_directive_payload(raw_payload: str) -> Dict[str, Any]:
     """Parse either JSON (`{...}`) or compact key=value shorthand after `physguard:`."""
     p = raw_payload.strip()
     if p.startswith("{"):
-        return dict(json.loads(p))
+        try:
+            return dict(json.loads(p))
+        except json.JSONDecodeError:
+            # Documentation/comment templates like `{...}` or `[...]` are illustrative placeholders,
+            # whereas real malformed JSON annotations must surface as syntax errors.
+            if "..." in p:
+                return {}
+            raise
 
     spec: Dict[str, Any] = {}
     i = 0

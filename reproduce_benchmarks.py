@@ -46,6 +46,7 @@ COMMITTED_ARTIFACTS: Tuple[str, ...] = (
     "benchmarks/results/independent_cross_domain_and_baseline.json",
     "benchmarks/results/exact_governing_law_benchmark.json",
     "benchmarks/results/unseen_240_benchmark.json",
+    "benchmarks/results/production_load_benchmark.json",
 )
 
 
@@ -139,6 +140,21 @@ def verify_committed_artifacts() -> Dict[str, Any]:
             "map_vsa_l2": round(k64["map_vsa_identical_payload"]["mean_l2_err"], 4),
         }
 
+        prod = json.loads((ROOT / "benchmarks/results/production_load_benchmark.json").read_text(encoding="utf-8"))
+        summary["production_load_and_concurrency"] = {
+            "ruleset_version": prod["ruleset_version"],
+            "routine_p50_ms": prod["routine_stages_1_to_4_sdk"]["p50_ms"],
+            "routine_p95_ms": prod["routine_stages_1_to_4_sdk"]["p95_ms"],
+            "stage5_p50_ms": prod["stage5_symbolic_laws_opt_in"]["p50_ms"],
+            "stage5_p95_ms": prod["stage5_symbolic_laws_opt_in"]["p95_ms"],
+            "http_c16_req_per_s": prod["concurrent_http_rest_api"][-1]["throughput_req_per_s"],
+            "http_c16_errors": prod["concurrent_http_rest_api"][-1]["errors"],
+            "routine_peak_tracemalloc_kb": prod["cpu_ram_footprint"]["routine_peak_tracemalloc_kb"],
+            "all_bounded_guards_passed": prod["bounded_execution_guards"]["all_guards_passed"],
+        }
+        if not prod["bounded_execution_guards"]["all_guards_passed"]:
+            errors.append("production_load_benchmark bounded_execution_guards failed.")
+
     return {
         "mode": "verify_only",
         "timestamp_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -158,6 +174,7 @@ def run_reproduction(mode: str) -> Dict[str, Any]:
         ("unseen_240", [sys.executable, str(ROOT / "benchmarks/unseen_240_benchmark.py")]),
         ("live_llm_40_schema_self_test", [sys.executable, str(ROOT / "benchmarks/live_frontier_llm_benchmark.py"), "--self-test"]),
         ("blind_external_protocol_self_test", [sys.executable, str(ROOT / "benchmarks/blind_external_eval_harness.py"), "--self-test"]),
+        ("production_load_concurrency", [sys.executable, str(ROOT / "benchmarks/production_load_benchmark.py")]),
     ]
     if mode == "full":
         steps.extend([

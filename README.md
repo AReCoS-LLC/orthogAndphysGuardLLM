@@ -1,4 +1,4 @@
-# Orthog-PhysGuard (`orthogAndphysGuardLLM` v0.2.3)
+# Orthog-PhysGuard (`orthogAndphysGuardLLM` v0.2.4)
 
 **Deterministic physics, 7D SI unit, same-unit AST swap, and symbolic governing-law verification for Engineering AI — routine checks (Stages 1–4) at `p50 = 1.07–1.81 ms`, opt-in Stage 5 symbolic law checks at `p50 = 444.6 ms`, zero required Python dependencies, and tamper-evident SHA-256 Verification Certificates.**
 
@@ -56,7 +56,7 @@ print(rep.to_markdown())     # Downloadable reviewable audit report
 ```bash
 # Or start the zero-dependency REST API (OpenAI / Claude / Gemini / MATLAB / TypeScript clients)
 python -m orthog_physguard serve --host 127.0.0.1 --port 8080
-# Or deploy air-gapped via Docker: docker build -t orthog-physguard:0.2.3 . && docker run -p 8080:8080 orthog-physguard:0.2.3
+# Or deploy air-gapped via Docker: docker build -t orthog-physguard:0.2.4 . && docker run -p 8080:8080 orthog-physguard:0.2.4
 ```
 
 *Provider adapters for OpenAI, Anthropic Claude, and Google Gemini live in [`examples/llm_providers.py`](examples/llm_providers.py). Batch auditing & declarative JSON custom rules live in [`python/orthog_physguard/batch.py`](python/orthog_physguard/batch.py).*
@@ -71,8 +71,8 @@ Use Orthog-PhysGuard directly inside **Claude Code**, **Claude Desktop**, **Goog
 - **7 Tools exposed:** `verify_engineering_equation` (5-stage verifier), `verify_governing_law` (Stage 5 exact symbolic term/constant/sign check across **50 curated canonical laws**), `verify_role_bindings` (Clifford `Cl(N,0)` AST same-unit swap check), `verify_equation_chain` (coupled multi-step SI handoff propagation & upstream-failure blocking), `verify_code_or_document` (Python/MATLAB/C++/LaTeX/Markdown inline `physguard:` gate), `verify_engineering_batch`, and `list_domains_and_units`.
 
 ```bash
-# 1. Install the pinned v0.2.3 zero-dependency Python engine (once)
-pip install "git+https://github.com/AReCoS-LLC/orthogAndphysGuardLLM.git@v0.2.3"
+# 1. Install the pinned v0.2.4 zero-dependency Python engine (once)
+pip install "git+https://github.com/AReCoS-LLC/orthogAndphysGuardLLM.git@v0.2.4"
 orthog-physguard demo --cert-out cert.html   # 4-case terminal walkthrough + SHA-256 certificate
 orthog-physguard verify-cert cert.html       # Cryptographic tamper check
 
@@ -104,7 +104,7 @@ Beyond interactive chat, Orthog-PhysGuard enforces the exact same deterministic 
 2. **Drop-In GitHub Action ([`action.yml`](action.yml)) & `pre-commit` Hook ([`.pre-commit-hooks.yaml`](.pre-commit-hooks.yaml)):**
    ```yaml
    # .github/workflows/physics-gate.yml
-   - uses: AReCoS-LLC/orthogAndphysGuardLLM@v0.2.3
+   - uses: AReCoS-LLC/orthogAndphysGuardLLM@v0.2.4
      with:
        paths: "src/ docs/ paper/"
        sarif-file: "orthog-physguard.sarif"
@@ -160,7 +160,7 @@ Orthog-PhysGuard does **not** claim to replace SymPy for open-ended symbolic alg
 | **Pint / `astropy.units` / Basic SI** *(unit-only checkers)* | Unit algebra *(integer SI fails `Re^0.8`, `ln`)* | None *(misses 7/7 kit & 32/32 AST swaps)* | None *(misses 30/30 Stage 5 defects)* | None built in *(post-hoc only)* | `p50 = 0.27–0.54 ms` *(surrogate baselines)* | **76/240 (31.7%)\*** Int-SI (`124` missed, `24` false rej); Dict+7D SI: `155/240` |
 | **XGrammar / Outlines / Guidance** *(grammar decoders)* | Syntax / CFG only | None | None | Logit masking *(no MCP / cert)* | `0.60–0.96 ms` guard *(grammar-trie surrogate)* | **1/12 (8.3%)\*** live ONNX (`DistilGPT-2` & `GPT-2`, vs. `0/12` unconstrained) |
 | **HRR / MAP VSA & Plain Dict + AST** *(binding baselines)* | None *(representation only)* | Dict+AST matches w/ same 5-stage rules | None alone *(needs Stage 5)* | Non-diff dict *(cannot backprop)* | Dict+AST `p50 = 1.39 ms` on N=240 *(CPU lookup)* | HRR **`1.0083`**, MAP **`1.0323`** L2 err at `K=64, d=16` (`0.331` / `0.256` min cos) |
-| **Orthog-PhysGuard v0.2.3 (AReCoS LLC)** | **Exact $\mathbb{Q}^7$ SI** + dim-before-numeric, scales & gauge | **Yes** (4 domains, CoolProp, `Cl(N,0)` + AST) | **Yes (opt-in Stage 5)**, 50 curated laws *(32 benchmarked)* | **Yes** (free MCP, REST/Docker, Action, BPE trie, SHA-256 cert) | **`p50 = 1.07–1.81 ms`** routine *(Stage 5 opt-in `444.6 ms`)* | **64/64 · 240/240 · 40/40 · 12/12 ONNX** *(0 missed, 0 false rej, `Cl(N,0)` **`0.00e+00`** L2)* |
+| **Orthog-PhysGuard v0.2.4 (AReCoS LLC)** | **Exact $\mathbb{Q}^7$ SI** + dim-before-numeric, scales & gauge | **Yes** (4 domains, CoolProp, `Cl(N,0)` + AST) | **Yes (opt-in Stage 5)**, 50 curated laws *(32 benchmarked)* | **Yes** (free MCP, REST/Docker, Action, BPE trie, SHA-256 cert) | **`p50 = 1.07–1.81 ms`** routine *(Stage 5 opt-in `444.6 ms`)* | **64/64 · 240/240 · 40/40 · 12/12 ONNX** *(0 missed, 0 false rej, `Cl(N,0)` **`0.00e+00`** L2)* |
 
 **Measured Engineering-Workflow & Orthogonal-Basis Takeaways:**
 - **Selective CAS efficiency:** On unseen `N=64`, Orthog-PhysGuard runs in `p50 = 1.07 ms` (`mean = 2.71 ms`) vs. SymPy 1.14 CAS `4.01 ms` (`mean = 5.30 ms`) — **`1.96×` faster mean / `3.73×` faster p50**. On `N=240`, routine median is `1.81 ms` vs. `4.35 ms` (`2.40×` faster p50); mean rises to `132.4 ms` (`p95 = 587.0 ms`) only because 24 problems invoke opt-in Stage 5 SymPy law equivalence (`p50 = 444.6 ms`).
@@ -371,6 +371,10 @@ python benchmarks/live_frontier_llm_benchmark.py --provider ollama --model qwen2
 ![Orthog-PhysGuard LLM Architecture Overview](docs/banner.png)
 
 - **Product Spec, Guarantees & Honest Limits:** [`docs/PRODUCT_SPEC.md`](docs/PRODUCT_SPEC.md)
+- **Commercial Roadmap (Milestones 1–7), Flagship Pre-Approval Workflow & 6-Week Joint Evaluation Offer:** [`docs/COMMERCIAL_ROADMAP_AND_PILOTS.md`](docs/COMMERCIAL_ROADMAP_AND_PILOTS.md) · [`examples/pre_approval_workflow.py`](examples/pre_approval_workflow.py)
+- **Independent Clean-Room Reproduction Guide (University & Engineering Software Teams):** [`docs/INDEPENDENT_REPRODUCTION_GUIDE.md`](docs/INDEPENDENT_REPRODUCTION_GUIDE.md)
+- **Standard Drop-In Repository Test Class (`OrthogPhysGuardTestCase` & MATLAB `testOrthogPhysGuardGate.m`):** [`docs/STANDARD_REPO_TEST_CLASS.md`](docs/STANDARD_REPO_TEST_CLASS.md)
+- **Production Load, Concurrency & Bounded-Execution Telemetry (`v0.2.4`, Ruleset `2026.12.v1`):** [`benchmarks/results/production_load_benchmark.json`](benchmarks/results/production_load_benchmark.json) — Routine Stages 1–4 SDK `p50 = 1.503 ms` / `p95 = 4.147 ms` (`544.1 eq/s`, `253.1 KB` tracemalloc / `34.4 MB` RSS); opt-in Stage 5 symbolic `p50 = 240.5 ms` / `p95 = 1316.4 ms` (`75.5 MB` RSS, reported separately); live concurrent HTTP `ThreadingHTTPServer` `0` errors across `C = 1, 4, 8, 16` (`10.9–15.6 req/s`); hard bounds (`4096` chars, depth `64`, `500` batch items, HTTP `413` `> 1 MiB`) all verified.
 - **Tutorial & Custom Rule-Authoring Guide:** [`docs/TUTORIAL_AND_RULE_AUTHORING.md`](docs/TUTORIAL_AND_RULE_AUTHORING.md)
 - **Technical Preprint PDF (`v0.2.3` — 7 pages, 6 native vector TikZ/PDF figures, 4-discipline visual worked examples & all 6 benchmark suites):** [`paper/OrthogPhysGuard_Preprint_2026.pdf`](paper/OrthogPhysGuard_Preprint_2026.pdf)
 

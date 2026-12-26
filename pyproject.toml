@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "orthog-physguard"
-version = "0.2.3"
+version = "0.2.4"
 description = "Zero-dependency 5-stage physics, 7D SI unit, same-unit AST swap, and governing-law verifier + MCP plugin for Engineering AI (Claude, Gemini, Codex, REST, Docker)."
 readme = "README.md"
 requires-python = ">=3.9"

@@ -29,8 +29,8 @@ from orthog_physguard import (
 class TestGoverningLawRegistry(unittest.TestCase):
     def test_registry_has_50_laws_across_all_four_domains(self) -> None:
         all_laws = list_governing_laws()
-        self.assertGreaterEqual(len(all_laws), 50)
-        self.assertEqual(len(GOVERNING_LAWS), 50)
+        self.assertGreaterEqual(len(all_laws), 60)
+        self.assertGreaterEqual(len(GOVERNING_LAWS), 60)
         for domain in ("mechanics_structures", "thermo_hvac", "electrical_circuits", "fluid_systems"):
             self.assertGreaterEqual(len(list_governing_laws(domain)), 10, f"Domain {domain} too sparse")
 

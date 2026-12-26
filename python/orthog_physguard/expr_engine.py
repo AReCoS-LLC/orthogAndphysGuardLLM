@@ -53,13 +53,15 @@ class VariableSpec:
     reference_convention: str = "absolute"  # absolute | gauge | difference | ambient_ref
     p_atm_pa: float = 101325.0
 
-    def unit_spec(self) -> UnitSpec:
-        return parse_unit(self.unit)
+    def unit_spec(self, *, allow_external_lookup: bool = False) -> UnitSpec:
+        return parse_unit(self.unit, allow_external_lookup=allow_external_lookup)
 
-    def value_si(self) -> Optional[float]:
+    def value_si(self, *, allow_external_lookup: bool = False) -> Optional[float]:
         if self.value is None:
             return None
-        return self.unit_spec().to_si(self.value, p_atm_pa=self.p_atm_pa)
+        return self.unit_spec(allow_external_lookup=allow_external_lookup).to_si(
+            self.value, p_atm_pa=self.p_atm_pa
+        )
 
 
 @dataclass
@@ -161,6 +163,7 @@ def analyze_expression(
     *,
     allow_builtin_constants: bool = True,
     timeout_ms: Optional[float] = None,
+    allow_external_lookup: bool = False,
 ) -> ExpressionAnalysis:
     """Analyze an engineering equation strictly against supplied ``variables``.
 
@@ -249,7 +252,7 @@ def analyze_expression(
     var_units: Dict[str, UnitSpec] = {}
     for sym in used_vars:
         try:
-            var_units[sym] = variables[sym].unit_spec()
+            var_units[sym] = variables[sym].unit_spec(allow_external_lookup=allow_external_lookup)
         except ValueError as exc:
             return ExpressionAnalysis(
                 status="SYNTAX_ERROR",
@@ -583,7 +586,7 @@ def analyze_expression(
             return ExprEvalNode(
                 dims=uspec.dims,
                 unit_scale=uspec.si_scale,
-                numeric_si=vspec.value_si(),
+                numeric_si=vspec.value_si(allow_external_lookup=allow_external_lookup),
                 is_affine_temp=uspec.is_affine_temp,
                 affine_unit_name=uspec.symbol if uspec.is_affine_temp else "",
                 is_gauge_pressure=is_gauge,

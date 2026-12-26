@@ -345,6 +345,7 @@ def verify_engineering_answer(
     role_slot_constraints: Optional[Sequence[RoleSlotConstraint]] = None,
     governing_law: Optional[str] = None,
     law_symbol_map: Optional[Mapping[str, str]] = None,
+    allow_external_lookup: bool = False,
 ) -> VerificationReport:
     """Stable single-entry API to verify an LLM-proposed engineering equation.
 
@@ -384,7 +385,17 @@ def verify_engineering_answer(
     manifest = get_ruleset_manifest()
     rs_version = str(manifest["ruleset_version"])
     rs_sha256 = str(manifest["ruleset_sha256"])
-    analysis = analyze_expression(equation, merged_vars, timeout_ms=timeout_ms)
+    # Always wire the zero-network lazy resolver hook so pre-synced offline UCUM/QUDT caches
+    # resolve seamlessly even when allow_external_lookup=False.
+    from .sources import get_default_hub
+
+    get_default_hub().install_unit_resolver_hook()
+    analysis = analyze_expression(
+        equation,
+        merged_vars,
+        timeout_ms=timeout_ms,
+        allow_external_lookup=allow_external_lookup,
+    )
 
     def _finish_early(
         status: str,
@@ -564,12 +575,14 @@ def verify_engineering_answer(
 
     # Optional Stage 5: Exact symbolic governing-law verification
     law_feedback_extra = ""
+    law_unverified = False
     if governing_law is not None:
         law_res = verify_governing_law(
             equation,
             governing_law,
             symbol_map=law_symbol_map,
             orthogonal_store=orth_store if isinstance(orth_store, OrthogonalStructureStore) else None,
+            allow_external_lookup=allow_external_lookup,
         )
         checks["governing_law"] = StageCheckResult(
             law_res.status,
@@ -578,15 +591,28 @@ def verify_engineering_answer(
         )
         dom_res.rules_applied.append(f"governing_law:{law_res.law_id}")
         if law_res.status == "passed":
-            satisfied.append(
-                f"Exact symbolic governing law verified: {law_res.law_id} ({law_res.canonical_equation})."
+            src_tag = (
+                f" [source={law_res.law_source}:{law_res.law_source_id}, tier={law_res.law_trust_tier}]"
+                if law_res.law_source != "curated_core"
+                else ""
             )
+            satisfied.append(
+                f"Exact symbolic governing law verified: {law_res.law_id} ({law_res.canonical_equation}){src_tag}."
+            )
+            if law_res.law_source != "curated_core" and law_res.law_dimensional_self_check == "unverified":
+                law_unverified = True
+                dom_res.unverified_aspects.append(
+                    f"External governing law '{law_res.law_id}' ({law_res.law_source}:{law_res.law_source_id}) "
+                    f"passed symbolic matching, but its external source lacked complete ISQ dimension metadata "
+                    f"(trust_tier={law_res.law_trust_tier})."
+                )
         elif law_res.status == "failed":
             all_errors.append(
                 f"Governing law '{law_res.law_id}' violation ({law_res.defect_type}): {law_res.summary}"
             )
             law_feedback_extra = law_res.feedback
         else:
+            law_unverified = True
             dom_res.unverified_aspects.append(law_res.summary)
 
     if all_errors:
@@ -595,9 +621,14 @@ def verify_engineering_answer(
     else:
         has_unexplained_mult = any("Unverified dimensionless multiplier" in u for u in dom_res.unverified_aspects)
         has_numeric_values = any(merged_vars[s].value is not None for s in analysis.used_variables)
-        if has_unexplained_mult or not has_numeric_values:
+        if has_unexplained_mult or not has_numeric_values or law_unverified:
             status = "DIMENSIONALLY_CONSISTENT_UNVERIFIED"
-            if has_unexplained_mult:
+            if law_unverified:
+                explanation = (
+                    "Dimensionally and numerically consistent, but requested Stage 5 governing-law verification "
+                    "is unverified (see governing_law stage and unverified_aspects)."
+                )
+            elif has_unexplained_mult:
                 explanation = (
                     "Dimensionally and unit-scale consistent, but contains unverified dimensionless multiplier(s); "
                     "physical correctness is not guaranteed by dimensional analysis alone."
@@ -637,7 +668,9 @@ def verify_engineering_answer(
                 missing_ctx.append(note)
     gauge_syms_default_atm = [
         s for s in analysis.used_variables
-        if merged_vars[s].unit_spec().is_gauge_pressure and eq_ctx is None and merged_vars[s].p_atm_pa == 101325.0
+        if merged_vars[s].unit_spec(allow_external_lookup=allow_external_lookup).is_gauge_pressure
+        and eq_ctx is None
+        and merged_vars[s].p_atm_pa == 101325.0
     ]
     if gauge_syms_default_atm:
         note = (

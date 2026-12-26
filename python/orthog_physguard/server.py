@@ -20,12 +20,14 @@ from __future__ import annotations
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 from typing import Any, Dict, Tuple
+import urllib.parse
 
 from . import __version__
 from .batch import MAX_BATCH_ITEMS, load_custom_rules, verify_batch
 from .domains import DOMAIN_REGISTRY, get_ruleset_manifest
 from .expr_engine import MAX_AST_DEPTH, MAX_EQUATION_CHARS, MAX_TOKENS
 from .role_binding import OrthogonalStructureStore, RoleSlotConstraint
+from .sources import get_default_hub
 from .verifier import verify_engineering_answer
 
 MAX_REQUEST_BYTES: int = 1_048_576  # 1 MiB bounded request payload limit
@@ -46,7 +48,10 @@ def build_openapi_spec() -> Dict[str, Any]:
         "paths": {
             "/health": {"get": {"summary": "Service health, package version, versioned ruleset digest & resource limits"}},
             "/v1/domains": {"get": {"summary": "List registered engineering domain packages"}},
-            "/v1/rules": {"get": {"summary": "Versioned rule-pack manifest, SHA-256 digest & 50 governing laws"}},
+            "/v1/rules": {"get": {"summary": "Versioned rule-pack manifest, SHA-256 digest & curated governing laws"}},
+            "/v1/sources": {"get": {"summary": "Connected authoritative metrology & equation knowledge sources status (CODATA, UCUM, QUDT, Wikidata)"}},
+            "/v1/lookup/law": {"get": {"summary": "Resolve any governing equation from curated core, cached packs, Wikidata, or TheorIA (?q=...&online=true)"}},
+            "/v1/lookup/unit": {"get": {"summary": "Resolve any physical unit (SI prefixes, UCUM, QUDT) or NIST CODATA 2022 constant (?q=...&online=false)"}},
             "/v1/verify": {
                 "post": {
                     "summary": "Verify a single algebraic engineering equation",
@@ -67,6 +72,7 @@ def build_openapi_spec() -> Dict[str, Any]:
                                         "role_slot_constraints": {"type": "array"},
                                         "governing_law": {"type": "string"},
                                         "law_symbol_map": {"type": "object"},
+                                        "allow_external_lookup": {"type": "boolean", "default": False},
                                         "rel_tol": {"type": "number", "default": 0.001},
                                         "timeout_ms": {"type": "number"},
                                         "format": {"type": "string", "enum": ["json", "markdown", "certificate"]},
@@ -98,6 +104,7 @@ def dispatch_api_request(method: str, path: str, body: bytes = b"") -> Tuple[int
         )
 
     clean_path = path.split("?", 1)[0].rstrip("/") or "/"
+    query_params = urllib.parse.parse_qs(path.split("?", 1)[1]) if "?" in path else {}
     if method == "GET" and clean_path == "/health":
         manifest = get_ruleset_manifest()
         payload = {
@@ -121,6 +128,32 @@ def dispatch_api_request(method: str, path: str, body: bytes = b"") -> Tuple[int
 
     if method == "GET" and clean_path == "/v1/rules":
         return 200, "application/json", json.dumps(get_ruleset_manifest(), indent=2).encode("utf-8")
+
+    if method == "GET" and clean_path == "/v1/sources":
+        return 200, "application/json", json.dumps(get_default_hub().status(), indent=2).encode("utf-8")
+
+    if method == "GET" and clean_path == "/v1/lookup/law":
+        q = (query_params.get("q") or [""])[0].strip()
+        if not q:
+            return 400, "application/json", json.dumps({"error": "Query parameter 'q' is required."}).encode("utf-8")
+        online = (query_params.get("online") or ["false"])[0].strip().lower() in ("1", "true", "yes")
+        try:
+            cand = get_default_hub().lookup_law(q, allow_online=online)
+            payload = {"query": q, "found": cand is not None, "law": None if cand is None else cand.to_dict()}
+            return 200, "application/json", json.dumps(payload, indent=2).encode("utf-8")
+        except Exception as exc:
+            return 400, "application/json", json.dumps({"error": str(exc)}).encode("utf-8")
+
+    if method == "GET" and clean_path == "/v1/lookup/unit":
+        q = (query_params.get("q") or [""])[0].strip()
+        if not q:
+            return 400, "application/json", json.dumps({"error": "Query parameter 'q' is required."}).encode("utf-8")
+        online = (query_params.get("online") or ["false"])[0].strip().lower() in ("1", "true", "yes")
+        try:
+            payload = get_default_hub().lookup_unit_or_constant(q, allow_online=online)
+            return 200, "application/json", json.dumps(payload, indent=2).encode("utf-8")
+        except Exception as exc:
+            return 400, "application/json", json.dumps({"error": str(exc)}).encode("utf-8")
 
     if method == "GET" and clean_path == "/v1/domains":
         domains = {
@@ -176,6 +209,7 @@ def dispatch_api_request(method: str, path: str, body: bytes = b"") -> Tuple[int
                 role_slot_constraints=constraints,
                 governing_law=req.get("governing_law"),
                 law_symbol_map=req.get("law_symbol_map"),
+                allow_external_lookup=bool(req.get("allow_external_lookup", False)),
             )
             fmt = str(req.get("format", "json")).lower()
             if fmt == "markdown":

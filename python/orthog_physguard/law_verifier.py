@@ -53,6 +53,15 @@ class GoverningLaw:
     canonical_symbols: Dict[str, str]
     required_assumptions: Tuple[str, ...] = ()
     positive_symbols: Tuple[str, ...] = ()
+    source: str = "curated_core"
+    source_id: str = ""
+    source_url: str = ""
+    trust_tier: str = "curated_first_principles"
+    symbol_dimensions: Dict[str, str] = field(default_factory=dict)
+    dimensional_self_check: str = "not_checked"
+    raw_latex: str = ""
+    revision_id: str = ""
+    alternate_equations: Tuple[str, ...] = ()
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -63,6 +72,15 @@ class GoverningLaw:
             "canonical_symbols": dict(self.canonical_symbols),
             "required_assumptions": list(self.required_assumptions),
             "positive_symbols": list(self.positive_symbols),
+            "source": self.source,
+            "source_id": self.source_id,
+            "source_url": self.source_url,
+            "trust_tier": self.trust_tier,
+            "symbol_dimensions": dict(self.symbol_dimensions),
+            "dimensional_self_check": self.dimensional_self_check,
+            "raw_latex": self.raw_latex,
+            "revision_id": self.revision_id,
+            "alternate_equations": list(self.alternate_equations),
         }
 
 
@@ -73,12 +91,17 @@ class LawVerificationResult:
     law_id: str
     status: str  # "passed" | "failed" | "unverified"
     algebraically_equivalent: bool
-    defect_type: str  # none | constant_factor | sign_inversion | missing_term | spurious_term | functional_form_or_exponent | missing_symbol | parse_error | unknown_law
+    defect_type: str  # none | constant_factor | sign_inversion | missing_term | spurious_term | functional_form_or_exponent | missing_symbol | parse_error | unknown_law | unsupported_external_law | external_source_dimension_error
     summary: str
     diagnostics: List[str] = field(default_factory=list)
     feedback: str = ""
     canonical_equation: str = ""
     symbol_mapping: Dict[str, str] = field(default_factory=dict)
+    law_source: str = "curated_core"
+    law_source_id: str = ""
+    law_source_url: str = ""
+    law_trust_tier: str = "curated_first_principles"
+    law_dimensional_self_check: str = "not_checked"
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -91,6 +114,11 @@ class LawVerificationResult:
             "feedback": self.feedback,
             "canonical_equation": self.canonical_equation,
             "symbol_mapping": dict(self.symbol_mapping),
+            "law_source": self.law_source,
+            "law_source_id": self.law_source_id,
+            "law_source_url": self.law_source_url,
+            "law_trust_tier": self.law_trust_tier,
+            "law_dimensional_self_check": self.law_dimensional_self_check,
         }
 
 
@@ -932,8 +960,17 @@ def _tokenize_law_expr(expr: str) -> Tuple[List[Tuple[str, str]], Optional[str]]
     return tokens, None
 
 
-def _collect_identifiers(tokens: Sequence[Tuple[str, str]]) -> Tuple[Set[str], Optional[str]]:
-    """Extract variable identifiers (excluding function names and builtin constants)."""
+def _collect_identifiers(
+    tokens: Sequence[Tuple[str, str]],
+    *,
+    allow_e_as_symbol: bool = False,
+) -> Tuple[Set[str], Optional[str]]:
+    """Extract variable identifiers (excluding function names and builtin constants).
+
+    When ``allow_e_as_symbol=True`` (e.g. a canonical law explicitly declares ``'e'``
+    such as elementary charge in the fine-structure constant), ``'e'`` is treated as
+    a physical variable rather than Euler's constant ``sp.E``.
+    """
     ids: Set[str] = set()
     unsupported: List[str] = []
     n = len(tokens)
@@ -947,7 +984,11 @@ def _collect_identifiers(tokens: Sequence[Tuple[str, str]]) -> Tuple[Set[str], O
         else:
             if text.lower() in UNSUPPORTED_LAW_KEYWORDS:
                 unsupported.append(text)
-            elif text not in ("pi", "e"):
+            elif text == "pi":
+                continue
+            elif text == "e" and not allow_e_as_symbol:
+                continue
+            else:
                 ids.add(text)
     if unsupported:
         return set(), f"Unsupported function or symbolic construct(s): {', '.join(unsupported)}."
@@ -1676,83 +1717,34 @@ def _classify_defect(
     )
 
 
-def verify_governing_law(
+def _attach_law_provenance(res: LawVerificationResult, law: GoverningLaw) -> LawVerificationResult:
+    res.law_source = law.source
+    res.law_source_id = law.source_id or law.law_id
+    res.law_source_url = law.source_url
+    res.law_trust_tier = law.trust_tier
+    res.law_dimensional_self_check = law.dimensional_self_check
+    if law.source != "curated_core":
+        prov_note = (
+            f"External governing law source: {law.source} ({law.source_id or law.law_id}"
+            + (f", {law.source_url}" if law.source_url else "")
+            + f", trust_tier={law.trust_tier}, dim_self_check={law.dimensional_self_check})."
+        )
+        if prov_note not in res.diagnostics:
+            res.diagnostics.append(prov_note)
+    return res
+
+
+def _verify_against_single_law_equation(
     equation: str,
-    law_id: str,
-    *,
-    symbol_map: Optional[Mapping[str, str]] = None,
-    orthogonal_store: Optional[OrthogonalStructureStore] = None,
+    law: GoverningLaw,
+    sp: Any,
+    user_syms: Set[str],
+    symbol_map: Optional[Mapping[str, str]],
+    orthogonal_store: Optional[OrthogonalStructureStore],
 ) -> LawVerificationResult:
-    """Verify ``equation`` symbolically against canonical governing law ``law_id``.
-
-    Parameters
-    ----------
-    equation:
-        Proposed algebraic equation (e.g. ``"a = F / m"`` or ``"KE = m * v^2"``).
-    law_id:
-        Identifier registered in ``GOVERNING_LAWS`` (e.g. ``"newton_second_law"``).
-    symbol_map:
-        Optional mapping ``{user_symbol: canonical_symbol}`` for unfamiliar aliases.
-    orthogonal_store:
-        Optional ``OrthogonalStructureStore`` providing role bindings for automatic
-        injective symbol matching when ``symbol_map`` is omitted or partial.
-    """
-    if law_id not in GOVERNING_LAWS:
-        return LawVerificationResult(
-            law_id=law_id,
-            status="unverified",
-            algebraically_equivalent=False,
-            defect_type="unknown_law",
-            summary=f"Unknown governing law '{law_id}'.",
-            diagnostics=[f"Available laws ({len(GOVERNING_LAWS)}): {', '.join(sorted(GOVERNING_LAWS.keys()))}."],
-            feedback=f"Supply a registered law_id or register '{law_id}' with `register_governing_law()`.",
-        )
-
-    law = GOVERNING_LAWS[law_id]
-
-    try:
-        import sympy as sp  # type: ignore[import-not-found]
-    except ImportError:
-        return LawVerificationResult(
-            law_id=law.law_id,
-            status="unverified",
-            algebraically_equivalent=False,
-            defect_type="unknown_law",
-            summary="SymPy is not installed; exact symbolic governing-law verification could not run.",
-            diagnostics=["Install optional dependency with: pip install 'orthog-physguard[sympy]'."],
-            feedback="Install sympy to enable Stage 5 exact symbolic governing-law verification.",
-            canonical_equation=law.canonical_equation,
-        )
-
-    # Tokenize proposed equation upfront to discover user symbols & reject unsupported constructs
-    p_tokens, p_tok_err = _tokenize_law_expr(equation)
-    if p_tok_err is not None:
-        return LawVerificationResult(
-            law_id=law.law_id,
-            status="failed",
-            algebraically_equivalent=False,
-            defect_type="parse_error",
-            summary=p_tok_err,
-            diagnostics=[p_tok_err],
-            feedback=f"Express the equation in supported algebraic syntax (canonical: `{law.canonical_equation}`).",
-            canonical_equation=law.canonical_equation,
-        )
-    user_syms, unsup_err = _collect_identifiers(p_tokens)
-    if unsup_err is not None:
-        return LawVerificationResult(
-            law_id=law.law_id,
-            status="failed",
-            algebraically_equivalent=False,
-            defect_type="parse_error",
-            summary=unsup_err,
-            diagnostics=[unsup_err],
-            feedback=f"Use supported algebraic functions ({', '.join(sorted(SUPPORTED_LAW_FUNCTIONS))}).",
-            canonical_equation=law.canonical_equation,
-        )
-
+    """Verify ``equation`` against one concrete ``GoverningLaw`` instance."""
     resolved_map, map_notes = _resolve_symbol_mapping(user_syms, law, symbol_map, orthogonal_store)
 
-    # Build SymPy Symbol objects carrying exact physical positivity assumptions
     pos_set = set(law.positive_symbols)
     canon_objs: Dict[str, Any] = {
         name: sp.Symbol(name, real=True, positive=(name in pos_set))
@@ -1766,32 +1758,37 @@ def verify_governing_law(
 
     c_lhs, c_rhs, c_err = _parse_equation_to_sympy(law.canonical_equation, sp, canon_objs)
     if c_err is not None or c_lhs is None or c_rhs is None:
-        return LawVerificationResult(
-            law_id=law.law_id,
-            status="unverified",
-            algebraically_equivalent=False,
-            defect_type="parse_error",
-            summary=f"Failed to parse canonical law '{law.law_id}': {c_err}",
-            diagnostics=[str(c_err)],
-            canonical_equation=law.canonical_equation,
-            symbol_mapping=resolved_map,
+        return _attach_law_provenance(
+            LawVerificationResult(
+                law_id=law.law_id,
+                status="unverified",
+                algebraically_equivalent=False,
+                defect_type="parse_error",
+                summary=f"Failed to parse canonical law '{law.law_id}': {c_err}",
+                diagnostics=[str(c_err)],
+                canonical_equation=law.canonical_equation,
+                symbol_mapping=resolved_map,
+            ),
+            law,
         )
 
     p_lhs_raw, p_rhs_raw, p_err = _parse_equation_to_sympy(equation, sp, user_objs)
     if p_err is not None or p_lhs_raw is None or p_rhs_raw is None:
-        return LawVerificationResult(
-            law_id=law.law_id,
-            status="failed",
-            algebraically_equivalent=False,
-            defect_type="parse_error",
-            summary=f"Failed to parse proposed equation: {p_err}",
-            diagnostics=[str(p_err)],
-            feedback=f"Fix equation syntax to match a valid algebraic form of `{law.canonical_equation}`.",
-            canonical_equation=law.canonical_equation,
-            symbol_mapping=resolved_map,
+        return _attach_law_provenance(
+            LawVerificationResult(
+                law_id=law.law_id,
+                status="failed",
+                algebraically_equivalent=False,
+                defect_type="parse_error",
+                summary=f"Failed to parse proposed equation: {p_err}",
+                diagnostics=[str(p_err)],
+                feedback=f"Fix equation syntax to match a valid algebraic form of `{law.canonical_equation}`.",
+                canonical_equation=law.canonical_equation,
+                symbol_mapping=resolved_map,
+            ),
+            law,
         )
 
-    # Simultaneous substitution handles swapped symbol names (e.g. {"T1": "T2", "T2": "T1"}) cleanly!
     sub_pairs: List[Tuple[Any, Any]] = []
     for u_sym, c_sym in resolved_map.items():
         if u_sym in user_objs and c_sym != u_sym:
@@ -1808,26 +1805,24 @@ def verify_governing_law(
     num_p, den_p = sp.fraction(sp.together(p_diff))
 
     if sp.simplify(den_p) == 0:
-        return LawVerificationResult(
-            law_id=law.law_id,
-            status="failed",
-            algebraically_equivalent=False,
-            defect_type="parse_error",
-            summary="Proposed equation contains an identically zero denominator.",
-            diagnostics=[f"Denominator simplified to zero: {den_p}."],
-            feedback="Remove the zero denominator and restate the equation.",
-            canonical_equation=law.canonical_equation,
-            symbol_mapping=resolved_map,
+        return _attach_law_provenance(
+            LawVerificationResult(
+                law_id=law.law_id,
+                status="failed",
+                algebraically_equivalent=False,
+                defect_type="parse_error",
+                summary="Proposed equation contains an identically zero denominator.",
+                diagnostics=[f"Denominator simplified to zero: {den_p}."],
+                feedback="Remove the zero denominator and restate the equation.",
+                canonical_equation=law.canonical_equation,
+                symbol_mapping=resolved_map,
+            ),
+            law,
         )
 
-    # Primary proof: exact cleared-numerator residual ratio == nonzero constant
     equiv, ratio = _check_residual_equivalence(num_p, num_c, sp)
-
-    # Secondary proof (handles radical squaring like omega_n^2 = k_stiff/m_mass and
-    # transcendental inversion like dT1/dT2 = exp(U*A*(dT1-dT2)/Q_dot))
     if not equiv:
         shared_syms = sorted((c_diff.free_symbols & p_diff.free_symbols), key=str)
-        # Prefer canonical LHS symbol first when it is a single symbol
         if c_lhs.is_Symbol and c_lhs in shared_syms:
             shared_syms.remove(c_lhs)
             shared_syms.insert(0, c_lhs)
@@ -1841,9 +1836,6 @@ def verify_governing_law(
                 equiv = True
                 ratio = f"solved({s})"
                 break
-            # If both equations define the canonical LHS symbol uniquely as y = f(x)
-            # and y = g(x), f(x) != g(x) is already conclusive: never waste time
-            # inverting transcendental equations (e.g. LMTD Lambert-W) for other symbols.
             if c_lhs.is_Symbol and s == c_lhs:
                 break
 
@@ -1854,21 +1846,279 @@ def verify_governing_law(
         if law.required_assumptions:
             diags.append(f"Required physical assumptions: {', '.join(law.required_assumptions)}.")
         diags.extend(map_notes)
-        return LawVerificationResult(
-            law_id=law.law_id,
-            status="passed",
-            algebraically_equivalent=True,
-            defect_type="none",
-            summary=f"Equation is algebraically equivalent to `{law.name}` (`{law.canonical_equation}`).",
-            diagnostics=diags,
-            feedback=f"Exact symbolic governing law `{law.law_id}` verified. No revision needed.",
-            canonical_equation=law.canonical_equation,
-            symbol_mapping=resolved_map,
+        return _attach_law_provenance(
+            LawVerificationResult(
+                law_id=law.law_id,
+                status="passed",
+                algebraically_equivalent=True,
+                defect_type="none",
+                summary=f"Equation is algebraically equivalent to `{law.name}` (`{law.canonical_equation}`).",
+                diagnostics=diags,
+                feedback=f"Exact symbolic governing law `{law.law_id}` verified. No revision needed.",
+                canonical_equation=law.canonical_equation,
+                symbol_mapping=resolved_map,
+            ),
+            law,
         )
 
     res = _classify_defect(c_lhs, c_rhs, p_lhs, p_rhs, c_diff, p_diff, num_c, num_p, law, sp, resolved_map)
     res.diagnostics.extend(map_notes)
-    return res
+    return _attach_law_provenance(res, law)
+
+
+def _resolve_external_law(
+    law_id: str,
+    *,
+    allow_external_lookup: bool,
+    knowledge_hub: Optional[Any],
+) -> Tuple[Optional[GoverningLaw], Optional[LawVerificationResult]]:
+    """Resolve an un-hardcoded governing law via cached/live external knowledge sources."""
+    from .sources import get_default_hub
+
+    hub = knowledge_hub if knowledge_hub is not None else get_default_hub()
+    try:
+        cand = hub.lookup_law(law_id, allow_online=allow_external_lookup)
+    except Exception as exc:
+        return None, LawVerificationResult(
+            law_id=law_id,
+            status="unverified",
+            algebraically_equivalent=False,
+            defect_type="unknown_law",
+            summary=f"External lookup for governing law '{law_id}' failed: {exc}",
+            diagnostics=[str(exc)],
+            feedback=f"Check network/offline configuration or register '{law_id}' locally with `register_governing_law()`.",
+        )
+
+    if cand is None:
+        return None, None
+
+    if not cand.supported:
+        return None, LawVerificationResult(
+            law_id=cand.law_id,
+            status="unverified",
+            algebraically_equivalent=False,
+            defect_type="unsupported_external_law",
+            summary=(
+                f"External law '{cand.name}' ({cand.qid}) uses non-algebraic notation and cannot be verified "
+                f"by the algebraic Stage 5 engine: {cand.unsupported_reason}"
+            ),
+            diagnostics=[
+                f"Raw LaTeX: {cand.raw_latex}",
+                f"Source: {cand.source} ({cand.source_url})",
+            ],
+            feedback="Reformulate into an explicit algebraic relation or verify with a specialized PDE/symbolic tool.",
+            law_source=cand.source,
+            law_source_id=cand.qid,
+            law_source_url=cand.source_url,
+            law_trust_tier=cand.trust_tier,
+            law_dimensional_self_check=cand.dimensional_self_check,
+        )
+
+    if cand.dimensional_self_check == "failed":
+        return None, LawVerificationResult(
+            law_id=cand.law_id,
+            status="unverified",
+            algebraically_equivalent=False,
+            defect_type="external_source_dimension_error",
+            summary=(
+                f"Refused to trust external law '{cand.name}' ({cand.qid}) because it failed Orthog-PhysGuard's "
+                f"7D rational SI dimensional self-check (e.g. non-SI/CGS convention or source defect)."
+            ),
+            diagnostics=list(cand.dimensional_self_check_notes) + [
+                f"Candidate equation: {cand.canonical_equation}",
+                f"Source: {cand.source} ({cand.source_url})",
+            ],
+            feedback=(
+                f"External source entry '{cand.qid}' failed 7D SI dimensional consistency; "
+                f"supply a verified SI canonical equation via `register_governing_law()` or a custom knowledge pack."
+            ),
+            canonical_equation=cand.canonical_equation,
+            law_source=cand.source,
+            law_source_id=cand.qid,
+            law_source_url=cand.source_url,
+            law_trust_tier=cand.trust_tier,
+            law_dimensional_self_check=cand.dimensional_self_check,
+        )
+
+    law = GoverningLaw(
+        law_id=cand.law_id,
+        name=cand.name,
+        domain=cand.domain,
+        canonical_equation=cand.canonical_equation,
+        canonical_symbols=dict(cand.canonical_symbols),
+        required_assumptions=(),
+        positive_symbols=cand.positive_symbols,
+        source=cand.source,
+        source_id=cand.qid,
+        source_url=cand.source_url,
+        trust_tier=cand.trust_tier,
+        symbol_dimensions=dict(cand.symbol_dimensions),
+        dimensional_self_check=cand.dimensional_self_check,
+        raw_latex=cand.raw_latex,
+        revision_id=cand.revision_id,
+        alternate_equations=cand.alternate_equations,
+    )
+    return law, None
+
+
+def verify_governing_law(
+    equation: str,
+    law_id: str,
+    *,
+    symbol_map: Optional[Mapping[str, str]] = None,
+    orthogonal_store: Optional[OrthogonalStructureStore] = None,
+    allow_external_lookup: bool = False,
+    knowledge_hub: Optional[Any] = None,
+) -> LawVerificationResult:
+    """Verify ``equation`` symbolically against canonical governing law ``law_id``.
+
+    Parameters
+    ----------
+    equation:
+        Proposed algebraic equation (e.g. ``"a = F / m"`` or ``"KE = m * v^2"``).
+    law_id:
+        Identifier registered in ``GOVERNING_LAWS`` (e.g. ``"newton_second_law"``)
+        or an external law query / Wikidata QID (e.g. ``"Coulomb's law"``, ``"Q83152"``)
+        when cached locally or ``allow_external_lookup=True``.
+    symbol_map:
+        Optional mapping ``{user_symbol: canonical_symbol}`` for unfamiliar aliases.
+    orthogonal_store:
+        Optional ``OrthogonalStructureStore`` providing role bindings for automatic
+        injective symbol matching when ``symbol_map`` is omitted or partial.
+    allow_external_lookup:
+        If ``True``, resolve un-hardcoded laws on demand from external sources of truth
+        (Wikidata ``P2534``/``P7235``/``P4020``, TheorIA) with automatic 7D SI self-verification.
+    """
+    law: Optional[GoverningLaw] = GOVERNING_LAWS.get(law_id)
+    if law is None:
+        ext_law, early_err = _resolve_external_law(
+            law_id,
+            allow_external_lookup=allow_external_lookup,
+            knowledge_hub=knowledge_hub,
+        )
+        if early_err is not None:
+            return early_err
+        law = ext_law
+
+    if law is None:
+        return LawVerificationResult(
+            law_id=law_id,
+            status="unverified",
+            algebraically_equivalent=False,
+            defect_type="unknown_law",
+            summary=f"Unknown governing law '{law_id}'.",
+            diagnostics=[
+                f"Available curated laws ({len(GOVERNING_LAWS)}): {', '.join(sorted(GOVERNING_LAWS.keys()))}.",
+                "Pass allow_external_lookup=True (or run `lookup_governing_law`) to resolve un-hardcoded laws from Wikidata / external knowledge sources.",
+            ],
+            feedback=(
+                f"Supply a registered law_id, pass `allow_external_lookup=True` to look up '{law_id}' "
+                f"from Wikidata/external sources, or register it with `register_governing_law()`."
+            ),
+        )
+
+    try:
+        import sympy as sp  # type: ignore[import-not-found]
+    except ImportError:
+        return _attach_law_provenance(
+            LawVerificationResult(
+                law_id=law.law_id,
+                status="unverified",
+                algebraically_equivalent=False,
+                defect_type="unknown_law",
+                summary="SymPy is not installed; exact symbolic governing-law verification could not run.",
+                diagnostics=["Install optional dependency with: pip install 'orthog-physguard[sympy]'."],
+                feedback="Install sympy to enable Stage 5 exact symbolic governing-law verification.",
+                canonical_equation=law.canonical_equation,
+            ),
+            law,
+        )
+
+    # Tokenize proposed equation upfront to discover user symbols & reject unsupported constructs
+    p_tokens, p_tok_err = _tokenize_law_expr(equation)
+    if p_tok_err is not None:
+        return _attach_law_provenance(
+            LawVerificationResult(
+                law_id=law.law_id,
+                status="failed",
+                algebraically_equivalent=False,
+                defect_type="parse_error",
+                summary=p_tok_err,
+                diagnostics=[p_tok_err],
+                feedback=f"Express the equation in supported algebraic syntax (canonical: `{law.canonical_equation}`).",
+                canonical_equation=law.canonical_equation,
+            ),
+            law,
+        )
+    e_is_var = ("e" in law.canonical_symbols) or bool(symbol_map and ("e" in symbol_map or "e" in symbol_map.values()))
+    user_syms, unsup_err = _collect_identifiers(p_tokens, allow_e_as_symbol=e_is_var)
+    if unsup_err is not None:
+        return _attach_law_provenance(
+            LawVerificationResult(
+                law_id=law.law_id,
+                status="failed",
+                algebraically_equivalent=False,
+                defect_type="parse_error",
+                summary=unsup_err,
+                diagnostics=[unsup_err],
+                feedback=f"Use supported algebraic functions ({', '.join(sorted(SUPPORTED_LAW_FUNCTIONS))}).",
+                canonical_equation=law.canonical_equation,
+            ),
+            law,
+        )
+
+    # If the law carries chained alternate equalities (e.g. Snell's law: sin(theta_1)/sin(theta_2) = v_1/v_2 = n_2/n_1),
+    # test candidate pairwise equations ordered by symbol overlap with the proposed equation.
+    candidate_laws: List[GoverningLaw] = [law]
+    if law.alternate_equations:
+        mapped_user = {symbol_map.get(s, s) if symbol_map else s for s in user_syms}
+        all_eqs = [law.canonical_equation] + list(law.alternate_equations)
+        scored_eqs: List[Tuple[int, str, Dict[str, str]]] = []
+        for eq_cand in all_eqs:
+            toks_c, err_c = _tokenize_law_expr(eq_cand)
+            if err_c is not None:
+                continue
+            syms_c, err_s = _collect_identifiers(toks_c, allow_e_as_symbol=e_is_var)
+            if err_s is not None or not syms_c:
+                continue
+            overlap = len(syms_c & mapped_user)
+            sub_map = {s: law.canonical_symbols.get(s, s) for s in sorted(syms_c)}
+            scored_eqs.append((overlap, eq_cand, sub_map))
+        scored_eqs.sort(key=lambda t: t[0], reverse=True)
+        if scored_eqs:
+            candidate_laws = [
+                GoverningLaw(
+                    law_id=law.law_id,
+                    name=law.name,
+                    domain=law.domain,
+                    canonical_equation=eq_cand,
+                    canonical_symbols=sub_map,
+                    required_assumptions=law.required_assumptions,
+                    positive_symbols=tuple(p for p in law.positive_symbols if p in sub_map),
+                    source=law.source,
+                    source_id=law.source_id,
+                    source_url=law.source_url,
+                    trust_tier=law.trust_tier,
+                    symbol_dimensions={k: v for k, v in law.symbol_dimensions.items() if k in sub_map},
+                    dimensional_self_check=law.dimensional_self_check,
+                    raw_latex=law.raw_latex,
+                    revision_id=law.revision_id,
+                    alternate_equations=(),
+                )
+                for _, eq_cand, sub_map in scored_eqs
+            ]
+
+    best_fail: Optional[LawVerificationResult] = None
+    for cand_law in candidate_laws:
+        res = _verify_against_single_law_equation(
+            equation, cand_law, sp, user_syms, symbol_map, orthogonal_store
+        )
+        if res.status == "passed":
+            return res
+        if best_fail is None:
+            best_fail = res
+    assert best_fail is not None
+    return best_fail
 
 
 __all__ = [

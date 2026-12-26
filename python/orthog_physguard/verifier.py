@@ -22,7 +22,7 @@ import json
 import time
 from typing import Any, Dict, List, Mapping, Optional, Sequence, Union
 
-from .domains import get_domain_package
+from .domains import RULESET_VERSION, get_domain_package, get_ruleset_manifest
 from .expr_engine import ExpressionAnalysis, VariableSpec, analyze_expression
 from .law_verifier import verify_governing_law
 from .registry import EngineeringContext, EquipmentContext, StatePointSpec
@@ -111,6 +111,8 @@ class VerificationReport:
     explanation: str = ""
     llm_feedback: str = ""
     latency_ms: float = 0.0
+    ruleset_version: str = RULESET_VERSION
+    ruleset_sha256: str = ""
     expression_analysis: Optional[ExpressionAnalysis] = None
 
     @property
@@ -142,6 +144,8 @@ class VerificationReport:
             "explanation": self.explanation,
             "llm_feedback": self.llm_feedback,
             "latency_ms": round(self.latency_ms, 4),
+            "ruleset_version": self.ruleset_version,
+            "ruleset_sha256": self.ruleset_sha256,
         }
 
     def to_json(self, indent: int = 2) -> str:
@@ -153,7 +157,7 @@ class VerificationReport:
             f"## Engineering Verification Report — `{self.status}`",
             "",
             f"- **Equation:** `{self.equation}`",
-            f"- **Domain Package:** `{self.domain}`",
+            f"- **Domain Package:** `{self.domain}` · **Ruleset:** `{self.ruleset_version}` (`{self.ruleset_sha256[:12]}`)",
             f"- **Tolerances:** `rel_tol={self.tolerances.get('rel_tol')}`, `abs_tol={self.tolerances.get('abs_tol')}`",
             f"- **Latency:** `{self.latency_ms:.3f} ms`",
             "",
@@ -275,7 +279,7 @@ th,td{{border-bottom:1px solid #E2E8EE;padding:8px 10px;text-align:left;}} th{{b
 <h2>Stage-by-Stage Verification Results</h2>
 <table><thead><tr><th>Stage</th><th>Status</th><th>Details</th></tr></thead><tbody>{''.join(stage_rows)}</tbody></table>
 {var_section}{bind_section}{err_html}{sat_html}{unv_html}
-<div class="foot">Active Assumptions: <code>{esc(json.dumps(self.active_assumptions))}</code> &middot; Tolerances: <code>rel_tol={self.tolerances.get('rel_tol')}</code> &middot; Verifier Latency: {self.latency_ms:.3f} ms</div>
+<div class="foot">Ruleset: <code>{esc(self.ruleset_version)}</code> (<code>{esc(self.ruleset_sha256[:12])}</code>) &middot; Active Assumptions: <code>{esc(json.dumps(self.active_assumptions))}</code> &middot; Tolerances: <code>rel_tol={self.tolerances.get('rel_tol')}</code> &middot; Verifier Latency: {self.latency_ms:.3f} ms</div>
 <script type="application/json" id="orthog-physguard-certificate-payload" data-sha256="{full_digest}">{safe_embedded_json}</script>
 </body></html>"""
 
@@ -377,6 +381,9 @@ def verify_engineering_answer(
 
     missing_ctx = context.audit_missing_context() if context is not None else []
     pkg = get_domain_package(domain)
+    manifest = get_ruleset_manifest()
+    rs_version = str(manifest["ruleset_version"])
+    rs_sha256 = str(manifest["ruleset_sha256"])
     analysis = analyze_expression(equation, merged_vars, timeout_ms=timeout_ms)
 
     def _finish_early(
@@ -414,6 +421,8 @@ def verify_engineering_answer(
             explanation=explanation,
             llm_feedback=feedback,
             latency_ms=dt_ms,
+            ruleset_version=rs_version,
+            ruleset_sha256=rs_sha256,
             expression_analysis=analysis,
         )
 
@@ -605,6 +614,39 @@ def verify_engineering_answer(
                 f"{pkg.name} physical constraints passed."
             )
 
+    # Explicit incomplete-context diagnostics (never silently hide missing numbers,
+    # unconstrained same-unit component roles, or default ambient pressure assumptions)
+    missing_num_syms = [s for s in analysis.used_variables if merged_vars[s].value is None]
+    if missing_num_syms:
+        note = (
+            f"Incomplete numeric context: missing value(s) for [{', '.join(missing_num_syms)}] "
+            f"— Stage 3 numeric recomputation skipped."
+        )
+        if note not in missing_ctx:
+            missing_ctx.append(note)
+    if isinstance(orth_store, OrthogonalStructureStore) and not slot_list:
+        bound_in_eq = [
+            e.symbol for e in orth_store._entries.values() if e.symbol in analysis.used_variables
+        ]
+        if len(bound_in_eq) >= 2:
+            note = (
+                f"Incomplete role-slot context: Cl(N,0) bound variables [{', '.join(sorted(set(bound_in_eq)))}] "
+                f"present without explicit role_slot_constraints — AST positional swap slots unverified."
+            )
+            if note not in missing_ctx:
+                missing_ctx.append(note)
+    gauge_syms_default_atm = [
+        s for s in analysis.used_variables
+        if merged_vars[s].unit_spec().is_gauge_pressure and eq_ctx is None and merged_vars[s].p_atm_pa == 101325.0
+    ]
+    if gauge_syms_default_atm:
+        note = (
+            f"Implicit ambient pressure reference: gauge variable(s) [{', '.join(gauge_syms_default_atm)}] "
+            f"used default sea-level p_atm_pa=101325 Pa; supply explicit EquipmentContext for non-sea-level sites."
+        )
+        if note not in missing_ctx:
+            missing_ctx.append(note)
+
     feedback = _build_llm_feedback(
         status, equation, all_errors, [], dom_res.unverified_aspects, merged_vars
     )
@@ -630,5 +672,7 @@ def verify_engineering_answer(
         explanation=explanation,
         llm_feedback=feedback,
         latency_ms=dt_ms,
+        ruleset_version=rs_version,
+        ruleset_sha256=rs_sha256,
         expression_analysis=analysis,
     )

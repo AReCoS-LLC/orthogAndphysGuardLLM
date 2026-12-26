@@ -20,7 +20,7 @@ from typing import Any, BinaryIO, Dict, List, Optional, Tuple
 
 from . import __version__
 from .batch import load_custom_rules, verify_batch
-from .domains import DOMAIN_REGISTRY
+from .domains import DOMAIN_REGISTRY, get_ruleset_manifest
 from .expr_engine import SUPPORTED_FUNCTIONS
 from .gate import run_physics_gate, verify_document_text, verify_equation_chain
 from .law_verifier import GOVERNING_LAWS, list_governing_laws, verify_governing_law
@@ -58,9 +58,11 @@ MCP_TOOLS: List[Dict[str, Any]] = [
                 },
                 "domain": {
                     "type": "string",
-                    "enum": ["thermo_hvac", "mechanics_structures", "electrical_circuits", "fluid_systems"],
                     "default": "thermo_hvac",
-                    "description": "Engineering domain rule package to evaluate.",
+                    "description": (
+                        "Engineering domain rule package to evaluate: thermo_hvac | mechanics_structures | "
+                        "electrical_circuits | fluid_systems (or custom registered domain)."
+                    ),
                 },
                 "assumptions": {
                     "type": "object",
@@ -68,7 +70,7 @@ MCP_TOOLS: List[Dict[str, Any]] = [
                 },
                 "custom_rules": {
                     "type": "array",
-                    "description": "Optional list of declarative JSON custom rules ({name, expr, severity, message}).",
+                    "description": "Optional list of declarative JSON custom rules ({rule_id, lhs, operator, rhs, description?, rel_tol?}).",
                     "items": {"type": "object"},
                 },
                 "role_bindings": {
@@ -320,8 +322,11 @@ def _call_tool(name: str, arguments: Dict[str, Any]) -> Tuple[Dict[str, Any], st
             }
             for dname, pkg in DOMAIN_REGISTRY.items()
         }
+        manifest = get_ruleset_manifest()
         data = {
             "version": __version__,
+            "ruleset_version": manifest["ruleset_version"],
+            "ruleset_sha256": manifest["ruleset_sha256"],
             "domains": domains,
             "supported_functions": sorted(SUPPORTED_FUNCTIONS),
             "sample_units": sorted(ATOMIC_UNITS.keys())[:45],

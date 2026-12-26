@@ -74,11 +74,12 @@ def _install_antigravity(entry: Dict[str, Any], dry_run: bool) -> str:
     dest = Path.home() / ".gemini" / "config" / "plugins" / "orthog-physguard"
     if dry_run:
         return f"[DRY-RUN] Would copy Antigravity plugin bundle from {PLUGIN_DIR} to {dest}"
-    if dest.exists():
-        shutil.rmtree(dest)
+    dest.mkdir(parents=True, exist_ok=True)
+    # Use dirs_exist_ok=True so live upgrades succeed on Windows even while Antigravity watches `dest`
     shutil.copytree(
         PLUGIN_DIR,
         dest,
+        dirs_exist_ok=True,
         ignore=shutil.ignore_patterns("clients", "install.py", "__pycache__", "*.pyc"),
     )
     (dest / "mcp_config.json").write_text(

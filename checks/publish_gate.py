@@ -376,9 +376,17 @@ def gate_p5_claims_and_traceability(findings: List[str]) -> None:
         "requirements-benchmarks.lock.txt",
         "reproduce_benchmarks.py",
         "benchmarks/blind_external_eval_harness.py",
+        "benchmarks/production_load_benchmark.py",
+        "benchmarks/results/production_load_benchmark.json",
         "evaluation_kit/blind_external_protocol/PROTOCOL.md",
         "evaluation_kit/blind_external_protocol/submission_template.json",
         "evaluation_kit/blind_external_protocol/PARTNER_EVALUATION_AGREEMENT.md",
+        "evaluation_kit/blind_external_protocol/cohort_validator.py",
+        "examples/pre_approval_workflow.py",
+        "docs/COMMERCIAL_ROADMAP_AND_PILOTS.md",
+        "docs/INDEPENDENT_REPRODUCTION_GUIDE.md",
+        "docs/STANDARD_REPO_TEST_CLASS.md",
+        "templates/testOrthogPhysGuardGate.m",
     ):
         if not (ROOT / gate_file).is_file():
             findings.append(f"P5 missing required release/reproducibility artifact '{gate_file}'.")

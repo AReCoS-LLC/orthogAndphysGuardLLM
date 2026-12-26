@@ -623,10 +623,26 @@ def run_three_arm_evaluation(
             "per_problem": per_problem,
         }
 
+    # Milestone 3 commercial target scorecard (comparing Arm 3 vs Arm 1 baseline)
+    a1 = arms_out["1_unverified_llm"]
+    a3 = arms_out["3_complete_orthog_physguard"]
+    a1_errs = max(len(problems) - int(a1["final_ground_truth_correct"].split("/")[0]), 0)
+    a3_errs = max(len(problems) - int(a3["final_ground_truth_correct"].split("/")[0]), 0)
+    rel_err_red_pct = round(100.0 * (a1_errs - a3_errs) / a1_errs, 1) if a1_errs > 0 else 0.0
+    valid_count = max(len(problems) - a1_errs, 1)
+    # False rejection rate on clean-context valid problems vs total valid problems
+    false_rej_pct = round(100.0 * a3["false_rejections"] / valid_count, 2)
+    rev_red_pct: Optional[float] = None
+    if review_logs and a3["mean_review_time_saved_min"] is not None:
+        base_mins = [float(review_logs[str(p["problem_id"])]["baseline_review_min"]) for p in problems if str(p["problem_id"]) in review_logs]
+        if base_mins and statistics.mean(base_mins) > 0:
+            rev_red_pct = round(100.0 * a3["mean_review_time_saved_min"] / statistics.mean(base_mins), 1)
+
     return {
         "mode": mode_label,
         "timestamp_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "orthog_physguard_version": opg.__version__,
+        "ruleset_version": opg.get_ruleset_manifest()["ruleset_version"],
         "blind_pack_sha256": pack_sha256,
         "n_problems": len(problems),
         "stage0_context_extraction": {
@@ -638,8 +654,60 @@ def run_three_arm_evaluation(
             "p50_extraction_ms": round(statistics.median(extraction_ms_list), 2) if extraction_ms_list else 0.0,
             "per_problem": extraction_scores,
         },
+        "milestone3_commercial_targets": {
+            "target_error_reduction_pct": 30.0,
+            "measured_relative_error_reduction_pct": rel_err_red_pct,
+            "meets_error_reduction_target": rel_err_red_pct >= 30.0,
+            "target_review_time_reduction_pct": 25.0,
+            "measured_review_time_reduction_pct": rev_red_pct,
+            "meets_review_time_target": (rev_red_pct >= 25.0) if rev_red_pct is not None else None,
+            "target_false_rejection_ceiling_pct": 2.0,
+            "measured_false_rejection_pct": false_rej_pct,
+            "extraction_induced_failures": a3["extraction_induced_failures"],
+        },
         "arms": arms_out,
     }
+
+
+def compare_multi_model_reports(report_paths: Sequence[Path]) -> Dict[str, Any]:
+    """Aggregate multiple per-LLM blind evaluation JSON reports into a cross-family scorecard."""
+    rows: List[Dict[str, Any]] = []
+    md_lines = [
+        "# Multi-LLM Blind External Evaluation Scorecard (Milestone 3)",
+        "",
+        "| Run / Model | N | Arm 1 Acc | Arm 2 (Dict+AST) | Arm 3 (PhysGuard) | Rel. Error Cut | Review Time Cut | Extraction Exact | Routine p50 | Stage 5 p50 | Retry $/Prob |",
+        "| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |",
+    ]
+    for rp in report_paths:
+        d = json.loads(rp.read_text(encoding="utf-8"))
+        a1 = d["arms"]["1_unverified_llm"]
+        a2 = d["arms"]["2_dict_ast_same_rules"]
+        a3 = d["arms"]["3_complete_orthog_physguard"]
+        m3 = d.get("milestone3_commercial_targets", {})
+        ex = d.get("stage0_context_extraction", {})
+        row = {
+            "report_file": str(rp),
+            "mode": d.get("mode"),
+            "n_problems": d.get("n_problems"),
+            "arm1_acc_pct": a1["final_accuracy_pct"],
+            "arm2_dict_ast_acc_pct": a2["final_accuracy_pct"],
+            "arm3_physguard_acc_pct": a3["final_accuracy_pct"],
+            "relative_error_reduction_pct": m3.get("measured_relative_error_reduction_pct"),
+            "review_time_reduction_pct": m3.get("measured_review_time_reduction_pct"),
+            "extraction_exact_pct": ex.get("exact_context_rate_pct"),
+            "p50_routine_verify_ms": a3["p50_routine_verify_ms"],
+            "p50_stage5_symbolic_ms": a3["p50_stage5_symbolic_ms"],
+            "retry_cost_usd_per_prob": a3["est_retry_cost_usd_per_problem"],
+        }
+        rows.append(row)
+        rev_s = f"{row['review_time_reduction_pct']}%" if row["review_time_reduction_pct"] is not None else "n/a"
+        md_lines.append(
+            f"| `{row['mode']}` | {row['n_problems']} | {row['arm1_acc_pct']}% | {row['arm2_dict_ast_acc_pct']}% | "
+            f"**{row['arm3_physguard_acc_pct']}%** | {row['relative_error_reduction_pct']}% | {rev_s} | "
+            f"{row['extraction_exact_pct']}% | {row['p50_routine_verify_ms']} ms | {row['p50_stage5_symbolic_ms']} ms | "
+            f"${row['retry_cost_usd_per_prob']:.5f} |"
+        )
+    return {"models_compared": len(rows), "rows": rows, "markdown": "\n".join(md_lines)}
 
 
 def run_protocol_self_test() -> Dict[str, Any]:
@@ -682,6 +750,7 @@ def run_protocol_self_test() -> Dict[str, Any]:
 def main(argv: Optional[Sequence[str]] = None) -> int:
     parser = argparse.ArgumentParser(description="Orthog-PhysGuard 3-Way End-to-End Blind External Evaluation Harness")
     parser.add_argument("--self-test", action="store_true", help="Run deterministic protocol + extraction-fault self-test (no API key)")
+    parser.add_argument("--compare-reports", nargs="+", default=None, help="Aggregate multiple blind evaluation JSON reports into a multi-LLM Markdown/JSON table")
     parser.add_argument("--problems", default=None, help="Path to sealed external engineer problem JSON pack")
     parser.add_argument("--review-log", default=None, help="Optional JSON mapping problem_id -> human review minutes")
     parser.add_argument("--provider", choices=("anthropic", "gemini", "openai", "openrouter", "ollama"), default=None)
@@ -691,6 +760,13 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     parser.add_argument("--output-usd-per-1m", type=float, default=15.0)
     parser.add_argument("--out", default=None)
     args = parser.parse_args(argv)
+
+    if args.compare_reports:
+        comp = compare_multi_model_reports([Path(p) for p in args.compare_reports])
+        if args.out:
+            Path(args.out).write_text(json.dumps(comp, indent=2), encoding="utf-8")
+        print(comp["markdown"])
+        return 0
 
     if args.self_test or args.provider is None:
         res = run_protocol_self_test()

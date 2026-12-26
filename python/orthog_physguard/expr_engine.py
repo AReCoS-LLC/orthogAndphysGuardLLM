@@ -34,6 +34,11 @@ UNSUPPORTED_KEYWORDS: Set[str] = {
     "integrate", "integral", "diff", "deriv", "derivative", "sum", "prod", "limit", "lim"
 }
 
+# Hard bounded-execution limits preventing hostile input DoS / unbounded recursion
+MAX_EQUATION_CHARS: int = 4096
+MAX_TOKENS: int = 1024
+MAX_AST_DEPTH: int = 64
+
 
 @dataclass(frozen=True)
 class VariableSpec:
@@ -96,6 +101,11 @@ class ExpressionAnalysis:
 
 
 def _tokenize_expr(expr: str) -> Tuple[List[Tuple[str, str]], Optional[str]]:
+    if len(expr) > MAX_EQUATION_CHARS:
+        return [], (
+            f"UNSUPPORTED: Equation length ({len(expr)} chars) exceeds bounded limit "
+            f"({MAX_EQUATION_CHARS} chars)."
+        )
     cleaned = expr.strip().replace("**", "^").replace("·", "*").replace("−", "-")
     if not cleaned:
         return [], "Empty expression"
@@ -108,6 +118,8 @@ def _tokenize_expr(expr: str) -> Tuple[List[Tuple[str, str]], Optional[str]]:
     i = 0
     n = len(cleaned)
     while i < n:
+        if len(tokens) >= MAX_TOKENS:
+            return [], f"UNSUPPORTED: Expression exceeds bounded token limit ({MAX_TOKENS} tokens)."
         ch = cleaned[i]
         if ch.isspace():
             i += 1
@@ -248,9 +260,13 @@ def analyze_expression(
             )
 
     pos = [0]
+    depth = [0]
     errors: List[str] = []
     warnings: List[str] = []
     dimless_mults: List[float] = []
+
+    class _DepthExceededError(Exception):
+        pass
 
     def peek() -> Optional[Tuple[str, str]]:
         return tokens[pos[0]] if pos[0] < len(tokens) else None
@@ -267,6 +283,17 @@ def analyze_expression(
         return tk
 
     def parse_add() -> ExprEvalNode:
+        depth[0] += 1
+        if depth[0] > MAX_AST_DEPTH:
+            raise _DepthExceededError(
+                f"Expression nesting depth exceeds bounded limit ({MAX_AST_DEPTH})."
+            )
+        try:
+            return _parse_add_body()
+        finally:
+            depth[0] -= 1
+
+    def _parse_add_body() -> ExprEvalNode:
         left = parse_mul()
         while True:
             tk = peek()
@@ -643,6 +670,15 @@ def analyze_expression(
             sides.append(parse_add())
         if pos[0] != len(tokens):
             raise SyntaxError(f"Unexpected trailing token '{tokens[pos[0]][1]}'")
+    except _DepthExceededError as exc:
+        return ExpressionAnalysis(
+            status="UNSUPPORTED_EXPRESSION",
+            dimensional_consistent=False,
+            unit_scale_consistent=False,
+            errors=[str(exc)],
+            used_variables=used_vars,
+            used_functions=used_funcs,
+        )
     except TimeoutError as exc:
         return ExpressionAnalysis(
             status="TIMEOUT",

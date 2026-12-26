@@ -10,8 +10,12 @@ from pathlib import Path
 import time
 from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
+from .domains import RULESET_VERSION, get_ruleset_manifest
 from .expr_engine import VariableSpec, analyze_expression
+from .role_binding import OrthogonalStructureStore, RoleSlotConstraint
 from .verifier import VerificationReport, verify_engineering_answer
+
+MAX_BATCH_ITEMS: int = 500
 
 
 @dataclass(frozen=True)
@@ -128,12 +132,16 @@ class BatchVerificationReport:
     items: List[BatchItemResult] = field(default_factory=list)
     total_latency_ms: float = 0.0
     counts: Dict[str, int] = field(default_factory=dict)
+    ruleset_version: str = RULESET_VERSION
+    ruleset_sha256: str = ""
 
     def to_dict(self) -> Dict[str, Any]:
         return {
             "total_items": len(self.items),
             "counts": dict(self.counts),
             "total_latency_ms": round(self.total_latency_ms, 4),
+            "ruleset_version": self.ruleset_version,
+            "ruleset_sha256": self.ruleset_sha256,
             "items": [it.to_dict() for it in self.items],
         }
 
@@ -180,13 +188,20 @@ def verify_batch(
     *,
     default_domain: str = "thermo_hvac",
     custom_rules: Optional[Sequence[CustomRule]] = None,
+    max_items: int = MAX_BATCH_ITEMS,
+    default_timeout_ms: Optional[float] = None,
 ) -> BatchVerificationReport:
-    """Verify a batch of engineering equation payloads in one deterministic pass.
+    """Verify a batch of engineering equation payloads in one bounded deterministic pass.
 
     Each request dict accepts: ``equation``, ``variables``, optional ``id``,
-    ``domain``, ``assumptions``, ``rules``, ``rel_tol``, ``abs_tol``, ``custom_rules``.
+    ``domain``, ``assumptions``, ``rules``, ``rel_tol``, ``abs_tol``, ``timeout_ms``,
+    ``custom_rules``, ``role_bindings``, ``role_slot_constraints``, ``governing_law``,
+    and ``law_symbol_map``.
     """
+    if len(requests) > max_items:
+        raise ValueError(f"Batch size ({len(requests)}) exceeds bounded limit ({max_items} items).")
     t0 = time.perf_counter()
+    manifest = get_ruleset_manifest()
     results: List[BatchItemResult] = []
     counts: Dict[str, int] = {}
 
@@ -197,27 +212,63 @@ def verify_batch(
         if req.get("custom_rules"):
             item_custom.extend(load_custom_rules(req["custom_rules"]))
 
+        assumptions = dict(req.get("assumptions") or {})
+        constraints: Optional[List[RoleSlotConstraint]] = None
+        if req.get("role_bindings"):
+            store = OrthogonalStructureStore()
+            for b in req["role_bindings"]:
+                store.bind(
+                    str(b["component"]), str(b["role"]), str(b["symbol"]), str(b["unit"]),
+                    float(b["value_si"]) if b.get("value_si") is not None else None,
+                )
+            store.build_superposition()
+            assumptions["orthogonal_store"] = store
+        if req.get("role_slot_constraints"):
+            constraints = []
+            for c in req["role_slot_constraints"]:
+                pr = c.get("partner_role")
+                partner = (str(pr[0]), str(pr[1])) if isinstance(pr, (list, tuple)) and len(pr) == 2 else None
+                constraints.append(
+                    RoleSlotConstraint(
+                        component=str(c["component"]),
+                        role=str(c["role"]),
+                        position=str(c.get("position", "any")),
+                        partner_role=partner,
+                    )
+                )
+
         rep = verify_engineering_answer(
             str(req["equation"]),
             req.get("variables", {}),
-            assumptions=req.get("assumptions"),
+            assumptions=assumptions if assumptions else None,
             domain=dom,
             rules=req.get("rules"),
             rel_tol=req.get("rel_tol"),
             abs_tol=req.get("abs_tol"),
+            timeout_ms=req.get("timeout_ms", default_timeout_ms),
             custom_rules=item_custom if item_custom else None,
+            role_slot_constraints=constraints,
+            governing_law=req.get("governing_law"),
+            law_symbol_map=req.get("law_symbol_map"),
         )
         counts[rep.status] = counts.get(rep.status, 0) + 1
         results.append(BatchItemResult(item_id=item_id, report=rep))
 
     total_ms = (time.perf_counter() - t0) * 1000.0
-    return BatchVerificationReport(items=results, total_latency_ms=total_ms, counts=counts)
+    return BatchVerificationReport(
+        items=results,
+        total_latency_ms=total_ms,
+        counts=counts,
+        ruleset_version=str(manifest["ruleset_version"]),
+        ruleset_sha256=str(manifest["ruleset_sha256"]),
+    )
 
 
 __all__ = [
     "BatchItemResult",
     "BatchVerificationReport",
     "CustomRule",
+    "MAX_BATCH_ITEMS",
     "evaluate_custom_rules",
     "load_custom_rules",
     "verify_batch",

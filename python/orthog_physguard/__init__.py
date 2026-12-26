@@ -2,12 +2,13 @@
 # Copyright (c) 2026 Ahmed Hussein (AReCoS LLC)
 """Orthog-PhysGuard: First-principles engineering verification & orthogonal subspace guardrails."""
 
-__version__ = "0.2.3"
+__version__ = "0.2.4"
 
 from .batch import (
     BatchItemResult,
     BatchVerificationReport,
     CustomRule,
+    MAX_BATCH_ITEMS,
     evaluate_custom_rules,
     load_custom_rules,
     verify_batch,
@@ -38,8 +39,10 @@ from .domains import (
     ElectricalCircuitsDomain,
     FluidSystemsDomain,
     MechanicsStructuresDomain,
+    RULESET_VERSION,
     ThermoHVACDomain,
     get_domain_package,
+    get_ruleset_manifest,
     register_domain_package,
 )
 from .role_binding import (
@@ -49,6 +52,7 @@ from .role_binding import (
     RoleSlotConstraint,
 )
 from .server import (
+    MAX_REQUEST_BYTES,
     build_openapi_spec,
     create_server,
     dispatch_api_request,
@@ -61,6 +65,9 @@ from .mcp_server import (
 )
 from .expr_engine import (
     ExpressionAnalysis,
+    MAX_AST_DEPTH,
+    MAX_EQUATION_CHARS,
+    MAX_TOKENS,
     SUPPORTED_FUNCTIONS,
     VariableSpec,
     analyze_expression,
@@ -126,6 +133,11 @@ from .gate import (
     run_physics_gate,
     verify_document_text,
     verify_equation_chain,
+)
+from .testing import (
+    OrthogPhysGuardTestCase,
+    assert_physics_verified,
+    make_repo_physics_test_case,
 )
 from .verifier import (
     StageCheckResult,
@@ -229,6 +241,16 @@ __all__ = [
     "run_physics_gate",
     "verify_certificate_file",
     "verify_certificate_html",
+    "MAX_AST_DEPTH",
+    "MAX_BATCH_ITEMS",
+    "MAX_EQUATION_CHARS",
+    "MAX_REQUEST_BYTES",
+    "MAX_TOKENS",
+    "OrthogPhysGuardTestCase",
+    "RULESET_VERSION",
+    "assert_physics_verified",
+    "get_ruleset_manifest",
+    "make_repo_physics_test_case",
     "verify_document_text",
     "verify_equation_chain",
 ]

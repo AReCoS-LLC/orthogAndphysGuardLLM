@@ -8,10 +8,10 @@ Add deterministic **7D rational SI dimensional verification**, **independent num
 
 ---
 
-## Step 1 — Install the Python Engine (Pinned `v0.2.3`, 30 seconds, Zero Required Dependencies)
+## Step 1 — Install the Python Engine (Pinned `v0.2.4`, 30 seconds, Zero Required Dependencies)
 
 ```bash
-pip install "git+https://github.com/AReCoS-LLC/orthogAndphysGuardLLM.git@v0.2.3"
+pip install "git+https://github.com/AReCoS-LLC/orthogAndphysGuardLLM.git@v0.2.4"
 ```
 
 *(Optional extras: add `numpy CoolProp sympy` for accelerated arrays, refrigerant property validation, and opt-in Stage 5 symbolic equivalence.)*

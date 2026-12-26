@@ -1,4 +1,4 @@
-# 5-Minute Onboarding Tutorial — Orthog-PhysGuard Free MCP Plugin (`v0.2.3`)
+# 5-Minute Onboarding Tutorial — Orthog-PhysGuard Free MCP Plugin (`v0.2.4`)
 
 Get live deterministic engineering verification running inside **Claude**, **Gemini (Antigravity / Gemini CLI)**, **OpenAI Codex CLI**, **Cursor**, or **VS Code Copilot** in under 5 minutes.
 
@@ -7,14 +7,14 @@ Get live deterministic engineering verification running inside **Claude**, **Gem
 ## Minute 1 — Install the Package (Pinned Zero-Dependency Core)
 
 ```bash
-pip install "git+https://github.com/AReCoS-LLC/orthogAndphysGuardLLM.git@v0.2.3"
+pip install "git+https://github.com/AReCoS-LLC/orthogAndphysGuardLLM.git@v0.2.4"
 ```
 
 Verify the CLI, lazy-loaded startup, and 4-case engineering walkthrough respond cleanly:
 
 ```bash
 orthog-physguard --version
-# Expected: orthog-physguard 0.2.3
+# Expected: orthog-physguard 0.2.4
 orthog-physguard demo
 ```
 
@@ -28,7 +28,7 @@ Choose your client (or run `python plugins/orthog-physguard/install.py --client 
 | :--- | :--- | :--- | :--- |
 | **Claude Code** | MCP `stdio` (newline JSON-RPC 2.0) | `claude mcp add orthog-physguard -- orthog-physguard mcp` | Protocol + `stdio` subprocess roundtrip tested (`test_mcp_server.py`) |
 | **Claude Desktop** | MCP `stdio` (newline JSON-RPC 2.0) | `python install.py --client claude-desktop` | Config schema + `stdio` subprocess tested |
-| **Google Antigravity** | Native plugin bundle (`plugin.json` + `mcp_config.json` + `SKILL.md`) | `python install.py --client antigravity` | Manifest schema + allowed-keys check + `stdio` subprocess tested |
+| **Google Antigravity** | Native plugin bundle (`plugin.json` + `mcp_config.json` + `SKILL.md`) | `python install.py --client antigravity` | Live `GetAllPlugins` discovery + live MCP tool calls + `stdio` subprocess tested |
 | **Gemini CLI** | MCP `stdio` (`~/.gemini/settings.json`) | `python install.py --client gemini-cli` | Config schema + `stdio` subprocess tested |
 | **OpenAI Codex CLI** | MCP `stdio` (`~/.codex/config.toml`) | `python install.py --client codex` | TOML schema + `stdio` subprocess tested |
 | **LSP-Framed Clients** | `Content-Length:` JSON-RPC 2.0 | `orthog-physguard mcp` (auto-detected) | Auto-detected framing verified (`test_mcp_server.py`) |

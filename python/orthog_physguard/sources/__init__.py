@@ -90,7 +90,7 @@ class KnowledgeHub:
         self.codata = CodataRegistry(self.cache)
         self.ucum = UcumRegistry(self.cache)
         self.qudt = QudtRegistry(self.cache)
-        self.wikidata = WikidataEquationSource(self.cache, codata=self.codata)
+        self.wikidata = WikidataEquationSource(self.cache, codata=self.codata, ucum=self.ucum)
         self.theoria = TheoriaEquationSource(self.cache)
         self._installed_unit_hook = False
 
@@ -126,18 +126,30 @@ class KnowledgeHub:
     def lookup_unit(self, unit_str: str, *, allow_online: bool = False) -> Optional[UnitResolution]:
         """Resolve any unit across Core -> BIPM SI Prefixes -> Cached/Live UCUM & QUDT."""
         self.install_unit_resolver_hook()
+        effective_online = allow_online and not is_offline_mode()
         try:
-            return resolve_unit(unit_str, allow_external_lookup=allow_online)
+            return resolve_unit(unit_str, allow_external_lookup=effective_online)
         except ValueError:
             # Explicit UCUM/QUDT fallback (e.g. English name lookup like 'Darcy' or 'poise')
-            u = self.ucum.resolve(unit_str, allow_online=allow_online)
-            if u is not None:
-                return u
-            return self.qudt.resolve(unit_str, allow_online=allow_online)
+            # Non-linear UCUM/QUDT ValueErrors propagate; network/offline errors fail soft so callers can still check CODATA.
+            try:
+                u = self.ucum.resolve(unit_str, allow_online=effective_online)
+                if u is not None:
+                    return u
+            except (OfflineModeError, ExternalFetchError):
+                pass
+            try:
+                return self.qudt.resolve(unit_str, allow_online=effective_online)
+            except (OfflineModeError, ExternalFetchError):
+                return None
 
     def lookup_constant(self, query: str, *, allow_online: bool = False) -> Optional[PhysicalConstant]:
         """Look up a fundamental physical constant from NIST CODATA 2022 (355 constants)."""
-        return self.codata.lookup(query, allow_online=allow_online)
+        effective_online = allow_online and not is_offline_mode()
+        try:
+            return self.codata.lookup(query, allow_online=effective_online)
+        except (OfflineModeError, ExternalFetchError):
+            return None
 
     def lookup_unit_or_constant(
         self,
@@ -145,19 +157,38 @@ class KnowledgeHub:
         *,
         allow_online: bool = False,
     ) -> Dict[str, Any]:
-        """Unified lookup returning exact 7D SI unit resolution and/or NIST CODATA constant metadata."""
+        """Unified lookup returning exact 7D SI unit resolution and/or NIST CODATA constant metadata.
+
+        Always resolves offline core/BIPM/cached UCUM & QUDT and bundled NIST CODATA 2022 FIRST
+        so bundled constants (e.g. ``sigma_SB``, ``c``) never trigger network downloads or crash
+        when ``ORTHOG_PHYSGUARD_OFFLINE=1`` is active.
+        """
         q = query.strip()
         unit_res: Optional[Dict[str, Any]] = None
         unit_error: Optional[str] = None
         try:
-            ur = self.lookup_unit(q, allow_online=allow_online)
+            ur = self.lookup_unit(q, allow_online=False)
             if ur is not None:
                 unit_res = ur.to_dict()
         except ValueError as exc:
             unit_error = str(exc)
 
-        const = self.lookup_constant(q, allow_online=allow_online)
+        const = self.lookup_constant(q, allow_online=False)
         const_res = const.to_dict() if const is not None else None
+
+        # Only attempt live online sync when nothing matched offline, no explicit non-linear unit refusal occurred,
+        # and online lookup is both requested and permitted.
+        if unit_res is None and const_res is None and unit_error is None and allow_online and not is_offline_mode():
+            try:
+                ur_live = self.lookup_unit(q, allow_online=True)
+                if ur_live is not None:
+                    unit_res = ur_live.to_dict()
+            except ValueError as exc:
+                unit_error = str(exc)
+            if const_res is None:
+                c_live = self.lookup_constant(q, allow_online=True)
+                if c_live is not None:
+                    const_res = c_live.to_dict()
 
         found = (unit_res is not None) or (const_res is not None)
         return {

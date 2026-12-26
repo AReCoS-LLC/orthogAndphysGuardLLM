@@ -98,8 +98,13 @@ class TestBipmSiPrefixAlgebra(unittest.TestCase):
         # P1-5: Gs is BIPM gigasecond (1e9 s), while Gauss is 1e-4 T
         self.assertAlmostEqual(convert_value(1.0, "Gs", "s"), 1e9, places=3)
         self.assertAlmostEqual(convert_value(1.0, "Gauss", "T"), 1e-4, places=12)
-        # P2-4: compound Unicode degree rate °/s -> deg/s
+        # P2-4: compound Unicode degree rate °/s -> deg/s, plus °R -> R and °K -> K
         self.assertAlmostEqual(convert_value(180.0, "°/s", "rad/s"), math.pi, places=10)
+        self.assertAlmostEqual(convert_value(491.67, "°R", "K"), 273.15, places=6)
+        self.assertAlmostEqual(convert_value(300.0, "°K", "K"), 300.0, places=9)
+        with self.assertRaises(ValueError) as dot_ctx:
+            parse_unit("m..s")
+        self.assertNotIn("could not convert string to float", str(dot_ctx.exception))
 
 
 class TestNistCodata2022(unittest.TestCase):
@@ -221,6 +226,7 @@ class TestUcumAndQudtParsers(unittest.TestCase):
         sample_ttl = """
 unit:DARCY
   a qudt:DerivedUnit, qudt:Unit ;
+  dcterms:description "Not qkdv:A0E0L1I0M0H0T0D0 prose reference." ;
   qudt:conversionMultiplierSN 9.869233E-13 ;
   qudt:hasDimensionVector qkdv:A0E0L2I0M0H0T0D0 ;
   qudt:hasQuantityKind quantitykind:Permeability, quantitykind:Area ;
@@ -266,10 +272,13 @@ unit:OLD_DEPRECATED
   qudt:conversionMultiplierSN 1.0E0 ;
   qudt:hasDimensionVector qkdv:A0E0L1I0M0H0T0D0 ;
   rdfs:label "Deprecated"@en .
+
+unit:INLINE_M
+  a qudt:Unit ; qudt:hasDimensionVector qkdv:A0E0L1I0M0H0T0D0 ; qudt:conversionMultiplierSN 1.0E0 ; rdfs:label "Inline Meter"@en .
 """
         recs = parse_qudt_units_ttl(sample_ttl)
         ids = {r.qudt_id for r in recs}
-        self.assertEqual(ids, {"DARCY", "DEBYE", "DEG_F", "MilliDEG_C"})
+        self.assertEqual(ids, {"DARCY", "DEBYE", "DEG_F", "MilliDEG_C", "INLINE_M"})
         darcy = next(r for r in recs if r.qudt_id == "DARCY")
         # P2-3: comma-separated quantityKinds both captured!
         self.assertEqual(set(darcy.quantity_kinds), {"Area", "Permeability"})
@@ -358,10 +367,69 @@ class TestLatexNormalizerAndWikidataSelfCheck(unittest.TestCase):
         self.assertTrue(r_shannon.supported)
         self.assertIn("ln(2)", r_shannon.equation)
 
-        # Strict honest refusals of ODEs (incl. \frac{d}{dt}(mv)), PDEs, integrals, vectors,
-        # inverse trig, ambiguous \cos \omega t, raw |...|, Unicode ≤, and LHS function V(r)!
+        # Legacy TeX font switches ({\rm g}) + infix \over fraction (Newton's universal gravitation on Wikidata!)
+        r_ng = latex_equation_to_algebraic(r"F_{\rm g} = G {m_1 m_2 \over r^2}", known_latex_symbols=[r"F_{\rm g}", "G", "m", "r"])
+        self.assertTrue(r_ng.supported, r_ng.unsupported_reason)
+        self.assertIn("F_g", r_ng.equation)
+        self.assertIn("m_1 * m_2", r_ng.equation)
+
+        # \Delta followed by subscripted/standard-state symbol, braced exponent, TeX single-token rules & {\it m v}
+        r_dh = latex_equation_to_algebraic(r"\Delta H_{\mathrm{vap}} = Q / n")
+        self.assertTrue(r_dh.supported)
+        self.assertEqual(r_dh.equation, "Delta_H_vap = Q / n")
+        r_dg = latex_equation_to_algebraic(r"\Delta G^\ominus = - R T \ln K")
+        self.assertTrue(r_dg.supported)
+        self.assertEqual(r_dg.equation, "Delta_G_std = - R * T * ln(K)")
+        r_dlam = latex_equation_to_algebraic(r"k = A e^{-\Delta \lambda}")
+        self.assertTrue(r_dlam.supported)
+        self.assertEqual(r_dlam.equation, "k = A * e^(- Delta_lambda)")
+        r_dth = latex_equation_to_algebraic(r"E = {\Delta \theta}")
+        self.assertTrue(r_dth.supported)
+        self.assertEqual(r_dth.equation, "E = (Delta_theta)")
+        r_dvet = latex_equation_to_algebraic(r"y = \Delta v_et")
+        self.assertTrue(r_dvet.supported)
+        self.assertEqual(r_dvet.equation, "y = Delta_v_e * t")
+        r_dt12 = latex_equation_to_algebraic(r"y = \Delta T_1T_2")
+        self.assertTrue(r_dt12.supported)
+        self.assertEqual(r_dt12.equation, "y = Delta_T_1 * T_2")
+        r_dtsup = latex_equation_to_algebraic(r"y = \Delta T^2_1")
+        self.assertTrue(r_dtsup.supported)
+        self.assertEqual(r_dtsup.equation, "y = Delta_T_1^2")
+        # \left(a \over b\right)^2 MUST preserve outer parentheses -> (a/b)^2, NOT a/b^2!
+        r_lov = latex_equation_to_algebraic(r"y = \left( a \over b \right)^2")
+        self.assertTrue(r_lov.supported)
+        self.assertEqual(r_lov.equation, "y = (((a) / (b)))^2")
+        # \equiv before \over and {\it m v} preserving math-italic product & subscripted ratio d_1/d_2
+        r_eqv = latex_equation_to_algebraic(r"p \equiv F \over A")
+        self.assertTrue(r_eqv.supported)
+        self.assertEqual(r_eqv.equation, "p = ((F) / (A))")
+        r_it = latex_equation_to_algebraic(r"F = {\it m v}")
+        self.assertTrue(r_it.supported)
+        self.assertEqual(r_it.equation, "F = (m * v)")
+        r_dratio = latex_equation_to_algebraic(r"r = \frac{d_1}{d_2}")
+        self.assertTrue(r_dratio.supported)
+
+        # Strict honest refusals of ODEs (incl. parenthesized/braced/infix \over/\left...\right), PDEs, integrals,
+        # vectors ({\bf F}), double \over, \Delta(x+y), inverse trig, ambiguous \cos \omega t, raw |...|, Unicode ≤, and LHS V(r)!
         for bad_tex in (
             r"F = \frac{dp}{dt}",
+            r"F = {dp \over dt}",
+            r"F = {{\rm d}p \over {\rm d}t}",
+            r"F = {{\mathrm d} p \over {\mathrm d} t}",
+            r"F = \frac{{\rm d}{\it p}}{{\rm d}{\it t}}",
+            r"F = \frac{{\rm d}^2 {\it x}}{{\rm d} {\it t}^2}",
+            r"F = \frac{d{p}}{d{t}}",
+            r"F = \left( dp \over dt \right)",
+            r"F = m \left( dv \over dt \right)",
+            r"F = \frac{d(mv)}{dt}",
+            r"F = {d(mv) \over dt}",
+            r"F = \frac{d p_{x}}{dt}",
+            r"F = {d p_{\rm x} \over dt}",
+            r"F = \frac{d^2 x_{1}}{dt^2}",
+            r"y = a \over b \over c",
+            r"y = \Delta(x + y)",
+            r"y = \Delta{x + y}",
+            r"{\bf F} = m {\bf a}",
             r"F = \frac{\mathrm{d}p}{\mathrm{d}t}",
             r"F = \frac{d}{dt}(m v)",
             r"F = \frac{\mathrm{d}}{\mathrm{d}t}(m v)",
@@ -520,6 +588,189 @@ class TestLatexNormalizerAndWikidataSelfCheck(unittest.TestCase):
             self.assertEqual(refused.status, "unverified")
             self.assertEqual(refused.defect_type, "external_source_dimension_error")
 
+            # Multi-P2534 ranking: when Formula #1 is CGS (fails 7D SI) and Formula #2 is SI (passes 7D SI),
+            # MUST select the SI-verified formula instead of early-breaking on Formula #1!
+            multi_p2534_ent = {
+                "lastrevid": 555,
+                "labels": {"en": {"value": "Multi-form Coulomb"}},
+                "claims": {
+                    "P2534": [
+                        {"rank": "normal", "mainsnak": {"datavalue": {"value": r"F = \frac{q_1 q_2}{r^2}"}}},
+                        {"rank": "normal", "mainsnak": {"datavalue": {"value": r"F = \frac{1}{4 \pi \varepsilon_0} \frac{q_1 q_2}{r^2}"}}},
+                    ],
+                    "P7235": good_entity["claims"]["P7235"],
+                },
+            }
+            cand_multi = parse_wikidata_entity_to_law("Q555555", multi_p2534_ent, quantity_entities=q_entities, codata=hub.codata)
+            assert cand_multi is not None
+            self.assertEqual(cand_multi.dimensional_self_check, "passed")
+            self.assertIn("eps_0", cand_multi.canonical_equation)
+
+            # 1-hop ontology dimension resolution (P279 subclass, P8111/P7825 UCUM, P1181 dimensionless, safe index m -> m_1, m_2)
+            hop_q_entities = {
+                **q_entities,
+                "Q_VEL": {"labels": {"en": {"value": "velocity"}}, "claims": {"P4020": [{"mainsnak": {"datavalue": {"value": r"\mathsf{L} \mathsf{T}^{-1}"}}}]}},
+                "Q_EXH_VEL": {"labels": {"en": {"value": "exhaust velocity"}}, "claims": {"P279": [{"mainsnak": {"datavalue": {"value": {"id": "Q_VEL"}}}}]}},
+                "Q_UNIT_G": {"labels": {"en": {"value": "m3/(kg s2)"}}, "claims": {"P7825": [{"mainsnak": {"datavalue": {"value": "m3/(kg.s2)"}}}]}},
+                "Q_G_CONST": {
+                    "labels": {"en": {"value": "Newtonian gravitational constant"}},
+                    "claims": {
+                        "P31": [{"mainsnak": {"datavalue": {"value": {"id": "Q173227"}}}}],
+                        "P8111": [{"mainsnak": {"datavalue": {"value": {"id": "Q_UNIT_G"}}}}],
+                    },
+                },
+                "Q_DIMLESS_CONST": {
+                    "labels": {"en": {"value": "fine-structure constant"}},
+                    "claims": {
+                        "P31": [{"mainsnak": {"datavalue": {"value": {"id": "Q173227"}}}}, {"mainsnak": {"datavalue": {"value": {"id": "Q1193095"}}}}],
+                        "P1181": [{"mainsnak": {"datavalue": {"value": {"amount": "+0.0072973525693", "unit": "1"}}}}],
+                    },
+                },
+                "Q_B_FIELD": {"labels": {"en": {"value": "magnetic flux density"}}, "claims": {"P4020": [{"mainsnak": {"datavalue": {"value": r"\mathsf{M} \mathsf{T}^{-2} \mathsf{I}^{-1}"}}}]}},
+                "Q_H_FIELD": {"labels": {"en": {"value": "magnetic field strength"}}, "claims": {"P4020": [{"mainsnak": {"datavalue": {"value": r"\mathsf{L}^{-1} \mathsf{I}"}}}]}},
+                "Q_MU_REL": {"labels": {"en": {"value": "relative permeability"}}, "claims": {"P4020": [{"mainsnak": {"datavalue": {"value": r"\mathsf{1}"}}}]}},
+                "Q_G_NO_UNIT_P1181": {
+                    "labels": {"en": {"value": "gravitational constant test"}},
+                    "claims": {
+                        "P31": [{"mainsnak": {"datavalue": {"value": {"id": "Q173227"}}}}],
+                        "P1181": [{"mainsnak": {"datavalue": {"value": {"amount": "+6.67430e-11", "unit": "1"}}}}],
+                        "P8111": [{"mainsnak": {"datavalue": {"value": {"id": "Q_UNIT_G"}}}}],
+                    },
+                },
+                "Q_UNIT_BAD": {"labels": {"en": {"value": "unparseable"}}, "claims": {"P7825": [{"mainsnak": {"datavalue": {"value": "MeV/c2"}}}]}},
+                "Q_UNIT_EV": {"labels": {"en": {"value": "electronvolt"}}, "claims": {"P7825": [{"mainsnak": {"datavalue": {"value": "eV"}}}]}},
+                "Q_CONFLICT_P111": {
+                    "labels": {"en": {"value": "conflicting quantity"}},
+                    "claims": {
+                        "P111": [
+                            {"mainsnak": {"datavalue": {"value": {"id": "Q_r"}}}},
+                            {"mainsnak": {"datavalue": {"value": {"id": "Q_m"}}}},
+                        ],
+                        "P279": [{"mainsnak": {"datavalue": {"value": {"id": "Q_r"}}}}],
+                    },
+                },
+                "Q_PARTIAL_P8111": {
+                    "labels": {"en": {"value": "partial unit quantity"}},
+                    "claims": {
+                        "P8111": [
+                            {"mainsnak": {"datavalue": {"value": {"id": "Q_UNIT_BAD"}}}},
+                            {"mainsnak": {"datavalue": {"value": {"id": "Q_UNIT_EV"}}}},
+                        ],
+                    },
+                },
+            }
+            from orthog_physguard.sources.latex_parser import normalize_latex_symbol
+            # P2: normalize_latex_symbol returns "" cleanly on compound \Delta(...) instead of crashing
+            self.assertEqual(normalize_latex_symbol(r"\Delta(x+y)"), "")
+            self.assertEqual(normalize_latex_symbol(r"\Delta{a+b}"), "")
+
+            from orthog_physguard.sources.wikidata import _resolve_quantity_entity_dims, _ucum_p7825_to_dims
+            # P0-5 & P1: Strict UCUM P7825 parsing MUST NOT collide with HVAC ATOMIC_UNITS (R, dC, dF, kt, ft) or UCUM 'at'!
+            self.assertIsNone(_ucum_p7825_to_dims("R"))
+            self.assertEqual(_ucum_p7825_to_dims("at"), RationalDimVec.from_ints(1, -1, -2, 0, 0, 0, 0))
+            self.assertEqual(_ucum_p7825_to_dims("dC"), RationalDimVec.from_ints(0, 0, 1, 0, 1, 0, 0))
+            self.assertEqual(_ucum_p7825_to_dims("dF"), RationalDimVec.from_ints(-1, -2, 4, 0, 2, 0, 0))
+            self.assertEqual(_ucum_p7825_to_dims("kt"), RationalDimVec.from_ints(1, 0, 0, 0, 0, 0, 0))
+            self.assertEqual(_ucum_p7825_to_dims("ft"), RationalDimVec.from_ints(1, 0, 0, 0, 0, 0, 0))
+            self.assertEqual(_ucum_p7825_to_dims("/s"), RationalDimVec.from_ints(0, 0, -1, 0, 0, 0, 0))
+            self.assertEqual(_ucum_p7825_to_dims("10*-3/L"), RationalDimVec.from_ints(0, -3, 0, 0, 0, 0, 0))
+            # P0-6 & P1-1: Bare P1181 unit='1' NEVER overrides P8111; conflicting P111 & partial P8111 fail closed!
+            self.assertEqual(
+                _resolve_quantity_entity_dims(hop_q_entities["Q_G_NO_UNIT_P1181"], hop_q_entities, codata=hub.codata),
+                RationalDimVec.from_ints(-1, 3, -2, 0, 0, 0, 0),
+            )
+            self.assertIsNone(_resolve_quantity_entity_dims(hop_q_entities["Q_CONFLICT_P111"], hop_q_entities, codata=hub.codata))
+            self.assertIsNone(_resolve_quantity_entity_dims(hop_q_entities["Q_PARTIAL_P8111"], hop_q_entities, codata=hub.codata))
+
+            # P0-7: B = mu * mu_0 * H MUST NOT inherit dimensionless mu onto vacuum constant mu_0!
+            mag_ent = {
+                "lastrevid": 781,
+                "labels": {"en": {"value": "Magnetic flux density in linear medium"}},
+                "claims": {
+                    "P2534": [{"mainsnak": {"datavalue": {"value": r"B = \mu \mu_0 H"}}}],
+                    "P7235": [
+                        {"mainsnak": {"datavalue": {"value": "B"}}, "qualifiers": {"P9758": [{"datavalue": {"value": {"id": "Q_B_FIELD"}}}]}},
+                        {"mainsnak": {"datavalue": {"value": r"\mu"}}, "qualifiers": {"P9758": [{"datavalue": {"value": {"id": "Q_MU_REL"}}}]}},
+                        {"mainsnak": {"datavalue": {"value": "H"}}, "qualifiers": {"P9758": [{"datavalue": {"value": {"id": "Q_H_FIELD"}}}]}},
+                    ],
+                },
+            }
+            cand_mag = parse_wikidata_entity_to_law("Q781", mag_ent, quantity_entities=hop_q_entities, codata=hub.codata)
+            assert cand_mag is not None
+            self.assertEqual(cand_mag.dimensional_self_check, "passed")
+            # Newton universal gravitation: {\rm g}, \over, 1-hop G via P8111->P7825, safe m -> m_1, m_2
+            grav_ent = {
+                "lastrevid": 777,
+                "labels": {"en": {"value": "Newton's law of universal gravitation"}},
+                "claims": {
+                    "P2534": [{"mainsnak": {"datavalue": {"value": r"F_{\rm g} = G {m_1 m_2 \over r^2}"}}}],
+                    "P7235": [
+                        {"mainsnak": {"datavalue": {"value": r"F_{\rm g}"}}, "qualifiers": {"P9758": [{"datavalue": {"value": {"id": "Q_F"}}}]}},
+                        {"mainsnak": {"datavalue": {"value": "G"}}, "qualifiers": {"P9758": [{"datavalue": {"value": {"id": "Q_G_CONST"}}}]}},
+                        {"mainsnak": {"datavalue": {"value": "m"}}, "qualifiers": {"P9758": [{"datavalue": {"value": {"id": "Q_m"}}}]}},
+                        {"mainsnak": {"datavalue": {"value": "r"}}, "qualifiers": {"P9758": [{"datavalue": {"value": {"id": "Q_r"}}}]}},
+                    ],
+                },
+            }
+            cand_grav = parse_wikidata_entity_to_law("Q134465", grav_ent, quantity_entities=hop_q_entities, codata=hub.codata)
+            assert cand_grav is not None
+            self.assertTrue(cand_grav.supported)
+            self.assertEqual(cand_grav.dimensional_self_check, "passed")
+
+            # Tsiolkovsky 1-hop P279 exhaust velocity -> velocity
+            rocket_ent = {
+                "lastrevid": 778,
+                "labels": {"en": {"value": "Tsiolkovsky rocket equation"}},
+                "claims": {
+                    "P2534": [{"mainsnak": {"datavalue": {"value": r"\Delta v = v_{\mathrm e} \ln \frac{m_0}{m_{\mathrm f}}"}}}],
+                    "P7235": [
+                        {"mainsnak": {"datavalue": {"value": r"\Delta v"}}, "qualifiers": {"P9758": [{"datavalue": {"value": {"id": "Q_VEL"}}}]}},
+                        {"mainsnak": {"datavalue": {"value": r"v_{\mathrm e}"}}, "qualifiers": {"P9758": [{"datavalue": {"value": {"id": "Q_EXH_VEL"}}}]}},
+                        {"mainsnak": {"datavalue": {"value": "m_0"}}, "qualifiers": {"P9758": [{"datavalue": {"value": {"id": "Q_m"}}}]}},
+                        {"mainsnak": {"datavalue": {"value": r"m_{\mathrm f}"}}, "qualifiers": {"P9758": [{"datavalue": {"value": {"id": "Q_m"}}}]}},
+                    ],
+                },
+            }
+            cand_rocket = parse_wikidata_entity_to_law("Q834199", rocket_ent, quantity_entities=hop_q_entities, codata=hub.codata)
+            assert cand_rocket is not None
+            self.assertEqual(cand_rocket.dimensional_self_check, "passed")
+
+            # Safe index inheritance MUST NEVER bleed mass 'm' onto mass-flow rate 'm_dot'!
+            rate_ent = {
+                "lastrevid": 779,
+                "labels": {"en": {"value": "Rate guard test"}},
+                "claims": {
+                    "P2534": [{"mainsnak": {"datavalue": {"value": r"m = \dot{m} t"}}}],
+                    "P7235": [
+                        {"mainsnak": {"datavalue": {"value": "m"}}, "qualifiers": {"P9758": [{"datavalue": {"value": {"id": "Q_m"}}}]}},
+                        {"mainsnak": {"datavalue": {"value": "t"}}, "qualifiers": {"P9758": [{"datavalue": {"value": {"id": "Q_t"}}}]}},
+                    ],
+                },
+            }
+            cand_rate = parse_wikidata_entity_to_law("Q779", rate_ent, quantity_entities=hop_q_entities, codata=hub.codata)
+            assert cand_rate is not None
+            self.assertEqual(cand_rate.dimensional_self_check, "unverified")
+
+            # Chained equality with verified primary + unverified trailing alternate excludes unverified alternate
+            chain_partial = {
+                "lastrevid": 780,
+                "labels": {"en": {"value": "Fine-structure partial chain"}},
+                "claims": {
+                    "P2534": [{"mainsnak": {"datavalue": {"value": r"\alpha = \frac{1}{4\pi\varepsilon_0}\frac{e^2}{\hbar c} = \frac{k_e e^2}{\hbar c}"}}}],
+                    "P7235": [
+                        {"mainsnak": {"datavalue": {"value": r"\alpha"}}, "qualifiers": {"P9758": [{"datavalue": {"value": {"id": "Q_DIMLESS_CONST"}}}]}},
+                        {"mainsnak": {"datavalue": {"value": "e"}}, "qualifiers": {"P9758": [{"datavalue": {"value": {"id": "Q_q"}}}]}},
+                        {"mainsnak": {"datavalue": {"value": "c"}}, "qualifiers": {"P9758": [{"datavalue": {"value": {"id": "Q_c"}}}]}},
+                    ],
+                },
+            }
+            cand_cp = parse_wikidata_entity_to_law("Q5997", chain_partial, quantity_entities=hop_q_entities, codata=hub.codata)
+            assert cand_cp is not None
+            self.assertEqual(cand_cp.dimensional_self_check, "passed")
+            self.assertEqual(cand_cp.alternate_equations, ())
+            self.assertNotIn("k_e", cand_cp.canonical_symbols)
+            self.assertFalse(any("remains unverified" in n for n in cand_cp.dimensional_self_check_notes))
+
         # P0-3: verify_engineering_answer MUST NOT emit VERIFIED when requested governing_law is unverified!
         rep_unv_law = verify_engineering_answer(
             "F = m * a",
@@ -625,6 +876,21 @@ class TestCustomPacksCacheOfflineAndSurfaces(unittest.TestCase):
                 hub_off = KnowledgeHub(Path(tmp2))
                 with self.assertRaises(OfflineModeError):
                     hub_off.theoria.lookup("angular_momentum", allow_online=True)
+                # P0-1: Offline lookup_unit_or_constant MUST resolve bundled CODATA constants cleanly even with allow_online=True!
+                res_sb = hub_off.lookup_unit_or_constant("sigma_SB", allow_online=True)
+                self.assertTrue(res_sb["found"])
+                self.assertEqual(res_sb["constant"]["name"], "Stefan-Boltzmann constant")
+                res_c = hub_off.lookup_unit_or_constant("c", allow_online=True)
+                self.assertTrue(res_c["found"])
+                self.assertEqual(res_c["constant"]["value"], 299792458.0)
+                # MCP default allow_online=True under ORTHOG_PHYSGUARD_OFFLINE=1 MUST NOT crash!
+                r_mcp_off = handle_mcp_message({
+                    "jsonrpc": "2.0", "id": 199, "method": "tools/call",
+                    "params": {"name": "lookup_unit_or_constant", "arguments": {"query": "sigma_SB"}},
+                })
+                assert r_mcp_off is not None
+                self.assertFalse(r_mcp_off["result"]["isError"])
+                self.assertTrue(r_mcp_off["result"]["structuredContent"]["found"])
         finally:
             if old is None:
                 os.environ.pop("ORTHOG_PHYSGUARD_OFFLINE", None)

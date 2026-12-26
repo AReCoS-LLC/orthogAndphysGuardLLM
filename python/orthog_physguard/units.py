@@ -515,6 +515,8 @@ def _normalize_unit_text(unit_str: str) -> str:
         unit_str.strip()
         .replace("°C", "degC")
         .replace("°F", "degF")
+        .replace("°R", "R")
+        .replace("°K", "K")
         .replace("ΔK", "dK")
         .replace("ΔC", "dC")
         .replace("ΔF", "dF")
@@ -587,7 +589,7 @@ def parse_unit(unit_str: str, *, allow_external_lookup: bool = False) -> UnitSpe
         elif ch == "-" or ch == "+":
             tokens.append(("SIGN", ch))
             i += 1
-        elif ch.isdigit() or ch == ".":
+        elif ch.isdigit() or (ch == "." and i + 1 < n and cleaned[i + 1].isdigit()):
             start = i
             while i < n and (cleaned[i].isdigit() or cleaned[i] == "."):
                 i += 1

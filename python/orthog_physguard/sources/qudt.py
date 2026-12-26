@@ -128,10 +128,10 @@ def parse_qudt_units_ttl(ttl_text: str) -> List[QudtUnitRecord]:
     """Stream-parse QUDT ``VOCAB_QUDT-UNITS-ALL.ttl`` into exact ``QudtUnitRecord`` objects (zero deps)."""
     records: List[QudtUnitRecord] = []
     normalized_ttl = ttl_text.replace("\r\n", "\n")
-    # Unit subject blocks start at line beginning with 'unit:<ID>'
-    blocks = re.split(r"\n(?=unit:[A-Za-z0-9_-]+[ \t]*\n)", normalized_ttl)
+    # Unit subject blocks start at line beginning with 'unit:<ID>' (never capture trailing Turtle '.' terminator)
+    blocks = re.split(r"\n(?=unit:[A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*[ \t]*\n)", normalized_ttl)
     for blk in blocks:
-        m_subj = re.match(r"^unit:([A-Za-z0-9_-]+)[ \t]*\n", blk)
+        m_subj = re.match(r"^unit:([A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*)[ \t]*\n", blk)
         if not m_subj:
             continue
         qudt_id = m_subj.group(1)
@@ -144,10 +144,10 @@ def parse_qudt_units_ttl(ttl_text: str) -> List[QudtUnitRecord]:
         if any(excl in blk for excl in _EXCLUDED_QUDT_CLASSES):
             continue
 
-        m_dv = _QKDV_RE.search(blk)
-        if not m_dv:
+        m_dv_pred = re.search(r"(?:^|;)\s*qudt:hasDimensionVector\s+(qkdv:\S+)", blk, flags=re.MULTILINE)
+        if not m_dv_pred:
             continue
-        dims = parse_qudt_dimension_vector(m_dv.group(0))
+        dims = parse_qudt_dimension_vector(m_dv_pred.group(1))
         if dims is None:
             continue
 

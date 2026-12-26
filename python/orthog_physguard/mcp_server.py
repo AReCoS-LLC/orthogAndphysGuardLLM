@@ -341,8 +341,8 @@ MCP_TOOLS: List[Dict[str, Any]] = [
                 },
                 "allow_online": {
                     "type": "boolean",
-                    "default": False,
-                    "description": "Sync UCUM/QUDT/CODATA live if not already cached locally.",
+                    "default": True,
+                    "description": "Sync UCUM/QUDT/CODATA live if not already cached locally (respects ORTHOG_PHYSGUARD_OFFLINE=1).",
                 },
             },
         },
@@ -457,7 +457,7 @@ def _call_tool(name: str, arguments: Dict[str, Any]) -> Tuple[Dict[str, Any], st
             err = {"error": "Field 'query' is required."}
             return err, json.dumps(err), True
         hub = get_default_hub()
-        data = hub.lookup_unit_or_constant(query, allow_online=bool(arguments.get("allow_online", False)))
+        data = hub.lookup_unit_or_constant(query, allow_online=bool(arguments.get("allow_online", True)))
         return data, json.dumps(data, indent=2), False
 
     if name == "sync_knowledge_sources":

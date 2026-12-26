@@ -107,18 +107,57 @@ _UNSUPPORTED_LATEX_PATTERNS: Tuple[Tuple[str, str], ...] = (
     (r"\\(?:sin|cos|tan)\s*\^\s*(?:\{\s*-\s*1\s*\}|-\s*1)", "inverse trigonometric notation (sin^-1/cos^-1/tan^-1)"),
 )
 
-# Case-sensitive differential quotient detector:
-# Catches BOTH \frac{dy}{dx}, \frac{\mathrm{d}p}{\mathrm{d}t}, \frac{d^2 x}{dt^2}
-# AND bare operator \frac{d}{dt}(mv), \frac{\mathrm{d}}{\mathrm{d}t}(mv)
-# while NEVER rejecting uppercase diameter D in algebraic \frac{D v}{d \nu}!
-_D_OP = r"(?:\\(?:mathrm|text|operatorname)\s*\{\s*d\s*\}|\{\s*\\rm\s+d\s*\}|d)"
-_ODE_FRAC_RE = re.compile(
-    r"\\(?:d|t)?frac\s*\{\s*"
-    + _D_OP
-    + r"(?:\s*\^\s*\{?\d+\}?)?(?:\s*[A-Za-z\\][^}]*)?\}\s*\{\s*"
-    + _D_OP
-    + r"\s*[A-Za-z\\]"
+# Pattern matching upright/plain/braced lowercase differential operator 'd' (case-sensitive: never uppercase 'D'!)
+_D_ATOM = r"(?:\{\s*\\(?:mathrm|text|operatorname)\s*\{\s*d\s*\}\s*\}|\\(?:mathrm|text|operatorname)\s*\{\s*d\s*\}|\{\s*d\s*\}|d)"
+_DIFF_D_PREFIX_RE = re.compile(
+    r"^" + _D_ATOM + r"(?!_)(?:\s*\^\s*(?:\{\s*\d+\s*\}|\d+))?(?=$|[\s(\{\\]|[A-Za-z])"
 )
+_DIFF_D_DEN_RE = re.compile(
+    r"^" + _D_ATOM + r"(?!_)(?:\s*\^\s*(?:\{\s*\d+\s*\}|\d+))?\s*(?:[A-Za-z(\{\\]|$)"
+)
+_DIFF_D_STRIP_RE = re.compile(
+    r"^" + _D_ATOM + r"(?:\s*\^\s*(?:\{\s*\d+\s*\}|\d+))?"
+)
+
+
+def _strip_outer_grouping(arg: str) -> str:
+    s = re.sub(r"\\(?:displaystyle|textstyle|scriptstyle|left|right)(?![A-Za-z])", "", arg).strip()
+    while s.startswith("{") and _find_matching_brace(s, 0) == len(s) - 1:
+        s = s[1:-1].strip()
+    return s
+
+
+def _contains_ode_fraction(text: str) -> bool:
+    """Structurally inspect every balanced ``\\frac``/``\\dfrac``/``\\tfrac`` for ordinary derivatives.
+
+    Catches ``\\frac{dp}{dt}``, ``\\frac{\\mathrm{d}p}{\\mathrm{d}t}``, ``{{\\mathrm d} p \\over {\\mathrm d} t}``,
+    ``\\frac{{\\rm d}{\\it p}}{{\\rm d}{\\it t}}``, ``\\frac{d{p}}{d{t}}``, ``\\frac{d(mv)}{dt}``,
+    ``\\frac{d p_{x}}{dt}``, ``\\frac{d^2 x_{1}}{dt^2}``, and ``\\frac{d}{dt}(mv)`` while
+    never rejecting algebraic uppercase ``D`` (``\\frac{D v}{d \\nu}``) or subscripted diameter
+    ratios (``\\frac{d_1}{d_2}``).
+    """
+    pos = 0
+    while True:
+        m = re.search(r"\\(?:d|t)?frac(?![A-Za-z])", text[pos:])
+        if not m:
+            return False
+        abs_start = pos + m.start()
+        arg1, p1 = _read_latex_arg(text, pos + m.end())
+        if arg1 is None:
+            pos = abs_start + 1
+            continue
+        arg2, _ = _read_latex_arg(text, p1)
+        if arg2 is None:
+            pos = abs_start + 1
+            continue
+        num = _strip_outer_grouping(arg1)
+        den = _strip_outer_grouping(arg2)
+        # Ensure denominator has an actual variable/expression after differential 'd' (not bare 'd')
+        if _DIFF_D_PREFIX_RE.match(num) and _DIFF_D_DEN_RE.match(den):
+            den_after_d = _DIFF_D_STRIP_RE.sub("", den, count=1).strip()
+            if den_after_d and not den_after_d.startswith("_"):
+                return True
+        pos = abs_start + 1
 
 
 class _UnsupportedAlgebraicError(ValueError):
@@ -168,6 +207,132 @@ def _read_latex_arg(text: str, start: int) -> Tuple[Optional[str], int]:
             j += 1
         return text[i:j], j
     return text[i], i + 1
+
+
+def _replace_all_overs(text: str) -> str:
+    """Convert standard TeX infix fractions ``\\over`` into ``\\frac{num}{den}`` respecting exact TeX groups.
+
+    Scopes ``\\over`` strictly to its innermost enclosing TeX group:
+      - ``{ num \\over den }`` -> ``\\frac{num}{den}``
+      - ``\\left<delim> num \\over den \\right<delim>`` -> ``\\left<delim>\\frac{num}{den}\\right<delim>``
+      - ``\\begingroup num \\over den \\endgroup`` -> ``\\frac{num}{den}``
+      - top-level equation side bounded by ``=`` -> ``\\frac{num}{den}``
+    Refuses invalid double ``\\over`` in the same TeX group rather than garbling the expression.
+    """
+    tok_re = re.compile(
+        r"\\left(?:\s*\\(?:[A-Za-z]+|\{|\})|\s*[^\\\s])"
+        r"|\\right(?:\s*\\(?:[A-Za-z]+|\{|\})|\s*[^\\\s])"
+        r"|\\begingroup(?![A-Za-z])"
+        r"|\\endgroup(?![A-Za-z])"
+        r"|\\over(?![A-Za-z])"
+        r"|(?<!\\)[{}]"
+        r"|="
+    )
+    out = text
+    for _ in range(64):
+        if not re.search(r"\\over(?![A-Za-z])", out):
+            break
+        # Scan tokens to map every group span and track \over occurrences per group
+        stack: List[Tuple[str, int, int, List[Tuple[int, int]]]] = []
+        # Root pseudo-group per '='-delimited top-level segment
+        top_overs: List[Tuple[int, int]] = []
+        target: Optional[Tuple[str, int, int, int, int, int, int]] = None
+        # tuple: (kind, group_start, inner_start, over_start, over_end, inner_end, group_end)
+        for m in tok_re.finditer(out):
+            tok = m.group(0)
+            s_i, e_i = m.start(), m.end()
+            if tok == "{":
+                stack.append(("{", s_i, e_i, []))
+            elif tok.startswith(r"\left"):
+                stack.append(("left", s_i, e_i, []))
+            elif tok == r"\begingroup":
+                stack.append(("begingroup", s_i, e_i, []))
+            elif tok == r"\over":
+                if stack:
+                    stack[-1][3].append((s_i, e_i))
+                else:
+                    top_overs.append((s_i, e_i))
+            elif tok == "}":
+                if not stack or stack[-1][0] != "{":
+                    raise _UnsupportedAlgebraicError("Unbalanced braces around '\\over' in LaTeX expression.")
+                kind, gs, ins, overs = stack.pop()
+                if len(overs) > 1:
+                    raise _UnsupportedAlgebraicError("Invalid multiple '\\over' operators in the same TeX group.")
+                if len(overs) == 1 and target is None:
+                    target = (kind, gs, ins, overs[0][0], overs[0][1], s_i, e_i)
+            elif tok.startswith(r"\right"):
+                if not stack or stack[-1][0] != "left":
+                    raise _UnsupportedAlgebraicError("Unbalanced \\left/\\right around '\\over' in LaTeX expression.")
+                kind, gs, ins, overs = stack.pop()
+                if len(overs) > 1:
+                    raise _UnsupportedAlgebraicError("Invalid multiple '\\over' operators in the same TeX group.")
+                if len(overs) == 1 and target is None:
+                    target = (kind, gs, ins, overs[0][0], overs[0][1], s_i, e_i)
+            elif tok == r"\endgroup":
+                if not stack or stack[-1][0] != "begingroup":
+                    raise _UnsupportedAlgebraicError("Unbalanced \\begingroup/\\endgroup around '\\over'.")
+                kind, gs, ins, overs = stack.pop()
+                if len(overs) > 1:
+                    raise _UnsupportedAlgebraicError("Invalid multiple '\\over' operators in the same TeX group.")
+                if len(overs) == 1 and target is None:
+                    target = (kind, gs, ins, overs[0][0], overs[0][1], s_i, e_i)
+
+        if stack:
+            raise _UnsupportedAlgebraicError("Unclosed TeX group around '\\over' in LaTeX expression.")
+
+        if target is not None:
+            kind, gs, ins, os_i, oe_i, ine, ge = target
+            num = out[ins:os_i].strip()
+            den = out[oe_i:ine].strip()
+            if not num or not den:
+                raise _UnsupportedAlgebraicError("Empty numerator or denominator in '\\over' fraction.")
+            if kind == "left":
+                # Preserve the \left<delim> ... \right<delim> wrapper!
+                out = out[:ins] + f"\\frac{{{num}}}{{{den}}}" + out[ine:]
+            else:
+                out = out[:gs] + f"\\frac{{{num}}}{{{den}}}" + out[ge:]
+            continue
+
+        if top_overs:
+            # Handle top-level \over strictly within its '='-delimited side, checking for >1 \over on the same side
+            os_i, oe_i = top_overs[0]
+            eq_l = out.rfind("=", 0, os_i)
+            seg_start = eq_l + 1 if eq_l >= 0 else 0
+            eq_r = out.find("=", oe_i)
+            seg_end = eq_r if eq_r >= 0 else len(out)
+            same_side = [ov for ov in top_overs if seg_start <= ov[0] < seg_end]
+            if len(same_side) > 1:
+                raise _UnsupportedAlgebraicError("Invalid multiple '\\over' operators on the same equation side.")
+            num = out[seg_start:os_i].strip()
+            den = out[oe_i:seg_end].strip()
+            if not num or not den:
+                raise _UnsupportedAlgebraicError("Empty numerator or denominator in '\\over' fraction.")
+            out = out[:seg_start] + f" \\frac{{{num}}}{{{den}}} " + out[seg_end:]
+            continue
+        break
+    return out
+
+
+def _unwrap_legacy_tex_font_switches(text: str) -> str:
+    """Normalize legacy TeX font switches: upright ``{\\rm g}``/``{\\sf T}``/``{\\tt x}`` -> ``\\mathrm{...}``,
+    italic ``{\\it m v}`` -> ``{m v}`` (preserving math-italic multiplication), and unbraced ``\\mathrm d`` -> ``\\mathrm{d}``.
+    Bold ``{\\bf ...}`` is deliberately left untouched so vector notation is refused honestly.
+    """
+    out = re.sub(r"\\(mathrm|text|operatorname)\s+([A-Za-z])(?![A-Za-z])", r"\\\1{\2}", text)
+    for _ in range(64):
+        m = re.search(r"\{\s*\\(rm|it|sf|tt)(?![A-Za-z])\s*", out)
+        if not m:
+            break
+        end = _find_matching_brace(out, m.start())
+        if end < 0:
+            break
+        sw = m.group(1)
+        inner = out[m.end() : end].strip()
+        if sw == "it":
+            out = out[: m.start()] + f"{{{inner}}}" + out[end + 1 :]
+        else:
+            out = out[: m.start()] + f"\\mathrm{{{inner}}}" + out[end + 1 :]
+    return out
 
 
 def _replace_all_fracs(text: str) -> str:
@@ -247,20 +412,48 @@ def _unwrap_text_wrappers(text: str) -> str:
     return out
 
 
-def _replace_delta_prefixes(text: str) -> str:
-    """Convert ``\\Delta x``, ``\\Delta{x}``, ``\\Delta\\lambda``, ``\\Delta T_1`` cleanly to ``Delta_<sym>``."""
+_DELTA_TOK = "DeltaTOK"
+
+
+def _replace_delta_prefixes(text: str, *, use_placeholder: bool = False) -> str:
+    """Convert ``\\Delta x``, ``\\Delta{x}``, ``\\Delta\\lambda``, ``\\Delta H_{vap}`` cleanly to ``Delta_<sym>``.
+
+    Uses strictly paired braces so enclosing braces (e.g. ``e^{-\\Delta \\lambda}``) are NEVER consumed,
+    and explicitly refuses difference-operator-on-expression notation (``\\Delta(x + y)``, ``\\Delta{x + y}``).
+    When ``use_placeholder=True``, emits an underscore-free sentinel ``DeltaTOK<sym>`` so TeX
+    single-token unbraced subscript and superscript-before-subscript rules work identically on
+    ``\\Delta v_et`` -> ``Delta_v_e * t`` and ``\\Delta T^2_1`` -> ``Delta_T_1^2``.
+    """
+    # Refuse \Delta(...) or \Delta{compound_expr} honestly rather than turning \Delta into a scalar multiplier!
+    if re.search(r"\\Delta\s*\(", text):
+        raise _UnsupportedAlgebraicError(
+            "Unsupported difference operator applied to parenthesized expression '\\Delta(...)'."
+        )
+    for m_db in re.finditer(r"\\Delta\s*\{", text):
+        end_b = _find_matching_brace(text, m_db.end() - 1)
+        if end_b > m_db.end() - 1:
+            inner = text[m_db.end() : end_b].strip()
+            if not re.fullmatch(r"(?:\\[A-Za-z]+|[A-Za-z][A-Za-z0-9]*)", inner):
+                raise _UnsupportedAlgebraicError(
+                    f"Unsupported difference operator applied to compound expression '\\Delta{{{inner}}}'."
+                )
+
+    pfx = _DELTA_TOK if use_placeholder else "Delta_"
     out = text
-    # First handle \Delta followed by a Greek macro: \Delta\lambda -> Delta_{lambda}
+
     def _delta_greek(m: re.Match[str]) -> str:
         cmd = m.group(1)
         mapped = _GREEK_MAP.get(cmd)
         if mapped:
-            return f" Delta_{{{mapped}}} "
+            return f" {pfx}{mapped}"
         return m.group(0)
 
-    out = re.sub(r"\\Delta\s*\{?\s*\\([A-Za-z]+)\s*\}?", _delta_greek, out)
-    # Then \Delta followed by an identifier: \Delta v -> Delta_{v}
-    out = re.sub(r"\\Delta\s*\{?\s*([A-Za-z][A-Za-z0-9_]*)\s*\}?", r" Delta_{\1} ", out)
+    # Strictly paired braced vs unbraced Greek (NEVER optional \{? ... \}? that eats parent '}')
+    out = re.sub(r"\\Delta\s*\{\s*\\([A-Za-z]+)\s*\}", _delta_greek, out)
+    out = re.sub(r"\\Delta\s*\\([A-Za-z]+)", _delta_greek, out)
+    # Strictly paired braced vs unbraced identifier
+    out = re.sub(r"\\Delta\s*\{\s*([A-Za-z][A-Za-z0-9]*)\s*\}", rf" {pfx}\1", out)
+    out = re.sub(r"\\Delta\s*([A-Za-z][A-Za-z0-9]*)", rf" {pfx}\1", out)
     return out
 
 
@@ -269,6 +462,7 @@ def normalize_latex_symbol(raw_sym: str) -> str:
     s = raw_sym.strip()
     if not s:
         return ""
+    s = _unwrap_legacy_tex_font_switches(s)
     s = re.sub(r"\\(?:displaystyle|textstyle|scriptstyle|left|right)\b", "", s)
     s = s.replace(r"\,", "").replace(r"\;", "").replace(r"\!", "").replace(r"\:", "")
     # Standard-state markers
@@ -279,7 +473,10 @@ def normalize_latex_symbol(raw_sym: str) -> str:
     s = re.sub(r"\\dot\s*\{([A-Za-z0-9_]+)\}", r"\1_dot", s)
     s = re.sub(r"\\(?:bar|overline)\s*\{([A-Za-z0-9_]+)\}", r"\1_bar", s)
     s = _unwrap_text_wrappers(s)
-    s = _replace_delta_prefixes(s)
+    try:
+        s = _replace_delta_prefixes(s)
+    except _UnsupportedAlgebraicError:
+        return ""
     for g_cmd, g_ascii in _GREEK_MAP.items():
         s = re.sub(rf"\\{g_cmd}(?![A-Za-z])", g_ascii, s)
     # Primes
@@ -331,8 +528,8 @@ def _parse_single_latex_side(
             protected_multi.add(tok_clean)
     s = _unwrap_text_wrappers(s)
 
-    # \Delta\lambda -> Delta_lambda, \Delta v -> Delta_v
-    s = _replace_delta_prefixes(s)
+    # \Delta\lambda -> DeltaTOKlambda, \Delta v -> DeltaTOKv (placeholder keeps TeX Phase 1/2 subscripts exact!)
+    s = _replace_delta_prefixes(s, use_placeholder=True)
 
     # Log with explicit base: \log_{b}(...) or \log_2 x^2
     def _rewrite_log_base(text_in: str) -> str:
@@ -409,6 +606,9 @@ def _parse_single_latex_side(
             break
         s = s_next
 
+    # Restore DeltaTOK -> Delta_ after all TeX subscript & superscript-before-subscript rules complete
+    s = s.replace(_DELTA_TOK, "Delta_")
+
     # Normalize braced exponents: x^{2} -> x^2, e^{-E_a/(R T)} -> e^(-E_a/(R T))
     for _ in range(64):
         idx = s.find("^{")
@@ -462,6 +662,18 @@ def _parse_single_latex_side(
             raw_tokens.append(("ID", s[start:i]))
         else:
             raise _UnsupportedAlgebraicError(f"Unsupported symbol or character '{ch}' in LaTeX expression.")
+
+    # Verify strictly balanced parentheses before any downstream transformation
+    p_depth = 0
+    for tk_k, _ in raw_tokens:
+        if tk_k == "(":
+            p_depth += 1
+        elif tk_k == ")":
+            p_depth -= 1
+            if p_depth < 0:
+                raise _UnsupportedAlgebraicError("Unbalanced closing parenthesis ')' in LaTeX expression.")
+    if p_depth != 0:
+        raise _UnsupportedAlgebraicError("Unbalanced opening parenthesis '(' in LaTeX expression.")
 
     # Reject LHS function-application notation such as `V(r) = -GM/r` or `B(\nu, T) = ...`
     # instead of silently converting `V(r)` into multiplication `V * r`!
@@ -689,15 +901,26 @@ def latex_equation_to_algebraic(
                 unsupported_reason=f"Unsupported non-algebraic LaTeX construct: {label}.",
                 raw_latex=raw,
             )
-    if _ODE_FRAC_RE.search(s):
+    # Defining identity \equiv -> '=' BEFORE \over so `p \equiv F \over A` scopes cleanly to RHS!
+    s = re.sub(r"\\equiv(?![A-Za-z])", "=", s)
+
+    # Normalize legacy TeX font switches ({\rm d}, {\rm g}, {\it x}) and infix \over -> \frac BEFORE ODE check
+    # so `{dp \over dt}`, `\left(dp \over dt\right)`, and `{\rm d}p \over {\rm d}t` are refused identically!
+    try:
+        s = _unwrap_legacy_tex_font_switches(s)
+        s = _replace_all_overs(s)
+    except _UnsupportedAlgebraicError as exc:
+        return LatexParseResult(
+            supported=False,
+            unsupported_reason=str(exc),
+            raw_latex=raw,
+        )
+    if _contains_ode_fraction(s):
         return LatexParseResult(
             supported=False,
             unsupported_reason="Unsupported differential equation (ordinary derivative d/dx quotient).",
             raw_latex=raw,
         )
-
-    # Defining identity \equiv -> '='
-    s = re.sub(r"\\equiv(?![A-Za-z])", "=", s)
 
     if "=" not in s:
         return LatexParseResult(

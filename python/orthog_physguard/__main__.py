@@ -22,6 +22,7 @@ from . import (
 from .batch import load_custom_rules
 from .mcp_server import run_mcp_stdio
 from .server import serve_forever
+from .sources import get_default_hub
 
 
 def _run_interactive_demo(cert_out: str | None = None) -> int:
@@ -163,7 +164,8 @@ def main(argv: list[str] | None = None) -> int:
     v.add_argument("--assumptions", default="{}", help="Optional JSON dict of physical assumptions")
     v.add_argument("--custom-rules", default=None, help="Optional path to JSON file of customer-defined rules")
     v.add_argument("--domain", default="thermo_hvac", help="Domain package (default: thermo_hvac)")
-    v.add_argument("--governing-law", default=None, help="Optional Stage 5 canonical law ID (e.g. 'kinetic_energy', 'bernoulli_steady')")
+    v.add_argument("--governing-law", default=None, help="Optional Stage 5 canonical law ID or external law query")
+    v.add_argument("--allow-external-lookup", action="store_true", help="Resolve un-hardcoded units (UCUM/QUDT) and laws (Wikidata/TheorIA) on demand")
     v.add_argument("--rel-tol", type=float, default=1e-3, help="Relative numerical tolerance")
     v.add_argument("--format", choices=("json", "markdown", "certificate"), default="markdown", help="Output format")
     v.add_argument("--out", default=None, help="Optional file path to save the reviewable report or HTML certificate")
@@ -179,6 +181,21 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--port", type=int, default=8080)
 
     sub.add_parser("mcp", help="Run the stdio MCP plugin server for Claude, Gemini (Antigravity/CLI), and Codex")
+
+    ll = sub.add_parser("lookup-law", help="Look up any physics/engineering equation across curated core, Wikidata, and TheorIA")
+    ll.add_argument("query", help="Law name, slug, or Wikidata QID (e.g. \"Coulomb's law\", Q83152, \"Snell's law\")")
+    ll.add_argument("--online", action="store_true", help="Allow live HTTPS lookup if not already cached locally")
+    ll.add_argument("--format", choices=("text", "json"), default="text")
+
+    lu = sub.add_parser("lookup-unit", help="Look up any physical unit (BIPM SI, UCUM, QUDT) or NIST CODATA 2022 constant")
+    lu.add_argument("query", help="Unit expression or physical constant name/alias (e.g. 'nm', '[Btu_IT]/h', 'DARCY', 'sigma_SB')")
+    lu.add_argument("--online", action="store_true", help="Sync UCUM/QUDT/CODATA live if not cached locally")
+    lu.add_argument("--format", choices=("text", "json"), default="text")
+
+    sy = sub.add_parser("sync-sources", help="Download & SHA-256 cache authoritative standards (NIST CODATA 2022, UCUM v2.3, QUDT) or load custom packs")
+    sy.add_argument("--sources", default="codata,ucum,qudt", help="Comma-separated standard sources: codata,ucum,qudt")
+    sy.add_argument("--pack", action="append", default=[], help="Optional local JSON file path or HTTPS URL for a custom unit/law pack")
+    sy.add_argument("--format", choices=("text", "json"), default="text")
 
     args = parser.parse_args(argv)
     if args.cmd == "demo":
@@ -218,6 +235,70 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "mcp":
         return run_mcp_stdio()
 
+    if args.cmd == "lookup-law":
+        hub = get_default_hub()
+        cand = hub.lookup_law(args.query, allow_online=args.online)
+        if args.format == "json":
+            print(json.dumps({"query": args.query, "found": cand is not None, "law": None if cand is None else cand.to_dict()}, indent=2))
+        elif cand is None:
+            print(f"Law not found: '{args.query}' (tip: pass --online to query Wikidata/TheorIA live).")
+            return 2
+        else:
+            print(f"{cand.name} [{cand.source}:{cand.qid}]")
+            print(f"  Domain     : {cand.domain}")
+            print(f"  Equation   : {cand.canonical_equation}")
+            if cand.alternate_equations:
+                print(f"  Alternates : {len(cand.alternate_equations)} pairwise relation(s)")
+            print(f"  Trust Tier : {cand.trust_tier} (7D SI self-check: {cand.dimensional_self_check})")
+            if cand.source_url:
+                print(f"  Source URL : {cand.source_url}")
+            if cand.canonical_symbols:
+                print(f"  Symbols    : {cand.canonical_symbols}")
+        return 0 if cand is not None else 2
+
+    if args.cmd == "lookup-unit":
+        hub = get_default_hub()
+        res = hub.lookup_unit_or_constant(args.query, allow_online=args.online)
+        if args.format == "json":
+            print(json.dumps(res, indent=2))
+        elif not res["found"]:
+            msg = res.get("unit_error") or f"Unit or constant not found: '{args.query}'."
+            print(msg)
+            return 2
+        else:
+            if res["unit"]:
+                u = res["unit"]
+                print(f"Unit: {u['symbol']} [{u['source']}:{u['source_id']}]")
+                print(f"  7D SI Dims : {u['dims']}  |  SI Scale: {u['si_scale']:.12g}")
+                if u.get("name"):
+                    print(f"  Name       : {u['name']}")
+                if u.get("source_url"):
+                    print(f"  Source URL : {u['source_url']}")
+            if res["constant"]:
+                c = res["constant"]
+                print(f"Constant: {c['name']} [{c['source']}]")
+                print(f"  Value      : {c['value']:.12g} {c['unit']}  (exact={c['exact']}, unc={c['uncertainty']})")
+                print(f"  7D SI Dims : {c['dims']}  |  SI Value: {c['si_value']:.12g}")
+                if c.get("aliases"):
+                    print(f"  Aliases    : {', '.join(c['aliases'])}")
+        return 0 if res["found"] else 2
+
+    if args.cmd == "sync-sources":
+        hub = get_default_hub()
+        src_list = [s.strip() for s in args.sources.split(",") if s.strip()]
+        res = hub.sync_sources(src_list, custom_packs=args.pack)
+        if args.format == "json":
+            print(json.dumps(res, indent=2))
+        else:
+            print(f"Orthog-PhysGuard Knowledge Cache: {res['cache_dir']}")
+            for k, v in res["synced"].items():
+                print(f"  [OK] {k}: {v}")
+            for p in res["custom_packs"]:
+                print(f"  [PACK] {p['pack_name']}: {p['units_loaded']} unit(s), {p['laws_loaded']} law(s)")
+            for k, e in res["errors"].items():
+                print(f"  [ERR] {k}: {e}")
+        return 0 if not res["errors"] else 2
+
     if args.cmd == "serve":
         serve_forever(host=args.host, port=args.port)
         return 0
@@ -253,6 +334,7 @@ def main(argv: list[str] | None = None) -> int:
         rel_tol=args.rel_tol,
         custom_rules=crules,
         governing_law=args.governing_law,
+        allow_external_lookup=args.allow_external_lookup,
     )
     if args.format == "json":
         text = rep.to_json()

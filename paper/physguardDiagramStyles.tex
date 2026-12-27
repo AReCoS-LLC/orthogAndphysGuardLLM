@@ -1,6 +1,4 @@
-% VCPM Unified Role-Color & TikZ Diagram Language (mirrored from
-% vaporCompressionPhysicsModels/modelingPdf/source/diagramStyles.tex
-% and arecosWebsite/marketingPdf/DESIGN_GUIDE.md).
+% Orthog-PhysGuard Unified Role-Color & TikZ Diagram Language
 %
 % Strict role discipline & orthogonal routing only:
 %   - AReCoS Blue   (#2F6DB0 family): Verifier/controller, architecture, inputs (dotted blue)
@@ -74,7 +72,7 @@
     text=inkSlate,inner sep=0pt,minimum size=3.8mm},
   sltag/.style={draw=borderSlate,line width=0.45pt,fill=white,rounded corners=1.4mm,font=\scriptsize\sffamily,
     text=inkSlate,inner sep=1.8pt,minimum height=4.2mm},
-  % Strict orthogonal arrow grammar (VCPM standard)
+  % Strict orthogonal arrow grammar (Orthog-PhysGuard standard)
   sig/.style={-{Stealth[length=1.9mm,width=1.3mm]},line width=0.65pt,draw=inkSlate},
   sigcmd/.style={-{Stealth[length=2.0mm,width=1.4mm]},line width=0.85pt,draw=allocLine},
   sigsense/.style={-{Stealth[length=1.9mm,width=1.3mm]},line width=0.75pt,draw=ctrlLine,densely dotted},
@@ -88,10 +86,10 @@
   waterline/.style={-{Latex[length=2.0mm,width=1.35mm]},line width=1.15pt,draw=colWater},
 }
 
-% VCPM whisper-tinted left-accent boxes (matching modelingPdfCommon.tex)
+% Whisper-tinted left-accent callout boxes
 \tcbuselibrary{skins,breakable}
 \tcbset{
-  vcpmcard/.style={
+  pgcard/.style={
     enhanced, breakable,
     boxrule=0.45pt, arc=1.8pt,
     left=7pt, right=7pt, top=4.5pt, bottom=4.5pt,
@@ -101,29 +99,29 @@
     fontupper=\small
   }
 }
-\newtcolorbox{vcpmbluebox}[1][]{%
-  vcpmcard,
+\newtcolorbox{pgbluebox}[1][]{%
+  pgcard,
   colback=ctrlTint, colframe=borderSlate,
   borderline west={2.6pt}{0pt}{ctrlDeep},
   colbacktitle=ctrlFill, coltitle=ctrlDeep,
   title={#1}
 }
-\newtcolorbox{vcpmgreenbox}[1][]{%
-  vcpmcard,
+\newtcolorbox{pggreenbox}[1][]{%
+  pgcard,
   colback=modelFillLight, colframe=borderSlate,
   borderline west={2.6pt}{0pt}{modelLine},
   colbacktitle=modelFillMid, coltitle=modelDark,
   title={#1}
 }
-\newtcolorbox{vcpmorangebox}[1][]{%
-  vcpmcard,
+\newtcolorbox{pgorangebox}[1][]{%
+  pgcard,
   colback=allocTint, colframe=borderSlate,
   borderline west={2.6pt}{0pt}{allocLine},
   colbacktitle=allocFill, coltitle=allocDark,
   title={#1}
 }
-\newtcolorbox{vcpmpaperbox}[1][]{%
-  vcpmcard,
+\newtcolorbox{pgpaperbox}[1][]{%
+  pgcard,
   colback=fillPaper, colframe=borderSlate,
   borderline west={2.6pt}{0pt}{ctrlDeep},
   title={#1},

@@ -808,11 +808,8 @@ def are_algebraically_equivalent(
                 continue
         return False, "Equations are not algebraically equivalent (SymPy)."
     except ImportError:
-        # Pure-Python fallback: evaluate both equations at the supplied numeric operating point
-        a1 = analyze_expression(eq1, variables)
-        a2 = analyze_expression(eq2, variables)
-        if a1.lhs_value_si is None or a1.rhs_value_si is None or a2.lhs_value_si is None or a2.rhs_value_si is None:
-            return False, "SymPy not installed and numeric values missing for fallback equivalence check."
-        ok1 = math.isclose(a1.lhs_value_si, a1.rhs_value_si, rel_tol=1e-6, abs_tol=1e-9)
-        ok2 = math.isclose(a2.lhs_value_si, a2.rhs_value_si, rel_tol=1e-6, abs_tol=1e-9)
-        return (ok1 and ok2), "Numeric operating-point equivalence checked (install sympy for full symbolic equivalence)."
+        # Fail closed: single-point numeric agreement cannot prove algebraic equivalence.
+        return (
+            False,
+            "SymPy is required for exact symbolic equivalence verification; refusing unsound single-point numeric fallback.",
+        )

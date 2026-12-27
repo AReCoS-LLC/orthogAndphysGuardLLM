@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: AGPL-3.0-only OR Commercial
 # Copyright (c) 2026 Ahmed Hussein (AReCoS LLC)
-"""Generate pure-vector PDF data charts in exact VCPM / AReCoS Design Guide style.
+"""Generate pure-vector PDF data charts in clean AReCoS Unified Role-Color publication style.
 
 All architectural diagrams and physical schematics live in native vector TikZ inside
 orthog_physguard_v022.tex. This script generates ONLY the 3 quantitative data plots
@@ -10,7 +10,7 @@ as crisp vector PDFs under paper/figures/:
   - chart_benchmarks_240.pdf    (N=240 unseen + Clifford-vs-AST isolation + Stage 5 + ONNX)
   - chart_clifford_ablation.pdf (Cl(N,0) capacity K=2..64 + confound-free K=3/K=6 ablation)
 
-Color & chart rules follow arecosWebsite/marketingPdf/DESIGN_GUIDE.md & VCPM diagramStyles.tex:
+Color & chart rules follow the unified role-color palette (paper/physguardDiagramStyles.tex):
   - Baselines in borderSlate (#B9C6CC) / inkMuted (#4E5E69)
   - Orthog-PhysGuard in ctrlDeep (#1F4E9E) / modelLine (#2E8B57)
   - Key accent / callout in allocLine (#E0701F)
@@ -33,7 +33,7 @@ ROOT = Path(__file__).resolve().parent.parent
 FIG_DIR = ROOT / "paper" / "figures"
 FIG_DIR.mkdir(parents=True, exist_ok=True)
 
-# Exact VCPM / DESIGN_GUIDE.md palette
+# Unified role-color publication palette
 INK = "#14212A"
 MUTED = "#4E5E69"
 LINE = "#B9C6CC"
@@ -83,7 +83,7 @@ def make_beam_chart() -> None:
     w_ok = -d_ok * (1.5 * xi**2 - 0.5 * xi**3)
     w_sw = -d_sw * (1.5 * xi**2 - 0.5 * xi**3)
 
-    # Fixed support wall & bolted flange (VCPM neutral grey + controller blue)
+    # Fixed support wall & bolted flange (neutral grey + controller blue)
     ax.axvspan(-0.14, 0.0, facecolor=PAPER, edgecolor=MUTED, hatch="///", lw=0.7)
     ax.add_patch(Rectangle((0.0, -6.0), 0.075, 12.0, facecolor=CTRL_FILL, edgecolor=CTRL_LINE, lw=1.0, zorder=4))
     ax.plot([0.038, 0.038], [3.6, -3.6], "s", color=CTRL_DEEP, markersize=3.5, zorder=5)
@@ -122,7 +122,7 @@ def make_beam_chart() -> None:
 
 
 # =============================================================================
-# CHART 2: N=240 UNSEEN + STAGE 5 LAWS + ONNX (VCPM HORIZONTAL/BAR STYLE)
+# CHART 2: N=240 UNSEEN + STAGE 5 LAWS + ONNX (CLEAN HORIZONTAL BAR STYLE)
 # =============================================================================
 def make_benchmarks_chart() -> None:
     u240 = json.loads((ROOT / "benchmarks" / "results" / "unseen_240_benchmark.json").read_text(encoding="utf-8"))
@@ -134,7 +134,7 @@ def make_benchmarks_chart() -> None:
         gridspec_kw={"width_ratios": [1.18, 1.0], "wspace": 0.72},
     )
 
-    # Panel A: Horizontal bars (VCPM DESIGN_GUIDE §8: baselines grey, Orthog deep blue/green, value at bar end)
+    # Panel A: Horizontal bars (clean bar style: baselines grey, Orthog deep blue/green, value at bar end)
     rows = [
         ("1_unverified_llm_output", "Unverified LLM output", LINE),
         ("2_integer_si_checker", "Integer-SI checker", LINE),

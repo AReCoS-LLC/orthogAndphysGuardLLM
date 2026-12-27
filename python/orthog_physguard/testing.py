@@ -91,7 +91,7 @@ class OrthogPhysGuardTestCase(unittest.TestCase):
         self.assertEqual(manifest["ruleset_version"], RULESET_VERSION)
         self.assertEqual(len(manifest["ruleset_sha256"]), 64)
         self.assertGreaterEqual(manifest["domains_count"], 4)
-        self.assertGreaterEqual(manifest["governing_laws_count"], 50)
+        self.assertGreaterEqual(manifest["governing_laws_count"], 60)
 
         # Core invariant self-check: incompatible units must fail Stage 2 and skip Stage 3
         bad = verify_engineering_answer(
@@ -124,7 +124,7 @@ class OrthogPhysGuardTestCase(unittest.TestCase):
             self.fail(report.to_text())
 
     def test_physguard_mcp_plugin_contract(self) -> None:
-        """Verify all 7 Orthog-PhysGuard MCP plugin tools answer JSON-RPC 2.0 cleanly."""
+        """Verify all 10 Orthog-PhysGuard MCP plugin tools answer JSON-RPC 2.0 cleanly."""
         if not self.CHECK_MCP_CONTRACT:
             self.skipTest("CHECK_MCP_CONTRACT disabled on this subclass.")
         init_r = handle_mcp_message({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}})

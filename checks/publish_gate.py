@@ -337,6 +337,29 @@ def gate_p5_claims_and_traceability(findings: List[str]) -> None:
             if precision_tok not in text.lower():
                 findings.append(f"P5 [{rel}] missing claim-precision qualification '{precision_tok}' (routine vs symbolic latency & fixture labeling).")
 
+    # Scan ALL tracked public text files for private internal repository / document names
+    private_leak_re = re.compile(
+        r"\b(?:VCPM|vaporCompressionPhysicsModels|arecosWebsite|arecosOps|premAnalysis|heatPumpControlSuite|controlPrimer|modelingPdfCommon)\b|repos_Thermal",
+        re.I,
+    )
+    tracked_all = subprocess.run(
+        ["git", "-C", str(ROOT), "ls-files"],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+    ).stdout.splitlines()
+    for rel in tracked_all:
+        if rel.replace("\\", "/") == "checks/publish_gate.py":
+            continue
+        if not rel.lower().endswith((".py", ".tex", ".md", ".html")):
+            continue
+        fp = ROOT / rel
+        if fp.is_file():
+            m = private_leak_re.search(fp.read_text(encoding="utf-8", errors="replace"))
+            if m:
+                findings.append(f"P5 [{rel}] Private internal repo/document token '{m.group(0)}' leaked in public file.")
+
     html = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
     h1_match = re.search(r"<h1[^>]*>(.*?)</h1>", html, flags=re.S | re.I)
     if h1_match and re.search(r"1\.8\s*ms", h1_match.group(1), flags=re.I):

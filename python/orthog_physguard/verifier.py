@@ -295,6 +295,7 @@ def _build_llm_feedback(
     unverified_aspects: Sequence[str],
     variables: Mapping[str, VariableSpec],
     *,
+    unitConventionRequested: str = "numeric_value",
     unitConventionMatched: Optional[str] = None,
 ) -> str:
     if status == "VERIFIED":
@@ -326,13 +327,27 @@ def _build_llm_feedback(
 
     bullet_errors = "\n".join(f"  - {e}" for e in detected_errors)
     defined_list = ", ".join(f"{k} [{v.unit}]" for k, v in variables.items())
+    if unitConventionRequested == "quantity":
+        convHint = (
+            "Active convention: quantity (variables are physical quantities carrying their units; "
+            "omit raw unit-conversion literals, e.g. P_w = I_ma^2 * R_ohm)."
+        )
+    elif unitConventionRequested == "auto":
+        convHint = (
+            "Active convention: auto (accepts either numeric-value equations with exact conversion factors, "
+            "e.g. P_w = (I_ma / 1000)^2 * R_ohm, or pure quantity equations without conversion literals, "
+            "e.g. P_w = I_ma^2 * R_ohm)."
+        )
+    else:
+        convHint = (
+            "Active convention: numeric_value (variables are plain numbers in their stated units; "
+            "include exact unit-conversion factors, e.g. P_w = (I_ma / 1000)^2 * R_ohm for I_ma [mA])."
+        )
     return (
         f"Your proposed equation `{equation}` failed engineering verification:\n"
         f"{bullet_errors}\n"
         f"Defined variables: {defined_list}.\n"
-        f"Note: both quantity equations (physical symbols without unit-conversion literals) and "
-        f"numeric-value equations (plain numbers in stated units with exact conversion literals) are accepted; "
-        f"revise the equation from first principles to resolve every error above and return the corrected equation."
+        f"{convHint} Revise the equation from first principles to resolve every error above and return the corrected equation."
     )
 
 
@@ -417,7 +432,15 @@ def verify_engineering_answer(
     ) -> VerificationReport:
         dt_ms = (time.perf_counter() - t0) * 1000.0
         explanation = " ".join(analysis.errors)
-        feedback = _build_llm_feedback(status, equation, analysis.errors, missing_vars, [], merged_vars)
+        feedback = _build_llm_feedback(
+            status,
+            equation,
+            analysis.errors,
+            missing_vars,
+            [],
+            merged_vars,
+            unitConventionRequested=unit_convention,
+        )
         early_checks = {
             "syntax": syntax_stage,
             "dimensions": dims_stage,
@@ -704,6 +727,7 @@ def verify_engineering_answer(
         [],
         dom_res.unverified_aspects,
         merged_vars,
+        unitConventionRequested=unit_convention,
         unitConventionMatched=analysis.unitConventionMatched,
     )
     if law_feedback_extra:

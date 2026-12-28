@@ -1,6 +1,6 @@
-# Real-World Unit Conventions, Gauge Pressure Algebra, and `F`/`degF` Specification (`v0.2.6`)
+# Real-World Unit Conventions, Gauge Pressure Algebra, and `C`/`F` SI Symbols (`v0.2.6`)
 
-This document derives the first-principles mathematical rules implemented in `orthog_physguard` (`v0.2.6`, ruleset `2026.12.v3`) for handling non-coherent real-world engineering units, gauge pressures, affine temperatures, and the BIPM SI capacitance symbol `F`.
+This document derives the first-principles mathematical rules implemented in `orthog_physguard` (`v0.2.6`, ruleset `2026.12.v3`) for handling non-coherent real-world engineering units, gauge pressures, affine temperatures, and the BIPM SI symbols `C` (coulomb) and `F` (farad).
 
 ---
 
@@ -33,9 +33,12 @@ Consider an equation with no conversion literals and mixed scales, such as `V_v 
 
 Because `P_shunt = I_sense^2 * R_shunt` (`I_sense [mA]`) and `V_v = I_ma * R_ohm` (`I_ma [mA]`) are mathematically isomorphic, no deterministic verifier without a convention flag can accept one while rejecting the other. Defaulting to `unit_convention="numeric_value"` preserves strict detection of unscaled `kW = W` / `mA * Ohm = V` bugs in engineering code and coupled chains while accepting all correctly converted real-world unit equations; callers working in textbook quantity calculus select `unit_convention="quantity"` or `unit_convention="auto"`.
 
-### Verification Without Numeric Values (Deterministic Seeded Sampling)
+### Verification Without Numeric Values (Fail-Closed Seeded Sampling)
 
-When numeric values are omitted (`VariableSpec.value is None`), `analyze_expression` samples $M = 3$ positive physical SI states $\mathbf{x}_{\text{SI}}^{(k)}$ using a deterministic seed derived from the equation and sorted variable names, maps each variable to its exact stated-unit raw value $\mathbf{x}_{\text{raw}}^{(k)} = \phi^{-1}(\mathbf{x}_{\text{SI}}^{(k)})$, and verifies that the raw-evaluated equation scaled to the LHS unit agrees with the coherent SI expression up to unity or a small physical/geometric prefactor ($|\kappa| \le 64$, exact $\pi/\sqrt{2}/\sqrt{3}$). Wrong conversion factors (e.g., `P_w = I_ma^2 * R_ohm / 1000`, yielding $\kappa = 1000$, or missing `5/9`, yielding $\kappa = 1.8$) are rejected even with no numeric values supplied.
+When numeric values are omitted (`VariableSpec.value is None`), `analyze_expression` samples $M = 3$ positive physical SI states $\mathbf{x}_{\text{SI}}^{(k)}$ using a deterministic seed derived from the equation and sorted variable names, maps each variable to its exact stated-unit raw value $\mathbf{x}_{\text{raw}}^{(k)} = \phi^{-1}(\mathbf{x}_{\text{SI}}^{(k)})$, and computes the residual scale factor $\kappa = (R(\mathbf{x}_{\text{raw}}) \cdot s_L) / R_{\text{strip}}(\mathbf{x}_{\text{SI}})$.
+
+- **Under `numeric_value` (default, fail-closed):** When unit scales differ and no values are supplied, a literal product cannot be uniquely split into a unit-conversion factor and a physical prefactor. Scales are therefore accepted **only if $|\kappa - 1| \le \text{rel\_tol}$** (no magic prefactor bound). Any equation with $\kappa \neq 1$ — including wrong conversion factors whose error ratio is a small integer or unit fraction such as `V_m3s = V_cfm * 0.0283168466` ($\kappa = 60$), `L_in = L_ft * 3` ($\kappa = 0.25$), `t_s = t_min * 2` ($\kappa = 1/30$), or `V_m3h = V_m3s * 60` ($\kappa = 1/60$) — is **rejected** with a diagnostic naming $\kappa$ and instructing the caller to fix the conversion factor, supply numeric values, or provide a Stage 5 `governing_law` if a physical prefactor is present. Coherent-unit equations (unit-scale ratio $1$) keep standard behavior (prefactors are checked by Stage 3 with values or Stage 5 with a governing law).
+- **Under `quantity` and `auto` without values (dimensions-only for pure-symbol equations):** When no numeric values are provided, `unit_convention="quantity"` (and `unit_convention="auto"` when no numeric conversion literals appear in the equation) reduces to a **dimensions-only check** — for example, `t_s = t_min` (`s` vs `min`, no values) is accepted as `DIMENSIONALLY_CONSISTENT_UNVERIFIED` under `quantity`/`auto`, whereas under the default `numeric_value` convention it is rejected with residual scale factor `60x`. Under `auto`, equations that *do* include conversion literals on mixed-scale units still fail closed unless $|\kappa - 1| \le \text{rel\_tol}$.
 
 ---
 
@@ -86,10 +89,12 @@ Inside expression evaluation, a gauge variable carries its differential SI value
 ## 4. Parser Continuation & Analytical Prefactors
 
 - **Parser continuation fix (`expr_engine.py`):** Removed early `return` statements inside the operator `while` loops of `parse_mul()` and `_parse_add_body()`. Semantic errors (e.g., gauge pressure in `y = p_g * b / c`) now record their diagnostic and continue consuming tokens so trailing operators never trigger a spurious `"Syntax error: Unexpected trailing token '/'"`.
-- **Exact analytical prefactors (`HARD-C06`):** Exact integers (e.g., `5` and `32` in simply-supported timber joist deflection $\delta_{\max} = \tfrac{5 q b_{\text{trib}} L^4}{32 E b d^3}$), exact unit fractions $1/n$, exact $\pi/\sqrt{2}/\sqrt{3}$ constants, and Stage-3-verified `numeric_value` unit-conversion literals are recognized as analytical rather than arbitrary empirical multipliers, while non-integer empirical constants (`1.7`, `1.37`, `1.25`, `1.18`, etc.) continue to report `DIMENSIONALLY_CONSISTENT_UNVERIFIED`.
+- **Exact analytical prefactors (`HARD-C06`):** `_isAnalyticalConstant()` classifies exact integers ($|c| \ge 1$ with zero fractional part, no arbitrary upper bound), exact unit fractions $1/n$ ($n \in \mathbb{Z}_{\ge 2}$), exact $\pi/\sqrt{2}/\sqrt{3}$ constants, and Stage-3-verified `numeric_value` unit-conversion literals as analytical rather than arbitrary empirical multipliers. Whenever numeric values are provided, Stage 3 still verifies every integer/rational prefactor numerically (e.g., catching `5/384` vs `5/32` on `HARD-C06`), while non-integer empirical constants (`1.7`, `1.37`, `1.25`, `1.18`, etc.) continue to report `DIMENSIONALLY_CONSISTENT_UNVERIFIED`.
 
 ---
 
-## 5. BIPM SI Capacitance Symbol `F` vs. Fahrenheit `degF` / `°F`
+## 5. BIPM SI Symbols `C` (Coulomb) and `F` (Farad) vs. `degC`/`°C` and `degF`/`°F`
 
-Per the BIPM SI Brochure (9th ed., Table 4), `F` is the coherent SI derived unit **farad** ($\mathrm{M}^{-1}\mathrm{L}^{-2}\mathrm{T}^{4}\mathrm{I}^{2}$, scale `1.0`). In `v0.2.6`, `ATOMIC_UNITS["F"]` maps to farad (consistent with `mF`, `uF`, `nF`, `pF` and alias `farad`), while Fahrenheit is strictly `degF` and `°F`.
+Per the BIPM SI Brochure (9th ed., Table 4):
+- **`C`** is the coherent SI derived unit of electric charge, **coulomb** ($\mathrm{T}\mathrm{I}$, scale `1.0`, consistent with `uC`, `mC`, `nC`, `pC` and alias `coulomb`). Degrees Celsius is strictly **`degC`** and **`°C`**.
+- **`F`** is the coherent SI derived unit of capacitance, **farad** ($\mathrm{M}^{-1}\mathrm{L}^{-2}\mathrm{T}^{4}\mathrm{I}^{2}$, scale `1.0`, consistent with `mF`, `uF`, `nF`, `pF` and alias `farad`). Degrees Fahrenheit is strictly **`degF`** and **`°F`**.

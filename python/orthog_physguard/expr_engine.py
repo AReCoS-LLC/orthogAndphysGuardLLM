@@ -180,41 +180,26 @@ def _tokenize_expr(expr: str) -> Tuple[List[Tuple[str, str]], Optional[str]]:
 
 
 def _isAnalyticalConstant(val: float, relTol: float = 1e-4) -> bool:
-    """Return True if ``val`` is an exact integer, unit fraction 1/n, or pi/sqrt(2)/sqrt(3) analytical constant.
+    """Return True if ``val`` is an exact integer, exact unit fraction 1/n, or pi/sqrt(2)/sqrt(3).
 
-    Non-integer empirical multipliers such as 1.18, 1.25, 1.37, 1.70 return False so
-    honest-boundary checks continue to flag arbitrary empirical factors.
+    No arbitrary upper bound is imposed: any exact integer (e.g. 2, 5, 32, 384) or exact
+    reciprocal integer 1/n (e.g. 1/2, 1/3, 1/32) is treated as an exact analytical constant
+    (verified numerically by Stage 3 whenever values are supplied, or symbolically by Stage 5).
+    Non-integer empirical multipliers (e.g. 1.18, 1.25, 1.37, 1.70) return False so
+    honest-boundary checks continue to report DIMENSIONALLY_CONSISTENT_UNVERIFIED.
     """
     av = abs(val)
     if av == 0.0:
         return True
-    # Exact integers (e.g. 2, 3, 5, 8, 12, 16, 32, 64, 384 from analytical derivations)
-    if av <= 10000.0 and math.isclose(av, round(av), rel_tol=1e-9, abs_tol=1e-9):
+    if not math.isfinite(av):
+        return False
+    # Exact integer (|val| >= 1, zero fractional part)
+    if av >= 1.0 and math.isclose(av, round(av), rel_tol=1e-12, abs_tol=1e-12):
         return True
-    # Exact unit fractions 1/n (e.g. 1/2, 1/3, 1/9, 1/16, 1/32, 1/60, 1/384, 1/1000)
-    if av < 1.0:
+    # Exact unit fraction 1/n for integer n >= 2 (e.g. 1/2, 1/3, 1/9, 1/32, 1/384)
+    if 0.0 < av < 1.0:
         inv = 1.0 / av
-        if inv <= 10000.0 and math.isclose(inv, round(inv), rel_tol=1e-6, abs_tol=1e-6):
-            return True
-    exactTranscendentals = (
-        math.pi, 2.0 * math.pi, 4.0 * math.pi, math.pi ** 2,
-        1.0 / math.pi, 1.0 / (2.0 * math.pi), 1.0 / (4.0 * math.pi),
-        math.sqrt(2.0), math.sqrt(3.0), 1.0 / math.sqrt(2.0), 1.0 / math.sqrt(3.0),
-    )
-    return any(math.isclose(av, c, rel_tol=relTol, abs_tol=1e-9) for c in exactTranscendentals)
-
-
-def _isSmallPhysicalPrefactor(val: float, relTol: float = 2e-3) -> bool:
-    """Return True if ``val`` is unity or a small physical/geometric prefactor (not a 1000x/1.8x/745.7x unit scale)."""
-    av = abs(val)
-    if math.isclose(av, 1.0, rel_tol=relTol, abs_tol=1e-9):
-        return True
-    # Small analytical integers/unit fractions (2..64, 1/2..1/64) and pi / sqrt(2) / sqrt(3)
-    if 1.0 < av <= 64.0 and math.isclose(av, round(av), rel_tol=relTol, abs_tol=1e-9):
-        return True
-    if 1.0 / 64.0 <= av < 1.0:
-        inv = 1.0 / av
-        if math.isclose(inv, round(inv), rel_tol=relTol, abs_tol=1e-9):
+        if math.isfinite(inv) and math.isclose(inv, round(inv), rel_tol=1e-9, abs_tol=1e-9):
             return True
     exactTranscendentals = (
         math.pi, 2.0 * math.pi, 4.0 * math.pi, math.pi ** 2,
@@ -1304,9 +1289,11 @@ def analyze_expression(
                     else:
                         matchedConvention = "coherent_si"
         else:
-            # No (or incomplete) numeric values supplied: use deterministic seeded sampling
-            # to test numeric-value conversion factors vs quantity convention.
-            hasNonAnalyticalLiteral = any(not _isSmallPhysicalPrefactor(m) for m in dimless_mults)
+            # No (or incomplete) numeric values supplied: use deterministic seeded sampling.
+            # Fail-closed rule (no magic prefactor bound): when unit scales differ and no values
+            # are supplied, scales are consistent under numeric_value ONLY if the residual scale
+            # factor kappa = (R_raw * s_LHS) / R_strip_SI equals 1 within rel_tol.
+            hasAnyLiteral = (len(dimless_mults) > 0) or usedRawTempOffset
             if not hasNonCoherentUnits and scalesMatchDirectly:
                 matchedConvention = "coherent_si"
             else:
@@ -1327,26 +1314,25 @@ def analyze_expression(
                         rawScaleRatios.append((rRaw * lScale) / rStripSi)
 
                 rawConvValid = (
-                    (scalesMatchDirectly or len(dimless_mults) > 0 or usedRawTempOffset)
+                    (scalesMatchDirectly or hasAnyLiteral)
                     and bool(rawScaleRatios)
-                    and all(_isSmallPhysicalPrefactor(k, relTol=max(rel_tol, 2e-3)) for k in rawScaleRatios)
-                    and (
-                        len(rawScaleRatios) < 2
-                        or all(math.isclose(k, rawScaleRatios[0], rel_tol=max(rel_tol, 2e-3)) for k in rawScaleRatios[1:])
-                    )
+                    and all(math.isclose(abs(k), 1.0, rel_tol=rel_tol, abs_tol=1e-9) for k in rawScaleRatios)
                 )
 
                 if unit_convention == "quantity":
-                    if usedRawTempOffset or (hasNonAnalyticalLiteral and not scalesMatchDirectly):
+                    if usedRawTempOffset:
                         scale_ok = False
                         errors.append(
-                            "Unit-conversion literal detected under strict quantity convention "
-                            "(in quantity convention, write pure physical quantities without raw unit conversion factors)."
+                            "Raw affine temperature offset detected under strict quantity convention "
+                            "(in quantity convention, write pure physical quantities without raw offset literals)."
                         )
                     else:
+                        # Without values, quantity convention is dimensions-only.
                         matchedConvention = "quantity"
                 elif unit_convention == "numeric_value":
-                    if rawConvValid:
+                    if scalesMatchDirectly and not hasAnyLiteral:
+                        matchedConvention = "numeric_value"
+                    elif rawConvValid:
                         matchedConvention = "numeric_value"
                     else:
                         scale_ok = False
@@ -1354,22 +1340,25 @@ def analyze_expression(
                         sampleDesc = f"{rawScaleRatios[0]:.6g}" if rawScaleRatios else f"{ratio:g}"
                         errors.append(
                             f"Unit-scale mismatch under numeric_value convention across '=': "
-                            f"seeded numeric-value check yields uncompensated scale ratio {sampleDesc}x "
-                            f"(explicit unit conversion factor required)."
+                            f"without numeric values, the residual scale factor is {sampleDesc}x "
+                            f"(expected 1.0 within rel_tol={rel_tol:g}). Fix the unit conversion factor, "
+                            f"supply numeric values, or provide a governing_law if a physical prefactor is present."
                         )
                 else:  # "auto" without values
-                    if rawConvValid and (usedRawTempOffset or hasNonAnalyticalLiteral or not scalesMatchDirectly):
+                    if rawConvValid and hasAnyLiteral:
                         matchedConvention = "numeric_value"
-                    elif not usedRawTempOffset and not hasNonAnalyticalLiteral:
-                        # Pure physical quantity equation (no conversion literals) -> valid under quantity convention!
+                    elif not hasAnyLiteral:
+                        # Pure physical quantity equation (no conversion literals): dimensions-only under auto.
                         matchedConvention = "quantity"
                     else:
-                        # Equation contains raw conversion literals / offsets, yet failed the seeded numeric-value check!
+                        # Equation contains numeric literals / offsets on mixed-scale units, yet kappa != 1!
                         scale_ok = False
                         sampleDesc = f"{rawScaleRatios[0]:.6g}" if rawScaleRatios else "mismatch"
                         errors.append(
-                            f"Wrong or incomplete unit-conversion factor across '=': seeded numeric-value check "
-                            f"yields uncompensated scale ratio {sampleDesc}x (expected exact conversion to 1.0 or analytical constant)."
+                            f"Unit-conversion residual mismatch across '=' without numeric values: "
+                            f"residual scale factor is {sampleDesc}x (expected 1.0 within rel_tol={rel_tol:g}). "
+                            f"Fix the unit conversion factor, supply numeric values, or provide a governing_law "
+                            f"if a physical prefactor is present."
                         )
     elif dim_ok:
         matchedConvention = "coherent_si"

@@ -486,11 +486,39 @@ class TestNoValuePrefactorAttribution(unittest.TestCase):
         )
         self.assertEqual(repGoodVal.status, "VERIFIED", repGoodVal.detected_errors)
 
-        # Verify UCUM whole-expression fallback still works when local compound algebra does not apply
-        from orthog_physguard.units import resolve_unit
-        self.assertEqual(resolve_unit("ft/min").source, "compound_algebra")
-        self.assertEqual(resolve_unit("kg.m/s2").unit_spec.dims, RationalDimVec.from_ints(1, 1, -2, 0, 0, 0, 0))
-        self.assertEqual(resolve_unit("[Btu_IT]/h").unit_spec.dims, RationalDimVec.from_ints(1, 2, -3, 0, 0, 0, 0))
+        # Verify compound 'ft/min' beats an active external UCUM-like resolver (which reads 'ft' as femto-tonne),
+        # while whole-expression fallback still resolves UCUM dot/bracket syntax ('kg.m/s2', '[Btu_IT]/h') offline.
+        from orthog_physguard.units import UnitResolution, UnitSpec, _UNIT_RESOLVERS, resolve_unit
+
+        def _offlineUcumLikeResolver(symbol: str, allow_online: bool = False):
+            if symbol in ("ft/min", "ft/s"):
+                return UnitResolution(
+                    unit_spec=UnitSpec(symbol, RationalDimVec.from_ints(1, 0, -1, 0, 0, 0, 0), 1e-12),
+                    source="ucum",
+                    source_id=symbol,
+                )
+            if symbol == "kg.m/s2":
+                return UnitResolution(
+                    unit_spec=UnitSpec(symbol, RationalDimVec.from_ints(1, 1, -2, 0, 0, 0, 0), 1.0),
+                    source="ucum",
+                    source_id=symbol,
+                )
+            if symbol == "[Btu_IT]/h":
+                return UnitResolution(
+                    unit_spec=UnitSpec(symbol, RationalDimVec.from_ints(1, 2, -3, 0, 0, 0, 0), 1055.05585262 / 3600.0),
+                    source="ucum",
+                    source_id=symbol,
+                )
+            return None
+
+        _UNIT_RESOLVERS.append(_offlineUcumLikeResolver)
+        try:
+            self.assertEqual(resolve_unit("ft/min").source, "compound_algebra")
+            self.assertEqual(resolve_unit("ft/min").unit_spec.dims, RationalDimVec.from_ints(0, 1, -1, 0, 0, 0, 0))
+            self.assertEqual(resolve_unit("kg.m/s2").unit_spec.dims, RationalDimVec.from_ints(1, 1, -2, 0, 0, 0, 0))
+            self.assertEqual(resolve_unit("[Btu_IT]/h").unit_spec.dims, RationalDimVec.from_ints(1, 2, -3, 0, 0, 0, 0))
+        finally:
+            _UNIT_RESOLVERS.remove(_offlineUcumLikeResolver)
 
 
 if __name__ == "__main__":

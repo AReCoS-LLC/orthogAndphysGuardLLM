@@ -97,6 +97,11 @@ class ExprEvalNode:
     impliedLiteralDim: Optional[RationalDimVec] = None
     # Tracks dimensionless non-trivial constant multipliers (e.g. 1.7 * U * A * LMTD)
     dimensionless_multipliers: List[float] = field(default_factory=list)
+    # Multiplicative numeric-literal factors of this node as a monomial: ((value, exponent), ...).
+    # Mirrors exactly the literals that stripConversionLiterals removes (literal * or / non-literal),
+    # with exponents propagated through '/', '^', sqrt and cbrt, so the no-value residual scale factor
+    # kappa of a product-form equation equals prod(value**exponent) over the stripped literals.
+    literalFactors: Tuple[Tuple[float, float], ...] = ()
 
 
 @dataclass
@@ -122,6 +127,53 @@ class ExpressionAnalysis:
     used_variables: List[str] = field(default_factory=list)
     used_functions: List[str] = field(default_factory=list)
     dimensionless_multipliers: List[float] = field(default_factory=list)
+    # No-value numeric_value check: literals that had to be read as dimensionless physical prefactors
+    # (not unit conversions) for the unit scales to balance. Reported as unverified aspects.
+    unitAttributionNotes: List[str] = field(default_factory=list)
+
+
+# Exhaustive subset search over the stripped literals is exact; 2**n products are cheap up to this many
+# literals. Beyond it the attribution is not attempted (fail-closed: the residual stays an error).
+_MAX_ATTRIBUTION_LITERALS = 20
+
+
+def _attributeResidualToPrefactors(
+    kappas: Sequence[float],
+    literalFactors: Sequence[Tuple[float, float]],
+    relTol: float,
+) -> Optional[str]:
+    """Explain a no-value residual scale factor kappa by physical prefactors among the equation's literals.
+
+    ``kappas`` are kappa = (R_raw * s_LHS) / R_strip_SI at the seeded samples; ``literalFactors`` are the
+    RHS literals (value, effective exponent) that the stripped evaluation removed. Each literal is either a
+    unit-conversion factor or a dimensionless physical prefactor, so the unit scales balance iff
+    prod_{i in P} |l_i| ** e_i == |kappa| for some subset P. Returns a description of the smallest such P,
+    or None when kappa varies between samples (not a pure monomial residual) or no subset matches.
+    """
+    if not kappas or not literalFactors or len(literalFactors) > _MAX_ATTRIBUTION_LITERALS:
+        return None
+    k0 = abs(kappas[0])
+    if k0 <= 0.0 or not all(math.isclose(abs(k), k0, rel_tol=relTol) for k in kappas):
+        return None
+    logs = [e * math.log(abs(v)) for v, e in literalFactors]
+    target = math.log(k0)
+    tol = math.log1p(relTol)
+    best: Optional[int] = None
+    n = len(literalFactors)
+    for mask in range(1, 1 << n):
+        acc = 0.0
+        for i in range(n):
+            if mask >> i & 1:
+                acc += logs[i]
+        if abs(acc - target) <= tol and (best is None or bin(mask).count("1") < bin(best).count("1")):
+            best = mask
+    if best is None:
+        return None
+    parts = []
+    for i, (v, e) in enumerate(literalFactors):
+        if best >> i & 1:
+            parts.append(f"{v:g}" if e == 1.0 else f"{v:g}^{e:g}")
+    return "the literal factor(s) " + ", ".join(parts) + f" (product {k0:.6g})"
 
 
 def _tokenize_expr(expr: str) -> Tuple[List[Tuple[str, str]], Optional[str]]:
@@ -649,6 +701,10 @@ def analyze_expression(
                     hasGaugeFactor=(left.hasGaugeFactor or right.hasGaugeFactor),
                     gaugeFactorName=left.gaugeFactorName or right.gaugeFactorName,
                     involvesThermoTemp=thermoTempOut,
+                    literalFactors=(
+                        left.literalFactors
+                        if sorted(left.literalFactors) == sorted(right.literalFactors) else ()
+                    ),
                 )
             return left
 
@@ -841,6 +897,22 @@ def analyze_expression(
 
                 is_lit = left.is_numeric_literal and right.is_numeric_literal
                 lit_v = numRaw if is_lit else None
+                sgn = 1.0 if op == "*" else -1.0
+                rightFactors = tuple((v, sgn * e) for v, e in right.literalFactors)
+                if is_lit:
+                    factorsOut: Tuple[Tuple[float, float], ...] = ()
+                elif left.is_numeric_literal:
+                    factorsOut = rightFactors + (
+                        ((left.literal_value, 1.0),)
+                        if left.literal_value is not None and abs(left.literal_value) not in (0.0, 1.0) else ()
+                    )
+                elif right.is_numeric_literal:
+                    factorsOut = left.literalFactors + (
+                        ((right.literal_value, sgn),)
+                        if right.literal_value is not None and abs(right.literal_value) not in (0.0, 1.0) else ()
+                    )
+                else:
+                    factorsOut = left.literalFactors + rightFactors
                 left = ExprEvalNode(
                     dims=new_dims,
                     unit_scale=new_scale,
@@ -855,6 +927,7 @@ def analyze_expression(
                     gaugeFactorName=gaugeFactorNameOut,
                     involvesThermoTemp=(left.involvesThermoTemp or right.involvesThermoTemp),
                     impliedLiteralDim=impliedDimOut,
+                    literalFactors=factorsOut,
                 )
             return left
 
@@ -884,6 +957,7 @@ def analyze_expression(
                     gaugeFactorName=inner.gaugeFactorName,
                     involvesThermoTemp=inner.involvesThermoTemp,
                     impliedLiteralDim=inner.impliedLiteralDim,
+                    literalFactors=inner.literalFactors,
                 )
             return parse_pow()
 
@@ -942,6 +1016,7 @@ def analyze_expression(
                     is_numeric_literal=is_lit,
                     literal_value=numRaw if is_lit else None,
                     involvesThermoTemp=base.involvesThermoTemp,
+                    literalFactors=() if is_lit else tuple((v, e * float(exp_frac)) for v, e in base.literalFactors),
                 )
             return base
 
@@ -1057,7 +1132,8 @@ def analyze_expression(
             if fname == "abs":
                 numSi = None if a.numeric_si is None else abs(a.numeric_si)
                 numRaw = None if a.numericRaw is None else abs(a.numericRaw)
-                return ExprEvalNode(dims=a.dims, unit_scale=a.unit_scale, numeric_si=numSi, numericRaw=numRaw)
+                return ExprEvalNode(dims=a.dims, unit_scale=a.unit_scale, numeric_si=numSi, numericRaw=numRaw,
+                                    literalFactors=a.literalFactors)
 
             if fname == "sqrt":
                 if a.is_affine_temp:
@@ -1083,6 +1159,7 @@ def analyze_expression(
                     numericRaw=numRaw,
                     is_numeric_literal=isLit,
                     literal_value=numRaw if isLit else None,
+                    literalFactors=() if isLit else tuple((v, 0.5 * e) for v, e in a.literalFactors),
                 )
 
             if fname == "cbrt":
@@ -1098,6 +1175,7 @@ def analyze_expression(
                     numericRaw=numRaw,
                     is_numeric_literal=isLit,
                     literal_value=numRaw if isLit else None,
+                    literalFactors=() if isLit else tuple((v, e / 3.0) for v, e in a.literalFactors),
                 )
 
             if not a.dims.is_dimensionless():
@@ -1210,6 +1288,7 @@ def analyze_expression(
     dim_ok = (len(errors) == 0)
     scale_ok = True
     matchedConvention: Optional[str] = None
+    unitAttributionNotes: List[str] = []
 
     if len(sides) >= 2:
         for idx in range(len(sides) - 1):
@@ -1318,7 +1397,23 @@ def analyze_expression(
                     and bool(rawScaleRatios)
                     and all(math.isclose(abs(k), 1.0, rel_tol=rel_tol, abs_tol=1e-9) for k in rawScaleRatios)
                 )
+                attributionDesc = ""
+                if not rawConvValid and hasAnyLiteral and rawScaleRatios and len(sides) >= 2:
+                    # kappa != 1. In a product-form equation kappa = prod(l_i ** e_i) over the multiplicative
+                    # literals that were stripped, so each literal is either a unit-conversion factor or a
+                    # dimensionless physical prefactor (sqrt(3), 1/2, 5/384, ...). The unit scales balance iff
+                    # some subset P of the literals (read as physical prefactors) has prod_P(l_i ** e_i) == kappa.
+                    attribution = _attributeResidualToPrefactors(rawScaleRatios, sides[-1].literalFactors, rel_tol)
+                    if attribution is not None:
+                        rawConvValid = True
+                        attributionDesc = attribution
 
+                if attributionDesc and unit_convention in ("numeric_value", "auto"):
+                    unitAttributionNotes.append(
+                        f"Without numeric values, unit scales balance only if {attributionDesc} "
+                        f"is a dimensionless physical prefactor (not a unit conversion); supply values or a "
+                        f"governing_law to confirm."
+                    )
                 if unit_convention == "quantity":
                     if usedRawTempOffset:
                         scale_ok = False
@@ -1341,8 +1436,11 @@ def analyze_expression(
                         errors.append(
                             f"Unit-scale mismatch under numeric_value convention across '=': "
                             f"without numeric values, the residual scale factor is {sampleDesc}x "
-                            f"(expected 1.0 within rel_tol={rel_tol:g}). Fix the unit conversion factor, "
-                            f"supply numeric values, or provide a governing_law if a physical prefactor is present."
+                            f"(expected 1.0 within rel_tol={rel_tol:g}), and no split of the numeric literals "
+                            f"into unit-conversion factors and dimensionless physical prefactors balances the unit "
+                            f"scales. Fix the unit conversion factor, supply numeric values (needed when one literal "
+                            f"combines a conversion and a physical prefactor, e.g. 1000/sqrt(3) = 577.35), or "
+                            f"provide a governing_law."
                         )
                 else:  # "auto" without values
                     if rawConvValid and hasAnyLiteral:
@@ -1389,6 +1487,7 @@ def analyze_expression(
         used_variables=used_vars,
         used_functions=used_funcs,
         dimensionless_multipliers=dimless_mults,
+        unitAttributionNotes=unitAttributionNotes,
     )
 
 

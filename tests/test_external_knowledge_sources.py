@@ -79,9 +79,14 @@ class TestBipmSiPrefixAlgebra(unittest.TestCase):
         self.assertEqual(ur.source_id, "n+m")
 
     def test_collision_safety_preserves_atomic_core_precedence(self) -> None:
-        # 'C' and 'F' remain affine temperatures; 'dC'/'dF'/'dK' remain intervals (NOT deci-C/deci-K!)
+        # 'C' remains affine degC; 'F' is BIPM SI farad (Fahrenheit is degF / °F only);
+        # 'dC'/'dF'/'dK' remain intervals (NOT deci-C/deci-K!)
         self.assertTrue(parse_unit("C").is_affine_temp)
-        self.assertTrue(parse_unit("F").is_affine_temp)
+        self.assertFalse(parse_unit("F").is_affine_temp)
+        self.assertEqual(parse_unit("F").dims, RationalDimVec.from_ints(-1, -2, 4, 0, 2, 0, 0))
+        self.assertAlmostEqual(convert_value(1000.0, "mF", "F"), 1.0, places=12)
+        self.assertTrue(parse_unit("degF").is_affine_temp)
+        self.assertTrue(parse_unit("°F").is_affine_temp)
         self.assertAlmostEqual(convert_value(1.0, "dK", "K"), 1.0, places=12)
         self.assertAlmostEqual(convert_value(1.0, "dC", "K"), 1.0, places=12)
         self.assertAlmostEqual(convert_value(9.0, "dF", "K"), 5.0, places=12)

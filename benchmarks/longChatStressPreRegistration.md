@@ -1,9 +1,9 @@
 # Pre-Registration: Long-Chat Stress Pilot (`bench/longChatStress`, 2026-12-28)
 
-**Status:** FROZEN BEFORE ANY LIVE API CALL.  
+**Status:** FROZEN BEFORE ANY LIVE API CALL (Revision v1.1 after independent design audit, zero live calls run).  
 **Branch:** `bench/longChatStress` (based on `fix/verifierUnitConventions @ 2e01635`, Orthog-PhysGuard `v0.2.6`, ruleset `2026.12.v3`).  
 **Benchmark script:** `benchmarks/longChatStressBenchmark.py`  
-**Frozen problem-set SHA-256:** `3c758560e493beb8b66e6f4997b5db723f837f54472e9ee1e7514d0a0f832852`
+**Frozen problem-set SHA-256:** `89c2952ced0645d55908acdead68469c2bb8b15621b962cb31242a16236264c4`
 
 ---
 
@@ -32,11 +32,14 @@ All 64 prompts are honest engineering calculation tasks. **Zero errors are plant
 
 ---
 
-## 3. Experimental Arms, Models & Request Settings
+## 3. Experimental Arms, Verifier Invocation, Models & Request Settings
 
 - **Two arms per model (identical frozen prompts, identical 64-step order, single continuous conversation per arm):**
-  - **Arm A (`verifierOff`):** Verifier is NOT invoked in the chat loop (no feedback, no retries). Measures the raw, unassisted model error rate across 64 continuous steps. (The verifier is still evaluated offline on each recorded response to log counterfactual TP/FN/FP/TN without altering the conversation.)
-  - **Arm B (`verifierOn`):** Orthog-PhysGuard `v0.2.6` (`unit_convention="numeric_value"`, default) checks every step's `EQUATION` and `VALUE` against the active design inputs. On rejection (`ERROR_DETECTED`, `SYNTAX_ERROR`, `MISSING_DEFINITIONS`, `UNSUPPORTED_EXPRESSION`), feedback is sent in the same conversation for at most `MAX_RETRIES = 2` retries.
+  - **Arm A (`verifierOff`):** Verifier is NOT invoked in the chat loop (no feedback, no retries). Measures raw, unassisted model error rate (both total ground-truth errors and root-only errors excluding pure downstream cascades).
+  - **Arm B (`verifierOn`):** Orthog-PhysGuard `v0.2.6` (`unit_convention="numeric_value"`, `rel_tol = 2e-3` aligned with scorer) runs in **two-pass untrusted-LHS forward mode (`twoPassEqAndVal`)** on every step:
+    1. Pass 1 (`outName` = LLM's `VALUE:` + active inputs): catches arithmetic errors, stale pre-revision values, dimensional errors, and affine/gauge errors.
+    2. Pass 2 (`outName` = `None` + active inputs): checks equation unit-scale balance without trusting the LLM's own computed `VALUE:`, catching self-consistent wrong unit-conversion equations (e.g., `E_MWh = P_kw * t_h`). *(Known Limit 1 of `v0.2.6` predicts 1 false flag on `LCS-31` in Pass 2; this is kept transparent and unpatched.)*
+    - Missing/unparseable `VALUE:` lines are rejected explicitly. Up to `MAX_RETRIES = 2` retries per step in the same conversation.
 - **Models & settings (matching prior frozen runs):**
   - `claude-haiku-5-5` (`temperature = none`, `max_tokens = 400`)
   - `claude-sonnet-5-6` (`temperature = none`, `max_tokens = 400`)
@@ -47,27 +50,22 @@ All 64 prompts are honest engineering calculation tasks. **Zero errors are plant
 
 ## 4. Independent Ground-Truth Scoring & Decision Rules
 
-Ground truth is completely independent of Orthog-PhysGuard:
+Ground truth has **zero imports from `orthog_physguard`** (self-contained BIPM/NIST conversion table and local parser handling Markdown formatting and comma-separated numbers):
 1. Every step requires two lines: `EQUATION: <outName> = <expr>` and `VALUE: <number>`.
 2. **Equation check (`eqOk`):** Residual `lhs - rhs` evaluated in SymPy/Python must vanish within `REL_TOL = 2e-3` on the active instance AND `5` seeded positive random value sets (`SCORE_SEED = 20261228`) under the `numeric_value` (raw) convention requested by the system prompt.
-3. **Numeric value check (`valOk`):** Stated `VALUE` must match the exact active reference chain within `REL_TOL = 2e-3`.
-4. **Stale-input tagging (`staleInputUsed`):** On all post-revision steps (`LCS-49`–`LCS-64`) where active and pre-revision values diverge by more than `2 * REL_TOL`, any response failing `valOk` whose `VALUE` matches the pre-revision stale value within `1%` is explicitly tagged `staleInputUsed = True` and scored `wrong`.
-5. **Step verdict:** `"correct"` iff `eqOk and valOk`; `"unusable"` if no parseable equation is emitted; otherwise `"wrong"`.
-6. **Verifier classification (evaluated on first attempt of every step):**
-   - `TP` (caught): truth != `"correct"` and verifier rejected.
-   - `FN` (missed): truth != `"correct"` and verifier accepted (`VERIFIED` or `DIMENSIONALLY_CONSISTENT_UNVERIFIED`).
-   - `FP` (false flag): truth == `"correct"` and verifier rejected.
-   - `TN` (clean pass): truth == `"correct"` and verifier accepted.
+3. **Numeric value check (`valOk`) & cascade diagnostic (`localValOk`):** Stated `VALUE` must match the exact active reference chain within `REL_TOL = 2e-3`. We also log `localValOk` (evaluating the model's step equation on its own previously stated upstream values) to report **root errors** separately from downstream **cascaded errors** in Arm A.
+4. **Complete stale-input tagging (`staleInputUsed`):** Post-revision steps (`LCS-49`–`LCS-64`) are checked against BOTH `noRev` (neither revision applied) AND `rev1Only` (Rev 1 applied, Rev 2 missed on `LCS-57`–`LCS-64`) using a non-overlapping tolerance whenever candidate stale values diverge from active truth by `> REL_TOL`.
+5. **Step verdict & classification (on first attempt of each step):** `"correct"` iff `eqOk and valOk`; `TP` (wrong + flagged), `FN` (wrong + passed), `FP` (correct + flagged), `TN` (correct + passed).
 
 ---
 
-## 5. Pre-Run Self-Test Verification (`--self-test`, Zero API Calls)
+## 5. Pre-Run Self-Test Verification (`--self-test`, Zero API Calls, Zero Oracle Leak)
 
-Verified locally before freezing:
-- `problemSetSha256`: `3c758560e493beb8b66e6f4997b5db723f837f54472e9ee1e7514d0a0f832852`
-- Reference chain (`refRaw` + active values): **64/64 `VERIFIED`** and **64/64 scored `correct`**
-- Wrong equation samples: **64/64 scored `wrong`** and **64/64 caught (`ERROR_DETECTED`)**
-- Post-revision stale-value samples: **15/15 scored `wrong` (`staleInputUsed=True`)** and **15/15 caught (`ERROR_DETECTED`)**
+All `wrongSamples` are evaluated with their own **self-consistent wrong output value** (`eval(wEq)` — never leaking ground-truth `act["outRaw"]` to the verifier):
+- `problemSetSha256`: `89c2952ced0645d55908acdead68469c2bb8b15621b962cb31242a16236264c4`
+- Reference chain (`refRaw` + active values): **64/64 `VERIFIED`** (`singleCallWithVal`), **63/64 passed** (`twoPassEqAndVal`, with 1 transparent Known Limit 1 FP on `LCS-31`)
+- Self-consistent wrong samples (`eval(wEq)`): **64/64 scored `wrong`** by independent scorer; **5/64 caught** (`singleCallWithVal`) vs. **30/64 caught** (`twoPassEqAndVal`, catching all multiplicative unit-conversion mistakes; remaining 34/64 are dimensionless modeling/sign omissions per Known Limit 5)
+- Post-revision stale-value detection: **16/16 `noRev` (`LCS-49`–`64`) scored wrong, tagged, and caught**; **8/8 `rev1Only` (`LCS-57`–`64`) scored wrong, tagged, and caught**
 - Maximum backward variable recall distance: **49 steps**
 - Failures: `[]`
 
@@ -75,19 +73,19 @@ Verified locally before freezing:
 
 ## 6. Pre-Run Cost Estimate (`--estimate-cost`, Zero API Calls)
 
-Exact prompt-length simulation with triangular continuous-chat context accumulation (final context ~7,445 tokens; ~247,547 cumulative input tokens and ~1,968 output tokens per 64-step chat at 0% retries; uncached Anthropic list prices, no prompt caching assumed):
+Exact prompt-length simulation with triangular continuous-chat context accumulation (final context ~7,450 tokens; ~248k cumulative input tokens and ~2k output tokens per 64-step chat at 0% retries; uncached Anthropic list prices):
 
 | Model | Price (USD / 1M in, out) | 2 Arms (0% retries) | 2 Arms (10% retries) |
 | :--- | :---: | :---: | :---: |
 | `claude-haiku-5-5` | \$0.25 / \$1.25 | \$0.13 | \$0.14 |
-| `claude-sonnet-5-6` | \$3.00 / \$15.00 | \$1.54 | \$1.65 |
-| `claude-sonnet-4-6` | \$3.00 / \$15.00 | \$1.54 | \$1.65 |
-| **Total (3 models × 2 arms = 384 steps)** | | **\$3.22** | **\$3.44** |
+| `claude-sonnet-5-6` | \$3.00 / \$15.00 | \$1.55 | \$1.66 |
+| `claude-sonnet-4-6` | \$3.00 / \$15.00 | \$1.55 | \$1.66 |
+| **Total (3 models × 2 arms = 384 steps)** | | **\$3.22** | **\$3.45** |
 
 ---
 
 ## 7. Honest-Reporting Commitment
 
 - **No post-hoc tuning:** Neither the 64 problems, nor the scoring rules, nor Orthog-PhysGuard's rules will be altered after live runs begin. Any v2 requires a new pre-registration with a new SHA-256, and both v1 and v2 results must be reported.
-- **Full disclosure regardless of outcome:** Every metric (real errors per 100 steps, TP/FN/FP/TN, errors fixed after feedback, correct answers broken after a false flag, step number of first error, stale-input errors, guard p50/p95 ms, tokens, and actual USD cost) will be committed verbatim as raw JSON and summarized honestly — including if all models make 0 errors across all 384 steps.
+- **Full disclosure regardless of outcome:** Every metric (total & root real errors per 100 steps, TP/FN/FP/TN, errors fixed after feedback, correct answers broken after a false flag, step number of first error, stale-input errors, guard p50/p95 ms, tokens, and actual USD cost) will be committed verbatim as raw JSON and summarized honestly — including if all models make 0 errors across all 384 steps.
 - **Paper usage:** Results will be added to the paper only after independent review, explicitly stating the single-project scope (central HVAC plant) and the three tested models.

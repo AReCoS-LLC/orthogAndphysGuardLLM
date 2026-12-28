@@ -20,10 +20,15 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from fractions import Fraction
 import math
+import random
 import time
 from typing import Dict, List, Mapping, Optional, Sequence, Set, Tuple
 
 from .units import RationalDimVec, UnitSpec, format_dim_human, parse_unit
+
+_TEMP_DIM = RationalDimVec.from_ints(0, 0, 0, 1, 0, 0, 0)
+_PRESS_DIM = RationalDimVec.from_ints(1, -1, -2, 0, 0, 0, 0)
+VALID_UNIT_CONVENTIONS: Tuple[str, ...] = ("auto", "quantity", "numeric_value")
 
 
 SUPPORTED_FUNCTIONS: Set[str] = {
@@ -71,13 +76,25 @@ class ExprEvalNode:
     # i.e. LHS unit scale vs RHS unit scale when variables carry non-base units like kW/BTU/h.
     unit_scale: float = 1.0
     numeric_si: Optional[float] = None
+    numericRaw: Optional[float] = None
     is_zero_literal: bool = False
     is_numeric_literal: bool = False
     literal_value: Optional[float] = None
     is_affine_temp: bool = False
     affine_unit_name: str = ""
+    # Exact affine-to-Kelvin map T_K = tempAffineScale * v_node + tempAffineOffsetK
+    tempAffineScale: float = 1.0
+    tempAffineOffsetK: float = 0.0
     is_gauge_pressure: bool = False
     gauge_unit_name: str = ""
+    # True when a product/quotient carries an unconverted gauge-pressure factor (e.g. p_g * A)
+    hasGaugeFactor: bool = False
+    gaugeFactorName: str = ""
+    # True when a node involves absolute temperature or a thermal state parameter (Theta != 0,
+    # excluding pure temperature differences T1 - T2)
+    involvesThermoTemp: bool = False
+    # Tracks an implied dimensional offset (e.g. I_loop - 4) awaiting span normalization (/ 16)
+    impliedLiteralDim: Optional[RationalDimVec] = None
     # Tracks dimensionless non-trivial constant multipliers (e.g. 1.7 * U * A * LMTD)
     dimensionless_multipliers: List[float] = field(default_factory=list)
 
@@ -92,8 +109,13 @@ class ExpressionAnalysis:
     rhs_dims: Optional[RationalDimVec] = None
     lhs_value_si: Optional[float] = None
     rhs_value_si: Optional[float] = None
+    lhsValueRaw: Optional[float] = None
+    rhsValueRaw: Optional[float] = None
     lhs_unit_scale: Optional[float] = None
     rhs_unit_scale: Optional[float] = None
+    unitConventionRequested: str = "numeric_value"
+    unitConventionMatched: Optional[str] = None  # "coherent_si" | "quantity" | "numeric_value" | None
+    hasExplicitUserPatm: bool = False
     missing_variables: List[str] = field(default_factory=list)
     errors: List[str] = field(default_factory=list)
     warnings: List[str] = field(default_factory=list)
@@ -157,6 +179,103 @@ def _tokenize_expr(expr: str) -> Tuple[List[Tuple[str, str]], Optional[str]]:
     return tokens, None
 
 
+def _isAnalyticalConstant(val: float, relTol: float = 1e-4) -> bool:
+    """Return True if ``val`` is an exact integer, unit fraction 1/n, or pi/sqrt(2)/sqrt(3) analytical constant.
+
+    Non-integer empirical multipliers such as 1.18, 1.25, 1.37, 1.70 return False so
+    honest-boundary checks continue to flag arbitrary empirical factors.
+    """
+    av = abs(val)
+    if av == 0.0:
+        return True
+    # Exact integers (e.g. 2, 3, 5, 8, 12, 16, 32, 64, 384 from analytical derivations)
+    if av <= 10000.0 and math.isclose(av, round(av), rel_tol=1e-9, abs_tol=1e-9):
+        return True
+    # Exact unit fractions 1/n (e.g. 1/2, 1/3, 1/9, 1/16, 1/32, 1/60, 1/384, 1/1000)
+    if av < 1.0:
+        inv = 1.0 / av
+        if inv <= 10000.0 and math.isclose(inv, round(inv), rel_tol=1e-6, abs_tol=1e-6):
+            return True
+    exactTranscendentals = (
+        math.pi, 2.0 * math.pi, 4.0 * math.pi, math.pi ** 2,
+        1.0 / math.pi, 1.0 / (2.0 * math.pi), 1.0 / (4.0 * math.pi),
+        math.sqrt(2.0), math.sqrt(3.0), 1.0 / math.sqrt(2.0), 1.0 / math.sqrt(3.0),
+    )
+    return any(math.isclose(av, c, rel_tol=relTol, abs_tol=1e-9) for c in exactTranscendentals)
+
+
+def _isSmallPhysicalPrefactor(val: float, relTol: float = 2e-3) -> bool:
+    """Return True if ``val`` is unity or a small physical/geometric prefactor (not a 1000x/1.8x/745.7x unit scale)."""
+    av = abs(val)
+    if math.isclose(av, 1.0, rel_tol=relTol, abs_tol=1e-9):
+        return True
+    # Small analytical integers/unit fractions (2..64, 1/2..1/64) and pi / sqrt(2) / sqrt(3)
+    if 1.0 < av <= 64.0 and math.isclose(av, round(av), rel_tol=relTol, abs_tol=1e-9):
+        return True
+    if 1.0 / 64.0 <= av < 1.0:
+        inv = 1.0 / av
+        if math.isclose(inv, round(inv), rel_tol=relTol, abs_tol=1e-9):
+            return True
+    exactTranscendentals = (
+        math.pi, 2.0 * math.pi, 4.0 * math.pi, math.pi ** 2,
+        1.0 / math.pi, 1.0 / (2.0 * math.pi), 1.0 / (4.0 * math.pi),
+        math.sqrt(2.0), math.sqrt(3.0), 1.0 / math.sqrt(2.0), 1.0 / math.sqrt(3.0),
+    )
+    return any(math.isclose(av, c, rel_tol=relTol, abs_tol=1e-9) for c in exactTranscendentals)
+
+
+def _sampleValuesForConventionCheck(
+    equation: str,
+    usedVars: Sequence[str],
+    variables: Mapping[str, VariableSpec],
+    varUnits: Mapping[str, UnitSpec],
+    nSamples: int = 3,
+) -> List[Dict[str, Tuple[float, float]]]:
+    """Deterministically sample positive SI & raw variable values for no-value unit-convention checking.
+
+    Returns a list of dicts mapping ``sym -> (rawValue, siValue)``, where gauge pressures
+    use pure pressure difference ``rawValue * si_scale`` (never inventing p_atm).
+    """
+    rng = random.Random(f"orthog-physguard-unit-conv-v1:{equation}:{'|'.join(sorted(usedVars))}")
+    samples: List[Dict[str, Tuple[float, float]]] = []
+    for _ in range(nSamples):
+        row: Dict[str, Tuple[float, float]] = {}
+        # Sample distinct temperatures if multiple temperature variables appear so T1 - T2 != 0
+        tempBase = rng.uniform(310.0, 340.0)
+        tempStep = 0
+        for sym in usedVars:
+            us = varUnits[sym]
+            vs = variables[sym]
+            if vs.value is not None:
+                rawV = float(vs.value)
+                if us.is_gauge_pressure or vs.reference_convention.lower() == "gauge":
+                    siV = rawV * us.si_scale
+                else:
+                    siV = us.to_si(rawV, p_atm_pa=vs.p_atm_pa)
+                row[sym] = (rawV, siV)
+                continue
+            if us.dims == _TEMP_DIM:
+                siV = tempBase + tempStep * rng.uniform(12.0, 28.0)
+                tempStep += 1
+                rawV = us.from_si(siV)
+            elif us.is_gauge_pressure or vs.reference_convention.lower() == "gauge":
+                siV = rng.uniform(5e4, 4e5)  # positive gauge pressure differential [Pa]
+                rawV = siV / us.si_scale
+            elif us.dims == _PRESS_DIM:
+                siV = rng.uniform(9e4, 3e5)
+                rawV = siV / us.si_scale
+            else:
+                lo = 0.5 if vs.min_si is None else max(vs.min_si + 0.1, 0.1)
+                hi = lo * 5.0 if vs.max_si is None else min(vs.max_si, lo * 5.0)
+                if hi <= lo:
+                    hi = lo + 1.0
+                siV = rng.uniform(lo, hi)
+                rawV = us.from_si(siV)
+            row[sym] = (rawV, siV)
+        samples.append(row)
+    return samples
+
+
 def analyze_expression(
     equation: str,
     variables: Mapping[str, VariableSpec],
@@ -164,18 +283,36 @@ def analyze_expression(
     allow_builtin_constants: bool = True,
     timeout_ms: Optional[float] = None,
     allow_external_lookup: bool = False,
+    unit_convention: str = "numeric_value",
+    rel_tol: float = 1e-3,
+    abs_tol: float = 1e-9,
 ) -> ExpressionAnalysis:
     """Analyze an engineering equation strictly against supplied ``variables``.
 
     Does NOT silently assume undefined variable units — any undefined symbol is
     reported in ``missing_variables`` with ``status='MISSING_DEFINITIONS'``.
+
+    Supports explicit unit conventions (ISO 80000-1 / BIPM SI Brochure §2.1):
+      - ``"numeric_value"`` (default): variables are plain numbers in their stated units;
+        literal conversion factors in the equation must match the exact unit conversions
+        (catches Mars-Climate-Orbiter unscaled kW=W / mA*Ohm=V bugs while accepting
+        correct real-world unit conversions like ``(I_ma/1000)^2 * R_ohm``).
+      - ``"quantity"``: variables are physical quantities in coherent SI; unit choice does
+        not cause a unit-scale error.
+      - ``"auto"``: accepts when dimensions are consistent AND the equation holds
+        under either ``quantity`` or ``numeric_value``, reporting ``unitConventionMatched``.
     """
+    if unit_convention not in VALID_UNIT_CONVENTIONS:
+        raise ValueError(
+            f"Unsupported unit_convention '{unit_convention}'. Expected one of {VALID_UNIT_CONVENTIONS}."
+        )
     deadline = None if timeout_ms is None else (time.perf_counter() + timeout_ms / 1000.0)
     if deadline is not None and time.perf_counter() > deadline:
         return ExpressionAnalysis(
             status="TIMEOUT",
             dimensional_consistent=False,
             unit_scale_consistent=False,
+            unitConventionRequested=unit_convention,
             errors=[f"Expression analysis timed out (budget={timeout_ms:g} ms)."],
         )
 
@@ -186,6 +323,7 @@ def analyze_expression(
             status="UNSUPPORTED_EXPRESSION" if is_unsup else "SYNTAX_ERROR",
             dimensional_consistent=False,
             unit_scale_consistent=False,
+            unitConventionRequested=unit_convention,
             errors=[tok_err.replace("UNSUPPORTED: ", "")],
         )
 
@@ -226,6 +364,7 @@ def analyze_expression(
             status="UNSUPPORTED_EXPRESSION",
             dimensional_consistent=False,
             unit_scale_consistent=False,
+            unitConventionRequested=unit_convention,
             errors=[
                 f"Unsupported function or symbolic construct(s): {', '.join(unsupported_funcs)}. "
                 f"Supported functions: {', '.join(sorted(SUPPORTED_FUNCTIONS))}."
@@ -239,6 +378,7 @@ def analyze_expression(
             status="MISSING_DEFINITIONS",
             dimensional_consistent=False,
             unit_scale_consistent=False,
+            unitConventionRequested=unit_convention,
             missing_variables=missing,
             errors=[
                 f"Missing variable definitions/units for: {', '.join(missing)}. "
@@ -258,426 +398,781 @@ def analyze_expression(
                 status="SYNTAX_ERROR",
                 dimensional_consistent=False,
                 unit_scale_consistent=False,
+                unitConventionRequested=unit_convention,
                 errors=[f"Invalid unit for variable '{sym}': {exc}"],
                 used_variables=used_vars,
             )
 
-    pos = [0]
-    depth = [0]
-    errors: List[str] = []
-    warnings: List[str] = []
-    dimless_mults: List[float] = []
-
     class _DepthExceededError(Exception):
         pass
 
-    def peek() -> Optional[Tuple[str, str]]:
-        return tokens[pos[0]] if pos[0] < len(tokens) else None
+    def _runParsePass(
+        valueOverrides: Optional[Mapping[str, Tuple[float, float]]] = None,
+        *,
+        stripConversionLiterals: bool = False,
+    ) -> Tuple[List[ExprEvalNode], List[str], List[str], List[float], bool, bool]:
+        pos = [0]
+        depth = [0]
+        passErrors: List[str] = []
+        passWarnings: List[str] = []
+        passMults: List[float] = []
+        usedRawTempOffset = [False]
+        usedExplicitPatm = [False]
 
-    def consume(expected: Optional[str] = None) -> Tuple[str, str]:
-        if deadline is not None and time.perf_counter() > deadline:
-            raise TimeoutError(f"Expression parsing timed out (budget={timeout_ms:g} ms).")
-        if pos[0] >= len(tokens):
-            raise SyntaxError(f"Unexpected end of expression (expected '{expected}')")
-        tk = tokens[pos[0]]
-        if expected is not None and tk[0] != expected:
-            raise SyntaxError(f"Expected '{expected}', got '{tk[1]}'")
-        pos[0] += 1
-        return tk
+        def peek() -> Optional[Tuple[str, str]]:
+            return tokens[pos[0]] if pos[0] < len(tokens) else None
 
-    def parse_add() -> ExprEvalNode:
-        depth[0] += 1
-        if depth[0] > MAX_AST_DEPTH:
-            raise _DepthExceededError(
-                f"Expression nesting depth exceeds bounded limit ({MAX_AST_DEPTH})."
-            )
-        try:
-            return _parse_add_body()
-        finally:
-            depth[0] -= 1
+        def consume(expected: Optional[str] = None) -> Tuple[str, str]:
+            if deadline is not None and time.perf_counter() > deadline:
+                raise TimeoutError(f"Expression parsing timed out (budget={timeout_ms:g} ms).")
+            if pos[0] >= len(tokens):
+                raise SyntaxError(f"Unexpected end of expression (expected '{expected}')")
+            tk = tokens[pos[0]]
+            if expected is not None and tk[0] != expected:
+                raise SyntaxError(f"Expected '{expected}', got '{tk[1]}'")
+            pos[0] += 1
+            return tk
 
-    def _parse_add_body() -> ExprEvalNode:
-        left = parse_mul()
-        while True:
-            tk = peek()
-            if tk is None or tk[0] not in ("+", "-"):
-                break
-            op = consume()[0]
-            right = parse_mul()
-
-            # Zero literal is dimensionally compatible with any quantity
-            if left.is_zero_literal and not right.is_zero_literal:
-                val = None if right.numeric_si is None else (right.numeric_si if op == "+" else -right.numeric_si)
-                left = ExprEvalNode(dims=right.dims, unit_scale=right.unit_scale, numeric_si=val)
-                continue
-            if right.is_zero_literal and not left.is_zero_literal:
-                left = ExprEvalNode(dims=left.dims, unit_scale=left.unit_scale, numeric_si=left.numeric_si)
-                continue
-
-            if left.dims != right.dims:
-                errors.append(
-                    f"Dimensional mismatch in '{op}': left operand has {format_dim_human(left.dims)}, "
-                    f"right operand has {format_dim_human(right.dims)}."
+        def parse_add() -> ExprEvalNode:
+            depth[0] += 1
+            if depth[0] > MAX_AST_DEPTH:
+                raise _DepthExceededError(
+                    f"Expression nesting depth exceeds bounded limit ({MAX_AST_DEPTH})."
                 )
-                return ExprEvalNode(dims=left.dims, unit_scale=left.unit_scale)
+            try:
+                return _parse_add_body()
+            finally:
+                depth[0] -= 1
 
-            # Affine temperature handling:
-            # T1[degC] - T2[degC] -> valid temperature difference (interval dK, no longer affine!)
-            # T1[degC] - T2[degF] or T1[degC] - T2[K] -> incompatible temperature scales/offsets!
-            # T1[degC] + T2[degC] -> physically meaningless (cannot add two affine temperatures!)
-            is_affine_out = False
-            if left.is_affine_temp or right.is_affine_temp:
-                if op == "-" and left.is_affine_temp and right.is_affine_temp:
-                    if not math.isclose(left.unit_scale, right.unit_scale, rel_tol=1e-9):
-                        errors.append(
-                            f"Incompatible temperature scales in '-': '{left.affine_unit_name}' vs "
-                            f"'{right.affine_unit_name}'. Convert both temperatures to the same scale (e.g. K or degC)."
+        def _parse_add_body() -> ExprEvalNode:
+            left = parse_mul()
+            while True:
+                tk = peek()
+                if tk is None or tk[0] not in ("+", "-"):
+                    break
+                op = consume()[0]
+                right = parse_mul()
+
+                # Zero literal is dimensionally compatible with any quantity
+                if left.is_zero_literal and not right.is_zero_literal:
+                    valSi = None if right.numeric_si is None else (right.numeric_si if op == "+" else -right.numeric_si)
+                    valRaw = None if right.numericRaw is None else (right.numericRaw if op == "+" else -right.numericRaw)
+                    left = ExprEvalNode(
+                        dims=right.dims,
+                        unit_scale=right.unit_scale,
+                        numeric_si=valSi,
+                        numericRaw=valRaw,
+                        is_affine_temp=right.is_affine_temp,
+                        affine_unit_name=right.affine_unit_name,
+                        tempAffineScale=right.tempAffineScale,
+                        tempAffineOffsetK=right.tempAffineOffsetK,
+                        is_gauge_pressure=right.is_gauge_pressure,
+                        gauge_unit_name=right.gauge_unit_name,
+                        hasGaugeFactor=right.hasGaugeFactor,
+                        gaugeFactorName=right.gaugeFactorName,
+                        involvesThermoTemp=right.involvesThermoTemp,
+                        impliedLiteralDim=right.impliedLiteralDim,
+                    )
+                    continue
+                if right.is_zero_literal and not left.is_zero_literal:
+                    continue
+
+                # Case A: Affine temperature +/- numeric literal (e.g. T_C + 273.15, T_F - 32, T_F + 459.67)
+                # Derived from exact affine map T_K = s * v + b:
+                #   v' = v + c => T_K = s * v' + (b - s * c)
+                #   v' = v - c => T_K = s * v' + (b + s * c)
+                if (left.is_affine_temp and right.is_numeric_literal and right.literal_value is not None) or (
+                    right.is_affine_temp and left.is_numeric_literal and left.literal_value is not None and op == "+"
+                ):
+                    tNode = left if left.is_affine_temp else right
+                    cNode = right if left.is_affine_temp else left
+                    cVal = cNode.literal_value
+                    assert cVal is not None
+                    signedC = cVal if op == "+" else -cVal
+                    bNew = tNode.tempAffineOffsetK - tNode.tempAffineScale * signedC
+                    isStillAffine = abs(bNew) > 1e-4
+                    numRaw = None if (left.numericRaw is None or right.numericRaw is None) else (
+                        left.numericRaw + right.numericRaw if op == "+" else left.numericRaw - right.numericRaw
+                    )
+                    # Under quantity convention, tNode.numeric_si is already Kelvin, so adding raw offset
+                    # double-shifts (correctly failing quantity mode when numeric_value conversion was written!)
+                    numSi = None if (left.numeric_si is None or right.numeric_si is None) else (
+                        left.numeric_si + right.numeric_si if op == "+" else left.numeric_si - right.numeric_si
+                    )
+                    if not isStillAffine:
+                        usedRawTempOffset[0] = True
+                    left = ExprEvalNode(
+                        dims=_TEMP_DIM,
+                        unit_scale=tNode.tempAffineScale,
+                        numeric_si=numSi,
+                        numericRaw=numRaw,
+                        is_affine_temp=isStillAffine,
+                        affine_unit_name=tNode.affine_unit_name if isStillAffine else "",
+                        tempAffineScale=tNode.tempAffineScale,
+                        tempAffineOffsetK=0.0 if not isStillAffine else bNew,
+                        involvesThermoTemp=(not isStillAffine),
+                    )
+                    continue
+
+                # Case B: Linear affine-span calibration (X +/- c) where X is dimensional and c is a
+                # nonzero pure numeric literal (e.g. 4-20 mA loop: I_loop - 4, awaiting / 16).
+                # If never normalized by a literal span divisor, impliedLiteralDim triggers a
+                # Dimensional mismatch error before '+' with another dimensional operand or at '='.
+                if (
+                    left.dims != right.dims
+                    and not left.dims.is_dimensionless()
+                    and right.is_numeric_literal
+                    and not left.is_affine_temp
+                    and left.impliedLiteralDim is None
+                ):
+                    numSi = None if (left.numeric_si is None or right.numeric_si is None) else (
+                        left.numeric_si + right.numeric_si if op == "+" else left.numeric_si - right.numeric_si
+                    )
+                    numRaw = None if (left.numericRaw is None or right.numericRaw is None) else (
+                        left.numericRaw + right.numericRaw if op == "+" else left.numericRaw - right.numericRaw
+                    )
+                    left = ExprEvalNode(
+                        dims=left.dims,
+                        unit_scale=left.unit_scale,
+                        numeric_si=numSi,
+                        numericRaw=numRaw,
+                        impliedLiteralDim=left.dims,
+                    )
+                    continue
+
+                # Flush any unresolved impliedLiteralDim before combining two dimensional operands
+                if left.impliedLiteralDim is not None:
+                    passErrors.append(
+                        f"Dimensional mismatch: bare numeric literal combined with "
+                        f"{format_dim_human(left.impliedLiteralDim)} without a normalizing span divisor."
+                    )
+                    left.impliedLiteralDim = None
+                if right.impliedLiteralDim is not None:
+                    passErrors.append(
+                        f"Dimensional mismatch: bare numeric literal combined with "
+                        f"{format_dim_human(right.impliedLiteralDim)} without a normalizing span divisor."
+                    )
+                    right.impliedLiteralDim = None
+
+                if left.dims != right.dims:
+                    passErrors.append(
+                        f"Dimensional mismatch in '{op}': left operand has {format_dim_human(left.dims)}, "
+                        f"right operand has {format_dim_human(right.dims)}."
+                    )
+                    left = ExprEvalNode(dims=left.dims, unit_scale=left.unit_scale)
+                    continue
+
+                # Affine temperature handling between two temperature expressions:
+                # T1 - T2 on the same affine scale -> exact temperature interval (no longer affine!)
+                # T1 + T2 on affine scales -> physically meaningless!
+                is_affine_out = False
+                affScaleOut = left.tempAffineScale
+                affOffsetOut = 0.0
+                if left.is_affine_temp or right.is_affine_temp:
+                    if op == "-" and left.is_affine_temp and right.is_affine_temp:
+                        if unit_convention == "numeric_value" and not math.isclose(
+                            left.unit_scale, right.unit_scale, rel_tol=1e-9
+                        ):
+                            passErrors.append(
+                                f"Incompatible temperature scales in '-': '{left.affine_unit_name}' vs "
+                                f"'{right.affine_unit_name}'. Convert both temperatures to the same scale (e.g. K or degC)."
+                            )
+                            left = ExprEvalNode(dims=left.dims, unit_scale=left.unit_scale)
+                            continue
+                        is_affine_out = False
+                    elif op == "+":
+                        passErrors.append(
+                            f"Affine temperature error: cannot add affine temperatures ('{left.affine_unit_name or right.affine_unit_name}'). "
+                            f"Convert to absolute Kelvin (K) or use temperature difference (dK/dC)."
                         )
-                        return ExprEvalNode(dims=left.dims, unit_scale=left.unit_scale)
-                    # Difference of two temperatures on the same affine scale -> exact temperature interval!
-                    is_affine_out = False
-                elif op == "+":
-                    errors.append(
-                        f"Affine temperature error: cannot add affine temperatures ('{left.affine_unit_name or right.affine_unit_name}'). "
-                        f"Convert to absolute Kelvin (K) or use temperature difference (dK/dC)."
-                    )
-                    return ExprEvalNode(dims=left.dims, unit_scale=left.unit_scale)
-                else:
-                    # e.g. T1[degC] - T2[K]: subtracting absolute K from affine degC is a scale/offset bug!
-                    errors.append(
-                        f"Incompatible temperature scales in '-': mixing affine temperature "
-                        f"'{left.affine_unit_name or right.affine_unit_name}' with non-affine temperature. "
-                        f"Convert both to K (or both to degC/degF) before subtracting."
-                    )
-                    return ExprEvalNode(dims=left.dims, unit_scale=left.unit_scale)
-
-            # Gauge pressure handling:
-            # P1[psig] - P2[psig] -> exact pressure drop dP (P_atm cancels identically!)
-            # P1[psig] + P2[psig] or P1[psig] - P2[psia] -> reference-convention error!
-            is_gauge_out = False
-            if left.is_gauge_pressure or right.is_gauge_pressure:
-                if op == "-" and left.is_gauge_pressure and right.is_gauge_pressure:
-                    if not math.isclose(left.unit_scale, right.unit_scale, rel_tol=1e-9):
-                        errors.append(
-                            f"Incompatible gauge pressure scales in '-': '{left.gauge_unit_name}' vs "
-                            f"'{right.gauge_unit_name}'. Convert both to the same pressure unit."
-                        )
-                        return ExprEvalNode(dims=left.dims, unit_scale=left.unit_scale)
-                    is_gauge_out = False
-                elif op == "+":
-                    errors.append(
-                        f"Gauge pressure error: cannot add gauge pressures ('{left.gauge_unit_name or right.gauge_unit_name}'). "
-                        f"Convert to absolute pressure (Pa, kPa, bar, psia) by adding atmospheric pressure."
-                    )
-                    return ExprEvalNode(dims=left.dims, unit_scale=left.unit_scale)
-                else:
-                    errors.append(
-                        f"Incompatible pressure reference conventions in '-': mixing gauge pressure "
-                        f"'{left.gauge_unit_name or right.gauge_unit_name}' with absolute pressure. "
-                        f"Convert both to absolute pressure (Pa/psia) before subtracting."
-                    )
-                    return ExprEvalNode(dims=left.dims, unit_scale=left.unit_scale)
-
-            # Check raw unit-scale mismatch when combining non-SI units directly (e.g. kW + W)
-            if not math.isclose(left.unit_scale, right.unit_scale, rel_tol=1e-6):
-                errors.append(
-                    f"Unit-scale mismatch inside '{op}': scale {left.unit_scale:g} vs {right.unit_scale:g} "
-                    f"(explicit unit conversion required before adding/subtracting mixed unit scales)."
-                )
-
-            num_val = None
-            if left.numeric_si is not None and right.numeric_si is not None:
-                num_val = left.numeric_si + right.numeric_si if op == "+" else left.numeric_si - right.numeric_si
-
-            left = ExprEvalNode(
-                dims=left.dims,
-                unit_scale=left.unit_scale,
-                numeric_si=num_val,
-                is_zero_literal=(left.is_zero_literal and right.is_zero_literal),
-                is_affine_temp=is_affine_out,
-                affine_unit_name=left.affine_unit_name or right.affine_unit_name,
-                is_gauge_pressure=is_gauge_out,
-                gauge_unit_name=left.gauge_unit_name or right.gauge_unit_name,
-            )
-        return left
-
-    def parse_mul() -> ExprEvalNode:
-        left = parse_unary()
-        while True:
-            tk = peek()
-            if tk is None or tk[0] not in ("*", "/"):
-                break
-            op = consume()[0]
-            right = parse_unary()
-
-            if op == "/" and right.is_zero_literal:
-                errors.append("Division by literal zero.")
-                return ExprEvalNode(dims=left.dims)
-
-            if left.is_affine_temp or right.is_affine_temp:
-                bad_u = left.affine_unit_name or right.affine_unit_name
-                errors.append(
-                    f"Affine temperature misuse in '{op}': '{bad_u}' cannot be multiplied or divided directly; "
-                    f"convert to absolute Kelvin (K) or use a temperature difference (T1 - T2)."
-                )
-                return ExprEvalNode(dims=left.dims)
-
-            if left.is_gauge_pressure or right.is_gauge_pressure:
-                bad_p = left.gauge_unit_name or right.gauge_unit_name
-                errors.append(
-                    f"Gauge pressure misuse in '{op}': gauge pressure '{bad_p}' cannot be multiplied or divided "
-                    f"(e.g. pressure ratios P_dis/P_suc or ideal gas P*V require absolute pressure Pa/psia/bara)."
-                )
-                return ExprEvalNode(dims=left.dims)
-
-            # Track non-trivial numeric constant multipliers applied to any symbolic/variable expression
-            if op == "*":
-                if left.is_numeric_literal and not right.is_numeric_literal and left.literal_value is not None:
-                    if abs(left.literal_value) not in (0.0, 1.0):
-                        dimless_mults.append(left.literal_value)
-                elif right.is_numeric_literal and not left.is_numeric_literal and right.literal_value is not None:
-                    if abs(right.literal_value) not in (0.0, 1.0):
-                        dimless_mults.append(right.literal_value)
-
-            new_dims = left.dims + right.dims if op == "*" else left.dims - right.dims
-            new_scale = left.unit_scale * right.unit_scale if op == "*" else left.unit_scale / right.unit_scale
-            num_val = None
-            if left.numeric_si is not None and right.numeric_si is not None:
-                if op == "*":
-                    num_val = left.numeric_si * right.numeric_si
-                else:
-                    if abs(right.numeric_si) < 1e-30:
-                        errors.append("Division by zero during numeric evaluation.")
-                        num_val = None
+                        left = ExprEvalNode(dims=left.dims, unit_scale=left.unit_scale)
+                        continue
                     else:
-                        num_val = left.numeric_si / right.numeric_si
+                        passErrors.append(
+                            f"Incompatible temperature scales in '-': mixing affine temperature "
+                            f"'{left.affine_unit_name or right.affine_unit_name}' with non-affine temperature. "
+                            f"Convert both to K (or both to degC/degF) before subtracting."
+                        )
+                        left = ExprEvalNode(dims=left.dims, unit_scale=left.unit_scale)
+                        continue
 
-            is_lit = left.is_numeric_literal and right.is_numeric_literal
-            lit_v = num_val if is_lit else None
-            left = ExprEvalNode(
-                dims=new_dims,
-                unit_scale=new_scale,
-                numeric_si=num_val,
-                is_zero_literal=(op == "*" and (left.is_zero_literal or right.is_zero_literal)),
-                is_numeric_literal=is_lit,
-                literal_value=lit_v,
-            )
-        return left
+                # Gauge pressure algebra (exact physics from p_g = p_abs - p_atm):
+                #   1. p_g1 - p_g2 -> valid pressure difference dP (p_atm cancels identically!)
+                #   2. p_g + p_abs (or p_abs + p_g) -> valid absolute pressure p_abs = p_g + p_atm!
+                #   3. p_g1 + p_g2 -> invalid (double-subtracts p_atm!)
+                #   4. p_g - p_abs (or p_abs - p_g) -> invalid reference-convention mix!
+                is_gauge_out = False
+                if left.is_gauge_pressure or right.is_gauge_pressure:
+                    if op == "-" and left.is_gauge_pressure and right.is_gauge_pressure:
+                        if unit_convention == "numeric_value" and not math.isclose(
+                            left.unit_scale, right.unit_scale, rel_tol=1e-9
+                        ):
+                            passErrors.append(
+                                f"Incompatible gauge pressure scales in '-': '{left.gauge_unit_name}' vs "
+                                f"'{right.gauge_unit_name}'. Convert both to the same pressure unit."
+                            )
+                            left = ExprEvalNode(dims=left.dims, unit_scale=left.unit_scale)
+                            continue
+                        is_gauge_out = False
+                    elif op == "+" and (left.is_gauge_pressure != right.is_gauge_pressure):
+                        # p_g + p_atm (absolute) = p_abs (valid absolute pressure!)
+                        is_gauge_out = False
+                        usedExplicitPatm[0] = True
+                    elif op == "+" and left.is_gauge_pressure and right.is_gauge_pressure:
+                        passErrors.append(
+                            f"Gauge pressure error: cannot add two gauge pressures ('{left.gauge_unit_name}' + '{right.gauge_unit_name}'). "
+                            f"Add local atmospheric pressure (p_atm) to convert gauge pressure to absolute pressure."
+                        )
+                        left = ExprEvalNode(dims=left.dims, unit_scale=left.unit_scale)
+                        continue
+                    else:
+                        passErrors.append(
+                            f"Incompatible pressure reference conventions in '-': mixing gauge pressure "
+                            f"'{left.gauge_unit_name or right.gauge_unit_name}' with absolute pressure. "
+                            f"Use p_g + p_atm to convert gauge to absolute before subtracting."
+                        )
+                        left = ExprEvalNode(dims=left.dims, unit_scale=left.unit_scale)
+                        continue
 
-    def parse_unary() -> ExprEvalNode:
-        tk = peek()
-        if tk is not None and tk[0] in ("+", "-"):
-            op = consume()[0]
-            inner = parse_unary()
-            num = None if inner.numeric_si is None else (inner.numeric_si if op == "+" else -inner.numeric_si)
-            lit = None if inner.literal_value is None else (inner.literal_value if op == "+" else -inner.literal_value)
-            return ExprEvalNode(
-                dims=inner.dims,
-                unit_scale=inner.unit_scale,
-                numeric_si=num,
-                is_zero_literal=inner.is_zero_literal,
-                is_numeric_literal=inner.is_numeric_literal,
-                literal_value=lit,
-                is_affine_temp=inner.is_affine_temp,
-                affine_unit_name=inner.affine_unit_name,
-            )
-        return parse_pow()
+                numSi = None
+                if left.numeric_si is not None and right.numeric_si is not None:
+                    numSi = left.numeric_si + right.numeric_si if op == "+" else left.numeric_si - right.numeric_si
+                numRaw = None
+                if left.numericRaw is not None and right.numericRaw is not None:
+                    numRaw = left.numericRaw + right.numericRaw if op == "+" else left.numericRaw - right.numericRaw
 
-    def parse_pow() -> ExprEvalNode:
-        base = parse_atom()
-        tk = peek()
-        if tk is not None and tk[0] == "^":
-            consume("^")
-            exp_node = parse_unary()
-            if not exp_node.dims.is_dimensionless():
-                errors.append(f"Exponent must be dimensionless, got {exp_node.dims}.")
-                return base
-            if base.is_affine_temp:
-                errors.append(
-                    f"Affine temperature misuse in exponentiation: '{base.affine_unit_name}' cannot be raised to a power "
-                    f"(e.g. Stefan-Boltzmann T^4 requires absolute Kelvin K)."
+                # A difference of two temperatures (T1 - T2) is a temperature interval, NOT an absolute state T
+                isTempDiff = (left.dims == _TEMP_DIM and op == "-")
+                thermoTempOut = False if isTempDiff else (left.involvesThermoTemp or right.involvesThermoTemp)
+
+                isLit = left.is_numeric_literal and right.is_numeric_literal
+                litV = numRaw if isLit else None
+                left = ExprEvalNode(
+                    dims=left.dims,
+                    unit_scale=left.unit_scale,
+                    numeric_si=numSi,
+                    numericRaw=numRaw,
+                    is_zero_literal=(left.is_zero_literal and right.is_zero_literal),
+                    is_numeric_literal=isLit,
+                    literal_value=litV,
+                    is_affine_temp=is_affine_out,
+                    affine_unit_name=left.affine_unit_name if is_affine_out else "",
+                    tempAffineScale=affScaleOut,
+                    tempAffineOffsetK=affOffsetOut,
+                    is_gauge_pressure=is_gauge_out,
+                    gauge_unit_name=left.gauge_unit_name if is_gauge_out else "",
+                    hasGaugeFactor=(left.hasGaugeFactor or right.hasGaugeFactor),
+                    gaugeFactorName=left.gaugeFactorName or right.gaugeFactorName,
+                    involvesThermoTemp=thermoTempOut,
                 )
-                return base
-            if base.is_gauge_pressure:
-                errors.append(
-                    f"Gauge pressure misuse in exponentiation: '{base.gauge_unit_name}' cannot be raised to a power; "
-                    f"convert to absolute pressure (Pa/psia/bara) first."
+            return left
+
+        def parse_mul() -> ExprEvalNode:
+            left = parse_unary()
+            while True:
+                tk = peek()
+                if tk is None or tk[0] not in ("*", "/"):
+                    break
+                op = consume()[0]
+                right = parse_unary()
+
+                if op == "/" and right.is_zero_literal:
+                    passErrors.append("Division by literal zero.")
+                    left = ExprEvalNode(dims=left.dims, unit_scale=left.unit_scale)
+                    continue
+
+                # Affine temperature * or / pure numeric literal (e.g. (T_F - 32) * 5 / 9 before + 273.15)
+                if left.is_affine_temp and right.is_numeric_literal and right.literal_value is not None and right.literal_value != 0.0:
+                    cVal = right.literal_value
+                    sNew = (left.tempAffineScale / cVal) if op == "*" else (left.tempAffineScale * cVal)
+                    numSi = None if (left.numeric_si is None or right.numeric_si is None) else (
+                        left.numeric_si * right.numeric_si if op == "*" else left.numeric_si / right.numeric_si
+                    )
+                    numRaw = None if (left.numericRaw is None or right.numericRaw is None) else (
+                        left.numericRaw * right.numericRaw if op == "*" else left.numericRaw / right.numericRaw
+                    )
+                    left = ExprEvalNode(
+                        dims=left.dims,
+                        unit_scale=sNew,
+                        numeric_si=numSi,
+                        numericRaw=numRaw,
+                        is_affine_temp=True,
+                        affine_unit_name=left.affine_unit_name,
+                        tempAffineScale=sNew,
+                        tempAffineOffsetK=left.tempAffineOffsetK,
+                    )
+                    continue
+                if op == "*" and right.is_affine_temp and left.is_numeric_literal and left.literal_value is not None and left.literal_value != 0.0:
+                    cVal = left.literal_value
+                    sNew = right.tempAffineScale / cVal
+                    numSi = None if (left.numeric_si is None or right.numeric_si is None) else left.numeric_si * right.numeric_si
+                    numRaw = None if (left.numericRaw is None or right.numericRaw is None) else left.numericRaw * right.numericRaw
+                    left = ExprEvalNode(
+                        dims=right.dims,
+                        unit_scale=sNew,
+                        numeric_si=numSi,
+                        numericRaw=numRaw,
+                        is_affine_temp=True,
+                        affine_unit_name=right.affine_unit_name,
+                        tempAffineScale=sNew,
+                        tempAffineOffsetK=right.tempAffineOffsetK,
+                    )
+                    continue
+
+                if left.is_affine_temp or right.is_affine_temp:
+                    bad_u = left.affine_unit_name or right.affine_unit_name
+                    passErrors.append(
+                        f"Affine temperature misuse in '{op}': '{bad_u}' cannot be multiplied or divided directly; "
+                        f"convert to absolute Kelvin (e.g. T + 273.15 or K) or use a temperature difference (T1 - T2)."
+                    )
+                    newDims = left.dims + right.dims if op == "*" else left.dims - right.dims
+                    left = ExprEvalNode(dims=newDims, unit_scale=left.unit_scale)
+                    continue
+
+                # Gauge pressure multiplication / division rules from p_g = p_abs - p_atm:
+                #   1. p_g * c or p_g / c (scalar literal) -> rescaled gauge pressure (valid, stays gauge)
+                #   2. Pressure ratio involving gauge pressure (p_g / p, p / p_g, or gauge*X / p) -> INVALID
+                #   3. Multiplying two pressures where one is gauge -> INVALID
+                #   4. Gauge pressure combined with absolute temperature / thermal state (ideal gas p*V/(R*T)) -> INVALID
+                #   5. Gauge pressure * non-pressure, non-thermal quantity (F = p_g*A, W = V_dot*p_g, h = p_g/(rho*g)) -> VALID!
+                isGaugeOut = False
+                gaugeNameOut = ""
+                hasGaugeFactorOut = left.hasGaugeFactor or right.hasGaugeFactor
+                gaugeFactorNameOut = left.gaugeFactorName or right.gaugeFactorName
+                gaugeErr = False
+
+                if left.is_gauge_pressure or right.is_gauge_pressure or left.hasGaugeFactor or right.hasGaugeFactor:
+                    badP = (
+                        left.gauge_unit_name or right.gauge_unit_name
+                        or left.gaugeFactorName or right.gaugeFactorName
+                    )
+                    # Pure scalar literal scaling of a gauge pressure (e.g. p_tankGauge * 1000)
+                    if left.is_gauge_pressure and right.is_numeric_literal and right.literal_value is not None:
+                        isGaugeOut = True
+                        gaugeNameOut = left.gauge_unit_name
+                    elif op == "*" and right.is_gauge_pressure and left.is_numeric_literal and left.literal_value is not None:
+                        isGaugeOut = True
+                        gaugeNameOut = right.gauge_unit_name
+                    else:
+                        # Pressure ratio involving gauge pressure
+                        if op == "/" and (
+                            (left.is_gauge_pressure and right.dims == _PRESS_DIM)
+                            or (right.is_gauge_pressure and left.dims == _PRESS_DIM)
+                            or (left.hasGaugeFactor and right.dims == _PRESS_DIM)
+                            or (right.hasGaugeFactor and left.dims == _PRESS_DIM)
+                        ):
+                            passErrors.append(
+                                f"Gauge pressure misuse in '/': pressure ratio requires absolute pressures "
+                                f"(add local atmospheric pressure p_atm to '{badP}' before dividing)."
+                            )
+                            gaugeErr = True
+                        elif op == "*" and (
+                            (left.is_gauge_pressure and right.dims == _PRESS_DIM)
+                            or (right.is_gauge_pressure and left.dims == _PRESS_DIM)
+                        ):
+                            passErrors.append(
+                                f"Gauge pressure misuse in '*': cannot multiply gauge pressure '{badP}' by another pressure."
+                            )
+                            gaugeErr = True
+                        elif (
+                            ((left.is_gauge_pressure or left.hasGaugeFactor) and right.involvesThermoTemp)
+                            or ((right.is_gauge_pressure or right.hasGaugeFactor) and left.involvesThermoTemp)
+                        ):
+                            passErrors.append(
+                                f"Gauge pressure misuse in thermodynamic state equation: gauge pressure '{badP}' "
+                                f"cannot be used directly in ideal-gas or thermal state relations "
+                                f"(add local atmospheric pressure p_atm to obtain absolute pressure)."
+                            )
+                            gaugeErr = True
+                        elif op == "/" and right.is_gauge_pressure and left.dims.is_dimensionless():
+                            passErrors.append(
+                                f"Gauge pressure misuse in '/': inverting gauge pressure '{badP}' requires absolute pressure."
+                            )
+                            gaugeErr = True
+                        else:
+                            # Valid mechanical/hydraulic differential (e.g. F = p_g * A, W_dot = V_dot * p_g)
+                            hasGaugeFactorOut = True
+                            gaugeFactorNameOut = badP
+
+                if gaugeErr:
+                    newDims = left.dims + right.dims if op == "*" else left.dims - right.dims
+                    left = ExprEvalNode(dims=newDims, unit_scale=left.unit_scale)
+                    continue
+
+                # Linear affine-span divisor absorption: (X - c1) / c2 cancels impliedLiteralDim
+                impliedDimOut = left.impliedLiteralDim or right.impliedLiteralDim
+                absorbedSpanDivisor = False
+                if op == "/" and left.impliedLiteralDim is not None and right.is_numeric_literal and not right.is_zero_literal:
+                    new_dims = left.dims - left.impliedLiteralDim
+                    impliedDimOut = None
+                    absorbedSpanDivisor = True
+                else:
+                    new_dims = left.dims + right.dims if op == "*" else left.dims - right.dims
+
+                # Track non-trivial numeric constant multipliers applied to any symbolic/variable expression
+                # (skip dimensional span divisors like / 0.016 or / 16 that absorbed an implied dimension)
+                if op == "*":
+                    if left.is_numeric_literal and not right.is_numeric_literal and left.literal_value is not None:
+                        if abs(left.literal_value) not in (0.0, 1.0):
+                            passMults.append(left.literal_value)
+                    elif right.is_numeric_literal and not left.is_numeric_literal and right.literal_value is not None:
+                        if abs(right.literal_value) not in (0.0, 1.0):
+                            passMults.append(right.literal_value)
+                elif (
+                    op == "/"
+                    and not absorbedSpanDivisor
+                    and right.is_numeric_literal
+                    and not left.is_numeric_literal
+                    and right.literal_value is not None
+                ):
+                    if abs(right.literal_value) not in (0.0, 1.0):
+                        passMults.append(1.0 / right.literal_value)
+
+                new_scale = left.unit_scale * right.unit_scale if op == "*" else left.unit_scale / right.unit_scale
+                if stripConversionLiterals:
+                    lSi = 1.0 if (left.is_numeric_literal and not right.is_numeric_literal) else left.numeric_si
+                    rSi = 1.0 if (right.is_numeric_literal and not left.is_numeric_literal) else right.numeric_si
+                else:
+                    lSi, rSi = left.numeric_si, right.numeric_si
+
+                numSi = None
+                if lSi is not None and rSi is not None:
+                    if op == "*":
+                        numSi = lSi * rSi
+                    elif abs(rSi) < 1e-30:
+                        passErrors.append("Division by zero during numeric evaluation.")
+                    else:
+                        numSi = lSi / rSi
+
+                numRaw = None
+                if left.numericRaw is not None and right.numericRaw is not None:
+                    if op == "*":
+                        numRaw = left.numericRaw * right.numericRaw
+                    elif abs(right.numericRaw) < 1e-30:
+                        if not any("Division by zero" in e for e in passErrors):
+                            passErrors.append("Division by zero during numeric evaluation.")
+                    else:
+                        numRaw = left.numericRaw / right.numericRaw
+
+                is_lit = left.is_numeric_literal and right.is_numeric_literal
+                lit_v = numRaw if is_lit else None
+                left = ExprEvalNode(
+                    dims=new_dims,
+                    unit_scale=new_scale,
+                    numeric_si=numSi,
+                    numericRaw=numRaw,
+                    is_zero_literal=(op == "*" and (left.is_zero_literal or right.is_zero_literal)),
+                    is_numeric_literal=is_lit,
+                    literal_value=lit_v,
+                    is_gauge_pressure=isGaugeOut,
+                    gauge_unit_name=gaugeNameOut,
+                    hasGaugeFactor=hasGaugeFactorOut,
+                    gaugeFactorName=gaugeFactorNameOut,
+                    involvesThermoTemp=(left.involvesThermoTemp or right.involvesThermoTemp),
+                    impliedLiteralDim=impliedDimOut,
                 )
-                return base
-            if exp_node.numeric_si is None:
-                if not base.dims.is_dimensionless():
-                    errors.append(
-                        "Symbolic exponent applied to a dimensional base; exponent must be a known rational/numeric constant."
+            return left
+
+        def parse_unary() -> ExprEvalNode:
+            tk = peek()
+            if tk is not None and tk[0] in ("+", "-"):
+                op = consume()[0]
+                inner = parse_unary()
+                numSi = None if inner.numeric_si is None else (inner.numeric_si if op == "+" else -inner.numeric_si)
+                numRaw = None if inner.numericRaw is None else (inner.numericRaw if op == "+" else -inner.numericRaw)
+                lit = None if inner.literal_value is None else (inner.literal_value if op == "+" else -inner.literal_value)
+                return ExprEvalNode(
+                    dims=inner.dims,
+                    unit_scale=inner.unit_scale,
+                    numeric_si=numSi,
+                    numericRaw=numRaw,
+                    is_zero_literal=inner.is_zero_literal,
+                    is_numeric_literal=inner.is_numeric_literal,
+                    literal_value=lit,
+                    is_affine_temp=inner.is_affine_temp,
+                    affine_unit_name=inner.affine_unit_name,
+                    tempAffineScale=inner.tempAffineScale,
+                    tempAffineOffsetK=inner.tempAffineOffsetK,
+                    is_gauge_pressure=inner.is_gauge_pressure,
+                    gauge_unit_name=inner.gauge_unit_name,
+                    hasGaugeFactor=inner.hasGaugeFactor,
+                    gaugeFactorName=inner.gaugeFactorName,
+                    involvesThermoTemp=inner.involvesThermoTemp,
+                    impliedLiteralDim=inner.impliedLiteralDim,
+                )
+            return parse_pow()
+
+        def parse_pow() -> ExprEvalNode:
+            base = parse_atom()
+            tk = peek()
+            if tk is not None and tk[0] == "^":
+                consume("^")
+                exp_node = parse_unary()
+                if not exp_node.dims.is_dimensionless():
+                    passErrors.append(f"Exponent must be dimensionless, got {exp_node.dims}.")
+                    return base
+                if base.is_affine_temp:
+                    passErrors.append(
+                        f"Affine temperature misuse in exponentiation: '{base.affine_unit_name}' cannot be raised to a power "
+                        f"(e.g. Stefan-Boltzmann T^4 requires absolute Kelvin K)."
                     )
                     return base
-                return ExprEvalNode(dims=RationalDimVec.dimensionless())
+                if base.is_gauge_pressure:
+                    passErrors.append(
+                        f"Gauge pressure misuse in exponentiation: '{base.gauge_unit_name}' cannot be raised to a power; "
+                        f"convert to absolute pressure (Pa/psia/bara) first."
+                    )
+                    return base
+                expVal = exp_node.numericRaw if exp_node.numericRaw is not None else exp_node.numeric_si
+                if expVal is None:
+                    if not base.dims.is_dimensionless():
+                        passErrors.append(
+                            "Symbolic exponent applied to a dimensional base; exponent must be a known rational/numeric constant."
+                        )
+                        return base
+                    return ExprEvalNode(dims=RationalDimVec.dimensionless())
 
-            exp_frac = Fraction(exp_node.numeric_si).limit_denominator(10000)
-            new_dims = base.dims.scale(exp_frac)
-            new_scale = base.unit_scale ** float(exp_frac)
-            num_val = None
-            if base.numeric_si is not None:
-                if base.numeric_si < 0 and exp_frac.denominator != 1:
-                    errors.append(f"Fractional power {exp_frac} of negative value ({base.numeric_si}).")
-                else:
-                    num_val = base.numeric_si ** float(exp_frac)
-            is_lit = base.is_numeric_literal and exp_node.is_numeric_literal
-            return ExprEvalNode(
-                dims=new_dims,
-                unit_scale=new_scale,
-                numeric_si=num_val,
-                is_numeric_literal=is_lit,
-                literal_value=num_val if is_lit else None,
-            )
-        return base
+                exp_frac = Fraction(expVal).limit_denominator(10000)
+                new_dims = base.dims.scale(exp_frac)
+                new_scale = base.unit_scale ** float(exp_frac)
+                numSi = None
+                if base.numeric_si is not None:
+                    if base.numeric_si < 0 and exp_frac.denominator != 1:
+                        passErrors.append(f"Fractional power {exp_frac} of negative value ({base.numeric_si}).")
+                    else:
+                        numSi = base.numeric_si ** float(exp_frac)
+                numRaw = None
+                if base.numericRaw is not None:
+                    if base.numericRaw < 0 and exp_frac.denominator != 1:
+                        if not any("Fractional power" in e for e in passErrors):
+                            passErrors.append(f"Fractional power {exp_frac} of negative value ({base.numericRaw}).")
+                    else:
+                        numRaw = base.numericRaw ** float(exp_frac)
+                is_lit = base.is_numeric_literal and exp_node.is_numeric_literal
+                return ExprEvalNode(
+                    dims=new_dims,
+                    unit_scale=new_scale,
+                    numeric_si=numSi,
+                    numericRaw=numRaw,
+                    is_numeric_literal=is_lit,
+                    literal_value=numRaw if is_lit else None,
+                    involvesThermoTemp=base.involvesThermoTemp,
+                )
+            return base
 
-    def parse_atom() -> ExprEvalNode:
-        tk = peek()
-        if tk is None:
-            raise SyntaxError("Unexpected end of expression")
+        def parse_atom() -> ExprEvalNode:
+            tk = peek()
+            if tk is None:
+                raise SyntaxError("Unexpected end of expression")
 
-        if tk[0] == "(":
-            consume("(")
-            inner = parse_add()
-            consume(")")
-            return inner
-
-        if tk[0] == "NUM":
-            raw = consume("NUM")[1]
-            val = float(raw)
-            return ExprEvalNode(
-                dims=RationalDimVec.dimensionless(),
-                unit_scale=1.0,
-                numeric_si=val,
-                is_zero_literal=(val == 0.0),
-                is_numeric_literal=True,
-                literal_value=val,
-            )
-
-        if tk[0] == "ID":
-            name = consume("ID")[1]
-            # Function call
-            if peek() is not None and peek()[0] == "(":  # type: ignore[index]
+            if tk[0] == "(":
                 consume("(")
-                args: List[ExprEvalNode] = []
-                if peek() is not None and peek()[0] != ")":  # type: ignore[index]
-                    args.append(parse_add())
-                    while peek() is not None and peek()[0] == ",":  # type: ignore[index]
-                        consume(",")
-                        args.append(parse_add())
+                inner = parse_add()
                 consume(")")
-                return eval_function(name.lower(), args)
+                return inner
 
-            # Builtin constant
-            if name in builtin_consts and name not in variables:
-                val = builtin_consts[name]
+            if tk[0] == "NUM":
+                raw = consume("NUM")[1]
+                val = float(raw)
                 return ExprEvalNode(
                     dims=RationalDimVec.dimensionless(),
                     unit_scale=1.0,
                     numeric_si=val,
+                    numericRaw=val,
+                    is_zero_literal=(val == 0.0),
                     is_numeric_literal=True,
                     literal_value=val,
                 )
 
-            # Declared variable
-            vspec = variables[name]
-            uspec = var_units[name]
-            is_gauge = uspec.is_gauge_pressure or (vspec.reference_convention.lower() == "gauge")
-            return ExprEvalNode(
-                dims=uspec.dims,
-                unit_scale=uspec.si_scale,
-                numeric_si=vspec.value_si(allow_external_lookup=allow_external_lookup),
-                is_affine_temp=uspec.is_affine_temp,
-                affine_unit_name=uspec.symbol if uspec.is_affine_temp else "",
-                is_gauge_pressure=is_gauge,
-                gauge_unit_name=uspec.symbol if is_gauge else "",
-            )
+            if tk[0] == "ID":
+                name = consume("ID")[1]
+                if peek() is not None and peek()[0] == "(":  # type: ignore[index]
+                    consume("(")
+                    args: List[ExprEvalNode] = []
+                    if peek() is not None and peek()[0] != ")":  # type: ignore[index]
+                        args.append(parse_add())
+                        while peek() is not None and peek()[0] == ",":  # type: ignore[index]
+                            consume(",")
+                            args.append(parse_add())
+                    consume(")")
+                    return eval_function(name.lower(), args)
 
-        raise SyntaxError(f"Unexpected token '{tk[1]}'")
+                if name in builtin_consts and name not in variables:
+                    val = builtin_consts[name]
+                    return ExprEvalNode(
+                        dims=RationalDimVec.dimensionless(),
+                        unit_scale=1.0,
+                        numeric_si=val,
+                        numericRaw=val,
+                        is_numeric_literal=True,
+                        literal_value=val,
+                    )
 
-    def eval_function(fname: str, args: Sequence[ExprEvalNode]) -> ExprEvalNode:
-        if fname in ("min", "max"):
-            if len(args) < 2:
-                errors.append(f"Function '{fname}' requires at least 2 arguments.")
+                vspec = variables[name]
+                uspec = var_units[name]
+                is_gauge = uspec.is_gauge_pressure or (vspec.reference_convention.lower() == "gauge")
+                if valueOverrides is not None and name in valueOverrides:
+                    rawVal, siVal = valueOverrides[name]
+                else:
+                    rawVal = vspec.value
+                    if rawVal is None:
+                        siVal = None
+                    elif is_gauge:
+                        # Pure pressure difference delta_p_g = raw * si_scale (never silently adds 101325 Pa!)
+                        siVal = rawVal * uspec.si_scale
+                    else:
+                        siVal = uspec.to_si(rawVal, p_atm_pa=vspec.p_atm_pa)
+                affScale = uspec.si_scale if uspec.is_affine_temp else 1.0
+                affOffsetK = (
+                    uspec.affine_post_offset + uspec.affine_pre_offset * uspec.si_scale
+                    if uspec.is_affine_temp else 0.0
+                )
+                # Absolute temperature or gas-constant / thermal-state variable has Theta != 0
+                isThermoVar = (
+                    uspec.dims.exp[3] != 0
+                    and not uspec.is_affine_temp
+                    and uspec.symbol not in ("dK", "dC", "dF")
+                )
+                return ExprEvalNode(
+                    dims=uspec.dims,
+                    unit_scale=uspec.si_scale,
+                    numeric_si=siVal,
+                    numericRaw=rawVal,
+                    is_affine_temp=uspec.is_affine_temp,
+                    affine_unit_name=uspec.symbol if uspec.is_affine_temp else "",
+                    tempAffineScale=affScale,
+                    tempAffineOffsetK=affOffsetK,
+                    is_gauge_pressure=is_gauge,
+                    gauge_unit_name=uspec.symbol if is_gauge else "",
+                    involvesThermoTemp=isThermoVar,
+                )
+
+            raise SyntaxError(f"Unexpected token '{tk[1]}'")
+
+        def eval_function(fname: str, args: Sequence[ExprEvalNode]) -> ExprEvalNode:
+            if fname in ("min", "max"):
+                if len(args) < 2:
+                    passErrors.append(f"Function '{fname}' requires at least 2 arguments.")
+                    return ExprEvalNode(dims=RationalDimVec.dimensionless())
+                d0 = args[0].dims
+                for a in args[1:]:
+                    if a.dims != d0:
+                        passErrors.append(f"Function '{fname}' arguments have mismatched dimensions: {d0} vs {a.dims}.")
+                valsSi = [a.numeric_si for a in args]
+                valsRaw = [a.numericRaw for a in args]
+                numSi = (min(valsSi) if fname == "min" else max(valsSi)) if all(v is not None for v in valsSi) else None  # type: ignore[type-var]
+                numRaw = (min(valsRaw) if fname == "min" else max(valsRaw)) if all(v is not None for v in valsRaw) else None  # type: ignore[type-var]
+                return ExprEvalNode(dims=d0, unit_scale=args[0].unit_scale, numeric_si=numSi, numericRaw=numRaw)
+
+            if len(args) != 1:
+                passErrors.append(f"Function '{fname}' expects 1 argument, got {len(args)}.")
                 return ExprEvalNode(dims=RationalDimVec.dimensionless())
-            d0 = args[0].dims
-            for a in args[1:]:
-                if a.dims != d0:
-                    errors.append(f"Function '{fname}' arguments have mismatched dimensions: {d0} vs {a.dims}.")
-            vals = [a.numeric_si for a in args]
-            num = (min(vals) if fname == "min" else max(vals)) if all(v is not None for v in vals) else None  # type: ignore[type-var]
-            return ExprEvalNode(dims=d0, unit_scale=args[0].unit_scale, numeric_si=num)
 
-        if len(args) != 1:
-            errors.append(f"Function '{fname}' expects 1 argument, got {len(args)}.")
-            return ExprEvalNode(dims=RationalDimVec.dimensionless())
+            a = args[0]
+            if fname == "abs":
+                numSi = None if a.numeric_si is None else abs(a.numeric_si)
+                numRaw = None if a.numericRaw is None else abs(a.numericRaw)
+                return ExprEvalNode(dims=a.dims, unit_scale=a.unit_scale, numeric_si=numSi, numericRaw=numRaw)
 
-        a = args[0]
-        if fname == "abs":
-            num = None if a.numeric_si is None else abs(a.numeric_si)
-            return ExprEvalNode(dims=a.dims, unit_scale=a.unit_scale, numeric_si=num)
+            if fname == "sqrt":
+                if a.is_affine_temp:
+                    passErrors.append(f"Cannot take sqrt() of affine temperature '{a.affine_unit_name}'.")
+                numSi = None
+                if a.numeric_si is not None:
+                    if a.numeric_si < 0:
+                        passErrors.append(f"sqrt() domain error: negative argument ({a.numeric_si}).")
+                    else:
+                        numSi = math.sqrt(a.numeric_si)
+                numRaw = None
+                if a.numericRaw is not None:
+                    if a.numericRaw < 0:
+                        if not any("sqrt() domain error" in e for e in passErrors):
+                            passErrors.append(f"sqrt() domain error: negative argument ({a.numericRaw}).")
+                    else:
+                        numRaw = math.sqrt(a.numericRaw)
+                isLit = a.is_numeric_literal
+                return ExprEvalNode(
+                    dims=a.dims.scale(Fraction(1, 2)),
+                    unit_scale=math.sqrt(a.unit_scale),
+                    numeric_si=numSi,
+                    numericRaw=numRaw,
+                    is_numeric_literal=isLit,
+                    literal_value=numRaw if isLit else None,
+                )
 
-        if fname == "sqrt":
-            if a.is_affine_temp:
-                errors.append(f"Cannot take sqrt() of affine temperature '{a.affine_unit_name}'.")
-            num = None
-            if a.numeric_si is not None:
-                if a.numeric_si < 0:
-                    errors.append(f"sqrt() domain error: negative argument ({a.numeric_si}).")
-                else:
-                    num = math.sqrt(a.numeric_si)
-            return ExprEvalNode(dims=a.dims.scale(Fraction(1, 2)), unit_scale=math.sqrt(a.unit_scale), numeric_si=num)
+            if fname == "cbrt":
+                if a.is_affine_temp:
+                    passErrors.append(f"Cannot take cbrt() of affine temperature '{a.affine_unit_name}'.")
+                numSi = None if a.numeric_si is None else math.copysign(abs(a.numeric_si) ** (1.0 / 3.0), a.numeric_si)
+                numRaw = None if a.numericRaw is None else math.copysign(abs(a.numericRaw) ** (1.0 / 3.0), a.numericRaw)
+                isLit = a.is_numeric_literal
+                return ExprEvalNode(
+                    dims=a.dims.scale(Fraction(1, 3)),
+                    unit_scale=a.unit_scale ** (1.0 / 3.0),
+                    numeric_si=numSi,
+                    numericRaw=numRaw,
+                    is_numeric_literal=isLit,
+                    literal_value=numRaw if isLit else None,
+                )
 
-        if fname == "cbrt":
-            if a.is_affine_temp:
-                errors.append(f"Cannot take cbrt() of affine temperature '{a.affine_unit_name}'.")
-            num = None if a.numeric_si is None else math.copysign(abs(a.numeric_si) ** (1.0 / 3.0), a.numeric_si)
-            return ExprEvalNode(dims=a.dims.scale(Fraction(1, 3)), unit_scale=a.unit_scale ** (1.0 / 3.0), numeric_si=num)
+            if not a.dims.is_dimensionless():
+                passErrors.append(
+                    f"Dimensional violation: '{fname}(...)' requires a dimensionless argument [1], "
+                    f"got {a.dims} (e.g. use a dimensionless ratio like ln(dT1 / dT2), not ln(dT1 - dT2))."
+                )
+                return ExprEvalNode(dims=RationalDimVec.dimensionless())
 
-        # Transcendental functions strictly require a DIMENSIONLESS argument!
-        if not a.dims.is_dimensionless():
-            errors.append(
-                f"Dimensional violation: '{fname}(...)' requires a dimensionless argument [1], "
-                f"got {a.dims} (e.g. use a dimensionless ratio like ln(dT1 / dT2), not ln(dT1 - dT2))."
+            def _evalTransc(v: Optional[float]) -> Optional[float]:
+                if v is None:
+                    return None
+                if fname in ("ln", "log"):
+                    if v <= 0:
+                        passErrors.append(f"'{fname}()' domain error: argument must be > 0, got {v:g}.")
+                        return None
+                    return math.log(v)
+                if fname == "log10":
+                    if v <= 0:
+                        passErrors.append(f"'log10()' domain error: argument must be > 0, got {v:g}.")
+                        return None
+                    return math.log10(v)
+                if fname == "exp":
+                    return math.exp(min(v, 700.0))
+                if fname == "sin":
+                    return math.sin(v)
+                if fname == "cos":
+                    return math.cos(v)
+                if fname == "tan":
+                    return math.tan(v)
+                return None
+
+            numSi = _evalTransc(a.numeric_si)
+            numRaw = _evalTransc(a.numericRaw) if a.numericRaw != a.numeric_si else numSi
+            return ExprEvalNode(
+                dims=RationalDimVec.dimensionless(),
+                unit_scale=1.0,
+                numeric_si=numSi,
+                numericRaw=numRaw,
+                is_numeric_literal=a.is_numeric_literal,
+                literal_value=numRaw if a.is_numeric_literal else None,
             )
-            return ExprEvalNode(dims=RationalDimVec.dimensionless())
 
-        num = None
-        if a.numeric_si is not None:
-            v = a.numeric_si
-            if fname in ("ln", "log"):
-                if v <= 0:
-                    errors.append(f"'{fname}()' domain error: argument must be > 0, got {v:g}.")
-                else:
-                    num = math.log(v)
-            elif fname == "log10":
-                if v <= 0:
-                    errors.append(f"'log10()' domain error: argument must be > 0, got {v:g}.")
-                else:
-                    num = math.log10(v)
-            elif fname == "exp":
-                num = math.exp(min(v, 700.0))
-            elif fname == "sin":
-                num = math.sin(v)
-            elif fname == "cos":
-                num = math.cos(v)
-            elif fname == "tan":
-                num = math.tan(v)
-        return ExprEvalNode(dims=RationalDimVec.dimensionless(), unit_scale=1.0, numeric_si=num)
+        sidesList: List[ExprEvalNode] = [parse_add()]
+        while peek() is not None and peek()[0] == "=":  # type: ignore[index]
+            consume("=")
+            sidesList.append(parse_add())
+        if pos[0] != len(tokens):
+            raise SyntaxError(f"Unexpected trailing token '{tokens[pos[0]][1]}'")
+        return sidesList, passErrors, passWarnings, passMults, usedRawTempOffset[0], usedExplicitPatm[0]
 
     # Parse full equation (supporting chained a = b = c)
     try:
-        sides: List[ExprEvalNode] = [parse_add()]
-        while peek() is not None and peek()[0] == "=":  # type: ignore[index]
-            consume("=")
-            sides.append(parse_add())
-        if pos[0] != len(tokens):
-            raise SyntaxError(f"Unexpected trailing token '{tokens[pos[0]][1]}'")
+        sides, errors, warnings, dimless_mults, usedRawTempOffset, usedExplicitPatm = _runParsePass()
     except _DepthExceededError as exc:
         return ExpressionAnalysis(
             status="UNSUPPORTED_EXPRESSION",
             dimensional_consistent=False,
             unit_scale_consistent=False,
+            unitConventionRequested=unit_convention,
             errors=[str(exc)],
             used_variables=used_vars,
             used_functions=used_funcs,
@@ -687,6 +1182,7 @@ def analyze_expression(
             status="TIMEOUT",
             dimensional_consistent=False,
             unit_scale_consistent=False,
+            unitConventionRequested=unit_convention,
             errors=[str(exc)],
             used_variables=used_vars,
             used_functions=used_funcs,
@@ -696,6 +1192,7 @@ def analyze_expression(
             status="SYNTAX_ERROR",
             dimensional_consistent=False,
             unit_scale_consistent=False,
+            unitConventionRequested=unit_convention,
             errors=[f"Syntax error: {exc}"],
             used_variables=used_vars,
             used_functions=used_funcs,
@@ -703,8 +1200,31 @@ def analyze_expression(
 
     lhs = sides[0]
     rhs = sides[-1]
+
+    # Check unresolved impliedLiteralDim on any side (e.g. Q_dot = h*A*(T1-T2) + 5 without span divisor)
+    for side in sides:
+        if side.impliedLiteralDim is not None:
+            errors.append(
+                f"Dimensional mismatch: bare numeric literal combined with "
+                f"{format_dim_human(side.impliedLiteralDim)} without a normalizing span divisor."
+            )
+
+    # Check cross-side gauge pressure vs thermal state equation (e.g. P_g * V = m * R * T)
+    if len(sides) >= 2:
+        for idx in range(len(sides) - 1):
+            a, b = sides[idx], sides[idx + 1]
+            if ((a.is_gauge_pressure or a.hasGaugeFactor) and b.involvesThermoTemp) or (
+                (b.is_gauge_pressure or b.hasGaugeFactor) and a.involvesThermoTemp
+            ):
+                badP = a.gauge_unit_name or a.gaugeFactorName or b.gauge_unit_name or b.gaugeFactorName
+                errors.append(
+                    f"Gauge pressure misuse in thermodynamic state equation: gauge pressure '{badP}' "
+                    f"equated against thermal state terms (add local atmospheric pressure p_atm)."
+                )
+
     dim_ok = (len(errors) == 0)
     scale_ok = True
+    matchedConvention: Optional[str] = None
 
     if len(sides) >= 2:
         for idx in range(len(sides) - 1):
@@ -717,16 +1237,142 @@ def analyze_expression(
                         f"Dimensional mismatch: expected {format_dim_human(a.dims)}, "
                         f"received {format_dim_human(b.dims)} (missing factor {format_dim_human(diff_dims)})."
                     )
+
+    if dim_ok and len(sides) >= 2:
+        hasNonCoherentUnits = any(
+            (not math.isclose(var_units[s].si_scale, 1.0, rel_tol=1e-9))
+            or var_units[s].is_affine_temp
+            or var_units[s].is_gauge_pressure
+            or (variables[s].reference_convention.lower() == "gauge")
+            for s in used_vars
+        )
+        scalesMatchDirectly = all(
+            (a.is_zero_literal or b.is_zero_literal or math.isclose(a.unit_scale, b.unit_scale, rel_tol=1e-4))
+            for a, b in zip(sides[:-1], sides[1:])
+        )
+        allHaveValues = all(variables[s].value is not None for s in used_vars) and (
+            lhs.numeric_si is not None and rhs.numeric_si is not None
+        )
+
+        if allHaveValues:
+            assert lhs.numeric_si is not None and rhs.numeric_si is not None
+            assert lhs.numericRaw is not None and rhs.numericRaw is not None
+            diffSi = abs(lhs.numeric_si - rhs.numeric_si)
+            scaleSi = max(abs(lhs.numeric_si), abs(rhs.numeric_si), 1e-12)
+            qtyOk = (not usedRawTempOffset) and (diffSi <= max(abs_tol, rel_tol * scaleSi))
+
+            diffRaw = abs(lhs.numericRaw - rhs.numericRaw)
+            scaleRaw = max(abs(lhs.numericRaw), abs(rhs.numericRaw), 1e-12)
+            rawOk = diffRaw <= max(abs_tol, rel_tol * scaleRaw)
+
+            if unit_convention == "quantity":
+                if qtyOk:
+                    matchedConvention = "coherent_si" if (rawOk and not hasNonCoherentUnits) else "quantity"
                 else:
-                    # Check unit-scale consistency (e.g., Q_dot [kW] = U [W/(m^2*K)] * A [m^2] * dT [K] -> 1000 vs 1!)
-                    if not math.isclose(a.unit_scale, b.unit_scale, rel_tol=1e-4):
+                    scale_ok = True  # leave numeric error to Stage 3 unless raw conversion was forced
+                    matchedConvention = "quantity"
+            elif unit_convention == "numeric_value":
+                if rawOk:
+                    matchedConvention = "coherent_si" if (qtyOk and not hasNonCoherentUnits) else "numeric_value"
+                elif not scalesMatchDirectly:
+                    scale_ok = False
+                    ratio = lhs.unit_scale / rhs.unit_scale if rhs.unit_scale != 0 else float("inf")
+                    errors.append(
+                        f"Unit-scale mismatch under numeric_value convention: LHS evaluates to {lhs.numericRaw:.6g} "
+                        f"while RHS evaluates to {rhs.numericRaw:.6g} (raw unit-scale ratio {ratio:g}x not compensated "
+                        f"by explicit conversion factors)."
+                    )
+                else:
+                    matchedConvention = "numeric_value"
+            else:  # "auto": accept under quantity OR numeric_value
+                if qtyOk and rawOk:
+                    matchedConvention = "coherent_si" if not hasNonCoherentUnits else "quantity"
+                elif rawOk:
+                    matchedConvention = "numeric_value"
+                elif qtyOk:
+                    matchedConvention = "quantity"
+                else:
+                    # Neither convention holds numerically! Distinguish wrong/missing conversion factor
+                    # on mixed-scale units from pure numeric error on coherent SI.
+                    if not scalesMatchDirectly or usedRawTempOffset:
                         scale_ok = False
-                        ratio = a.unit_scale / b.unit_scale
                         errors.append(
-                            f"Unit-scale mismatch across '=': LHS unit scale is {a.unit_scale:g} "
-                            f"while RHS unit scale is {b.unit_scale:g} (factor of {ratio:g}x missing — "
-                            f"explicit unit conversion required, e.g. kW vs W or BTU/h vs W)."
+                            f"Unit-conversion / numeric mismatch across '=': failed both quantity convention "
+                            f"(LHS={lhs.numeric_si:.6g} SI vs RHS={rhs.numeric_si:.6g} SI) and numeric-value "
+                            f"convention (LHS={lhs.numericRaw:.6g} vs RHS={rhs.numericRaw:.6g} in stated units)."
                         )
+                    else:
+                        matchedConvention = "coherent_si"
+        else:
+            # No (or incomplete) numeric values supplied: use deterministic seeded sampling
+            # to test numeric-value conversion factors vs quantity convention.
+            hasNonAnalyticalLiteral = any(not _isSmallPhysicalPrefactor(m) for m in dimless_mults)
+            if not hasNonCoherentUnits and scalesMatchDirectly:
+                matchedConvention = "coherent_si"
+            else:
+                sampled = _sampleValuesForConventionCheck(equation, used_vars, variables, var_units, nSamples=3)
+                rawScaleRatios: List[float] = []
+                for sRow in sampled:
+                    try:
+                        sSides, sErrs, _, _, _, _ = _runParsePass(sRow, stripConversionLiterals=False)
+                        sStrip, sErrs2, _, _, _, _ = _runParsePass(sRow, stripConversionLiterals=True)
+                    except Exception:
+                        continue
+                    if sErrs or sErrs2 or len(sSides) < 2 or len(sStrip) < 2:
+                        continue
+                    rRaw = sSides[-1].numericRaw
+                    rStripSi = sStrip[-1].numeric_si
+                    lScale = sSides[0].unit_scale
+                    if rRaw is not None and rStripSi is not None and abs(rStripSi) > 1e-30:
+                        rawScaleRatios.append((rRaw * lScale) / rStripSi)
+
+                rawConvValid = (
+                    (scalesMatchDirectly or len(dimless_mults) > 0 or usedRawTempOffset)
+                    and bool(rawScaleRatios)
+                    and all(_isSmallPhysicalPrefactor(k, relTol=max(rel_tol, 2e-3)) for k in rawScaleRatios)
+                    and (
+                        len(rawScaleRatios) < 2
+                        or all(math.isclose(k, rawScaleRatios[0], rel_tol=max(rel_tol, 2e-3)) for k in rawScaleRatios[1:])
+                    )
+                )
+
+                if unit_convention == "quantity":
+                    if usedRawTempOffset or (hasNonAnalyticalLiteral and not scalesMatchDirectly):
+                        scale_ok = False
+                        errors.append(
+                            "Unit-conversion literal detected under strict quantity convention "
+                            "(in quantity convention, write pure physical quantities without raw unit conversion factors)."
+                        )
+                    else:
+                        matchedConvention = "quantity"
+                elif unit_convention == "numeric_value":
+                    if rawConvValid:
+                        matchedConvention = "numeric_value"
+                    else:
+                        scale_ok = False
+                        ratio = lhs.unit_scale / rhs.unit_scale if rhs.unit_scale != 0 else float("inf")
+                        sampleDesc = f"{rawScaleRatios[0]:.6g}" if rawScaleRatios else f"{ratio:g}"
+                        errors.append(
+                            f"Unit-scale mismatch under numeric_value convention across '=': "
+                            f"seeded numeric-value check yields uncompensated scale ratio {sampleDesc}x "
+                            f"(explicit unit conversion factor required)."
+                        )
+                else:  # "auto" without values
+                    if rawConvValid and (usedRawTempOffset or hasNonAnalyticalLiteral or not scalesMatchDirectly):
+                        matchedConvention = "numeric_value"
+                    elif not usedRawTempOffset and not hasNonAnalyticalLiteral:
+                        # Pure physical quantity equation (no conversion literals) -> valid under quantity convention!
+                        matchedConvention = "quantity"
+                    else:
+                        # Equation contains raw conversion literals / offsets, yet failed the seeded numeric-value check!
+                        scale_ok = False
+                        sampleDesc = f"{rawScaleRatios[0]:.6g}" if rawScaleRatios else "mismatch"
+                        errors.append(
+                            f"Wrong or incomplete unit-conversion factor across '=': seeded numeric-value check "
+                            f"yields uncompensated scale ratio {sampleDesc}x (expected exact conversion to 1.0 or analytical constant)."
+                        )
+    elif dim_ok:
+        matchedConvention = "coherent_si"
 
     if errors:
         status = "DIMENSIONAL_ERROR" if not dim_ok else "UNIT_SCALE_ERROR"
@@ -742,8 +1388,13 @@ def analyze_expression(
         rhs_dims=rhs.dims,
         lhs_value_si=lhs.numeric_si,
         rhs_value_si=rhs.numeric_si,
+        lhsValueRaw=lhs.numericRaw,
+        rhsValueRaw=rhs.numericRaw,
         lhs_unit_scale=lhs.unit_scale,
         rhs_unit_scale=rhs.unit_scale,
+        unitConventionRequested=unit_convention,
+        unitConventionMatched=matchedConvention,
+        hasExplicitUserPatm=usedExplicitPatm,
         errors=errors,
         warnings=warnings,
         used_variables=used_vars,

@@ -13,7 +13,7 @@ from .fluid_systems import FluidSystemsDomain
 from .mechanics_structures import MechanicsStructuresDomain
 from .thermo_hvac import DomainCheckResult, DomainPackage, ThermoHVACDomain
 
-RULESET_VERSION = "2026.12.v2"
+RULESET_VERSION = "2026.12.v3"
 
 DOMAIN_REGISTRY: Dict[str, DomainPackage] = {
     "thermo_hvac": ThermoHVACDomain(),

@@ -125,6 +125,57 @@ class TestUnitConventionsAndRealWorldUnits(unittest.TestCase):
             "ERROR_DETECTED",
         )
 
+    def testNoValueFailClosedRejectsWrongSmallIntegerFactorsAndAcceptsExactOnes(self) -> None:
+        """P0-1 regression: without values, kappa must equal 1 within rel_tol (no <=64 magic bound)."""
+        wrongCases = [
+            ("V_m3s = V_cfm * 0.0283168466", {"V_m3s": "m^3/s", "V_cfm": "cfm"}, "fluid_systems"),
+            ("L_in = L_ft * 3", {"L_in": "in", "L_ft": "ft"}, "mechanics_structures"),
+            ("t_s = t_min * 2", {"t_s": "s", "t_min": "min"}, "mechanics_structures"),
+            ("V_m3h = V_m3s * 60", {"V_m3h": "m^3/h", "V_m3s": "m^3/s"}, "fluid_systems"),
+        ]
+        for eq, vs, dom in wrongCases:
+            rep = verify_engineering_answer(eq, vs, domain=dom)
+            self.assertEqual(rep.status, "ERROR_DETECTED", f"Expected ERROR_DETECTED on '{eq}', got {rep.status}")
+            self.assertIn("residual scale factor", rep.explanation.lower())
+            self.assertIn("governing_law", rep.explanation)
+
+        rightCases = [
+            ("V_m3s = V_cfm * 0.00047194745", {"V_m3s": "m^3/s", "V_cfm": "cfm"}, "fluid_systems"),
+            ("L_in = L_ft * 12", {"L_in": "in", "L_ft": "ft"}, "mechanics_structures"),
+            ("t_s = t_min * 60", {"t_s": "s", "t_min": "min"}, "mechanics_structures"),
+            ("V_m3h = V_m3s * 3600", {"V_m3h": "m^3/h", "V_m3s": "m^3/s"}, "fluid_systems"),
+        ]
+        for eq, vs, dom in rightCases:
+            rep = verify_engineering_answer(eq, vs, domain=dom)
+            self.assertEqual(
+                rep.status,
+                "DIMENSIONALLY_CONSISTENT_UNVERIFIED",
+                f"Expected accepted without values on '{eq}', got {rep.status}: {rep.explanation}",
+            )
+            self.assertEqual(rep.unit_convention_matched, "numeric_value")
+
+    def testRetryFeedbackStatesOnlyActiveConvention(self) -> None:
+        """P1-1 regression: retry feedback must state only the active convention with an example."""
+        varsBad = {"P_w": VariableSpec("W", 0.045), "I_ma": VariableSpec("mA", 150.0), "R_ohm": VariableSpec("Ohm", 2.0)}
+        repNum = verify_engineering_answer("P_w = I_ma^2 * R_ohm", varsBad, domain="electrical_circuits")
+        self.assertEqual(repNum.status, "ERROR_DETECTED")
+        self.assertIn("Active convention: numeric_value", repNum.llm_feedback)
+        self.assertNotIn("both quantity equations", repNum.llm_feedback.lower())
+        self.assertIn("(I_ma / 1000)^2 * R_ohm", repNum.llm_feedback)
+
+        repQty = verify_engineering_answer(
+            "P_w = (I_ma / 1000)^2 * R_ohm", varsBad, domain="electrical_circuits", unit_convention="quantity"
+        )
+        self.assertEqual(repQty.status, "ERROR_DETECTED")
+        self.assertIn("Active convention: quantity", repQty.llm_feedback)
+        self.assertNotIn("Active convention: numeric_value", repQty.llm_feedback)
+
+        repAuto = verify_engineering_answer(
+            "P_w = I_ma^2 * R_ohm / 1000", varsBad, domain="electrical_circuits", unit_convention="auto"
+        )
+        self.assertEqual(repAuto.status, "ERROR_DETECTED")
+        self.assertIn("Active convention: auto", repAuto.llm_feedback)
+
     def testAffineSpanTransducerCalibrationAndRejectBareOffset(self) -> None:
         varsTx = {
             "p_meas": VariableSpec("kPa", 500.0),
@@ -285,6 +336,30 @@ class TestFaradUnitAndHardC06Prefactors(unittest.TestCase):
             domain="electrical_circuits",
         )
         self.assertEqual(repCap.status, "VERIFIED", repCap.explanation)
+
+    def testUnitSymbolCIsCoulombAndDegCIsCelsius(self) -> None:
+        """P1-2 regression: BIPM SI symbol C is coulomb; Celsius is degC / °C only."""
+        cSpec = parse_unit("C")
+        self.assertFalse(cSpec.is_affine_temp)
+        self.assertEqual(cSpec.dims, RationalDimVec.from_ints(0, 0, 1, 0, 1, 0, 0))
+        self.assertAlmostEqual(cSpec.si_scale, 1.0, places=12)
+        self.assertAlmostEqual(convert_value(1e6, "uC", "C"), 1.0, places=12)
+
+        degCSpec = parse_unit("degC")
+        self.assertTrue(degCSpec.is_affine_temp)
+        self.assertAlmostEqual(convert_value(25.0, "degC", "K"), 298.15, places=6)
+        self.assertAlmostEqual(convert_value(25.0, "°C", "K"), 298.15, places=6)
+
+        repCharge = verify_engineering_answer(
+            "q_c = I_a * t_s",
+            {
+                "q_c": VariableSpec("C", 12.0),
+                "I_a": VariableSpec("A", 3.0),
+                "t_s": VariableSpec("s", 4.0),
+            },
+            domain="electrical_circuits",
+        )
+        self.assertEqual(repCharge.status, "VERIFIED", repCharge.explanation)
 
     def testHardC06SimplySupportedJoistReturnsVerified(self) -> None:
         # Task 5: exact analytical integer prefactors 5 and 32 must verify when Stage 3 numeric passes

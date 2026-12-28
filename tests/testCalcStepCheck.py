@@ -1,0 +1,130 @@
+# SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+# Copyright (c) 2026 Ahmed Hussein (AReCoS LLC)
+"""Tests for the runtime check at the calculation step (``orthog_physguard.calcStepCheck``)."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+
+ROOT = Path(__file__).resolve().parent.parent
+PY_SRC = ROOT / "python"
+if str(PY_SRC) not in sys.path:
+    sys.path.insert(0, str(PY_SRC))
+
+from orthog_physguard import CalcSession, PhysGuardRejection, verify_certificate_file
+
+CFM = 0.00047194744320000004
+GPM = 6.30901964e-05
+
+
+def _airInputs():
+    return {"V_air": (2000.0, "cfm"), "rho_air": (1.2, "kg/m^3"), "cp_air": (1006.0, "J/(kg*K)"),
+            "T_return": (75.0, "degF"), "T_supply": (55.0, "degF")}
+
+
+class TestCalcStepCheck(unittest.TestCase):
+
+    def test_correct_field_unit_step_is_verified_and_returns_value(self) -> None:
+        calc = CalcSession("t", domain="thermo_hvac")
+        q = 2000.0 * CFM * 1.2 * 1006.0 * (75.0 - 55.0) * 5 / 9
+        out = calc.check("load", "Q_sens = V_air * 0.00047194744320000004 * rho_air * cp_air * (T_return - T_supply) * 5 / 9",
+                         inputs=_airInputs(), output=("Q_sens", q, "W"))
+        self.assertAlmostEqual(out, q)
+        self.assertEqual(calc.records[0].outcome, "verified")
+        self.assertEqual(calc.summary()["verified"], 1)
+
+    def test_wrong_conversion_is_caught_even_when_code_matches_its_equation(self) -> None:
+        # degF difference used as kelvin (5/9 missing) in code AND equation: the computed value agrees with
+        # the wrong equation, so only the units-only structure pass can catch it.
+        calc = CalcSession("t", domain="thermo_hvac")
+        qWrong = 2000.0 * CFM * 1.2 * 1006.0 * (75.0 - 55.0)
+        with self.assertRaises(PhysGuardRejection) as cm:
+            calc.check("load", "Q_sens = V_air * 0.00047194744320000004 * rho_air * cp_air * (T_return - T_supply)",
+                       inputs=_airInputs(), output=("Q_sens", qWrong, "W"))
+        self.assertEqual(cm.exception.record.outcome, "rejected")
+        self.assertNotIn(cm.exception.record.structureStatus, ("VERIFIED", "DIMENSIONALLY_CONSISTENT_UNVERIFIED"))
+        self.assertTrue(any(e.startswith("structure:") for e in cm.exception.record.errors))
+
+    def test_code_drift_from_declared_equation_is_caught_by_value_pass(self) -> None:
+        calc = CalcSession("t", domain="thermo_hvac")
+        pWatts = 20.0 * GPM * 30.0 * 6894.757293168 / (0.7 * 0.9)   # code forgot /1000 for kW
+        with self.assertRaises(PhysGuardRejection) as cm:
+            calc.check("pump", "P_pump = V_chw * 6.30901964e-05 * dp_pump * 6894.757293168 / (eta_pump * eta_motor) / 1000",
+                       inputs={"V_chw": (20.0, "gpm"), "dp_pump": (30.0, "psi"), "eta_pump": (0.7, "1"), "eta_motor": (0.9, "1")},
+                       output=("P_pump", pWatts, "kW"))
+        rec = cm.exception.record
+        self.assertIn(rec.structureStatus, ("VERIFIED", "DIMENSIONALLY_CONSISTENT_UNVERIFIED"))
+        self.assertEqual(rec.outcome, "rejected")
+
+    def test_record_mode_does_not_raise(self) -> None:
+        calc = CalcSession("t", domain="thermo_hvac", onReject="record")
+        calc.check("bad", "Q_sens = V_air * rho_air * cp_air * (T_return - T_supply)",
+                   inputs=_airInputs(), output=("Q_sens", 1.0, "W"))
+        self.assertEqual(calc.summary()["rejected"], 1)
+
+    def test_decorator_checks_every_call(self) -> None:
+        calc = CalcSession("t", domain="electrical_circuits")
+
+        @calc.equation("P_w = (I_ma / 1000)^2 * R_ohm", units={"I_ma": "mA", "R_ohm": "Ohm"}, output=("P_w", "W"))
+        def shuntPower(I_ma: float, R_ohm: float) -> float:
+            return (I_ma / 1000.0) ** 2 * R_ohm
+
+        self.assertAlmostEqual(shuntPower(150.0, 2.0), 0.045)
+        self.assertAlmostEqual(shuntPower(I_ma=20.0, R_ohm=300.0), 0.12)
+        s = calc.summary()
+        self.assertEqual((s["steps"], s["verified"], s["rejected"]), (2, 2, 0))
+
+    def test_physical_prefactor_with_conversion_is_verified(self) -> None:
+        calc = CalcSession("t", domain="electrical_circuits")
+        i = 25.0 * 1000.0 / (3.0 ** 0.5 * 460.0 * 0.85)
+        calc.check("current", "I_line = P_kw * 1000 / (sqrt(3) * V_ll * pf)",
+                   inputs={"P_kw": (25.0, "kW"), "V_ll": (460.0, "V"), "pf": (0.85, "1")}, output=("I_line", i, "A"))
+        self.assertEqual(calc.records[0].outcome, "verified")
+        self.assertEqual(calc.records[0].structureStatus, "DIMENSIONALLY_CONSISTENT_UNVERIFIED")
+
+    def test_decorator_requires_units_for_all_parameters(self) -> None:
+        calc = CalcSession("t")
+        with self.assertRaises(ValueError):
+            @calc.equation("y = a * b", units={"a": "m"}, output=("y", "m^2"))
+            def f(a: float, b: float) -> float:
+                return a * b
+
+    def test_missing_input_value_is_refused(self) -> None:
+        calc = CalcSession("t")
+        with self.assertRaises(ValueError):
+            calc.check("x", "y = a * b", inputs={"a": (None, "m"), "b": (2.0, "m")}, output=("y", 1.0, "m^2"))
+
+    def test_bundle_files_manifest_and_certificates(self) -> None:
+        calc = CalcSession("bundle test", domain="thermo_hvac")
+        q = 2000.0 * CFM * 1.2 * 1006.0 * (75.0 - 55.0) * 5 / 9
+        calc.check("load", "Q_sens = V_air * 0.00047194744320000004 * rho_air * cp_air * (T_return - T_supply) * 5 / 9",
+                   inputs=_airInputs(), output=("Q_sens", q, "W"))
+        with tempfile.TemporaryDirectory() as td:
+            out = calc.writeBundle(td)
+            manifest = json.loads((out / "manifest.sha256.json").read_text(encoding="utf-8"))
+            self.assertIn("calcLog.json", manifest)
+            self.assertIn("calcReport.md", manifest)
+            for rel, digest in manifest.items():
+                self.assertEqual(hashlib.sha256((out / rel).read_bytes()).hexdigest(), digest)
+            cert = out / calc.records[0].certificateFile
+            res = verify_certificate_file(cert)
+            self.assertTrue(res.authentic)
+            self.assertEqual(res.status, "VERIFIED")
+
+    def test_wrong_integer_conversion_factor_caught_by_structure_pass(self) -> None:
+        # Review P0-1 regression: ft^3/min -> m^3/s factor missing /60, with the code agreeing with its
+        # equation. Only the units-only structure pass can catch it.
+        calc = CalcSession("t", domain="fluid_systems")
+        vWrong = 2000.0 * 0.0283168466
+        with self.assertRaises(PhysGuardRejection):
+            calc.check("flow", "V_m3s = V_cfm * 0.0283168466",
+                       inputs={"V_cfm": (2000.0, "cfm")}, output=("V_m3s", vWrong, "m^3/s"))
+
+
+if __name__ == "__main__":
+    unittest.main()

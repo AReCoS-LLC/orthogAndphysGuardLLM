@@ -13,7 +13,7 @@ Verify algebraic engineering equations across **4 disciplines** (HVAC-R, fluids,
 
 Developed by **Ahmed Hussein — [AReCoS LLC](https://arecos.net)** (`info@arecos.net`).
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25617324.svg)](https://doi.org/10.5281/zenodo.25617324)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25724221.svg)](https://doi.org/10.5281/zenodo.25724221)
 [![CI](https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/actions/workflows/ci.yml/badge.svg)](https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/actions/workflows/ci.yml)
 [![Dual License: AGPL-3.0 OR Commercial](https://img.shields.io/badge/license-AGPL--3.0%20OR%20Commercial-1F4E9E.svg)](COMMERCIAL_LICENSE.md)
 [![Interactive Demo & Docs](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-0F766E.svg)](https://arecos-llc.github.io/orthogAndphysGuardLLM/)
@@ -493,17 +493,17 @@ ctest --test-dir build --output-on-failure -C Release
 
 ## Cite the Paper
 
-Preprint: [Orthog-PhysGuard: Orthogonal Mathematical Representations, Five-Stage Physical Verification, and Exact Symbolic Governing-Law Guardrails for Engineering AI](https://arecos-llc.github.io/orthogAndphysGuardLLM/paper/) ([PDF](https://arecos-llc.github.io/orthogAndphysGuardLLM/paper/OrthogPhysGuard_Preprint_2026.pdf), DOI [10.5281/zenodo.25617324](https://doi.org/10.5281/zenodo.25617324)).
+Preprint: [Orthog-PhysGuard: Five-Stage Physical and Dimensional Verification of AI-Drafted Engineering Equations (v0.2.6)](https://arecos-llc.github.io/orthogAndphysGuardLLM/paper/) ([PDF](https://arecos-llc.github.io/orthogAndphysGuardLLM/paper/OrthogPhysGuard_Preprint_2026.pdf), DOI [10.5281/zenodo.25724221](https://doi.org/10.5281/zenodo.25724221)).
 
 ```bibtex
 @misc{hussein2026orthogphysguard,
   author    = {Hussein, Ahmed},
-  title     = {{Orthog-PhysGuard: Orthogonal Mathematical Representations, Five-Stage Physical Verification, and Exact Symbolic Governing-Law Guardrails for Engineering AI}},
+  title     = {{Orthog-PhysGuard: Five-Stage Physical and Dimensional Verification of AI-Drafted Engineering Equations (v0.2.6)}},
   year      = {2026},
   month     = dec,
   publisher = {Zenodo},
-  doi       = {10.5281/zenodo.25617324},
-  url       = {https://doi.org/10.5281/zenodo.25617324}
+  doi       = {10.5281/zenodo.25724221},
+  url       = {https://doi.org/10.5281/zenodo.25724221}
 }
 ```
 

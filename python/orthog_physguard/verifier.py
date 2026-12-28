@@ -113,6 +113,7 @@ class VerificationReport:
     latency_ms: float = 0.0
     ruleset_version: str = RULESET_VERSION
     ruleset_sha256: str = ""
+    unit_convention_matched: Optional[str] = None
     expression_analysis: Optional[ExpressionAnalysis] = None
 
     @property
@@ -146,6 +147,7 @@ class VerificationReport:
             "latency_ms": round(self.latency_ms, 4),
             "ruleset_version": self.ruleset_version,
             "ruleset_sha256": self.ruleset_sha256,
+            "unit_convention_matched": self.unit_convention_matched,
         }
 
     def to_json(self, indent: int = 2) -> str:
@@ -158,6 +160,7 @@ class VerificationReport:
             "",
             f"- **Equation:** `{self.equation}`",
             f"- **Domain Package:** `{self.domain}` · **Ruleset:** `{self.ruleset_version}` (`{self.ruleset_sha256[:12]}`)",
+            f"- **Unit Convention Matched:** `{self.unit_convention_matched or 'none'}`",
             f"- **Tolerances:** `rel_tol={self.tolerances.get('rel_tol')}`, `abs_tol={self.tolerances.get('abs_tol')}`",
             f"- **Latency:** `{self.latency_ms:.3f} ms`",
             "",
@@ -291,9 +294,13 @@ def _build_llm_feedback(
     missing_variables: Sequence[str],
     unverified_aspects: Sequence[str],
     variables: Mapping[str, VariableSpec],
+    *,
+    unitConventionRequested: str = "numeric_value",
+    unitConventionMatched: Optional[str] = None,
 ) -> str:
     if status == "VERIFIED":
-        return "Equation passed syntax, dimensional, numerical, and physical constraint verification. No revision needed."
+        convNote = f" (matched unit convention: {unitConventionMatched})" if unitConventionMatched else ""
+        return f"Equation passed syntax, dimensional, numerical, and physical constraint verification{convNote}. No revision needed."
     if status == "DIMENSIONALLY_CONSISTENT_UNVERIFIED":
         notes = " ".join(unverified_aspects)
         return (
@@ -320,11 +327,27 @@ def _build_llm_feedback(
 
     bullet_errors = "\n".join(f"  - {e}" for e in detected_errors)
     defined_list = ", ".join(f"{k} [{v.unit}]" for k, v in variables.items())
+    if unitConventionRequested == "quantity":
+        convHint = (
+            "Active convention: quantity (variables are physical quantities carrying their units; "
+            "omit raw unit-conversion literals, e.g. P_w = I_ma^2 * R_ohm)."
+        )
+    elif unitConventionRequested == "auto":
+        convHint = (
+            "Active convention: auto (accepts either numeric-value equations with exact conversion factors, "
+            "e.g. P_w = (I_ma / 1000)^2 * R_ohm, or pure quantity equations without conversion literals, "
+            "e.g. P_w = I_ma^2 * R_ohm)."
+        )
+    else:
+        convHint = (
+            "Active convention: numeric_value (variables are plain numbers in their stated units; "
+            "include exact unit-conversion factors, e.g. P_w = (I_ma / 1000)^2 * R_ohm for I_ma [mA])."
+        )
     return (
         f"Your proposed equation `{equation}` failed engineering verification:\n"
         f"{bullet_errors}\n"
         f"Defined variables: {defined_list}.\n"
-        f"Revise the equation from first principles to resolve every error above and return the corrected equation."
+        f"{convHint} Revise the equation from first principles to resolve every error above and return the corrected equation."
     )
 
 
@@ -346,6 +369,7 @@ def verify_engineering_answer(
     governing_law: Optional[str] = None,
     law_symbol_map: Optional[Mapping[str, str]] = None,
     allow_external_lookup: bool = False,
+    unit_convention: str = "numeric_value",
 ) -> VerificationReport:
     """Stable single-entry API to verify an LLM-proposed engineering equation.
 
@@ -395,6 +419,9 @@ def verify_engineering_answer(
         merged_vars,
         timeout_ms=timeout_ms,
         allow_external_lookup=allow_external_lookup,
+        unit_convention=unit_convention,
+        rel_tol=eff_rel_tol,
+        abs_tol=eff_abs_tol,
     )
 
     def _finish_early(
@@ -405,7 +432,15 @@ def verify_engineering_answer(
     ) -> VerificationReport:
         dt_ms = (time.perf_counter() - t0) * 1000.0
         explanation = " ".join(analysis.errors)
-        feedback = _build_llm_feedback(status, equation, analysis.errors, missing_vars, [], merged_vars)
+        feedback = _build_llm_feedback(
+            status,
+            equation,
+            analysis.errors,
+            missing_vars,
+            [],
+            merged_vars,
+            unitConventionRequested=unit_convention,
+        )
         early_checks = {
             "syntax": syntax_stage,
             "dimensions": dims_stage,
@@ -526,9 +561,10 @@ def verify_engineering_answer(
     syntax_stage = StageCheckResult("passed", "Algebraic equation parsed cleanly.")
 
     if analysis.dimensional_consistent and analysis.unit_scale_consistent:
+        convLabel = analysis.unitConventionMatched or "coherent_si"
         dims_stage = StageCheckResult(
             "passed",
-            "Exact 7D rational SI dimensions, unit scales, and pressure/temperature conventions consistent.",
+            f"Exact 7D rational SI dimensions, unit conventions ({convLabel}), and pressure/temperature rules consistent.",
         )
     else:
         dims_stage = StageCheckResult(
@@ -546,7 +582,10 @@ def verify_engineering_answer(
 
     # Physical constraints stage excludes pure numeric equation mismatch already captured in numerical
     phys_errors = [e for e in dom_res.detected_errors if not e.startswith("Numeric equation mismatch:")]
-    phys_satisfied = [s for s in dom_res.satisfied_constraints if not s.startswith("Independent SI recomputation")]
+    phys_satisfied = [
+        s for s in dom_res.satisfied_constraints
+        if not s.startswith(("Independent SI recomputation", "Independent recomputation"))
+    ]
     if phys_errors:
         phys_stage = StageCheckResult("failed", f"{len(phys_errors)} physical constraint violation(s) detected.", phys_errors)
     elif phys_satisfied:
@@ -615,6 +654,10 @@ def verify_engineering_answer(
             law_unverified = True
             dom_res.unverified_aspects.append(law_res.summary)
 
+    for note in analysis.unitAttributionNotes:
+        if note not in dom_res.unverified_aspects:
+            dom_res.unverified_aspects.append(note)
+
     if all_errors:
         status = "ERROR_DETECTED"
         explanation = " ".join(all_errors)
@@ -671,6 +714,7 @@ def verify_engineering_answer(
         if merged_vars[s].unit_spec(allow_external_lookup=allow_external_lookup).is_gauge_pressure
         and eq_ctx is None
         and merged_vars[s].p_atm_pa == 101325.0
+        and not analysis.hasExplicitUserPatm
     ]
     if gauge_syms_default_atm:
         note = (
@@ -681,7 +725,14 @@ def verify_engineering_answer(
             missing_ctx.append(note)
 
     feedback = _build_llm_feedback(
-        status, equation, all_errors, [], dom_res.unverified_aspects, merged_vars
+        status,
+        equation,
+        all_errors,
+        [],
+        dom_res.unverified_aspects,
+        merged_vars,
+        unitConventionRequested=unit_convention,
+        unitConventionMatched=analysis.unitConventionMatched,
     )
     if law_feedback_extra:
         feedback = f"{feedback}\nGoverning-law feedback: {law_feedback_extra}"
@@ -707,5 +758,6 @@ def verify_engineering_answer(
         latency_ms=dt_ms,
         ruleset_version=rs_version,
         ruleset_sha256=rs_sha256,
+        unit_convention_matched=None if all_errors else analysis.unitConventionMatched,
         expression_analysis=analysis,
     )

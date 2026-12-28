@@ -5,7 +5,7 @@
 \usepackage{booktabs}
 \usepackage{tabularx}
 \usepackage{graphicx}
-\usepackage{xcolor}
+\usepackage[table]{xcolor}
 \usepackage{xurl}
 \usepackage{hyperref}
 \usepackage{enumitem}
@@ -23,7 +23,7 @@
   linkcolor=ctrlDeep,
   urlcolor=modelDark,
   citecolor=ctrlDeep,
-  pdftitle={Orthog-PhysGuard v0.2.5: Orthogonal Mathematical Representations, Five-Stage Physical Verification, and Exact Symbolic Governing-Law Guardrails for Engineering AI},
+  pdftitle={Orthog-PhysGuard: Five-Stage Physical and Dimensional Verification of AI-Drafted Engineering Equations (v0.2.6)},
   pdfauthor={Ahmed Hussein (AReCoS LLC)}
 }
 
@@ -35,7 +35,7 @@
 
 \pagestyle{fancy}
 \fancyhf{}
-\lhead{\footnotesize\color{inkMuted}\textbf{Orthog-PhysGuard v0.2.5} --- Engineering AI Verification \& Orthogonal Architecture}
+\lhead{\footnotesize\color{inkMuted}\textbf{Orthog-PhysGuard v0.2.6} --- Five-Stage Physical \& Dimensional Verification}
 \rhead{\footnotesize\color{inkMuted}AReCoS LLC}
 \cfoot{\footnotesize\color{inkMuted}\thepage}
 \renewcommand{\headrulewidth}{0.45pt}
@@ -43,6 +43,7 @@
 
 \newcommand{\sectionhead}[1]{\section{\color{inkSlate}#1}}
 \newcommand{\subsectionhead}[1]{\subsection{\color{ctrlDeep}#1}}
+\newcommand{\pgtablehead}[1]{\textcolor{ctrlDeep}{\textbf{#1}}}
 
 \setlength{\parskip}{2.8pt}
 \setlength{\parindent}{0pt}
@@ -53,23 +54,23 @@
 % TITLE & FRONT MATTER (CLEAN TYPOGRAPHY)
 % =============================================================================
 \begin{center}
-  {\LARGE\bfseries\color{inkSlate} Orthog-PhysGuard: Orthogonal Mathematical Representations, Five-Stage Physical Verification, and Exact Symbolic Governing-Law Guardrails for Engineering AI\par}
+  {\LARGE\bfseries\color{inkSlate} Orthog-PhysGuard: Five-Stage Physical and Dimensional Verification of AI-Drafted Engineering Equations (v0.2.6)\par}
   \vspace{7pt}
   {\large\bfseries\color{inkSlate} Ahmed Hussein\par}
   \vspace{2pt}
   {\normalsize\color{inkMuted} AReCoS LLC \quad$\cdot$\quad \href{mailto:info@arecos.net}{info@arecos.net} \quad$\cdot$\quad \href{https://arecos.net}{https://arecos.net}\par}
   \vspace{2pt}
   {\small\color{modelDark}
-    Release \texttt{v0.2.5} \quad$\cdot$\quad December 25, 2026 \quad$\cdot$\quad
+    Release \texttt{v0.2.6} \quad$\cdot$\quad December 28, 2026 \quad$\cdot$\quad
     \href{https://github.com/AReCoS-LLC/orthogAndphysGuardLLM}{GitHub Repository} \quad$\cdot$\quad
     \href{https://arecos-llc.github.io/orthogAndphysGuardLLM/}{Interactive Studio \& Free MCP Plugin}
   \par}
 \end{center}
 
 \begin{pgpaperbox}[Abstract]
-Large Language Models (LLMs) increasingly draft engineering calculations across thermodynamics, structural mechanics, electrical circuits, and fluid systems, yet unconstrained next-token generation remains prone to missing geometric factors, unit-scale and gauge/affine conventions, swapped same-unit component variables, omitted physical terms, and wrong rational prefactors (e.g., $E_k = mv^2$ missing $\tfrac{1}{2}$). We present \textbf{Orthog-PhysGuard} (\texttt{v0.2.5}), a dual-track engineering guardrail framework organized around one shared mathematical principle---exact orthogonality---delivered across two clearly separated paths: (1)~an \textbf{External Five-Stage Verifier} (drop-in Python/C++17 SDK, standardized REST API, Docker, printable SHA-256 Verification Certificates, and a free zero-dependency MCP plugin for Claude, Gemini, and OpenAI Codex) that augments any hosted or local LLM immediately; and (2)~an \textbf{Internal Differentiable Architecture} combining Euclidean Clifford algebra $\mathrm{Cl}(N,0)$ sparse blades, exact Cayley $\mathrm{SO}(K)$ rotors, and multi-token BPE prefix-trie constrained decoding for open-weight model builders.
+Large Language Models (LLMs) increasingly draft engineering calculations across thermodynamics, structural mechanics, electrical circuits, and fluid systems, yet unconstrained next-token generation remains prone to missing geometric factors, unit-scale and gauge/affine conventions, swapped same-unit component variables, omitted physical terms, and wrong rational prefactors (e.g., $E_k = mv^2$ missing $\tfrac{1}{2}$). We present \textbf{Orthog-PhysGuard} (\texttt{v0.2.6}, ruleset \texttt{2026.12.v3}), a dual-track engineering guardrail framework spanning \textbf{60 curated governing laws}, \textbf{176 built-in atomic units} (with explicit \texttt{numeric\_value}/\texttt{quantity}/\texttt{auto} unit conventions, gauge-pressure algebra, and BIPM \texttt{C}/\texttt{F} symbols), and offline-first authoritative external knowledge sources (BIPM~SI, NIST CODATA~2022, UCUM~v2.3, QUDT, Wikidata), delivered across two separated paths: (1)~an \textbf{External Five-Stage Verifier} (drop-in Python/C++17 SDK, REST API, Docker, repository/LaTeX SARIF~2.1.0 gate, printable SHA-256 Verification Certificates, and a free 10-tool MCP plugin for Claude, Gemini, and OpenAI Codex) that augments any hosted or local LLM immediately; and (2)~an \textbf{Internal Differentiable Architecture} combining Euclidean Clifford algebra $\mathrm{Cl}(N,0)$ sparse blades, exact Cayley $\mathrm{SO}(K)$ rotors, and multi-token BPE prefix-trie constrained decoding for open-weight model builders.
 
-Across six reproducible benchmark suites backed by committed raw JSON reports, Orthog-PhysGuard achieves: (i)~\textbf{48/48 (100.0\%)} across four standalone domain evaluation kits (\textbf{7/7} same-unit component swaps caught where dimensional checking alone missed 7/7); (ii)~\textbf{64/64 (100.0\%)} on an unseen cross-domain suite vs.\ \textbf{44/64 (68.8\%)} for a genuine SymPy~1.14 CAS baseline and a role-set dictionary baseline, at $1.96\times$ faster warm latency than SymPy ($\text{p50} = 1.07\text{ ms}$); (iii)~\textbf{240/240 (100.0\%)} on an expanded unseen multi-domain benchmark ($0/168$ missed, $0$ false rejections, $32/32$ both-variables-present AST swaps, $24/24$ zero-numeric governing-law defects, estimated retry overhead $\$0.00127/\text{problem}$), with an explicit \textbf{Clifford vs.\ conventional AST isolation} proving that deterministic CPU accuracy is driven by the 5-stage AST/symbolic engine while $\mathrm{Cl}(N,0)$ supplies differentiable algebraic superposition ($0.00\text{e+00}$ L2 error at $K=64$ vs.\ $1.008$ HRR / $1.032$ MAP VSA); (iv)~\textbf{40/40 (100.0\%)} on zero-numeric Stage~5 symbolic governing-law verification across 32 curated canonical laws vs.\ \textbf{10/40 (25.0\%)} for dimensional analysis alone; (v)~\textbf{8/8} coupled 3-equation engineering chains, \textbf{0/500} adversarial fuzz crashes ($331.1\text{ KB}$ peak RAM), and \textbf{12/12 (100.0\%)} zero-oracle 7D SI dimensional accuracy on live local DistilGPT-2 and GPT-2 ONNX decoding ($0.72$--$0.81\text{ ms}$ guard overhead vs.\ $0/12$ unconstrained). Finally, confound-free verifier-off neural ablations ($K=3,6$ with identical \texttt{role\_masks}) transparently document both the $10\times$ tighter seed variance over the baseline ($93.23\% \pm 1.48\%$ vs.\ $84.51\% \pm 15.41\%$ at $K=6$) and the current boundary where non-orthogonal/Hadamard twins converge faster and all neural variants drop to $33\%$--$47\%$ under unseen clause reordering.
+All deterministic benchmark suites were written by the author with deliberately planted error types; they are not answers produced by current LLMs. Across committed raw JSON reports, Orthog-PhysGuard achieves: (i)~\textbf{48/48 (100.0\%)} across four standalone domain evaluation kits (\textbf{7/7} same-unit component swaps caught where dimensional checking alone missed 7/7); (ii)~\textbf{64/64 (100.0\%)} on an unseen cross-domain suite vs.\ \textbf{44/64 (68.8\%)} for a SymPy~1.14 CAS baseline and a role-set dictionary baseline, at $1.96\times$ faster mean warm latency than SymPy ($2.71$ vs.\ $5.30\text{ ms}$; $\text{p50} = 1.07$ vs.\ $4.01\text{ ms}$, $3.73\times$ faster at the median); (iii)~\textbf{240/240 (100.0\%)} on an expanded unseen multi-domain benchmark ($0/168$ missed, $0$ false rejections, $32/32$ both-variables-present AST swaps, $24/24$ zero-numeric governing-law defects, with an estimated retry cost of $\$0.00127/\text{problem}$ under an assumed token-price model of $\$3/\$15$ per 1M input/output tokens), with an explicit \textbf{Clifford vs.\ conventional AST isolation} showing that deterministic CPU accuracy is driven by the 5-stage AST/symbolic engine while $\mathrm{Cl}(N,0)$ supplies differentiable algebraic superposition ($0.00\text{e+00}$ L2 error at $K=64$ vs.\ $1.008$ HRR / $1.032$ MAP VSA); (iv)~\textbf{40/40 (100.0\%)} on zero-numeric Stage~5 symbolic governing-law verification (40 cases drawn from 17 laws of the original 32-law core, now expanded to 60 governing laws) vs.\ \textbf{10/40 (25.0\%)} for dimensional analysis alone; (v)~\textbf{8/8} coupled 3-equation engineering chains, \textbf{0/500} adversarial fuzz crashes ($331.1\text{ KB}$ peak RAM), and \textbf{12/12 (100.0\%)} zero-oracle 7D SI dimensional accuracy on live local DistilGPT-2 and GPT-2 ONNX decoding ($0.72$--$0.81\text{ ms}$ guard overhead vs.\ $0/12$ unconstrained). In confound-free verifier-off neural ablations at $K=6$ unfamiliar clauses (identical \texttt{role\_masks}), the orthogonal subspace variant ($93.23\% \pm 1.48\%$) is more stable than the unstructured baseline ($84.51\% \pm 15.41\%$) but less accurate than HRR/Hadamard VSA ($99.22\% \pm 1.35\%$) and non-orthogonal projection ($96.62\% \pm 3.63\%$); all variants drop to $33\%$--$47\%$ under unseen clause reordering, and verifier accuracy comes from the deterministic engine rather than the $\mathrm{Cl}(N,0)$ representation. On frozen live-LLM benchmarks under \texttt{v0.2.6}, shorter 1--20 step suites (120 harder chained/field-unit instances across 3 Claude models $\times$ 2 arms, plus 40 original problems on Sonnet~5.6) produced \textbf{120/120} and \textbf{40/40} correct answers with \textbf{0 false flags} (guard $\text{p50} = 4.07\text{ ms}$ vs.\ LLM $1006.5\text{ ms}$), eliminating all 60/60 field-unit false alarms and all 5 retry-broken answers observed on \texttt{v0.2.5} (with 0 real errors made in those shorter runs). In a pre-registered \textbf{64-step continuous-chat HVAC plant stress pilot} (384 total steps across 3 models $\times$ 2 arms, zero planted errors, SHA-256 \texttt{89c2952c\ldots}), reasoning \texttt{claude-sonnet-5-6} remained \textbf{0/128} errors and \texttt{claude-haiku-5-5} made \textbf{1/128} (Step~62 addition slip, caught and fixed), whereas non-reasoning \texttt{claude-sonnet-4-6} dropped to \textbf{28/64 (43.8\%)} without a verifier (11 root errors incl.\ 4 mixed-unit equation errors + 25 cascaded errors) and rose to \textbf{64/64 (100.0\%)} with Orthog-PhysGuard ON (\textbf{12/12} real errors caught and fixed, \textbf{25 $\to$ 0} cascaded errors, 0 broken answers, guard $\text{p50} = 3.77\text{ ms}$; 1 pre-registered Known Limit~1 FP/arm on \texttt{LCS-31}, 0/378 elsewhere). Running locally on CPU at $\$0.00$ runtime cost ($1$--$4\text{ ms}$), Orthog-PhysGuard provides an auditable deterministic physics CI and certificate layer for both human- and AI-drafted calculations, enabling teams to pair $10\times$ cheaper models (\texttt{haiku-5-5} at $\$0.17$ vs.\ \texttt{sonnet-5-6} at $\$1.74$ per 64-step chat) or on-prem models without giving up physical verification. \textbf{Limits:} the verifier catches only the error classes it encodes---it does not catch wrong input values, wrong modelling assumptions, or results that are dimensionally and symbolically consistent yet physically wrong---has documented no-value limits for affine offsets and combined literals, and the included blind external evaluation protocol still has no results.
 \end{pgpaperbox}
 
 % =============================================================================
@@ -127,7 +128,7 @@ Crucially, engineering organizations do \textbf{not} want to discard frontier LL
 
   % --- SHARED MATHEMATICAL CORE BRIDGE (CLEAN VERTICAL ARROWS, ZERO OVERLAP) ---
   \node[sltag, fill=white, draw=ctrlLine, line width=0.65pt, text=ctrlDeep, inner sep=2.8pt] (coretag) at (8.25, 4.02)
-    {\textbf{Shared Mathematical Core:} Exact Rational 7D SI $\;\cdot\;$ $\mathrm{Cl}(N,0)$ Orthogonality $\;\cdot\;$ 50 Curated Laws};
+    {\textbf{Shared Mathematical Core:} Exact Rational 7D SI (176 Units) $\;\cdot\;$ $\mathrm{Cl}(N,0)$ Orthogonality $\;\cdot\;$ 60 Curated Laws};
   \draw[sigsense] (trk1.south) -- (coretag.north -| trk1.south);
   \draw[sigsense] (trk2.south) -- (coretag.north -| trk2.south);
 
@@ -148,7 +149,7 @@ Crucially, engineering organizations do \textbf{not} want to discard frontier LL
   \node[slmodel, minimum width=2.45cm, minimum height=1.18cm] (s4) at (11.45, 2.12)
     {\textbf{Physics + $\mathrm{Cl}$}\\{\scriptsize Domain rules +}\\{\scriptsize AST role-swap}};
   \node[slalloc, minimum width=2.45cm, minimum height=1.18cm] (s5) at (14.65, 2.12)
-    {\textbf{Law Verifier}\\{\scriptsize 50 exact laws;}\\{\scriptsize zero-numeric CAS}};
+    {\textbf{Law Verifier}\\{\scriptsize 60 exact laws;}\\{\scriptsize zero-numeric CAS}};
 
   \node[slletter] at (s1.north west) {1};
   \node[slletter] at (s2.north west) {2};
@@ -178,7 +179,7 @@ Crucially, engineering organizations do \textbf{not} want to discard frontier LL
   \coordinate (bus4) at (11.45, 0.55);
   \draw[line width=0.85pt, draw=allocLine] (s4.south) -- (bus4);
   \draw[line width=0.85pt, draw=allocLine] (s2.south) -- (bus2);
-  \draw[sigcmd] (bus4) -- node[siglabel, pos=0.48] {\color{allocDark}\textbf{Structured diagnostic feedback (bounded retries; else UNRESOLVED)}} (rev.east);
+  \draw[sigcmd] (bus4) -- node[siglabel, pos=0.35] {\color{allocDark}\textbf{Structured diagnostic feedback (bounded retries; else UNRESOLVED)}} (rev.east);
   % Orthogonal return from LLM Revision straight up into Stage 1
   \draw[sigcmd] ([xshift=-2.5mm]rev.north) -- (s1.south);
 
@@ -192,7 +193,7 @@ Crucially, engineering organizations do \textbf{not} want to discard frontier LL
 
 \end{tikzpicture}%
 }
-\caption{Orthog-PhysGuard \texttt{v0.2.5} architecture in native vector orthogonal notation. \textbf{Top:} separation between Track~1 (drop-in external verification for hosted/local LLMs) and Track~2 (differentiable $\mathrm{Cl}(N,0)$/$\mathrm{SO}(K)$ layers and BPE prefix-trie decoding). \textbf{Bottom:} five separated verification stages with strictly orthogonal forward flow, bounded orange revision feedback, and SHA-256 certificate emission.}
+\caption{Orthog-PhysGuard \texttt{v0.2.6} architecture in native vector orthogonal notation. \textbf{Top:} separation between Track~1 (drop-in external verification for hosted/local LLMs) and Track~2 (differentiable $\mathrm{Cl}(N,0)$/$\mathrm{SO}(K)$ layers and BPE prefix-trie decoding). \textbf{Bottom:} five separated verification stages with strictly orthogonal forward flow, bounded orange revision feedback, and SHA-256 certificate emission.}
 \label{fig:arch}
 \end{figure}
 
@@ -214,19 +215,35 @@ Querying any target $(c^*, r^*)$ applies exact two-stage grade-filtered back-pro
 \begin{equation}
   \hat{v}_{c^*, r^*} = \bigl\langle e_{r^*}^\dagger \bigl\langle e_{c^*}^\dagger S \bigr\rangle_2 \bigr\rangle_1 = v_{c^*, r^*},
 \end{equation}
-eliminating all cross-terms with exact $0.00\text{e+00}$ algebraic crosstalk (up to IEEE-754 floating-point precision) across arbitrary $K$ bindings. To catch swaps even when \emph{both} same-unit variables appear in one equation (e.g., $M_{\text{net}} = F_{\text{bolt}} L_{\text{beam}} + F_{\text{tip}} d_{\text{bolt}}$), \texttt{verify\_equation\_role\_tree} checks AST-level positional constraints (\texttt{lhs}, \texttt{rhs}, \texttt{numerator}, \texttt{denominator}, \texttt{paired\_with}, \texttt{positive\_term}, \texttt{negative\_term}). Furthermore, our hardened MCP server (\texttt{v0.2.5}) refuses to emit an unrestricted \texttt{VERIFIED} status when explicit role-slot constraints (\texttt{role\_slot\_constraints}) are omitted, reporting \texttt{PARTIAL\_VERIFICATION} alongside explicit \texttt{unverified\_aspects}.
+eliminating all cross-terms with exact $0.00\text{e+00}$ algebraic crosstalk (up to IEEE-754 floating-point precision) across arbitrary $K$ bindings. To catch swaps even when \emph{both} same-unit variables appear in one equation (e.g., $M_{\text{net}} = F_{\text{bolt}} L_{\text{beam}} + F_{\text{tip}} d_{\text{bolt}}$), \texttt{verify\_equation\_role\_tree} checks AST-level positional constraints (\texttt{lhs}, \texttt{rhs}, \texttt{numerator}, \texttt{denominator}, \texttt{paired\_with}, \texttt{positive\_term}, \texttt{negative\_term}). Furthermore, our hardened MCP server (\texttt{v0.2.6}) refuses to emit an unrestricted \texttt{VERIFIED} status when explicit role-slot constraints (\texttt{role\_slot\_constraints}) are omitted, reporting \texttt{PARTIAL\_VERIFICATION} alongside explicit \texttt{unverified\_aspects}.
 
-\subsectionhead{Exact Rational 7D SI Basis and Dimensional-Before-Numerical Gating}
-Every physical quantity maps to an exact rational exponent vector $\mathbf{d} \in \mathbb{Q}^7$ over the seven orthogonal SI base dimensions $[\mathrm{M}, \mathrm{L}, \mathrm{T}, \Theta, \mathrm{I}, \mathrm{N}, \mathrm{J}]$, paired with an exact SI conversion scale $s \in \mathbb{R}_{>0}$ and flags for affine temperature (\texttt{degC}/\texttt{degF}) and gauge pressure (\texttt{bar\_g}/\texttt{psig}). Multiplication adds exponent vectors ($\mathbf{d}_1 + \mathbf{d}_2$), rational powers scale them ($q \mathbf{d}$), and transcendental functions ($\ln, \exp, \sin, \cos, \tan$) strictly enforce $\mathbf{d} = \mathbf{0}$. Crucially, we enforce a hard \textbf{Dimensional-Before-Numerical Invariant}: whenever $\mathbf{d}_{\text{LHS}} \neq \mathbf{d}_{\text{RHS}}$ or $s_{\text{LHS}} \neq s_{\text{RHS}}$, Stage~3 is marked \texttt{unverified} rather than computing a meaningless percentage discrepancy between incompatible physical quantities. Arbitrary non-analytical numeric multipliers (e.g., $1.37\times$ or $1.18\times$ on dimensional or dimensionless symbols) are explicitly reported as \texttt{DIMENSIONALLY\_CONSISTENT\_UNVERIFIED}.
+\subsectionhead{Exact Rational 7D SI Basis, Unit Conventions, and No-Value Literal Attribution}
+Every physical quantity maps to an exact rational exponent vector $\mathbf{d} \in \mathbb{Q}^7$ over the seven orthogonal SI base dimensions $[\mathrm{M}, \mathrm{L}, \mathrm{T}, \Theta, \mathrm{I}, \mathrm{N}, \mathrm{J}]$, paired with an exact SI conversion scale $s \in \mathbb{R}_{>0}$ and flags for affine temperature (\texttt{degC}/\texttt{degF}, tracking exact affine-to-Kelvin map $T_{\mathrm{K}} = s v + b$) and gauge pressure (\texttt{bar\_g}/\texttt{psig}, where $p_g \equiv p_{\mathrm{abs}} - p_{\mathrm{atm}}$ so $p_g + p_{\mathrm{atm}}$ and $p_g A$ are valid while gauge ratios, powers, and ideal-gas uses remain rejected). Multiplication adds exponent vectors ($\mathbf{d}_1 + \mathbf{d}_2$), rational powers scale them ($q \mathbf{d}$), and transcendental functions ($\ln, \exp, \sin, \cos, \tan$) strictly enforce $\mathbf{d} = \mathbf{0}$. Per BIPM SI Brochure Table~4, standalone \texttt{C} is coulomb and \texttt{F} is farad (Celsius and Fahrenheit are strictly \texttt{degC}/$^\circ\mathrm{C}$ and \texttt{degF}/$^\circ\mathrm{F}$), and local atomic plus compound algebra takes strict precedence over whole-expression external parsers (preventing UCUM from parsing compound \texttt{ft/min} as femto-tonne/min).
+
+To handle real-world field units (\texttt{cfm}, \texttt{gpm}, \texttt{degF}, \texttt{psig}, \texttt{kW}, \texttt{mA}) without false alarms, \texttt{v0.2.6} separates ISO~80000-1 unit conventions explicitly via \texttt{unit\_convention} (\texttt{docs/\allowbreak verifierUnitConventions.md}):
+\begin{itemize}[leftmargin=1.3em,itemsep=0.8pt,topsep=1.2pt,parsep=0pt]
+  \item \textbf{\texttt{numeric\_value} (default):} variables denote plain numbers in their stated units (matching Python/MATLAB/Excel code), so explicit conversion literals are checked directly by numeric evaluation ($L(\mathbf{x}_{\mathrm{raw}}) = R(\mathbf{x}_{\mathrm{raw}})$), rejecting missing or wrong conversions while accepting valid field-unit formulas.
+  \item \textbf{\texttt{quantity} and \texttt{auto}:} \texttt{quantity} evaluates pure quantity-calculus equations in coherent SI without conversion literals; \texttt{auto} accepts if either convention holds numerically and reports which matched. Without numeric values, \texttt{quantity} (and \texttt{auto} without conversion literals) reduces to a dimensions-only check.
+  \item \textbf{No-value residual check \& literal attribution:} when numeric values are omitted under \texttt{numeric\_value} and unit scales differ, deterministic seeded SI probes compute the stripped residual factor $\kappa = (R(\mathbf{x}_{\mathrm{raw}}) s_L) / R_{\mathrm{strip}}(\mathbf{x}_{\mathrm{SI}}) = \prod_i \ell_i^{e_i}$ across the equation's numeric literals $\ell_i$ (propagating effective exponents $e_i$ through \texttt{/}, \texttt{\textasciicircum}, \texttt{sqrt}, \texttt{cbrt}). Scales balance only if $|\kappa - 1| \le \texttt{rel\_tol}$ or an exhaustive subset search (up to 20 literals, keeping the smallest match) finds a subset $P$ of literals representing dimensionless physical prefactors (e.g., $\sqrt{3}$, $\tfrac{1}{2}$, $\tfrac{5}{384}$) satisfying $\prod_{i\in P} |\ell_i|^{e_i} = |\kappa|$ at every probe, reported as \texttt{DIMENSIONALLY\_\allowbreak CONSISTENT\_\allowbreak UNVERIFIED} naming those literals; otherwise the check fails closed.
+\end{itemize}
+Crucially, we enforce a hard \textbf{Dimensional-Before-Numerical Invariant}: whenever $\mathbf{d}_{\text{LHS}} \neq \mathbf{d}_{\text{RHS}}$ or unit scales fail, Stage~3 is marked \texttt{unverified} rather than computing a meaningless percentage discrepancy between incompatible physical quantities. Arbitrary non-analytical multipliers (e.g., $1.37\times$ or $1.18\times$) remain \texttt{DIMENSIONALLY\_\allowbreak CONSISTENT\_\allowbreak UNVERIFIED}.
 
 \subsectionhead{Stage 5: Exact Symbolic Governing-Equation \& Term-Level Verification}
-Dimensional consistency cannot detect missing dimensionless prefactors ($E_k = mv^2$ vs.\ $\tfrac{1}{2}mv^2$), sign inversions ($\dot{Q} = hA(T_1 + T_2)$), missing physical terms (steady Bernoulli without $\tfrac{1}{2}\rho v^2$), or substituted functional forms (arithmetic mean vs.\ counterflow LMTD) when numeric values are absent. Stage~5 (\texttt{law\_verifier.py}) curates \textbf{50 governing laws} (32 benchmarked in Study~E plus 18 extended laws across mechanics, thermo/HVAC-R, circuits, and fluids), extensible via \texttt{register\_governing\_law}.
+Dimensional consistency cannot detect missing dimensionless prefactors ($E_k = mv^2$ vs.\ $\tfrac{1}{2}mv^2$), sign inversions ($\dot{Q} = hA(T_1 + T_2)$), missing physical terms (steady Bernoulli without $\tfrac{1}{2}\rho v^2$), or substituted functional forms (arithmetic mean vs.\ counterflow LMTD) when numeric values are absent. Stage~5 (\texttt{law\_verifier.py}) curates \textbf{60 governing laws} (21~HVAC-R/heat transfer, 15~mechanics/structures, 12~electrical circuits, and 12~fluid systems, paired with \textbf{176 built-in atomic units} in \texttt{units.py}), extensible via \texttt{register\_governing\_law}; Study~E evaluates 40 zero-numeric cases drawn from 17 laws of the original 32-law core.
 
 A safe recursive-descent parser builds exact SymPy expressions without \texttt{eval()}, converting decimal literals via \texttt{sp.Rational(raw)} so $0.5 \equiv \tfrac{1}{2}$ exactly while $0.33 = \tfrac{33}{100} \neq \tfrac{1}{3}$ (zero rounding patches). User symbols map via simultaneous alias substitution or injective bipartite role matching from an \texttt{OrthogonalStructureStore} (refusing ambiguous ties). Given proposed and canonical residuals $R_p = L_p - R'_p$ and $R_c = L_c - R'_c$ with cleared numerators $N_p, N_c$ under declared positive physical assumptions:
 \begin{equation}
   \frac{N_p}{N_c} = c \in \mathbb{R}\setminus\{0\} \quad \text{or} \quad y_p^{\text{sol}} - y_c^{\text{sol}} \equiv 0 \;\Longrightarrow\; \text{Algebraically Equivalent (\texttt{passed})},
 \end{equation}
 accepting all rearrangements ($F = ma \iff a = F/m \iff m = F/a \iff 2E_k = mv^2 \iff \omega_n^2 = k/m$). Non-equivalent equations are classified from first principles using modal shared-term rescaling ($\alpha = p_k / c_k$) into \texttt{constant\_factor}, \texttt{sign\_inversion}, \texttt{missing\_term}, \texttt{spurious\_term}, or \texttt{functional\_form\_or\_exponent}.
+
+\subsectionhead{Authoritative External Knowledge Sources (Offline-First, Fail-Closed)}
+To avoid manually hardcoding every physical unit, fundamental constant, or textbook formula, \texttt{v0.2.6} routes unresolved symbols and laws through a zero-dependency, SHA-256-cached \texttt{KnowledgeHub} (\texttt{docs/\allowbreak EXTERNAL\_\allowbreak KNOWLEDGE\_\allowbreak SOURCES.md}) that operates strictly offline-first and fail-closed:
+\begin{itemize}[leftmargin=1.3em,itemsep=1.0pt,topsep=1.5pt,parsep=0pt]
+  \item \textbf{Built-in Offline Core ($<0.1\text{ ms}$, zero network):} \textbf{176 built-in atomic units} plus \textbf{BIPM~2022 SI prefix algebra} (24 official decimal prefixes \texttt{Q}--\texttt{q} across 40 SI/metric roots, preserving affine temperature and non-SI US Customary precedence), a bundled \textbf{NIST CODATA~2022} snapshot of \textbf{355 fundamental physical constants} (355/355 exact 7D SI dimensions), and the \textbf{60 curated governing laws}.
+  \item \textbf{Synced Local SHA-256 Cache (opt-in live sync):} Pure-stdlib parsers for \textbf{UCUM~v2.3} (compositional unit algebra, explicitly refusing non-linear and arbitrary units such as \texttt{dB} and \texttt{[pH]}) and \textbf{QUDT} (linear/affine physical units with exact 7D SI dimension vectors), plus declarative organization JSON packs; tampered cache digests are rejected automatically.
+  \item \textbf{Opt-In Live Equation Lookup (Wikidata):} Live lookup against \textbf{Wikidata} (\texttt{P2534} defining formulas, \texttt{P7235}/\allowbreak\texttt{P9758} symbols, \texttt{P4020} ISQ dimensions) is strictly opt-in (\texttt{allow\_\allowbreak external\_\allowbreak lookup=True} / \texttt{--online}) and hard-blocked under \texttt{ORTHOG\_\allowbreak PHYSGUARD\_\allowbreak OFFLINE=1}. Every external formula refuses ODEs, PDEs, integrals, vectors, and inequalities outside algebraic scope, and undergoes an automatic 7D rational SI self-check: dimensionally broken or non-SI/CGS entries are rejected fail-closed (\texttt{external\_\allowbreak dimension\_\allowbreak mismatch\_\allowbreak rejected}) rather than trusted blindly.
+\end{itemize}
 
 \subsectionhead{Internal Cayley $\mathrm{SO}(K)$ Rotors, Graded Coupling, and Multi-Token BPE Trie}
 Inside open-weight Transformers, \texttt{RecursiveOrthogonalSubspaceModule} parameterizes orthogonal transformations via the exact Cayley transform $Q = (I - A)(I + A)^{-1} \in \mathrm{SO}(K)$ for skew-symmetric $A = -A^\top$, ensuring $Q^\top Q = I$ to machine precision under backpropagation. To prevent unbounded cross-entropy gradient divergence during training whenever a polysemous target lies outside a hard mask, logit coupling uses graded modulation $\mathbf{z}_{\text{eff}} = \mathbf{z}_{\text{LLM}} + \lambda \mathbf{m}_{\text{orth}}$ during training and multi-token BPE prefix-trie projection (\texttt{BPEPrefixTrie} in C++17 and Python) with safe invalid-prefix EOS termination at inference.
@@ -433,22 +450,28 @@ Every domain package runs on the same rational 7D SI, Clifford $\mathrm{Cl}(N,0)
 All numbers below come verbatim from committed JSON outputs in \texttt{benchmarks/\allowbreak results/} and \texttt{evaluation\_\allowbreak kit/} (Python~3.13.2, NumPy~2.5.1, PyTorch~2.16.0, ONNXRuntime~1.30.0, CoolProp~7.2.0, SymPy~1.14.0; pinned in \texttt{requirements-\allowbreak benchmarks.\allowbreak lock.txt}) and are enforced by \texttt{checks/\allowbreak publish\_gate.py} (\texttt{P1}--\texttt{P5}).
 
 \subsectionhead{$N = 240$ Unseen Cross-Domain Suite, Clifford vs.\ AST Isolation, and Retry Cost}
-To evaluate generalization on independently generated problems with zero overlap against the 24-case HVAC suite, 48-case domain kits, or 64-case cross-domain suite, we constructed \texttt{benchmarks/unseen\_240\_benchmark.py} ($60$ problems/domain $\times 4$ domains, deterministic seed \texttt{20261224}: $64$ valid, $168$ defective including $32$ both-variables-present AST swaps and $24$ zero-numeric governing-law defects, and $8$ honest-boundary unverified cases). We compare six methods---including a genuine \textbf{SymPy 1.14 CAS baseline}, an \textbf{ordinary role-set dict + 7D SI baseline}, and an explicit \textbf{Clifford-OFF isolation baseline} running identical 7D SI, domain laws, AST role-tree checks (backed by a plain Python \texttt{dict}), and Stage~5 laws.
+To evaluate generalization on independently generated problems with zero overlap against the 24-case HVAC suite, 48-case domain kits, or 64-case cross-domain suite, we constructed \texttt{benchmarks/unseen\_240\_benchmark.py} ($60$ problems/domain $\times 4$ domains, deterministic seed \texttt{20261224}: $64$ valid, $168$ defective including $32$ both-variables-present AST swaps and $24$ zero-numeric governing-law defects, and $8$ honest-boundary unverified cases). All equations in the 240-, 64-, 24-, and 16-case suites are author-authored unverified input equations (fixtures) with deliberately planted defect types, not live LLM answers. We compare six methods---including a \textbf{SymPy 1.14 CAS baseline}, an \textbf{ordinary role-set dict + 7D SI baseline}, and an explicit \textbf{Clifford-OFF isolation baseline} running identical 7D SI, domain laws, AST role-tree checks (backed by a plain Python \texttt{dict}), and Stage~5 laws.
 
 \begin{table}[H]
 \centering
-\caption{$N = 240$ unseen 4-domain benchmark (6-way comparison incl.\ SymPy~1.14 CAS, Clifford-vs-AST isolation, unresolved counts, and estimated 1-retry LLM API cost at $\$3/\text{1M}$ in, $\$15/\text{1M}$ out; local verifier cost is $\$0.00$).}
+\setlength{\aboverulesep}{0pt}\setlength{\belowrulesep}{0pt}
+\renewcommand{\arraystretch}{1.14}
+\caption{$N = 240$ unseen 4-domain benchmark (6-way comparison incl.\ SymPy~1.14 CAS, Clifford-vs-AST isolation, unresolved counts, and estimated 1-retry LLM API cost under an assumed token-price model of $\$3/\text{1M}$ in, $\$15/\text{1M}$ out; local verifier cost is $\$0.00$).}
 \label{tab:u240}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}lcccccccc@{}}
 \toprule
-\textbf{Method ($N = 240$ Unseen)} & \textbf{Exact Acc} & \textbf{Missed} & \textbf{False Rej} & \textbf{Unres.} & \textbf{AST Swaps} & \textbf{0-Num Laws} & \textbf{p50 ms} & \textbf{Est.\ Cost/Prob} \\
+\rowcolor{ctrlTint}
+\pgtablehead{Method ($N = 240$ Unseen)} & \pgtablehead{Exact Acc} & \pgtablehead{Missed} & \pgtablehead{False Rej} & \pgtablehead{Unres.} & \pgtablehead{AST Swaps} & \pgtablehead{0-Num Laws} & \pgtablehead{p50 ms} & \pgtablehead{Est.\ Cost/Prob} \\
 \midrule
-1. Unverified Output (synthetic) & 64/240 (26.7\%) & 168/168 & 0 & 0 & 0/32 & 0/24 & 0.00 & \$0.00000 \\
+1. Unverified input equations (fixtures) & 64/240 (26.7\%) & 168/168 & 0 & 0 & 0/32 & 0/24 & 0.00 & \$0.00000 \\
+\rowcolor{fillPaper}
 2. Basic Integer-SI Checker & 76/240 (31.7\%) & 124/168 & 24 & 0 & 0/32 & 2/24 & 0.27 & \$0.00045 \\
 3. SymPy 1.14 CAS Baseline & 155/240 (64.6\%) & 77/168 & 0 & 8 & 0/32 & 0/24 & 4.35 & \$0.00055 \\
+\rowcolor{fillPaper}
 4. Role-Set Dict + 7D SI & 155/240 (64.6\%) & 77/168 & 0 & 8 & 0/32 & 0/24 & 0.54 & \$0.00056 \\
 5. AST Dict + All Rules (Clifford OFF) & 240/240 (100.0\%) & 0/168 & 0 & 16 & 32/32 & 24/24 & 1.39 & \$0.00122 \\
+\rowcolor{fillPaper}
 \textbf{6. Orthog-PhysGuard Complete} & \textbf{240/240 (100.0\%)} & \textbf{0/168} & \textbf{0} & \textbf{16} & \textbf{32/32} & \textbf{24/24} & \textbf{1.81} & \textbf{\$0.00127} \\
 \bottomrule
 \end{tabular}}
@@ -466,58 +489,131 @@ On deterministic CPU checking with identical domain rules, AST role-tree constra
 \end{figure}
 
 \subsectionhead{Complementary Suites: 64-Case Cross-Domain, 40-Case Stage~5 Laws, Coupled Chains, Fuzz, Kits, and ONNX}
-Table~\ref{tab:suites} summarizes the full verification portfolio across all six reproducible benchmark scripts.
+Table~\ref{tab:suites} summarizes the full verification portfolio across all reproducible deterministic benchmark suites (evaluating author-built unverified input equations as fixtures, plus live local ONNX decoding). The committed JSON reports were generated with releases v0.2.0--v0.2.4; re-running every deterministic suite on v0.2.5 (\texttt{benchmarks/\allowbreak results/\allowbreak v025DecisionReproduction.md}) and v0.2.6 (\texttt{reproduce\_\allowbreak benchmarks.py --fast}) reproduces every full-verifier pass/fail decision exactly; reported timings are from the committed runs.
 
 \begin{table}[H]
 \centering
-\caption{Consolidated summary across all reproducible benchmark suites in \texttt{Orthog-PhysGuard v0.2.5} (synthetic/curated fixtures; simulated revisions where noted).}
+\setlength{\aboverulesep}{0pt}\setlength{\belowrulesep}{0pt}
+\renewcommand{\arraystretch}{1.14}
+\caption{Consolidated summary across reproducible deterministic benchmark suites in \texttt{Orthog-PhysGuard v0.2.6} (author-written unverified input equations as fixtures; simulated revisions where noted).}
 \label{tab:suites}
 \footnotesize
 \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{4.3cm}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}X@{}}
 \toprule
-\textbf{Suite \& Raw JSON Artifact} & \textbf{Orthog-PhysGuard} & \textbf{Strongest Baseline} & \textbf{Key Measured Tradeoffs \& Latency / Memory} \\
+\rowcolor{ctrlTint}
+\pgtablehead{Suite \& Raw JSON Artifact} & \pgtablehead{Orthog-PhysGuard} & \pgtablehead{Strongest Baseline} & \pgtablehead{Key Measured Tradeoffs \& Latency / Memory} \\
 \midrule
-\textbf{4-Domain Kits ($N=48$)} \newline \texttt{consolidated\_report.json} & 48/48 (100\%) \newline 7/7 swaps caught & Dim-only: 0/7 swaps \newline missed & 0 missed, 0 false rej; $\mathrm{Cl}(N,0)$ L2 $= 0.00\text{e+00}$ vs.\ HRR $0.927$--$1.002$; 6.2--12.0\,ms/kit. \\
-\textbf{HVAC 24-Case + CoolProp} \newline \texttt{hvac\_comprehensive.json} & 0/15 missed \newline 0 false rej & Integer-SI: 9/15 missed, \newline 2 false rej & Warm verifier 2.74\,ms (388.2\,KB peak); ablation proves CoolProp (1), domain (4), scales (7). \\
-\textbf{64-Case Unseen + Chains + Fuzz} \newline \texttt{independent\_cross\_domain.json} & 64/64 (100\%) \newline 8/8 AST swaps & SymPy 1.14 CAS: 44/64 \newline (16/44 missed, 0/8 swaps) & $1.96\times$ faster than SymPy ($\text{p50}=1.07\text{ ms}$ vs.\ $4.01\text{ ms}$); \textbf{8/8} coupled 3-eq chains; \textbf{0/500} fuzz crashes ($331.1\text{ KB}$ peak). \\
-\textbf{Stage 5 Symbolic Laws ($N=40$)} \newline \texttt{exact\_governing\_law.json} & 40/40 (100\%) \newline 30/30 defect class & 7D SI / 4-Stage (no nums): \newline 10/40 (30/30 missed) & Zero numeric values; 6/6 per defect class; opt-in SymPy cost $\text{p50}=444.6\text{ ms}$, $\text{p95}=3592\text{ ms}$. \\
-\textbf{Live Local ONNX Decoding} \newline \texttt{hvac\_comp.} \& \texttt{indep.\ JSON} & 6/6 HVAC \& \newline 12/12 4-Domain & Unconstrained: 0/6, 0/12 \newline Grammar trie: 3/6, 1/12 & Zero-oracle 7D SI trie on DistilGPT-2 \& GPT-2: $0.72$--$1.59\text{ ms}$ guard vs.\ $234$--$1521\text{ ms}$ total LLM latency. \\
+\textbf{4-Domain Kits ($N=48$)} \newline \texttt{consolidated\_report.json} & 48/48 (100\%) \newline 7/7 swaps caught & Dim-only: 7/7 swaps \newline missed & 0 missed, 0 false rej; $\mathrm{Cl}(N,0)$ L2 $= 0.00\text{e+00}$ vs.\ HRR $0.927$--$1.002$ (v0.2.1 kit run; $0.780$--$1.279$ on v0.2.5); 5.9--9.5\,ms/case. \\
+\rowcolor{fillPaper}
+\textbf{HVAC 24-Case + CoolProp} \newline \texttt{hvac\_comprehensive.json} & 0/15 missed \newline 0 false rej & Integer-SI: 9/15 missed, \newline 2 false rej & Warm verifier 2.74\,ms mean; ablation shows CoolProp (1), domain (4), scales (7). \\
+\textbf{Heat Transfer ($N=16$)} \newline \texttt{heat\_transfer\_benchmark.json} & 16/16 (100\%) \newline 0/10 missed & Simple dim: 5/10 missed, \newline 2 false rej & 0 false rej; 6/10 scripted corrections, 4/10 explicit unresolved; mean 2.53\,ms. \\
+\rowcolor{fillPaper}
+\textbf{64-Case Unseen + Chains + Fuzz} \newline \texttt{independent\_cross\_domain.json} & 64/64 (100\%) \newline 8/8 AST swaps & SymPy 1.14 CAS: 44/64 \newline (16/44 missed, 0/8 swaps) & $1.96\times$ faster mean / $3.73\times$ p50 vs.\ SymPy ($\text{p50}=1.07$ vs.\ $4.01\text{ ms}$); \textbf{8/8} 3-eq chains; \textbf{0/500} fuzz crashes ($331.1\text{ KB}$ peak). \\
+\textbf{Stage 5 Symbolic Laws ($N=40$)} \newline \texttt{exact\_governing\_law.json} & 40/40 (100\%) \newline 30/30 defect class & 7D SI / 4-Stage (no nums): \newline 10/40 (30/30 missed) & Zero numeric values (17 of 60 laws; original 32-law core); 6/6 per class; opt-in SymPy $\text{p50}=444.6\text{ ms}$, $\text{p95}=3592\text{ ms}$. \\
+\rowcolor{fillPaper}
+\textbf{Live Local ONNX Decoding} \newline \texttt{hvac\_comp.} \& \texttt{indep.\ JSON} & 6/6 HVAC \& \newline 12/12 4-Domain & Unconstrained: 0/6, 0/12 \newline Grammar trie: 2--3/6, 1/12 & Zero-oracle 7D SI trie on DistilGPT-2 \& GPT-2: $0.72$--$1.59\text{ ms}$ guard vs.\ $234$--$1521\text{ ms}$ total LLM latency. \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
+\subsectionhead{Live-LLM Verification Runs (\texttt{v0.2.6} vs.\ \texttt{v0.2.5}): Honest Results}
+To evaluate real hosted models without planted prompts, we ran two frozen, pre-registered suites (\texttt{benchmarks/\allowbreak results/\allowbreak liveRerunV026\_20261228.md}): (1)~a frozen 20-problem harder suite (10 chained SI + 10 messy field-unit problems using \texttt{cfm}, \texttt{gpm}, \texttt{degF}, \texttt{psig}, \texttt{kW}, \texttt{mA}, SHA-256 \texttt{2d5c7b04\ldots}) across three Claude models $\times$ two arms (independent and 20-problem continuous chat, 120 instances total, $\$0.34$ API cost), scored independently via instance values plus 5 seeded random sets ($\texttt{rel\_tol}=2\times 10^{-3}$); and (2)~the original 40-problem live suite on Sonnet~5.6 ($\$0.03$, independently checked for symbolic equivalence in SymPy; an earlier 2026-12-27 \texttt{v0.2.5} run on Sonnet~4.6 also scored 40/40 with 0 real errors).
+
+\begin{table}[H]
+\centering
+\setlength{\aboverulesep}{0pt}\setlength{\belowrulesep}{0pt}
+\renewcommand{\arraystretch}{1.12}
+\caption{Frozen live-LLM runs on \texttt{v0.2.6} (\texttt{benchmarks/\allowbreak results/\allowbreak liveRerunV026\_20261228.md}) vs.\ \texttt{v0.2.5} on the identical frozen problem sets.}
+\label{tab:live_v026}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{4.6cm}cccc>{\raggedright\arraybackslash}X@{}}
+\toprule
+\rowcolor{ctrlTint}
+\pgtablehead{Frozen Live Suite \& Model} & \pgtablehead{1st Correct} & \pgtablehead{False Flags} & \pgtablehead{Caught} & \pgtablehead{Retries} & \pgtablehead{Measured Latency / Cost / Comparison} \\
+\midrule
+Harder 20 $\times$ 2 arms: Haiku 5.5 & 40/40 & 0 & 0 (none) & 0 & 61,735 in / 7,874 out tokens; \$0.01 \\
+\rowcolor{fillPaper}
+Harder 20 $\times$ 2 arms: Sonnet 5.6 & 40/40 & 0 & 0 (none) & 0 & 62,439 in / 3,177 out tokens; \$0.16 \\
+Harder 20 $\times$ 2 arms: Sonnet 4.6 & 40/40 & 0 & 0 (none) & 0 & 49,840 in / 1,788 out tokens; \$0.18 (\textbf{\$0.34} total) \\
+\rowcolor{fillPaper}
+Original 40 problems: Sonnet 5.6 & 40/40 & 0 & 0 (none) & 0 & 40/40 SymPy-equiv.; guard p50 4.07 vs.\ LLM 1006.5\,ms; \$0.03 \\
+\midrule
+\textbf{\texttt{v0.2.5} $\to$ \texttt{v0.2.6} field-unit delta} & \textbf{120/120} & \textbf{60 $\to$ 0} & \textbf{0} & \textbf{5 lost $\to$ 0} & Chained SI false flags: 0/60 $\to$ 0/60 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{What the shorter live runs show:} no model made a real error in those 160 shorter problem instances, so Table~\ref{tab:live_v026} shows only that \texttt{v0.2.6} eliminates all 60/60 field-unit false alarms (and all 5 retry-broken answers) observed on \texttt{v0.2.5}, at $\sim 4\text{ ms}$ median guard overhead.
+
+To test whether frontier models make \emph{real, unplanted} errors in longer coupled workflows, we pre-registered a frozen \textbf{64-step continuous-chat central HVAC plant stress pilot} (\texttt{benchmarks/\allowbreak longChatStressBenchmark.py}, SHA-256 \texttt{89c2952c\ldots}, zero planted errors in any prompt; full results in \texttt{benchmarks/\allowbreak results/\allowbreak longChatStressResults\_\allowbreak 20261228.md}). Each continuous chat chains 64 dependent steps (zone loads $\to$ AHU/ducts/fans $\to$ CHW pumps $\to$ chiller/Carnot $\to$ CW/tower $\to$ 3-phase feeders/4--20\,mA BMS $\to$ two mid-chat design revisions at Steps~49 and~57, up to 49-step backward recall) requiring both a numeric-value equation and its numeric value, scored independently (zero \texttt{orthog\_physguard} imports, $\texttt{rel\_tol} = 2\times 10^{-3}$, 5 seeded random sets) across Arm~A (\texttt{verifierOff}) and Arm~B (\texttt{verifierOn}, $\le 2$ retries, untrusted-LHS two-pass check).
+
+\begin{table}[H]
+\centering
+\setlength{\aboverulesep}{0pt}\setlength{\belowrulesep}{0pt}
+\renewcommand{\arraystretch}{1.10}
+\caption{Pre-registered 64-step continuous-chat HVAC plant stress pilot (\texttt{max\_tokens=2000}, 384 steps across 3 models $\times$ 2 arms, zero planted errors, SHA-256 \texttt{89c2952c\ldots}). $^*$All 6 FPs (1/arm) were the pre-registered \texttt{v0.2.6} Known Limit~1 on \texttt{LCS-31}; 0/378 FPs on all other steps. $^\dagger$An earlier \texttt{max\_tokens=400} Haiku~5.5 canary truncated reasoning tokens at Step~13/16 and also caught and fixed 2 clean \texttt{end\_turn} slips at Steps~47--48 (20\% and $10\times$).}
+\label{tab:longchat}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.75cm}cccccc>{\raggedright\arraybackslash}X@{}}
+\toprule
+\rowcolor{ctrlTint}
+\pgtablehead{Model \& Arm (64 Steps)} & \pgtablehead{Final Acc} & \pgtablehead{Errors (Root/Casc)} & \pgtablehead{Eq Err} & \pgtablehead{TP/FN/FP$^*$} & \pgtablehead{Fixed} & \pgtablehead{p50 ms} & \pgtablehead{LLM API Cost \& Notes} \\
+\midrule
+Haiku 5.5 (\texttt{Off}) & 64/64 (100\%) & 0 (0 / 0) & 0 & 0 / 0 / 1$^*$ & 0 & 3.76 & \$0.16 (0 real errors)$^\dagger$ \\
+\rowcolor{fillPaper}
+Haiku 5.5 (\texttt{On}) & 63/64 (98.4\%) & 1 (1 / 0) & 0 & 1 / 0 / 1$^*$ & 1/1 & 3.76 & \$0.17 (Step~62 slip fixed; 1 FP broken) \\
+Sonnet 5.6 (\texttt{Off}) & 64/64 (100\%) & 0 (0 / 0) & 0 & 0 / 0 / 1$^*$ & 0 & 4.56 & \$1.74 (0 real errors) \\
+\rowcolor{fillPaper}
+Sonnet 5.6 (\texttt{On}) & 64/64 (100\%) & 0 (0 / 0) & 0 & 0 / 0 / 1$^*$ & 0 & 4.51 & \$1.88 (0 real errors; 0 FP broken) \\
+\textbf{Sonnet 4.6 (\texttt{Off})} & \textbf{28/64 (43.8\%)} & \textbf{36 (11 / 25)} & \textbf{4} & \textbf{36 / 0 / 1$^*$} & 0 & 1.55 & \$1.31 (\texttt{LCS-19} unit bug repeated $4\times$) \\
+\rowcolor{fillPaper}
+\textbf{Sonnet 4.6 (\texttt{On})} & \textbf{64/64 (100\%)} & \textbf{12 (12 / 0)} & \textbf{1} & \textbf{12 / 0 / 1$^*$} & \textbf{12/12} & \textbf{3.77} & \$2.58 (all 25 cascades stopped; 0 broken) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Honest interpretation of Table~\ref{tab:longchat}:} on \texttt{claude-sonnet-4-6} (non-reasoning), a real mixed-unit conversion bug at Step~19 (\texttt{LCS-19}) was repeated four times (\texttt{LCS-19, 35, 53, 61}) and cascaded across 25 downstream steps without a verifier (\textbf{43.8\%} final accuracy); turning Orthog-PhysGuard ON caught \texttt{LCS-19} immediately, prevented any further first-attempt equation errors, eliminated all 25 cascades, fixed \textbf{12/12} real errors (\textbf{100.0\%} final accuracy) at $3.77\text{ ms}$ guard overhead and $+\$1.27$ in LLM retry tokens (local verifier cost $\$0.00$). Conversely, reasoning \texttt{claude-sonnet-5-6} made \textbf{0/128} errors on this single-project chain (so these runs show real catches on \texttt{sonnet-4-6} and \texttt{haiku-5-5}, not on \texttt{sonnet-5-6}), and Known Limit~1 on \texttt{LCS-31} accounted for all 6 FPs (causing 1 literal-hardcoding retry on \texttt{haiku-5-5}).
+
 \subsectionhead{Identical-Payload Algebraic Capacity and Confound-Free Neural Ablation}
-Figure~\ref{fig:clifford} and Table~\ref{tab:capacity_ablation} report our identical-payload ($d=16$) algebraic binding benchmark with real byte accounting (including sparse indices and role tables) alongside our confound-free Verifier-OFF neural ablation where \emph{all four} neural variants receive identical explicit \texttt{role\_masks} (verified live logit sensitivity deltas $0.35$--$1.79$).
+Figure~\ref{fig:clifford} and Table~\ref{tab:capacity_ablation} report our identical-payload ($d=16$) algebraic binding benchmark with real byte accounting (including sparse indices and role tables) alongside our confound-free Verifier-OFF neural ablation where \emph{all four} neural variants receive identical explicit \texttt{role\_masks} (verified live logit sensitivity deltas $0.35$--$1.79$). At $K=6$ unfamiliar clauses, the full four-way comparison is: orthogonal subspace $93.23\% \pm 1.48\%$, HRR/Hadamard VSA $99.22\% \pm 1.35\%$, non-orthogonal projection $96.62\% \pm 3.63\%$, and unstructured baseline $84.51\% \pm 15.41\%$. Stated plainly, the orthogonal variant is more stable across seeds than the unstructured baseline but less accurate than the HRR/Hadamard and non-orthogonal variants; verifier accuracy comes from the deterministic five-stage engine, not the $\mathrm{Cl}(N,0)$ representation, and all neural variants drop to $33\%$--$47\%$ under unseen clause reordering.
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=\textwidth]{figures/chart_clifford_ablation.pdf}
-  \caption{(a)~Identical 16D payload recovery L2 error across $K=2..64$: $\mathrm{Cl}(N,0)$ maintains $0.00\text{e+00}$ error while HRR ($1.008$) and MAP VSA ($1.032$) saturate under crosstalk. (b)~Confound-free Verifier-OFF neural ablation with identical \texttt{role\_masks}: \texttt{orthog\_subspace} improves over \texttt{baseline} at $K=6$ with $10\times$ tighter seed variance, while non-orthogonal and Hadamard twins converge faster in 120 steps and all variants drop to $33\%$--$47\%$ under unseen clause reordering.}
+  \caption{(a)~Identical 16D payload recovery L2 error across $K=2..64$: $\mathrm{Cl}(N,0)$ maintains $0.00\text{e+00}$ error while HRR ($1.008$) and MAP VSA ($1.032$) saturate under crosstalk. (b)~Confound-free Verifier-OFF neural ablation with identical \texttt{role\_masks}: at $K=6$ unfamiliar clauses, \texttt{orthog\_subspace} ($93.23\% \pm 1.48\%$) is more stable than \texttt{baseline} ($84.51\% \pm 15.41\%$) but less accurate than \texttt{hrr\_hadamard\_vsa} ($99.22\% \pm 1.35\%$) and \texttt{non\_orth\_projection} ($96.62\% \pm 3.63\%$); verifier accuracy comes from the deterministic engine, and all variants drop to $33\%$--$47\%$ under unseen clause reordering.}
   \label{fig:clifford}
 \end{figure}
 
 \begin{table}[H]
 \centering
-\renewcommand{\arraystretch}{0.92}
+\setlength{\aboverulesep}{0pt}\setlength{\belowrulesep}{0pt}
+\renewcommand{\arraystretch}{1.08}
 \caption{\textbf{Top:} Identical 16D payload algebraic binding ($K=64$) with real byte accounting. \textbf{Bottom:} Verifier-OFF neural ablation (3 seeds, 120 steps, identical \texttt{role\_masks} for all variants).}
 \label{tab:capacity_ablation}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}lcccc@{}}
 \toprule
-\textbf{Algebraic Binding ($K=64$, $d=16$)} & \textbf{Recovery L2 Err} & \textbf{Min Cosine} & \textbf{Total Bytes (incl.\ Indices/Roles)} & \textbf{Engineering Role} \\
+\rowcolor{ctrlTint}
+\pgtablehead{Algebraic Binding ($K=64$, $d=16$)} & \pgtablehead{Recovery L2 Err} & \pgtablehead{Min Cosine} & \pgtablehead{Total Bytes (incl.\ Indices/Roles)} & \pgtablehead{Engineering Role} \\
 \midrule
 \textbf{Clifford $\mathrm{Cl}(N,0)$ Sparse Blades (Ours)} & \textbf{0.00e+00} & \textbf{1.0000} & 16,896 B (depth-3: 16,384 B) & Differentiable algebraic superposition \\
+\rowcolor{fillPaper}
 Sparse TPR (exact CPU baseline) & 0.00e+00 & 1.0000 & 9,216 B & Exact on CPU; discrete sparse keys \\
 Direct Role-Indexed Array (exact CPU) & 0.00e+00 & 1.0000 & 8,192 B & Smallest on CPU; non-differentiable \\
+\rowcolor{fillPaper}
 HRR Circular Conv (matched floats) & 1.0083 & 0.3313 & 532,480 B (8,192 B superpos.) & High crosstalk interference \\
 MAP Bipolar VSA (matched floats) & 1.0323 & 0.2559 & 73,728 B (8,192 B superpos.) & High crosstalk interference \\
+\rowcolor{fillPaper}
 Non-Orthogonal Linear Projection & 0.9324 & 0.4398 & 40,960 B & Cross-role interference \\
 \midrule
-\textbf{Neural Variant (Verifier OFF, Identical Masks)} & \textbf{Params} & \textbf{$K=3$ Unfam.} & \textbf{$K=6$ Unfam.} & \textbf{$K=6$ Reordered Unfam.} \\
+\rowcolor{ctrlTint}
+\pgtablehead{Neural Variant (Verifier OFF, Identical Masks)} & \pgtablehead{Params} & \pgtablehead{$K=3$ Unfam.} & \pgtablehead{$K=6$ Unfam.} & \pgtablehead{$K=6$ Reordered Unfam.} \\
 \midrule
 \texttt{baseline} (role-conditioned FFN) & 46,968 & $98.57\% \pm 1.25\%$ & $84.51\% \pm 15.41\%$ & $46.88\% \pm 11.27\%$ \\
+\rowcolor{fillPaper}
 \texttt{non\_orth\_projection} (role-gated twin) & 47,736 & $100.00\% \pm 0.00\%$ & $96.62\% \pm 3.63\%$ & $33.72\% \pm 5.33\%$ \\
 \texttt{hrr\_hadamard\_vsa} (multiplicative keys) & 46,328 & $99.74\% \pm 0.23\%$ & $99.22\% \pm 1.35\%$ & $34.37\% \pm 8.73\%$ \\
+\rowcolor{fillPaper}
 \textbf{\texttt{orthog\_subspace} (Orthonormal + $\mathrm{SO}(32)$)} & \textbf{46,200} & $96.88\% \pm 0.79\%$ & $\mathbf{93.23\% \pm 1.48\%}$ & $33.85\% \pm 6.99\%$ \\
 \bottomrule
 \end{tabular}}
@@ -537,52 +633,61 @@ Non-Orthogonal Linear Projection & 0.9324 & 0.4398 & 40,960 B & Cross-role inter
 
 \begin{table}[H]
 \centering
-\vspace{-3pt}
-\renewcommand{\arraystretch}{0.88}
-\caption{Honest positioning of Orthog-PhysGuard \texttt{v0.2.5} against existing symbolic, formal, unit, grammar, and vector-binding tools ($^*$routine Stages~1--4 p50; opt-in Stage~5 SymPy p50 $= 444.6\text{ ms}$; $^\dagger$surrogate baseline; $^\ddagger$qualitative role; N=64/240/40/48 are synthetic fixtures).}
+\vspace{-2pt}
+\setlength{\aboverulesep}{0pt}\setlength{\belowrulesep}{0pt}
+\renewcommand{\arraystretch}{1.08}
+\caption{Honest positioning of Orthog-PhysGuard \texttt{v0.2.6} against existing symbolic, formal, unit, grammar, and vector-binding tools ($^*$routine Stages~1--4 p50; opt-in Stage~5 SymPy p50 $= 444.6\text{ ms}$; $^\dagger$surrogate baseline; $^\ddagger$qualitative role; N=64/240/40/48 are author-written fixtures).}
 \label{tab:positioning}
-\vspace{-3pt}
+\vspace{-2pt}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}lcccccc@{}}
 \toprule
-\textbf{Tool / Category} & \textbf{$\mathbb{Q}^7$ SI / Gauge} & \textbf{Domain + AST Swaps} & \textbf{0-Num Laws} & \textbf{LLM Loop / Trie / MCP} & \textbf{Latency / Burden} & \textbf{Verified Score / Role} \\
+\rowcolor{ctrlTint}
+\pgtablehead{Tool / Category} & \pgtablehead{$\mathbb{Q}^7$ SI / Gauge} & \pgtablehead{Domain + AST Swaps} & \pgtablehead{0-Num Laws} & \pgtablehead{LLM Loop / Trie / MCP} & \pgtablehead{Latency / Burden} & \pgtablehead{Verified Score / Role} \\
 \midrule
 SymPy 1.14 CAS & Manual only & None built in & Engine only & None built in & p50 4.01--4.35\,ms & 44/64 (68.8\%); 155/240 (64.6\%) \\
+\rowcolor{fillPaper}
 Lean 4 / Coq / Isabelle / Z3$^\ddagger$ & Custom lib. & Manual axioms & Gold standard & High formal.\ friction & sec--min; tactics & Formal proofs (not replaced) \\
 Pint / \texttt{astropy.units} / Basic SI$^\dagger$ & Units only & None (0/7 kits) & None (0/30) & None built in & p50 0.27--0.54\,ms & 76/240 Int-SI; 155/240 Dict+7D \\
+\rowcolor{fillPaper}
 XGrammar / Outlines / Guidance$^\dagger$ & Syntax only & None & None & Logit mask only & 0.60--0.96\,ms guard & 1/12 (8.3\%) live ONNX \\
 HRR / MAP VSA \& Plain Dict & None alone & Dict+AST w/ rules & None alone & Non-diff.\ dict & Dict+AST 1.39\,ms & HRR 1.008; MAP 1.032 L2 ($K$=64) \\
-\textbf{Orthog-PhysGuard v0.2.5} & \textbf{Exact + gate} & \textbf{4 dom.\ + Cl/AST} & \textbf{Opt-in (50 laws)} & \textbf{MCP, Action, Cert} & \textbf{1.07--1.81\,ms*} & \textbf{64/64; 240/240; 40/40; 12/12} \\
+\rowcolor{fillPaper}
+\textbf{Orthog-PhysGuard v0.2.6} & \textbf{Exact + gate} & \textbf{4 dom.\ + Cl/AST} & \textbf{Opt-in (60 laws)} & \textbf{MCP, Action, Cert} & \textbf{1.07--1.81\,ms*} & \textbf{64/64; 240/240; 40/40; 12/12} \\
 \bottomrule
 \end{tabular}}
-\vspace{-4pt}
+\vspace{-2pt}
 \end{table}
 
+\clearpage
 \begin{pgbluebox}[Workflow Efficiency \& Honest Orthogonal-Basis Benefit]
 \footnotesize
-\textbf{Efficiency:} $1.96\times$ faster mean / $3.73\times$ faster p50 vs.\ SymPy~1.14 on $N=64$ ($1.07$ vs.\ $4.01\text{ ms}$; mean $2.71$ vs.\ $5.30\text{ ms}$); $2.40\times$ faster p50 on $N=240$ ($1.81$ vs.\ $4.35\text{ ms}$), invoking SymPy opt-in only for Stage~5 ($444.6\text{ ms}$ p50; $N=240$ mean $132.4\text{ ms}$). Peak RAM is $331.1\text{ KB}$ (fuzz) to $388.2\text{ KB}$ (CoolProp); zero proof-script authoring; $\$0.00127/\text{prob}$ est.\ retry cost.
+\textbf{Efficiency:} $1.96\times$ faster mean / $3.73\times$ faster p50 vs.\ SymPy~1.14 on $N=64$ ($1.07$ vs.\ $4.01\text{ ms}$; mean $2.71$ vs.\ $5.30\text{ ms}$); $2.40\times$ faster p50 on $N=240$ ($1.81$ vs.\ $4.35\text{ ms}$), invoking SymPy opt-in only for Stage~5 ($444.6\text{ ms}$ p50 in Study~E; $240.5\text{ ms}$ p50 in load telemetry; $N=240$ mean $132.4\text{ ms}$). Routine Stages~1--4 load telemetry (\texttt{production\_load\_benchmark.json}) measures $\text{p50} = 1.50\text{ ms}$ and $253.1\text{ KB}$ peak RAM ($331.1\text{ KB}$ fuzz; $388.2\text{ KB}$ CoolProp); zero proof-script authoring; estimated retry cost $\$0.00127/\text{prob}$ under the assumed $\$3/\$15$ per 1M token model.
 \textbf{Unified basis:} At $K=64, d=16$, $\mathrm{Cl}(N,0)$ yields $0.00\text{e+00}$ L2 ($1.0000$ min cos) vs.\ HRR ($1.0083$) and MAP ($1.0323$), providing a single differentiable basis for neural layers where discrete CPU dicts ($1.39\text{ ms}$) cannot backpropagate.
 \end{pgbluebox}
 
-\vspace{-5pt}
-\subsectionhead{Production Gate Infrastructure, Reproducibility \& Blind External Protocol}
-{\small Orthog-PhysGuard \texttt{v0.2.5} ships with 73 passing unit tests, C++17 CTest checks, a pinned lockfile (\texttt{requirements-\allowbreak benchmarks.\allowbreak lock.txt}), one-command reproduction (\texttt{reproduce\_\allowbreak benchmarks.py}), and a 5-gate integrity suite (\texttt{checks/\allowbreak publish\_gate.py}). PEP~562 lazy loading eliminates eager \texttt{torch}/\texttt{CoolProp}/\texttt{numpy} startup ($54.99\text{ s} \to 1.14\text{ s}$, $48\times$ faster cold start):
-\begin{itemize}[leftmargin=1.3em,itemsep=0.3pt,topsep=1pt,parsep=0pt]
-  \item \textbf{7-Tool MCP Plugin (Claude, Gemini, Codex, Cursor, VS Code):} Zero-dependency \texttt{stdio} server adding coupled chain propagation (\texttt{verify\_\allowbreak equation\_\allowbreak chain}), inline code/doc auditing (\texttt{verify\_\allowbreak code\_\allowbreak or\_\allowbreak document}), and 60 curated laws (32 benchmarked in Study~E + 18 extended laws), plus \texttt{orthog-physguard demo}.
-  \item \textbf{Repo Gate, GitHub Action, \texttt{pre-commit} \& \texttt{@physguard\_verified}:} \texttt{orthog-physguard gate} scans Python, MATLAB, C++, LaTeX, and Markdown inline \texttt{physguard:} specs with SARIF~2.1.0 annotations (\texttt{action.yml}, \texttt{.pre-commit-\allowbreak hooks.yaml}); \texttt{@physguard\_verified} enforces static/runtime contracts; \texttt{verify-cert} checks SHA-256 integrity.
-  \item \textbf{Blind External Evaluation (3-Arm End-to-End):} \texttt{blind\_external\_eval\_harness.py} and \texttt{blind\_external\_protocol/} evaluate real external engineer problems from raw question through Stage-0 extraction across Unverified LLM, Dict+AST (same rules), and Complete PhysGuard across all 9 workflow metrics incl.\ review time saved.
+\vspace{-4pt}
+\subsectionhead{Production Gate Infrastructure, Versioned Rulesets \& Reproducibility}
+{\small Orthog-PhysGuard \texttt{v0.2.6} bundles automated Python unit tests, C++17 CTest checks, a 10-tool zero-dependency \texttt{stdio} MCP server (Claude, Gemini, Codex, Cursor, VS Code) exposing 60 curated laws and external-source lookup tools, and three engineering-workflow guardrails:
+\begin{itemize}[leftmargin=1.3em,itemsep=0.5pt,topsep=1.2pt,parsep=0pt]
+  \item \textbf{Repository \& LaTeX Physics Gate:} \texttt{orthog-physguard gate} audits inline \texttt{physguard:} specs across Python, MATLAB, C++, LaTeX, and Markdown with SARIF~2.1.0 annotations via a GitHub Action (\texttt{action.yml}) and \texttt{pre-commit} hook (\texttt{.pre-commit-\allowbreak hooks.yaml}), alongside \texttt{@physguard\_verified} runtime contracts and SHA-256 certificate verification (\texttt{verify-cert}).
+  \item \textbf{Versioned Rulesets \& Bounded Execution:} Every verification report stamps the active ruleset version (\texttt{2026.12.v3}) and enforces hard bounded-execution guards ($4{,}096$-character equation cap, max AST depth~$64$, $1\text{ MiB}$ HTTP payload limit, and $500$-item batch cap; the guards are exercised in \texttt{production\_load\_benchmark.json}, recorded with v0.2.4 and ruleset \texttt{2026.12.v1}, and pass again on v0.2.5 and v0.2.6).
+  \item \textbf{Pinned Lockfile Reproducer:} All benchmark dependencies are pinned in \texttt{requirements-\allowbreak benchmarks.\allowbreak lock.txt} with a one-command reproducer (\texttt{reproduce\_\allowbreak benchmarks.py}) and a five-gate integrity suite (\texttt{checks/\allowbreak publish\_gate.py}).
   \item \textbf{Dual Licensing:} Free under GNU AGPL-3.0 for open-source, academic, and plugin use; commercial licenses and blind partner evaluations via \href{mailto:info@arecos.net}{info@arecos.net}.
 \end{itemize}\par}
 
-\vspace{-5pt}
-\subsectionhead{Honest Scope Boundaries and Ongoing Research}
-\begin{pgorangebox}[Explicit Engineering \& Research Scope Boundaries (\texttt{v0.2.5})]
+\vspace{-4pt}
+\subsectionhead{Limits and Explicit Scope Boundaries}
+\begin{pgorangebox}[Limits \& Explicit Engineering/Research Scope Boundaries (\texttt{v0.2.6})]
 \footnotesize
+\textbf{Core Limits:} Orthog-PhysGuard catches only the error classes it encodes; it does \emph{not} catch wrong input values, wrong modelling assumptions, or results that are dimensionally and symbolically consistent yet physically wrong. Live runs on 160 shorter instances produced zero real model errors; the 384-step long-chat HVAC plant pilot (Section~4.3) provides our first pre-registered real-error catches on \texttt{claude-sonnet-4-6} (12/12 fixed, 43.8\% $\to$ 100.0\%) and \texttt{claude-haiku-5-5} (Step~62 fixed), while \texttt{claude-sonnet-5-6} made 0/128 errors (single project domain, 3 Anthropic models); the included 3-arm blind external evaluation protocol (\texttt{evaluation\_kit/\allowbreak blind\_external\_protocol/}) still has no collected results.
+\vspace{2pt}
 \begin{enumerate}[leftmargin=1.3em,itemsep=0.4pt,topsep=0.6pt,parsep=0pt]
+  \item \textbf{No-value unit-conversion limits:} Without numeric values, (a)~absolute affine conversions such as $T_{\mathrm{K}} = T_{\mathrm{C}} + 273.15$ are rejected because the additive offset is not a multiplicative literal; (b)~a single literal combining a conversion and a physical prefactor (e.g., $577.35 = 1000/\sqrt{3}$) is rejected unless written separately; and (c)~a wrong conversion whose error ratio equals one of the equation's own literals (e.g., $L_{\mathrm{in}} = L_{\mathrm{ft}} \cdot 12 \cdot 12$) is accepted as a prefactor reading, reported as \texttt{DIMENSIONALLY\_CONSISTENT\_UNVERIFIED} naming that literal (never \texttt{VERIFIED}). With numeric values supplied, Stage~3 decides every one of these cases directly.
   \item \textbf{Algebraic grammar scope:} Supported expressions cover arithmetic, rational powers, and elementary functions; differential/integral operators (\texttt{integrate}, \texttt{diff}) are explicitly refused (\texttt{UNSUPPORTED\_EXPRESSION}), and undefined symbols return \texttt{MISSING\_DEFINITIONS} rather than being guessed.
-  \item \textbf{Opt-in Stage 5 latency:} Exact SymPy symbolic law verification runs at $\text{p50} = 444.6\text{ ms}$ ($\text{p95} = 3592\text{ ms}$ on transcendental LMTD/conduction), compared to $\text{p50} = 1.07\text{ ms}$ for Stages~1--4; Stage~5 is therefore opt-in when checking canonical laws.
+  \item \textbf{Opt-in Stage 5 latency:} Exact SymPy symbolic law verification runs at $\text{p50} = 444.6\text{ ms}$ ($\text{p95} = 3592\text{ ms}$ in Study~E; $\text{p50} = 240.5\text{ ms}$ in load telemetry), compared to $\text{p50} = 1.07$--$1.81\text{ ms}$ for Stages~1--4; Stage~5 is therefore opt-in when checking canonical laws.
   \item \textbf{Classical CPU dict vs.\ differentiable Clifford algebra:} For deterministic CPU-only lookup, plain role-indexed dictionaries match $\mathrm{Cl}(N,0)$ accuracy at lower memory and latency; $\mathrm{Cl}(N,0)$ and Cayley $\mathrm{SO}(K)$ are designed for continuous, differentiable composition inside neural architectures.
-  \item \textbf{Open-domain natural language generalization:} In confound-free neural ablations, all four neural variants degrade to $33\%$--$47\%$ under unseen token/clause reordering. Investigating why orthogonal discrete subspaces struggle to generalize to open-domain English (polysemy, latent role routing, continuous semantic superposition) remains active ongoing research separate from the deterministic engineering verifier.
+  \item \textbf{Open-domain natural language generalization:} In confound-free neural ablations, all four neural variants degrade to $33\%$--$47\%$ at $K=6$ under unseen token/clause reordering. Investigating why orthogonal discrete subspaces struggle to generalize to open-domain English (polysemy, latent role routing, continuous semantic superposition) remains active ongoing research separate from the deterministic engineering verifier.
 \end{enumerate}
 \end{pgorangebox}
 

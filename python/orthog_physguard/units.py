@@ -168,9 +168,7 @@ ATOMIC_UNITS: Dict[str, UnitSpec] = {
     "dC":            _u("dC",            (0, 0, 0, 1, 0, 0, 0), 1.0),
     "dF":            _u("dF",            (0, 0, 0, 1, 0, 0, 0), 5.0 / 9.0),
     "degC":          _u("degC",          (0, 0, 0, 1, 0, 0, 0), 1.0, True, 0.0, 273.15),
-    "C":             _u("C",             (0, 0, 0, 1, 0, 0, 0), 1.0, True, 0.0, 273.15),
     "degF":          _u("degF",          (0, 0, 0, 1, 0, 0, 0), 5.0 / 9.0, True, -32.0, 273.15),
-    "F":             _u("F",             (0, 0, 0, 1, 0, 0, 0), 5.0 / 9.0, True, -32.0, 273.15),
     # Electric current, amount, luminosity
     "A":             _u("A",             (0, 0, 0, 0, 1, 0, 0), 1.0),
     "mA":            _u("mA",            (0, 0, 0, 0, 1, 0, 0), 1e-3),
@@ -185,6 +183,7 @@ ATOMIC_UNITS: Dict[str, UnitSpec] = {
     "MHz":           _u("MHz",           (0, 0, -1, 0, 0, 0, 0), 1e6),
     "GHz":           _u("GHz",           (0, 0, -1, 0, 0, 0, 0), 1e9),
     "rpm":           _u("rpm",           (0, 0, -1, 0, 0, 0, 0), 1.0 / 60.0),
+    "F":             _u("F",             (-1, -2, 4, 0, 2, 0, 0), 1.0),
     "farad":         _u("farad",         (-1, -2, 4, 0, 2, 0, 0), 1.0),
     "mF":            _u("mF",            (-1, -2, 4, 0, 2, 0, 0), 1e-3),
     "uF":            _u("uF",            (-1, -2, 4, 0, 2, 0, 0), 1e-6),
@@ -193,6 +192,7 @@ ATOMIC_UNITS: Dict[str, UnitSpec] = {
     "H":             _u("H",             (1, 2, -2, 0, -2, 0, 0), 1.0),
     "mH":            _u("mH",            (1, 2, -2, 0, -2, 0, 0), 1e-3),
     "uH":            _u("uH",            (1, 2, -2, 0, -2, 0, 0), 1e-6),
+    "C":             _u("C",             (0, 0, 1, 0, 1, 0, 0), 1.0),
     "coulomb":       _u("coulomb",       (0, 0, 1, 0, 1, 0, 0), 1.0),
     "tesla":         _u("tesla",         (1, 0, -2, 0, -1, 0, 0), 1.0),
     "Wb":            _u("Wb",            (1, 2, -2, 0, -1, 0, 0), 1.0),
@@ -351,7 +351,7 @@ SI_PREFIXES: Dict[str, float] = {
 _SI_PREFIX_KEYS: Tuple[str, ...] = tuple(sorted(SI_PREFIXES.keys(), key=len, reverse=True))
 
 # Metric-prefixable root units (exact SI coherent base/derived + standard metric-scaled units).
-# Note: exact ATOMIC_UNITS entries (e.g. 'C'=degC, 'F'=degF, 'dC', 'dF', 'dK', 'min', 'cd')
+# Note: exact ATOMIC_UNITS entries (e.g. 'C'=coulomb, 'F'=farad, 'dC', 'dF', 'dK', 'min', 'cd')
 # always take strict precedence BEFORE prefix algebra runs.
 PREFIXABLE_SI_ROOTS: Dict[str, UnitSpec] = {
     "g":     ATOMIC_UNITS["g"],
@@ -490,19 +490,33 @@ def _resolve_si_prefixed_unit(name: str) -> Optional[UnitResolution]:
     return None
 
 
+class _CompoundUnitSemanticError(ValueError):
+    """Raised when an affine temperature or gauge pressure unit appears inside a compound unit."""
+
+
+def _resolve_local_atomic_unit(name: str) -> Optional[UnitResolution]:
+    """Resolve a single atomic unit token through Core -> Dynamic -> BIPM SI Prefixes (no external resolvers)."""
+    if name in ATOMIC_UNITS:
+        return UnitResolution(unit_spec=ATOMIC_UNITS[name], source="atomic_core", source_id=name)
+    if name in DYNAMIC_UNITS:
+        return DYNAMIC_UNITS[name]
+    return _resolve_si_prefixed_unit(name)
+
+
+def _hasCompoundUnitOperators(unit_text: str) -> bool:
+    """Return True if normalized unit text contains compound algebra operators."""
+    return any(ch in unit_text for ch in "*/^()")
+
+
 def _resolve_atomic_unit(
     name: str,
     *,
     allow_external_lookup: bool = False,
 ) -> Optional[UnitResolution]:
     """Resolve a single atomic unit token through Core -> Dynamic -> BIPM SI Prefixes -> External Resolvers."""
-    if name in ATOMIC_UNITS:
-        return UnitResolution(unit_spec=ATOMIC_UNITS[name], source="atomic_core", source_id=name)
-    if name in DYNAMIC_UNITS:
-        return DYNAMIC_UNITS[name]
-    prefixed = _resolve_si_prefixed_unit(name)
-    if prefixed is not None:
-        return prefixed
+    local = _resolve_local_atomic_unit(name)
+    if local is not None:
+        return local
     for resolver in _UNIT_RESOLVERS:
         res = resolver(name, allow_external_lookup)
         if res is not None:
@@ -535,15 +549,39 @@ def _normalize_unit_text(unit_str: str) -> str:
 
 
 def resolve_unit(unit_str: str, *, allow_external_lookup: bool = False) -> UnitResolution:
-    """Resolve any atomic, SI-prefixed, compound, or external (UCUM/QUDT) unit with provenance."""
+    """Resolve any atomic, SI-prefixed, compound, or external (UCUM/QUDT) unit with provenance.
+
+    Precedence: exact local atomic (Core -> Dynamic -> BIPM SI prefix) -> local compound algebra
+    over atomic tokens -> whole-expression external resolvers (UCUM/QUDT). This prevents external
+    whole-expression grammars (e.g. UCUM parsing 'ft/min' as femto-tonne/min) from overriding
+    standard core engineering units in compound expressions.
+    """
     raw = unit_str.strip()
     if not raw:
         raise ValueError("Empty unit string")
     cleaned = _normalize_unit_text(raw)
-    direct = _resolve_atomic_unit(cleaned, allow_external_lookup=allow_external_lookup)
-    if direct is not None:
-        return direct
-    # Whole-expression external resolution (supports UCUM bracketed/dot forms like '[Btu_IT]/h', 'mm[Hg]', 'kg.m/s2')
+    local = _resolve_local_atomic_unit(cleaned)
+    if local is not None:
+        return local
+    if not _hasCompoundUnitOperators(cleaned):
+        for candidate in (cleaned, raw):
+            for resolver in _UNIT_RESOLVERS:
+                ext = resolver(candidate, allow_external_lookup)
+                if ext is not None:
+                    return ext
+    if "[" not in raw and "]" not in raw:
+        try:
+            spec = parse_unit(
+                raw,
+                allow_external_lookup=allow_external_lookup,
+                _allowWholeExprExternal=False,
+            )
+            return UnitResolution(unit_spec=spec, source="compound_algebra", source_id=raw)
+        except _CompoundUnitSemanticError:
+            raise
+        except ValueError:
+            pass
+    # Whole-expression external fallback (supports UCUM bracketed/dot forms like '[Btu_IT]/h', 'mm[Hg]', 'kg.m/s2')
     for resolver in _UNIT_RESOLVERS:
         ext = resolver(raw, allow_external_lookup)
         if ext is not None:
@@ -552,7 +590,12 @@ def resolve_unit(unit_str: str, *, allow_external_lookup: bool = False) -> UnitR
     return UnitResolution(unit_spec=spec, source="compound_algebra", source_id=raw)
 
 
-def parse_unit(unit_str: str, *, allow_external_lookup: bool = False) -> UnitSpec:
+def parse_unit(
+    unit_str: str,
+    *,
+    allow_external_lookup: bool = False,
+    _allowWholeExprExternal: bool = True,
+) -> UnitSpec:
     """Parse an atomic, SI-prefixed, compound, or external physical unit expression
     (e.g. ``'W/(m^2*K)'``, ``'kJ/(kg*K)'``, ``'nm'``, ``'MeV'``, ``'BTU/h'``, ``'degC'``).
 
@@ -563,13 +606,21 @@ def parse_unit(unit_str: str, *, allow_external_lookup: bool = False) -> UnitSpe
         raise ValueError("Empty unit string")
     cleaned = _normalize_unit_text(raw)
 
-    direct = _resolve_atomic_unit(cleaned, allow_external_lookup=allow_external_lookup)
-    if direct is not None:
-        return direct.unit_spec
+    local = _resolve_local_atomic_unit(cleaned)
+    if local is not None:
+        return local.unit_spec
+
+    if not _hasCompoundUnitOperators(cleaned):
+        if _allowWholeExprExternal:
+            for candidate in (cleaned, raw):
+                for resolver in _UNIT_RESOLVERS:
+                    ext = resolver(candidate, allow_external_lookup)
+                    if ext is not None:
+                        return ext.unit_spec
 
     # If the string uses UCUM brackets (e.g. '[Btu_IT]/h', 'mm[Hg]') or external syntax,
     # try registered whole-expression external resolvers before local tokenizer.
-    if "[" in raw or "]" in raw:
+    if _allowWholeExprExternal and ("[" in raw or "]" in raw):
         for resolver in _UNIT_RESOLVERS:
             ext = resolver(raw, allow_external_lookup)
             if ext is not None:
@@ -609,10 +660,11 @@ def parse_unit(unit_str: str, *, allow_external_lookup: bool = False) -> UnitSpe
             tokens.append(("ID", cleaned[start:i]))
         else:
             # Give external resolvers (e.g. UCUM dot/bracket expressions) a chance before failing
-            for resolver in _UNIT_RESOLVERS:
-                ext = resolver(raw, allow_external_lookup)
-                if ext is not None:
-                    return ext.unit_spec
+            if _allowWholeExprExternal:
+                for resolver in _UNIT_RESOLVERS:
+                    ext = resolver(raw, allow_external_lookup)
+                    if ext is not None:
+                        return ext.unit_spec
             raise ValueError(f"Unsupported character '{ch}' in unit string '{unit_str}'")
 
     pos = [0]
@@ -706,12 +758,12 @@ def parse_unit(unit_str: str, *, allow_external_lookup: bool = False) -> UnitSpe
                 raise ValueError(f"Unknown unit symbol '{name}' in '{unit_str}'")
             spec = resolved.unit_spec
             if spec.is_affine_temp:
-                raise ValueError(
+                raise _CompoundUnitSemanticError(
                     f"Affine temperature unit '{name}' cannot appear inside compound unit '{unit_str}'; "
                     f"use 'K' or temperature-interval unit 'dC'/'dF'/'dK' instead."
                 )
             if spec.is_gauge_pressure:
-                raise ValueError(
+                raise _CompoundUnitSemanticError(
                     f"Gauge pressure unit '{name}' cannot appear inside compound unit '{unit_str}'; "
                     f"use absolute pressure ('Pa', 'kPa', 'bar', 'psia') instead."
                 )
@@ -722,11 +774,14 @@ def parse_unit(unit_str: str, *, allow_external_lookup: bool = False) -> UnitSpe
         dims, scale = parse_mul()
         if pos[0] != len(tokens):
             raise ValueError(f"Unexpected trailing token '{tokens[pos[0]][1]}' in unit '{unit_str}'")
+    except _CompoundUnitSemanticError:
+        raise
     except ValueError:
-        for resolver in _UNIT_RESOLVERS:
-            ext = resolver(raw, allow_external_lookup)
-            if ext is not None:
-                return ext.unit_spec
+        if _allowWholeExprExternal:
+            for resolver in _UNIT_RESOLVERS:
+                ext = resolver(raw, allow_external_lookup)
+                if ext is not None:
+                    return ext.unit_spec
         raise
     return UnitSpec(symbol=raw, dims=dims, si_scale=scale, is_affine_temp=False)
 

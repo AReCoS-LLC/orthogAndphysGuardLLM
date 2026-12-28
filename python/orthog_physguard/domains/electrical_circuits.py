@@ -19,7 +19,14 @@ from typing import Any, Dict, Mapping, Optional, Sequence, Set
 from ..expr_engine import ExpressionAnalysis, VariableSpec
 from ..registry import EquipmentContext, StatePointSpec
 from ..units import RationalDimVec
-from .thermo_hvac import DomainCheckResult, DomainPackage, _KNOWN_EXACT_CONSTANTS, _get_val_si
+from .thermo_hvac import (
+    DomainCheckResult,
+    DomainPackage,
+    _KNOWN_EXACT_CONSTANTS,
+    _get_val_si,
+    checkNumericConsistencyShared,
+    findUnverifiedMultipliers,
+)
 
 _RES_DIM = RationalDimVec.from_ints(1, 2, -3, 0, -2, 0, 0)
 _POW_DIM = RationalDimVec.from_ints(1, 2, -3, 0, 0, 0, 0)
@@ -131,35 +138,7 @@ class ElectricalCircuitsDomain(DomainPackage):
         abs_tol: float,
         res: DomainCheckResult,
     ) -> None:
-        if not analysis.dimensional_consistent:
-            res.numerical_status = "unverified"
-            res.numerical_details.append("Numeric comparison skipped: dimensional mismatch prevents comparing incompatible quantities.")
-            return
-        if not analysis.unit_scale_consistent:
-            res.numerical_status = "unverified"
-            res.numerical_details.append("Numeric comparison skipped: unit-scale mismatch must be resolved before numeric equality.")
-            return
-        if "=" not in equation or analysis.lhs_value_si is None or analysis.rhs_value_si is None:
-            res.numerical_status = "unverified"
-            res.numerical_details.append("Numeric recomputation skipped: one or more circuit variables lack numeric values.")
-            return
-        lhs, rhs = analysis.lhs_value_si, analysis.rhs_value_si
-        diff = abs(lhs - rhs)
-        scale = max(abs(lhs), abs(rhs), 1e-12)
-        if diff > max(abs_tol, rel_tol * scale):
-            res.numerical_status = "failed"
-            msg = (
-                f"Numeric equation mismatch: LHS evaluates to {lhs:.6g} SI while RHS evaluates to "
-                f"{rhs:.6g} SI (residual {diff:.4g} SI, relative error {diff / scale * 100.0:.2f}% > "
-                f"rel_tol {rel_tol * 100.0:.2f}%)."
-            )
-            res.numerical_details.append(msg)
-            res.detected_errors.append(msg)
-        else:
-            res.numerical_status = "passed"
-            msg = f"Independent SI recomputation passed (LHS = {lhs:.6g} SI, RHS = {rhs:.6g} SI, rel_err = {diff / scale:.2e} <= {rel_tol:g})."
-            res.numerical_details.append(msg)
-            res.satisfied_constraints.append(msg)
+        checkNumericConsistencyShared(equation, analysis, rel_tol, abs_tol, res)
 
     def _check_ohms_law(
         self,
@@ -256,11 +235,7 @@ class ElectricalCircuitsDomain(DomainPackage):
         variables: Mapping[str, VariableSpec],
         res: DomainCheckResult,
     ) -> None:
-        suspicious = [
-            c for c in analysis.dimensionless_multipliers
-            if abs(c) not in (0.0, 1.0)
-            and all(abs(abs(c) - k) > 1e-6 for k in _KNOWN_EXACT_CONSTANTS)
-        ]
+        suspicious = findUnverifiedMultipliers(analysis)
         if suspicious:
             res.unverified_aspects.append(
                 f"Unverified dimensionless multiplier(s) {suspicious}: dimensional consistency cannot confirm arbitrary constants."

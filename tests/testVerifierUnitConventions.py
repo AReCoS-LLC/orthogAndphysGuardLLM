@@ -6,6 +6,7 @@ parser continuation, BIPM farad (F vs degF), and analytical prefactors (Tasks 1-
 
 from __future__ import annotations
 
+import math
 import pathlib
 import sys
 import unittest
@@ -429,6 +430,67 @@ class TestNoValuePrefactorAttribution(unittest.TestCase):
              "V_LL": VariableSpec("V", 460.0), "pf": VariableSpec("1", 0.85)},
         )
         self.assertIn(rep.status, ("VERIFIED", "DIMENSIONALLY_CONSISTENT_UNVERIFIED"))
+
+    def testCompoundFtUnitsNotHijackedByUcumFemtoTonne(self) -> None:
+        """Regression for Known Limit 4: compound 'ft/min', 'ft/s', 'ft/s^2' must use core 'ft' ([L]),
+        not UCUM whole-expression 'f' (femto) + 't' (metric tonne) = 1e-12 kg."""
+        # Trigger lazy external resolver registration first
+        verify_engineering_answer("x = y", {"x": VariableSpec("m"), "y": VariableSpec("m")})
+
+        for u, expectedDims, expectedScale in [
+            ("ft/min", RationalDimVec.from_ints(0, 1, -1, 0, 0, 0, 0), 0.3048 / 60.0),
+            ("ft/s", RationalDimVec.from_ints(0, 1, -1, 0, 0, 0, 0), 0.3048),
+            ("ft/s^2", RationalDimVec.from_ints(0, 1, -2, 0, 0, 0, 0), 0.3048),
+        ]:
+            with self.subTest(unit=u):
+                spec = parse_unit(u)
+                self.assertEqual(spec.dims, expectedDims)
+                self.assertAlmostEqual(spec.si_scale, expectedScale, places=12)
+
+        # Missing /0.3048 (m/min instead of ft/min) must fail unit-scale check, NOT "expected kg/s"
+        repBad = verify_engineering_answer(
+            "u_x = sqrt(2*a_y*h_z*0.3048)*60",
+            {
+                "u_x": VariableSpec("ft/min"),
+                "a_y": VariableSpec("m/s^2"),
+                "h_z": VariableSpec("ft"),
+            },
+        )
+        self.assertEqual(repBad.status, "ERROR_DETECTED")
+        self.assertTrue(any("Unit-scale mismatch" in e for e in repBad.detected_errors), repBad.detected_errors)
+        self.assertFalse(
+            any("kg/s" in e or "Dimensional mismatch" in e for e in repBad.detected_errors),
+            repBad.detected_errors,
+        )
+
+        # Exact conversion to ft/min: accepted without values (2^(1/2) attributed as prefactor) and VERIFIED with values
+        repGoodNoVal = verify_engineering_answer(
+            "u_x = sqrt(2*a_y*h_z*0.3048)/0.3048*60",
+            {
+                "u_x": VariableSpec("ft/min"),
+                "a_y": VariableSpec("m/s^2"),
+                "h_z": VariableSpec("ft"),
+            },
+        )
+        self.assertEqual(repGoodNoVal.status, "DIMENSIONALLY_CONSISTENT_UNVERIFIED", repGoodNoVal.detected_errors)
+
+        aVal, hVal = 9.81, 10.0
+        uVal = math.sqrt(2.0 * aVal * hVal * 0.3048) / 0.3048 * 60.0
+        repGoodVal = verify_engineering_answer(
+            "u_x = sqrt(2*a_y*h_z*0.3048)/0.3048*60",
+            {
+                "u_x": VariableSpec("ft/min", uVal),
+                "a_y": VariableSpec("m/s^2", aVal),
+                "h_z": VariableSpec("ft", hVal),
+            },
+        )
+        self.assertEqual(repGoodVal.status, "VERIFIED", repGoodVal.detected_errors)
+
+        # Verify UCUM whole-expression fallback still works when local compound algebra does not apply
+        from orthog_physguard.units import resolve_unit
+        self.assertEqual(resolve_unit("ft/min").source, "compound_algebra")
+        self.assertEqual(resolve_unit("kg.m/s2").unit_spec.dims, RationalDimVec.from_ints(1, 1, -2, 0, 0, 0, 0))
+        self.assertEqual(resolve_unit("[Btu_IT]/h").unit_spec.dims, RationalDimVec.from_ints(1, 2, -3, 0, 0, 0, 0))
 
 
 if __name__ == "__main__":

@@ -99,8 +99,9 @@ Inside expression evaluation, a gauge variable carries its differential SI value
 
 ---
 
-## 5. BIPM SI Symbols `C` (Coulomb) and `F` (Farad) vs. `degC`/`°C` and `degF`/`°F`
+## 5. BIPM SI Symbols `C` (Coulomb) and `F` (Farad) & Compound-Unit Precedence
 
 Per the BIPM SI Brochure (9th ed., Table 4):
 - **`C`** is the coherent SI derived unit of electric charge, **coulomb** ($\mathrm{T}\mathrm{I}$, scale `1.0`, consistent with `uC`, `mC`, `nC`, `pC` and alias `coulomb`). Degrees Celsius is strictly **`degC`** and **`°C`**.
 - **`F`** is the coherent SI derived unit of capacitance, **farad** ($\mathrm{M}^{-1}\mathrm{L}^{-2}\mathrm{T}^{4}\mathrm{I}^{2}$, scale `1.0`, consistent with `mF`, `uF`, `nF`, `pF` and alias `farad`). Degrees Fahrenheit is strictly **`degF`** and **`°F`**.
+- **Compound-unit resolution precedence (`units.py`):** Exact local atomic units (Core $\to$ Dynamic $\to$ BIPM SI prefix) and local compound algebra over atomic tokens take precedence over whole-expression external parsers (UCUM/QUDT). This prevents external grammars such as UCUM—where bare `ft` denotes femto-tonne ($10^{-12}\text{ kg}$) rather than international foot (`[ft_i]`)—from silently overriding core engineering symbols in compound units (`ft/min`, `ft/s`, `ft/s^2`), while preserving UCUM/QUDT fallback for bracketed or dot-syntax forms (`[Btu_IT]/h`, `mm[Hg]`, `kg.m/s2`).

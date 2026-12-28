@@ -1,0 +1,311 @@
+# SPDX-License-Identifier: AGPL-3.0-only OR Commercial
+# Copyright (c) 2026 Ahmed Hussein (AReCoS LLC)
+"""First-principles unit tests for real-world unit conventions, gauge pressure algebra,
+parser continuation, BIPM farad (F vs degF), and analytical prefactors (Tasks 1-6).
+"""
+
+from __future__ import annotations
+
+import pathlib
+import sys
+import unittest
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+PY_SRC = ROOT / "python"
+if str(PY_SRC) not in sys.path:
+    sys.path.insert(0, str(PY_SRC))
+
+from orthog_physguard import VariableSpec, convert_value, parse_unit, verify_engineering_answer
+from orthog_physguard.units import RationalDimVec
+
+
+class TestUnitConventionsAndRealWorldUnits(unittest.TestCase):
+    """Task 1: Explicit quantity vs numeric_value conventions with and without values."""
+
+    def testNumericValueLiteralConversionShuntPower(self) -> None:
+        varsShunt = {
+            "P_w": VariableSpec("W", 0.045),
+            "I_ma": VariableSpec("mA", 150.0),
+            "R_ohm": VariableSpec("Ohm", 2.0),
+        }
+        # Correct numeric_value form with literal /1000
+        repRaw = verify_engineering_answer("P_w = (I_ma / 1000)^2 * R_ohm", varsShunt, domain="electrical_circuits")
+        self.assertEqual(repRaw.status, "VERIFIED", repRaw.explanation)
+        self.assertEqual(repRaw.unit_convention_matched, "numeric_value")
+        self.assertIn("No revision needed", repRaw.llm_feedback)
+
+        # Quantity-calculus form accepted under quantity and auto conventions, rejected under numeric_value
+        repQty = verify_engineering_answer(
+            "P_w = I_ma^2 * R_ohm", varsShunt, domain="electrical_circuits", unit_convention="quantity"
+        )
+        self.assertEqual(repQty.status, "VERIFIED", repQty.explanation)
+        self.assertEqual(repQty.unit_convention_matched, "quantity")
+
+        repAuto = verify_engineering_answer(
+            "P_w = I_ma^2 * R_ohm", varsShunt, domain="electrical_circuits", unit_convention="auto"
+        )
+        self.assertEqual(repAuto.status, "VERIFIED", repAuto.explanation)
+        self.assertEqual(repAuto.unit_convention_matched, "quantity")
+
+        repStrictNum = verify_engineering_answer(
+            "P_w = I_ma^2 * R_ohm", varsShunt, domain="electrical_circuits", unit_convention="numeric_value"
+        )
+        self.assertEqual(repStrictNum.status, "ERROR_DETECTED")
+        self.assertIsNone(repStrictNum.unit_convention_matched)
+
+        # Wrong conversion factor (/1000 instead of /1000^2) rejected in ALL conventions
+        for conv in ("numeric_value", "quantity", "auto"):
+            repBad = verify_engineering_answer(
+                "P_w = I_ma^2 * R_ohm / 1000", varsShunt, domain="electrical_circuits", unit_convention=conv
+            )
+            self.assertEqual(repBad.status, "ERROR_DETECTED", f"Expected failure under {conv}")
+
+    def testNumericValueAirflowCfmAndDegF(self) -> None:
+        cfmToM3s = 0.00047194744320000004
+        qExpected = 2000.0 * cfmToM3s * 1.2 * 1006.0 * (75.0 - 55.0) * 5.0 / 9.0
+        varsAir = {
+            "Q": VariableSpec("W", qExpected),
+            "V_cfm": VariableSpec("cfm", 2000.0),
+            "rho": VariableSpec("kg/m^3", 1.2),
+            "cp": VariableSpec("J/(kg*K)", 1006.0),
+            "T2": VariableSpec("degF", 75.0),
+            "T1": VariableSpec("degF", 55.0),
+        }
+        repOk = verify_engineering_answer(
+            "Q = V_cfm * 0.00047194745 * rho * cp * (T2 - T1) * 5 / 9", varsAir, domain="thermo_hvac"
+        )
+        self.assertEqual(repOk.status, "VERIFIED", repOk.explanation)
+        self.assertEqual(repOk.unit_convention_matched, "numeric_value")
+
+        # Missing 5/9 factor (off by 1.8x) rejected under all modes
+        for conv in ("numeric_value", "auto"):
+            repMiss18 = verify_engineering_answer(
+                "Q = V_cfm * 0.00047194745 * rho * cp * (T2 - T1)", varsAir, domain="thermo_hvac", unit_convention=conv
+            )
+            self.assertEqual(repMiss18.status, "ERROR_DETECTED", f"Missing 5/9 not caught under {conv}")
+
+    def testSeededNoValueConventionChecks(self) -> None:
+        # Without numeric values, deterministic seeded sampling validates conversion factors
+        varsNoVal = {"P_w": "W", "I_ma": "mA", "R_ohm": "Ohm"}
+        repGoodRaw = verify_engineering_answer(
+            "P_w = (I_ma / 1000)^2 * R_ohm", varsNoVal, domain="electrical_circuits"
+        )
+        self.assertEqual(repGoodRaw.status, "DIMENSIONALLY_CONSISTENT_UNVERIFIED", repGoodRaw.explanation)
+        self.assertEqual(repGoodRaw.unit_convention_matched, "numeric_value")
+
+        # Missing 1000x factor rejected without values under numeric_value and auto (wrong /1000)
+        repBadFactor = verify_engineering_answer(
+            "P_w = I_ma^2 * R_ohm / 1000", varsNoVal, domain="electrical_circuits"
+        )
+        self.assertEqual(repBadFactor.status, "ERROR_DETECTED")
+        repBadFactorAuto = verify_engineering_answer(
+            "P_w = I_ma^2 * R_ohm / 1000", varsNoVal, domain="electrical_circuits", unit_convention="auto"
+        )
+        self.assertEqual(repBadFactorAuto.status, "ERROR_DETECTED")
+
+        # Missing 5/9 factor (1.8x) rejected without values
+        varsAirNoVal = {"Q": "W", "V_cfm": "cfm", "rho": "kg/m^3", "cp": "J/(kg*K)", "T2": "degF", "T1": "degF"}
+        repAirOk = verify_engineering_answer(
+            "Q = V_cfm * 0.00047194745 * rho * cp * (T2 - T1) * 5 / 9", varsAirNoVal, domain="thermo_hvac"
+        )
+        self.assertEqual(repAirOk.status, "DIMENSIONALLY_CONSISTENT_UNVERIFIED", repAirOk.explanation)
+        repAirBad = verify_engineering_answer(
+            "Q = V_cfm * 0.00047194745 * rho * cp * (T2 - T1)", varsAirNoVal, domain="thermo_hvac"
+        )
+        self.assertEqual(repAirBad.status, "ERROR_DETECTED")
+
+        # Tons of refrigeration (3.51685) and horsepower (745.7) conversion checks without values
+        varsTon = {"Q_tons": "ton_ref", "m_ref": "kg/s", "h2": "kJ/kg", "h1": "kJ/kg"}
+        self.assertEqual(
+            verify_engineering_answer("Q_tons = m_ref * (h2 - h1) / 3.51685284", varsTon, domain="thermo_hvac").status,
+            "DIMENSIONALLY_CONSISTENT_UNVERIFIED",
+        )
+        self.assertEqual(
+            verify_engineering_answer("Q_tons = m_ref * (h2 - h1) / 12000", varsTon, domain="thermo_hvac").status,
+            "ERROR_DETECTED",
+        )
+
+    def testAffineSpanTransducerCalibrationAndRejectBareOffset(self) -> None:
+        varsTx = {
+            "p_meas": VariableSpec("kPa", 500.0),
+            "p_lo": VariableSpec("kPa", 0.0),
+            "p_hi": VariableSpec("kPa", 1000.0),
+            "I_loop": VariableSpec("mA", 12.0),
+        }
+        repTx = verify_engineering_answer(
+            "p_meas = p_lo + (p_hi - p_lo) * (I_loop - 4) / (20 - 4)", varsTx, domain="electrical_circuits"
+        )
+        self.assertEqual(repTx.status, "VERIFIED", repTx.explanation)
+
+        # Bare literal added to dimensional quantity WITHOUT span divisor MUST still be rejected
+        repBareOffset = verify_engineering_answer(
+            "Q_dot = h_conv * A_area * (T1 - T2) + 5",
+            {
+                "Q_dot": VariableSpec("W", 5005.0),
+                "h_conv": VariableSpec("W/(m^2*K)", 50.0),
+                "A_area": VariableSpec("m^2", 2.0),
+                "T1": VariableSpec("K", 350.0),
+                "T2": VariableSpec("K", 300.0),
+            },
+            domain="thermo_hvac",
+        )
+        self.assertEqual(repBareOffset.status, "ERROR_DETECTED")
+        self.assertFalse(repBareOffset.dimensional_consistent)
+
+
+class TestGaugePressureAlgebraAndParserFix(unittest.TestCase):
+    """Tasks 2 & 3: Gauge pressure difference algebra, user p_atm, and parser continuation."""
+
+    def testGaugePlusAbsoluteProducesAbsoluteAndHonorsUserPatm(self) -> None:
+        # Custom high-altitude p_atm = 12.2 psia (Denver) — must NOT silently add 14.696 psia!
+        pAtmCustom = 12.2
+        crExpected = (250.0 + pAtmCustom) / (60.0 + pAtmCustom)
+        repCr = verify_engineering_answer(
+            "CR_comp = (p_dis + p_atm) / (p_suc + p_atm)",
+            {
+                "CR_comp": VariableSpec("1", crExpected),
+                "p_dis": VariableSpec("psig", 250.0),
+                "p_suc": VariableSpec("psig", 60.0),
+                "p_atm": VariableSpec("psia", pAtmCustom),
+            },
+            domain="thermo_hvac",
+        )
+        self.assertEqual(repCr.status, "VERIFIED", repCr.explanation)
+        self.assertFalse(any("101325" in m for m in repCr.missing_context))
+
+        # Ratio of gauge pressures MUST still fail
+        repBadRatio = verify_engineering_answer(
+            "CR_comp = p_dis / p_suc",
+            {
+                "CR_comp": VariableSpec("1", 250.0 / 60.0),
+                "p_dis": VariableSpec("psig", 250.0),
+                "p_suc": VariableSpec("psig", 60.0),
+            },
+            domain="thermo_hvac",
+        )
+        self.assertEqual(repBadRatio.status, "ERROR_DETECTED")
+        self.assertIn("gauge pressure", repBadRatio.explanation.lower())
+
+        # Adding two gauge pressures MUST still fail
+        repAddTwoGauge = verify_engineering_answer(
+            "p_tot = p_1 + p_2",
+            {"p_tot": VariableSpec("psia", 200.0), "p_1": VariableSpec("psig", 100.0), "p_2": VariableSpec("psig", 100.0)},
+            domain="fluid_systems",
+        )
+        self.assertEqual(repAddTwoGauge.status, "ERROR_DETECTED")
+        self.assertIn("gauge pressure", repAddTwoGauge.explanation.lower())
+
+    def testGaugeTimesNonPressureMechanicalForceAndHydraulicPower(self) -> None:
+        # Net piston force F = p_g * A (gauge pressure is net pressure across piston facing atmosphere!)
+        pGPa = 200e3  # 200 kPag
+        areaM2 = 0.01
+        repPiston = verify_engineering_answer(
+            "F_net = p_g * A_piston * 1000",
+            {
+                "F_net": VariableSpec("N", pGPa * areaM2),
+                "p_g": VariableSpec("kPag", 200.0),
+                "A_piston": VariableSpec("m^2", areaM2),
+            },
+            domain="mechanics_structures",
+        )
+        self.assertEqual(repPiston.status, "VERIFIED", repPiston.explanation)
+
+        # Pure quantity form F_net = p_g * A_piston under quantity convention
+        repPistonQty = verify_engineering_answer(
+            "F_net = p_g * A_piston",
+            {
+                "F_net": VariableSpec("N", pGPa * areaM2),
+                "p_g": VariableSpec("kPag", 200.0),
+                "A_piston": VariableSpec("m^2", areaM2),
+            },
+            domain="mechanics_structures",
+            unit_convention="quantity",
+        )
+        self.assertEqual(repPistonQty.status, "VERIFIED", repPistonQty.explanation)
+
+    def testGaugeInIdealGasFlaggedAndParserDoesNotEmitTrailingSlashSyntaxError(self) -> None:
+        # Task 3 regression test: y = p_g * b / c with gauge pressure in ideal gas MUST report
+        # gauge pressure error, NEVER "Syntax error: Unexpected trailing token '/'".
+        repIdealBad = verify_engineering_answer(
+            "m_air = p_g * V_tank / (R_air * (T_tank + 273.15))",
+            {
+                "m_air": VariableSpec("kg", 1.40529),
+                "p_g": VariableSpec("kPag", 500.0),
+                "V_tank": VariableSpec("L", 200.0),
+                "R_air": VariableSpec("J/(kg*K)", 287.05),
+                "T_tank": VariableSpec("degC", 25.0),
+            },
+            domain="fluid_systems",
+        )
+        self.assertEqual(repIdealBad.status, "ERROR_DETECTED")
+        self.assertEqual(repIdealBad.checks["syntax"].status, "passed")
+        self.assertNotIn("Unexpected trailing token", repIdealBad.explanation)
+        self.assertIn("gauge pressure", repIdealBad.explanation.lower())
+
+        # Fixed ideal-gas equation with p_g + p_atm and T_tank + 273.15 MUST pass VERIFIED!
+        mExpected = (500.0 + 101.325) * 200.0 / (287.05 * (25.0 + 273.15))
+        repIdealOk = verify_engineering_answer(
+            "m_air = (p_g + p_atm) * V_tank / (R_air * (T_tank + 273.15))",
+            {
+                "m_air": VariableSpec("kg", mExpected),
+                "p_g": VariableSpec("kPag", 500.0),
+                "p_atm": VariableSpec("kPaa", 101.325),
+                "V_tank": VariableSpec("L", 200.0),
+                "R_air": VariableSpec("J/(kg*K)", 287.05),
+                "T_tank": VariableSpec("degC", 25.0),
+            },
+            domain="fluid_systems",
+        )
+        self.assertEqual(repIdealOk.status, "VERIFIED", repIdealOk.explanation)
+
+
+class TestFaradUnitAndHardC06Prefactors(unittest.TestCase):
+    """Tasks 4 & 5: BIPM F = farad (degF / °F = Fahrenheit) and HARD-C06 exact integer prefactors."""
+
+    def testUnitSymbolFIsFaradAndDegFIsFahrenheit(self) -> None:
+        fSpec = parse_unit("F")
+        self.assertFalse(fSpec.is_affine_temp)
+        self.assertEqual(fSpec.dims, RationalDimVec.from_ints(-1, -2, 4, 0, 2, 0, 0))
+        self.assertAlmostEqual(fSpec.si_scale, 1.0, places=12)
+        self.assertAlmostEqual(convert_value(1e6, "uF", "F"), 1.0, places=12)
+
+        degFSpec = parse_unit("degF")
+        self.assertTrue(degFSpec.is_affine_temp)
+        self.assertAlmostEqual(convert_value(68.0, "degF", "degC"), 20.0, places=6)
+        self.assertAlmostEqual(convert_value(68.0, "°F", "degC"), 20.0, places=6)
+
+        # RC capacitor energy using "F" directly now passes VERIFIED!
+        repCap = verify_engineering_answer(
+            "E_cap = 0.5 * C_cap * V_src^2",
+            {
+                "E_cap": VariableSpec("J", 0.5 * 1e-3 * 24.0 ** 2),
+                "C_cap": VariableSpec("F", 1e-3),
+                "V_src": VariableSpec("V", 24.0),
+            },
+            domain="electrical_circuits",
+        )
+        self.assertEqual(repCap.status, "VERIFIED", repCap.explanation)
+
+    def testHardC06SimplySupportedJoistReturnsVerified(self) -> None:
+        # Task 5: exact analytical integer prefactors 5 and 32 must verify when Stage 3 numeric passes
+        delta = 5.0 * 2400.0 * 0.4 * (4.0 ** 4) / (32.0 * 1.0e10 * 0.05 * (0.2 ** 3))
+        repJoist = verify_engineering_answer(
+            "delta_max = 5 * q_floor * b_trib * L_span^4 / (32 * E_mod * b_sec * d_sec^3)",
+            {
+                "delta_max": VariableSpec("m", delta),
+                "q_floor": VariableSpec("Pa", 2400.0),
+                "b_trib": VariableSpec("m", 0.4),
+                "L_span": VariableSpec("m", 4.0),
+                "E_mod": VariableSpec("Pa", 1.0e10),
+                "b_sec": VariableSpec("m", 0.05),
+                "d_sec": VariableSpec("m", 0.2),
+            },
+            domain="mechanics_structures",
+        )
+        self.assertEqual(repJoist.status, "VERIFIED", repJoist.explanation)
+        self.assertEqual(repJoist.checks["numerical"].status, "passed")
+        self.assertEqual(repJoist.checks["physical_constraints"].status, "passed")
+
+
+if __name__ == "__main__":
+    unittest.main()

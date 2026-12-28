@@ -654,6 +654,10 @@ def verify_engineering_answer(
             law_unverified = True
             dom_res.unverified_aspects.append(law_res.summary)
 
+    for note in analysis.unitAttributionNotes:
+        if note not in dom_res.unverified_aspects:
+            dom_res.unverified_aspects.append(note)
+
     if all_errors:
         status = "ERROR_DETECTED"
         explanation = " ".join(all_errors)

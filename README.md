@@ -1,8 +1,15 @@
-# Orthog-PhysGuard (`orthogAndphysGuardLLM` v0.2.4)
+# Orthog-PhysGuard (`orthogAndphysGuardLLM` v0.2.6 · Ruleset `2026.12.v3`)
 
-**Deterministic physics, 7D SI unit, same-unit AST swap, and symbolic governing-law verification for Engineering AI — routine checks (Stages 1–4) at `p50 = 1.07–1.81 ms`, opt-in Stage 5 symbolic law checks at `p50 = 444.6 ms`, zero required Python dependencies, and tamper-evident SHA-256 Verification Certificates.**
+**The 4 ms, `$0.00`-runtime deterministic physics compiler & CI audit layer for human- and AI-drafted engineering calculations.**
 
-*Separates **(1) External Verifier Product Value** — engineering coverage across 4 domains, 60 curated textbook laws (+ opt-in Wikidata/TheorIA external laws, NIST CODATA 2022, UCUM v2.3, QUDT), actionable diagnostics, 10-tool MCP plugin (Claude/Gemini/Codex/Cursor/VS Code), GitHub Action SARIF 2.1.0, `pre-commit`, `@physguard_verified`, REST/Docker, and SHA-256 audit reports — from **(2) Differentiable Orthogonal Representation** (`Cl(N,0)` + Cayley `SO(K)` for open-weight neural models, evaluated separately).*
+Verify algebraic engineering equations across **4 disciplines** (HVAC-R, fluids, structures, electrical), **60 curated governing laws**, **176 built-in atomic units**, **355 bundled NIST CODATA 2022 constants**, explicit ISO 80000-1 unit conventions (`numeric_value` / `quantity` / `auto`), gauge-pressure & affine-temperature algebra, BIPM `C` (coulomb) / `F` (farad) symbols, offline-first authoritative lookups (BIPM SI, UCUM v2.3, QUDT, Wikidata), and tamper-evident SHA-256 Verification Certificates — with **routine checks (Stages 1–4) at `p50 = 1.07–1.81 ms`** (`1.55–4.56 ms` in live multi-step chats), **opt-in Stage 5 symbolic law checks at `p50 = 444.6 ms`** (`240.5 ms` warm load telemetry), and **zero required Python dependencies**.
+
+> **Why deterministic physics verification still matters as LLMs improve:**
+> 1. **Engineering sign-off requires deterministic proof, not "99% probabilistic":** one unflagged unit-conversion or decimal slip can silently cascade across dozens of dependent design calculations.
+> 2. **Proven cascade prevention on real unplanted live-LLM runs:** in our pre-registered 64-step continuous-chat HVAC plant pilot (`384` steps, zero planted errors), Orthog-PhysGuard lifted `claude-sonnet-4-6` from **`43.8%` (`28/64`, `36` errors)** to **`100.0%` (`64/64`, `12/12` fixed, `25 → 0` cascades)** at `3.77 ms` p50 and `$0.00` verifier compute.
+> 3. **10× LLM cost arbitrage & safe on-prem deployment:** pair a fast, low-cost model (`claude-haiku-5-5` verified at **`$0.17`** per 64-step plant chat vs. `claude-sonnet-5-6` at **`$1.74`**) or an air-gapped local model with a deterministic CI & runtime physics gate.
+
+*Separates **(1) External Verifier Product Value** — deterministic verification, actionable diagnostics, 10-tool MCP plugin (Claude/Gemini/Codex/Cursor/VS Code), GitHub Action SARIF 2.1.0, `pre-commit`, `@physguard_verified`, REST/Docker, and SHA-256 audit certificates — from **(2) Differentiable Orthogonal Representation** (`Cl(N,0)` + Cayley `SO(K)` for open-weight neural models, evaluated separately).*
 
 Developed by **Ahmed Hussein — [AReCoS LLC](https://arecos.net)** (`info@arecos.net`).
 
@@ -56,7 +63,7 @@ print(rep.to_markdown())     # Downloadable reviewable audit report
 ```bash
 # Or start the zero-dependency REST API (OpenAI / Claude / Gemini / MATLAB / TypeScript clients)
 python -m orthog_physguard serve --host 127.0.0.1 --port 8080
-# Or deploy air-gapped via Docker: docker build -t orthog-physguard:0.2.4 . && docker run -p 8080:8080 orthog-physguard:0.2.4
+# Or deploy air-gapped via Docker: docker build -t orthog-physguard:0.2.6 . && docker run -p 8080:8080 orthog-physguard:0.2.6
 ```
 
 *Provider adapters for OpenAI, Anthropic Claude, and Google Gemini live in [`examples/llm_providers.py`](examples/llm_providers.py). Batch auditing & declarative JSON custom rules live in [`python/orthog_physguard/batch.py`](python/orthog_physguard/batch.py).*
@@ -71,8 +78,8 @@ Use Orthog-PhysGuard directly inside **Claude Code**, **Claude Desktop**, **Goog
 - **10 Tools exposed:** `verify_engineering_equation` (5-stage verifier), `verify_governing_law` (Stage 5 exact symbolic term/constant/sign check across **60 curated canonical laws** + opt-in live Wikidata/TheorIA lookup), `verify_role_bindings` (Clifford `Cl(N,0)` AST same-unit swap check), `verify_equation_chain` (coupled multi-step SI handoff propagation & upstream-failure blocking), `verify_code_or_document` (Python/MATLAB/C++/LaTeX/Markdown inline `physguard:` gate), `verify_engineering_batch`, `list_domains_and_units`, **`lookup_governing_law`**, **`lookup_unit_or_constant`**, and **`sync_knowledge_sources`**.
 
 ```bash
-# 1. Install the pinned v0.2.4 zero-dependency Python engine (once)
-pip install "git+https://github.com/AReCoS-LLC/orthogAndphysGuardLLM.git@v0.2.4"
+# 1. Install the pinned v0.2.6 zero-dependency Python engine (once)
+pip install "git+https://github.com/AReCoS-LLC/orthogAndphysGuardLLM.git@v0.2.6"
 orthog-physguard demo --cert-out cert.html   # 4-case terminal walkthrough + SHA-256 certificate
 orthog-physguard verify-cert cert.html       # Cryptographic tamper check
 
@@ -129,7 +136,7 @@ Beyond interactive chat, Orthog-PhysGuard enforces the exact same deterministic 
 2. **Drop-In GitHub Action ([`action.yml`](action.yml)) & `pre-commit` Hook ([`.pre-commit-hooks.yaml`](.pre-commit-hooks.yaml)):**
    ```yaml
    # .github/workflows/physics-gate.yml
-   - uses: AReCoS-LLC/orthogAndphysGuardLLM@v0.2.4
+   - uses: AReCoS-LLC/orthogAndphysGuardLLM@v0.2.6
      with:
        paths: "src/ docs/ paper/"
        sarif-file: "orthog-physguard.sarif"
@@ -167,25 +174,62 @@ Beyond interactive chat, Orthog-PhysGuard enforces the exact same deterministic 
 
 ---
 
-## What's New: One Orthogonal Backbone Across Two Layers
+## Live-LLM Verification Results (`v0.2.6` · Zero Planted Errors)
+
+### Comparison Table #1 — Pre-Registered 64-Step Continuous-Chat HVAC Plant Stress Pilot (`384` Steps)
+
+Full audit report: [`benchmarks/results/longChatStressResults_20261228.md`](benchmarks/results/longChatStressResults_20261228.md) · Pre-registration: [`benchmarks/longChatStressPreRegistration.md`](benchmarks/longChatStressPreRegistration.md) · Frozen problem-set SHA-256: `89c2952c…` (`max_tokens = 2000`, 2 mid-chat design revisions, up to 49-step recall, **zero planted errors in any prompt**; Orthog-PhysGuard `v0.2.6`, ruleset `2026.12.v3`, `$0.00` verifier runtime).
+
+| Model | Arm | Final Correct | Real Errors (Root / Cascaded) | Fixed After Feedback | Broken After FP\* | Guard p50 | Actual LLM Cost | Takeaway |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| `claude-haiku-5-5` | `verifierOff` | 64/64 (100.0%) | 0 (0 / 0) | — | 0 | 3.76 ms | `$0.16` | Baseline fast model |
+| **`claude-haiku-5-5`** | **`verifierOn`** | **63/64 (98.4%)†** | **1 (1 / 0)** | **1/1** *(Step 62 add slip)* | **1\*** | **3.76 ms** | **`$0.17`** | **10× cheaper than Sonnet 5.6** |
+| `claude-sonnet-5-6` | `verifierOff` | 64/64 (100.0%) | 0 (0 / 0) | — | 0 | 4.56 ms | `$1.74` | 0/128 errors across both arms |
+| `claude-sonnet-5-6` | `verifierOn` | 64/64 (100.0%) | 0 (0 / 0) | 0 | 0 | 4.51 ms | `$1.88` | Zero broken answers (`+$0.14`) |
+| `claude-sonnet-4-6` | `verifierOff` | **28/64 (43.8%)** | **36 (11 / 25)** *(4 eq bugs: LCS-19/35/53/61)* | 0 | 0 | 1.55 ms | `$1.31` | 1 unit bug cascaded into 25 errors |
+| **`claude-sonnet-4-6`** | **`verifierOn`** | **64/64 (100.0%)** | **12 (12 / 0)** | **12/12 (100%)** | **0** | **3.77 ms** | **`$2.58`** | **`25 → 0` cascades** (`+$1.27` retry, `$0.00` guard) |
+| **Total (`384` steps)** | **6 chats** | **347/384** *(Off: 156/192 · On: 191/192)* | **49/384** *(49/49 caught, 0 missed)* | **13/13 (100%)** | **1\*** | **1.55–4.56 ms** | **`$7.83`** | **100% real-error recall at ~4 ms** |
+
+*\*Pre-registered `v0.2.6` Known Limit 1 footnote: every single false flag across all 6 arms (`6/6`, 1 per arm) came from the one pre-registered Known Limit 1 on `LCS-31` (`COP_carnot = (T_evap_C + 273.15) / (T_cond_C - T_evap_C)` in Pass 2 with `outValue=None`). Zero false flags occurred across all 378 non-`LCS-31` steps (`0/378 = 0.0%`).*  
+*†On `haiku-5-5 verifierOn`, that single `LCS-31` false flag led Haiku to hardcode numeric literals on retry (`correctBrokenAfterFalseFlag = 1`); neither `sonnet-5-6` nor `sonnet-4-6` broke any answer (`0`).*  
+*Canary transparency (`max_tokens = 400`): an earlier `claude-haiku-5-5` canary ([`longChatStress_anthropic_claude-haiku-5-5_max400.json`](benchmarks/results/longChatStress_anthropic_claude-haiku-5-5_max400.json)) truncated hidden reasoning tokens at Step 13/16 (`42/64` & `40/64` errors), motivating `--max-tokens 2000` with zero changes to the frozen problem set; it also caught and fixed two clean `end_turn` arithmetic/decimal errors on `LCS-47` (`25.0` vs. `31.25 psi`, `20%`) and `LCS-48` (`0.49` vs. `0.049 W`, `10×`) to `VERIFIED`.*
+
+### Frozen Shorter Live-LLM Runs (`v0.2.5` → `v0.2.6`, `160` Instances, Zero Planted Errors)
+
+Full report: [`benchmarks/results/liveRerunV026_20261228.md`](benchmarks/results/liveRerunV026_20261228.md) · Unit conventions spec: [`docs/verifierUnitConventions.md`](docs/verifierUnitConventions.md) · Frozen harder-set SHA-256: `2d5c7b04…`
+
+| Frozen Live Suite (`v0.2.6` vs. `v0.2.5`) | Models Tested | Correct Answers | Field-Unit False Flags | Answers Lost After FP | Latency & Cost |
+| :--- | :--- | :---: | :---: | :---: | :--- |
+| **Harder 20-problem set** *(10 chained + 10 messy field units: `cfm`, `gpm`, `psi`, `°F`, `kW`, `mA`) × 2 arms* | `haiku-5-5`, `sonnet-5-6`, `sonnet-4-6` | **120 / 120** | **`0 / 60`** *(down from **`60 / 60`** in `v0.2.5`)* | **`0`** *(down from **`5`** in `v0.2.5`)* | `$0.34` LLM API (`$0.00` guard) |
+| **Original 40-problem live suite** | `claude-sonnet-5-6` | **40 / 40** *(40/40 SymPy-equiv)* | **0 / 40** | **0** | **Guard p50 `4.07 ms`** vs. **LLM `1006.5 ms`** (`$0.03`) |
+
+> **Honest scope & limits (live-LLM & deterministic):**
+> - None of the three models made errors on the `160` shorter live instances, so those runs evidence **zero false alarms on field units** (not real catches); real catches come from the 384-step continuous-chat stress pilot above (`sonnet-4-6` `12/12` fixed, `haiku-5-5` `1/1` fixed in `max2000` + `2/2` in `max400`), while reasoning `sonnet-5-6` made `0/128` errors on that chain.
+> - **Encoded error classes only:** Orthog-PhysGuard catches only the error classes it encodes; it does not catch wrong input numbers, wrong physical modeling assumptions, or dimensionally/symbolically consistent equations that mismodel the system.
+> - **No-value convention limits:** Without numeric values, absolute affine conversions (`T_K = T_C + 273.15`) and single literals combining a unit conversion with a physical prefactor (`577.35 = 1000/sqrt(3)`) are refused (with values they verify), and a wrong conversion matching an equation's own literal is reported unverified naming that literal (never `VERIFIED`).
+> - **Blind external evaluation:** The partner protocol in [`evaluation_kit/blind_external_protocol/`](evaluation_kit/blind_external_protocol/) is ready and recruiting, and still has **no collected external results**.
+
+---
+
+## What's New in `v0.2.6`: One Orthogonal Backbone Across Two Layers
 
 Orthog-PhysGuard applies **one shared mathematical principle — exact orthogonality — across both internal role–filler representations and external physical verification**, for supported algebraic engineering expressions:
 
 1. **Inside the Model / Role Store (Algebraic Layer):** Euclidean Clifford `Cl(N,0)` sparse blades (`OrthogonalStructureStore`) and Cayley `SO(K)` orthogonal subspaces (`RecursiveOrthogonalSubspaceModule`) preserve nested `(component, role)` bindings with `0.00e+00` L2 recovery error and catch **swapped same-unit component variables** (e.g., `F_bolt [N]` vs `F_tip [N]`, `Q_cond [W]` vs `Q_evap [W]`, `I_b2 [A]` vs `I_b1 [A]`) that dimensional checking alone cannot catch.
 2. **Around the Model (Physical Layer):** The 7 SI base dimensions `[M, L, T, Θ, I, N, J]` act as an exact rational orthogonal basis with strict dimensional-before-numerical gating, paired with pluggable `DomainPackage` physics rules (`thermo_hvac`, `mechanics_structures`, `electrical_circuits`, `fluid_systems`) and either a bounded post-generation retry loop (hosted LLMs) or a BPE prefix trie (local models).
 
-## How Orthog-PhysGuard Differs from SymPy, Lean 4, Unit Checkers & XGrammar
+## Comparison Table #2 — Deterministic Suites & Tool Positioning (vs. SymPy, Lean 4, Unit Checkers & XGrammar)
 
-Orthog-PhysGuard does **not** claim to replace SymPy for open-ended symbolic algebra or Lean 4 / Coq / Z3 for formal mathematical theorem proving. It targets the fast, zero-proof-script verification layer built specifically for live engineering AI workflows:
+Orthog-PhysGuard does **not** claim to replace SymPy for open-ended symbolic algebra or Lean 4 / Coq / Z3 for formal mathematical theorem proving. It targets the fast, zero-proof-script verification layer built specifically for live engineering AI workflows. *(Author-written planted-error **synthetic deterministic fixtures** below are separated from the zero-planted-error **live-LLM runs** in Table #1 above.)*
 
 | Tool / Category | 7D Rational SI + Scales / Gauge | Domain Physics & AST Role Swaps | Zero-Numeric Symbolic Laws | Live LLM Loop / Trie / MCP | Workflow & Measured Latency | Verified Result / Honest Role |
 | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
-| **SymPy 1.14 CAS** *(general-purpose CAS)* | Manual *(no dim-before-numeric gate or affine/gauge rules)* | None built in | Engine only *(caller authors laws)* | None built in | `p50 = 4.01–4.35 ms` *(N=64 mean `5.30 ms`; N=240 mean `6.98 ms`)* | **44/64 (68.8%)**, **155/240 (64.6%)** *(77 missed, 0/32 AST swaps, 0/24 0-num laws)* |
+| **SymPy 1.14 CAS** *(general-purpose CAS)* | Manual *(no dim-before-numeric gate or affine/gauge rules)* | None built in | Engine only *(caller authors laws)* | None built in | `p50 = 4.01–4.35 ms` *(N=64 mean `5.30 ms`; N=240 mean `6.98 ms`)* | **44/64 (68.8%)**, **155/240 (64.6%)** *(77/168 missed, 0/32 AST swaps, 0/24 0-num laws)* |
 | **Lean 4 / Coq / Isabelle / Z3** *(formal provers & SMT)* | Custom library *(no built-in SI scales, `degC^4`, or psig)* | Manual axioms | **Gold standard** *(full proofs)* | High friction *(brittle auto-formalization; no MCP)* | Seconds–minutes *(tactic / type authoring & proof compile)* | Not replaced for formal theorem proving or kernel verification *(qualitative)* |
-| **Pint / `astropy.units` / Basic SI** *(unit-only checkers)* | Unit algebra *(integer SI fails `Re^0.8`, `ln`)* | None *(misses 7/7 kit & 32/32 AST swaps)* | None *(misses 30/30 Stage 5 defects)* | None built in *(post-hoc only)* | `p50 = 0.27–0.54 ms` *(surrogate baselines)* | **76/240 (31.7%)\*** Int-SI (`124` missed, `24` false rej); Dict+7D SI: `155/240` |
+| **Pint / `astropy.units` / Basic SI** *(unit-only checkers)* | Unit algebra *(integer SI fails `Re^0.8`, `ln`)* | None *(misses 7/7 kit & 32/32 AST swaps)* | None *(misses 30/30 Stage 5 defects)* | None built in *(post-hoc only)* | `p50 = 0.27–0.54 ms` *(surrogate baselines)* | **76/240 (31.7%)\*** Int-SI (`124` missed, **`24/64` false rej**); Dict+7D SI: `155/240` |
 | **XGrammar / Outlines / Guidance** *(grammar decoders)* | Syntax / CFG only | None | None | Logit masking *(no MCP / cert)* | `0.60–0.96 ms` guard *(grammar-trie surrogate)* | **1/12 (8.3%)\*** live ONNX (`DistilGPT-2` & `GPT-2`, vs. `0/12` unconstrained) |
 | **HRR / MAP VSA & Plain Dict + AST** *(binding baselines)* | None *(representation only)* | Dict+AST matches w/ same 5-stage rules | None alone *(needs Stage 5)* | Non-diff dict *(cannot backprop)* | Dict+AST `p50 = 1.39 ms` on N=240 *(CPU lookup)* | HRR **`1.0083`**, MAP **`1.0323`** L2 err at `K=64, d=16` (`0.331` / `0.256` min cos) |
-| **Orthog-PhysGuard v0.2.4 (AReCoS LLC)** | **Exact $\mathbb{Q}^7$ SI** + BIPM prefixes, scales & gauge | **Yes** (4 domains, CoolProp, `Cl(N,0)` + AST) | **Yes (opt-in Stage 5)**, 60 curated laws *(32 benchmarked)* + Wikidata | **Yes** (free 10-tool MCP, REST/Docker, Action, BPE trie, SHA-256 cert) | **`p50 = 1.07–1.81 ms`** routine *(Stage 5 opt-in `444.6 ms`)* | **64/64 · 240/240 · 40/40 · 12/12 ONNX** *(0 missed, 0 false rej, `Cl(N,0)` **`0.00e+00`** L2)* |
+| **Orthog-PhysGuard v0.2.6 (AReCoS LLC)** | **Exact $\mathbb{Q}^7$ SI** + ISO 80000-1 conventions, 176 units, BIPM `C`/`F`, gauge & affine | **Yes** (4 domains, CoolProp, `Cl(N,0)` + AST) | **Yes (opt-in Stage 5)**, **60 curated laws** *(32 benchmarked)* + Wikidata | **Yes** (free **10-tool MCP**, REST/Docker, Action, BPE trie, SHA-256 cert) | **`p50 = 1.07–1.81 ms`** routine *(Stage 5 opt-in `444.6 ms`)* | **64/64 · 240/240 (`168/168`) · 40/40 · 48/48 · 24 HVAC (`0/15`) · 12/12 ONNX** *(0 missed, 0 false rej, `Cl(N,0)` **`0.00e+00`** L2)* |
 
 **Measured Engineering-Workflow & Orthogonal-Basis Takeaways:**
 - **Selective CAS efficiency:** On unseen `N=64`, Orthog-PhysGuard runs in `p50 = 1.07 ms` (`mean = 2.71 ms`) vs. SymPy 1.14 CAS `4.01 ms` (`mean = 5.30 ms`) — **`1.96×` faster mean / `3.73×` faster p50**. On `N=240`, routine median is `1.81 ms` vs. `4.35 ms` (`2.40×` faster p50); mean rises to `132.4 ms` (`p95 = 587.0 ms`) only because 24 problems invoke opt-in Stage 5 SymPy law equivalence (`p50 = 444.6 ms`).
@@ -262,7 +306,7 @@ ANTHROPIC_API_KEY=... python benchmarks/blind_external_eval_harness.py \
 
 ## Reproducible Benchmarks & Component Ablations
 
-All metrics below match the committed raw JSON outputs verbatim (Python `3.13.2`, NumPy `2.5.1`, PyTorch `2.16.0+cpu`, ONNXRuntime `1.30.0`, CoolProp `7.2.0`, SymPy `1.14.0`, Orthog-PhysGuard `0.2.0`).
+All deterministic suite metrics below match the committed raw JSON outputs verbatim (generated across `v0.2.0`–`v0.2.4` on Python `3.13.2`, NumPy `2.5.1`, PyTorch `2.16.0+cpu`, ONNXRuntime `1.30.0`, CoolProp `7.2.0`, SymPy `1.14.0`; re-running on `v0.2.6` reproduces every full-verifier pass/fail decision identically). Live-LLM results in Table #1 above were executed directly on `v0.2.6` (`ruleset 2026.12.v3`).
 
 ### 1. Deterministic 24-Case Verification & Live Local ONNX Decoding
 Script: [`benchmarks/hvac_comprehensive_benchmark.py`](benchmarks/hvac_comprehensive_benchmark.py) · Raw JSON: [`benchmarks/results/hvac_comprehensive_benchmark.json`](benchmarks/results/hvac_comprehensive_benchmark.json)
@@ -335,7 +379,7 @@ Script: [`benchmarks/independent_cross_domain_and_baseline_benchmark.py`](benchm
 | **2. Basic Integer-SI Checker** | 19 / 64 (29.7%) | 31 / 44 | 6 | 0 / 8 | 0.23 / 0.31 ms |
 | **3. SymPy 1.14.0 CAS Baseline** *(rational SI + numeric)* | 44 / 64 (68.8%) | 16 / 44 | 0 | 0 / 8 | 4.01 / 5.30 ms |
 | **4. Role-Set Dict + Rational 7D SI Baseline** | 44 / 64 (68.8%) | 16 / 44 | 0 | 0 / 8 | 0.42 / 0.80 ms |
-| **5. Orthog-PhysGuard (`v0.2.3` — 7D SI + Domain + `Cl(N,0)` AST)** | **64 / 64 (100.0%)** | **0 / 44** | **0** | **8 / 8** | **1.07 / 2.71 ms** *(1.96× faster than SymPy)* |
+| **5. Orthog-PhysGuard *(7D SI + Domain + `Cl(N,0)` AST; committed JSON, reproduced on `v0.2.6`)*** | **64 / 64 (100.0%)** | **0 / 44** | **0** | **8 / 8** | **1.07 / 2.71 ms** *(1.96× faster mean / 3.73× p50 vs SymPy)* |
 
 - **Study B — Coupled 3-Equation Engineering Chains (`8` chains = `24` linked equations across 4 domains):** **8 / 8 exact (100.0%)** pinpointing upstream scale, yield, power, and pump efficiency defects with 0 false alarms.
 - **Study C — 500-Equation Adversarial Fuzz & Stress Test:** **0 unhandled crashes**, `112.8 eq/s`, `p50 = 7.61 ms`, `p95 = 21.23 ms`, **`331.1 KB` peak RAM**.
@@ -401,7 +445,7 @@ python benchmarks/live_frontier_llm_benchmark.py --provider ollama --model qwen2
 - **Standard Drop-In Repository Test Class (`OrthogPhysGuardTestCase` & MATLAB `testOrthogPhysGuardGate.m`):** [`docs/STANDARD_REPO_TEST_CLASS.md`](docs/STANDARD_REPO_TEST_CLASS.md)
 - **Production Load, Concurrency & Bounded-Execution Telemetry (`v0.2.4`, Ruleset `2026.12.v1`):** [`benchmarks/results/production_load_benchmark.json`](benchmarks/results/production_load_benchmark.json) — Routine Stages 1–4 SDK `p50 = 1.503 ms` / `p95 = 4.147 ms` (`544.1 eq/s`, `253.1 KB` tracemalloc / `34.4 MB` RSS); opt-in Stage 5 symbolic `p50 = 240.5 ms` / `p95 = 1316.4 ms` (`75.5 MB` RSS, reported separately); live concurrent HTTP `ThreadingHTTPServer` `0` errors across `C = 1, 4, 8, 16` (`10.9–15.6 req/s`); hard bounds (`4096` chars, depth `64`, `500` batch items, HTTP `413` `> 1 MiB`) all verified.
 - **Tutorial & Custom Rule-Authoring Guide:** [`docs/TUTORIAL_AND_RULE_AUTHORING.md`](docs/TUTORIAL_AND_RULE_AUTHORING.md)
-- **Technical Preprint PDF (`v0.2.3` — 7 pages, 6 native vector TikZ/PDF figures, 4-discipline visual worked examples & all 6 benchmark suites):** [`paper/OrthogPhysGuard_Preprint_2026.pdf`](paper/OrthogPhysGuard_Preprint_2026.pdf)
+- **Technical Preprint PDF (`v0.2.6` — 10 pages, 6 native vector TikZ/PDF figures, 4-discipline visual worked examples, deterministic suites & 384-step live-LLM pilot):** [`paper/OrthogPhysGuard_Preprint_2026.pdf`](paper/OrthogPhysGuard_Preprint_2026.pdf)
 
 ---
 

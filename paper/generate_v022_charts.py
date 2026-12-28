@@ -136,7 +136,7 @@ def make_benchmarks_chart() -> None:
 
     # Panel A: Horizontal bars (clean bar style: baselines grey, Orthog deep blue/green, value at bar end)
     rows = [
-        ("1_unverified_llm_output", "Unverified LLM output", LINE),
+        ("1_unverified_llm_output", "Unverified input eqs (fixtures)", LINE),
         ("2_integer_si_checker", "Integer-SI checker", LINE),
         ("3_sympy_cas_baseline", "SymPy 1.14 CAS baseline", "#94A3B8"),
         ("4_role_set_dict_plus_7d_si", "Role-set dict + 7D SI", "#94A3B8"),

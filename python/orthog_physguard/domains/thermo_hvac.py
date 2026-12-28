@@ -24,7 +24,7 @@ import math
 import re
 from typing import Any, Dict, List, Mapping, Optional, Sequence, Set, Tuple
 
-from ..expr_engine import ExpressionAnalysis, VariableSpec
+from ..expr_engine import ExpressionAnalysis, VariableSpec, _isAnalyticalConstant
 from ..properties.coolprop_bridge import verify_compressor_coolprop, verify_state_points_coolprop
 from ..registry import EquipmentContext, StatePointSpec
 from ..units import RationalDimVec
@@ -92,6 +92,89 @@ _KNOWN_EXACT_CONSTANTS = (
     0.5, 1.0 / 3.0, 2.0, 3.0, 4.0, 8.0, 12.0,
     math.pi, 2.0 * math.pi, 4.0 * math.pi, math.pi ** 2,
 )
+
+
+def checkNumericConsistencyShared(
+    equation: str,
+    analysis: ExpressionAnalysis,
+    rel_tol: float,
+    abs_tol: float,
+    res: DomainCheckResult,
+) -> None:
+    """Evaluate Stage 3 numeric equality under the matched unit convention (quantity SI or numeric_value raw)."""
+    if not analysis.dimensional_consistent:
+        res.numerical_status = "unverified"
+        res.numerical_details.append(
+            "Numeric comparison skipped: dimensional mismatch prevents meaningful comparison "
+            "across incompatible physical dimensions."
+        )
+        return
+
+    if not analysis.unit_scale_consistent:
+        res.numerical_status = "unverified"
+        res.numerical_details.append(
+            "Numeric comparison skipped: unit-scale or reference-convention mismatch must be "
+            "resolved before evaluating numeric equality."
+        )
+        return
+
+    conv = analysis.unitConventionMatched or "coherent_si"
+    if conv == "numeric_value":
+        lhs, rhs = analysis.lhsValueRaw, analysis.rhsValueRaw
+        unitTag = "stated units (numeric_value convention)"
+    else:
+        lhs, rhs = analysis.lhs_value_si, analysis.rhs_value_si
+        unitTag = f"SI ({conv} convention)"
+
+    if "=" not in equation or lhs is None or rhs is None:
+        res.numerical_status = "unverified"
+        res.numerical_details.append(
+            "Numeric recomputation skipped: one or more equation variables lack numeric values."
+        )
+        return
+
+    diff = abs(lhs - rhs)
+    scale = max(abs(lhs), abs(rhs), 1e-12)
+    if diff > max(abs_tol, rel_tol * scale):
+        res.numerical_status = "failed"
+        msg = (
+            f"Numeric equation mismatch: LHS evaluates to {lhs:.6g} {unitTag} while RHS evaluates to "
+            f"{rhs:.6g} {unitTag} (residual {diff:.4g}, relative error {diff / scale * 100.0:.2f}% > "
+            f"rel_tol {rel_tol * 100.0:.2f}%)."
+        )
+        res.numerical_details.append(msg)
+        res.detected_errors.append(msg)
+    else:
+        res.numerical_status = "passed"
+        msg = (
+            f"Independent recomputation passed under {conv} convention "
+            f"(LHS = {lhs:.6g}, RHS = {rhs:.6g} in {unitTag}, rel_err = {diff / scale:.2e} <= {rel_tol:g})."
+        )
+        res.numerical_details.append(msg)
+        res.satisfied_constraints.append(msg)
+
+
+def findUnverifiedMultipliers(
+    analysis: ExpressionAnalysis,
+    *,
+    extraExact: Sequence[float] = (),
+) -> List[float]:
+    """Identify unexplained non-analytical dimensionless multipliers.
+
+    When the equation matched via ``numeric_value`` convention (non-coherent stated units with
+    verified literal conversion factors), literal conversion factors are already verified by
+    Stage 3 and are not flagged as unexplained empirical constants.
+    """
+    if analysis.unitConventionMatched == "numeric_value":
+        return []
+    out: List[float] = []
+    for mult in analysis.dimensionless_multipliers:
+        if _isAnalyticalConstant(mult):
+            continue
+        if any(math.isclose(abs(mult), c, rel_tol=1e-3) for c in extraExact):
+            continue
+        out.append(mult)
+    return out
 
 
 def _get_val_si(variables: Mapping[str, VariableSpec], *names: str) -> Optional[float]:
@@ -286,50 +369,7 @@ class ThermoHVACDomain(DomainPackage):
         abs_tol: float,
         res: DomainCheckResult,
     ) -> None:
-        if not analysis.dimensional_consistent:
-            res.numerical_status = "unverified"
-            res.numerical_details.append(
-                "Numeric comparison skipped: dimensional mismatch prevents meaningful comparison "
-                "across incompatible physical dimensions."
-            )
-            return
-
-        if not analysis.unit_scale_consistent:
-            res.numerical_status = "unverified"
-            res.numerical_details.append(
-                "Numeric comparison skipped: unit-scale or reference-convention mismatch must be "
-                "resolved before evaluating numeric equality."
-            )
-            return
-
-        if "=" not in equation or analysis.lhs_value_si is None or analysis.rhs_value_si is None:
-            res.numerical_status = "unverified"
-            res.numerical_details.append(
-                "Numeric recomputation skipped: one or more equation variables lack numeric values."
-            )
-            return
-
-        lhs = analysis.lhs_value_si
-        rhs = analysis.rhs_value_si
-        diff = abs(lhs - rhs)
-        scale = max(abs(lhs), abs(rhs), 1e-12)
-        if diff > max(abs_tol, rel_tol * scale):
-            res.numerical_status = "failed"
-            msg = (
-                f"Numeric equation mismatch: LHS evaluates to {lhs:.6g} SI while RHS evaluates to "
-                f"{rhs:.6g} SI (residual {diff:.4g} SI, relative error {diff / scale * 100.0:.2f}% > "
-                f"rel_tol {rel_tol * 100.0:.2f}%)."
-            )
-            res.numerical_details.append(msg)
-            res.detected_errors.append(msg)
-        else:
-            res.numerical_status = "passed"
-            msg = (
-                f"Independent SI recomputation passed (LHS = {lhs:.6g} SI, RHS = {rhs:.6g} SI, "
-                f"rel_err = {diff / scale:.2e} <= {rel_tol:g})."
-            )
-            res.numerical_details.append(msg)
-            res.satisfied_constraints.append(msg)
+        checkNumericConsistencyShared(equation, analysis, rel_tol, abs_tol, res)
 
     def _check_energy_and_mass_balances(
         self,
@@ -750,13 +790,10 @@ class ThermoHVACDomain(DomainPackage):
     ) -> None:
         used_low = {s.lower() for s in analysis.used_variables}
         is_dittus = ("nu" in used_low and "re" in used_low and "pr" in used_low)
-        unexplained: List[float] = []
-        for mult in analysis.dimensionless_multipliers:
-            if any(math.isclose(abs(mult), c, rel_tol=1e-4) for c in _KNOWN_EXACT_CONSTANTS):
-                continue
-            if is_dittus and math.isclose(mult, 0.023, rel_tol=1e-3):
-                continue
-            unexplained.append(mult)
+        unexplained = findUnverifiedMultipliers(
+            analysis,
+            extraExact=(0.023,) if is_dittus else (),
+        )
         if unexplained:
             vals = ", ".join(f"{m:g}" for m in unexplained)
             res.unverified_aspects.append(

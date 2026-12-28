@@ -1,4 +1,4 @@
-# 5-Minute Onboarding Tutorial — Orthog-PhysGuard Free MCP Plugin (`v0.2.4`)
+# 5-Minute Onboarding Tutorial — Orthog-PhysGuard Free MCP Plugin (`v0.2.6`)
 
 Get live deterministic engineering verification running inside **Claude**, **Gemini (Antigravity / Gemini CLI)**, **OpenAI Codex CLI**, **Cursor**, or **VS Code Copilot** in under 5 minutes.
 
@@ -7,14 +7,14 @@ Get live deterministic engineering verification running inside **Claude**, **Gem
 ## Minute 1 — Install the Package (Pinned Zero-Dependency Core)
 
 ```bash
-pip install "git+https://github.com/AReCoS-LLC/orthogAndphysGuardLLM.git@v0.2.4"
+pip install "git+https://github.com/AReCoS-LLC/orthogAndphysGuardLLM.git@v0.2.6"
 ```
 
 Verify the CLI, lazy-loaded startup, and 4-case engineering walkthrough respond cleanly:
 
 ```bash
 orthog-physguard --version
-# Expected: orthog-physguard 0.2.4
+# Expected: orthog-physguard 0.2.6
 orthog-physguard demo
 ```
 

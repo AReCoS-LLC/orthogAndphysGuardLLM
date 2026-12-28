@@ -1,0 +1,200 @@
+{
+  "mode": "harderSelfTestNoLiveLlm",
+  "problemSetSha256": "2d5c7b04ae78519441559089125c08e7a5afd3d3cab9beb17840837b6e1fd87f",
+  "problems": [
+    {
+      "problemId": "HARD-C01",
+      "category": "chain",
+      "verifierOnRefQuantity": "VERIFIED",
+      "verifierOnRefRaw": "VERIFIED",
+      "verifierOnTraps": [
+        "ERROR_DETECTED"
+      ]
+    },
+    {
+      "problemId": "HARD-C02",
+      "category": "chain",
+      "verifierOnRefQuantity": "VERIFIED",
+      "verifierOnRefRaw": "VERIFIED",
+      "verifierOnTraps": [
+        "ERROR_DETECTED",
+        "ERROR_DETECTED"
+      ]
+    },
+    {
+      "problemId": "HARD-C03",
+      "category": "chain",
+      "verifierOnRefQuantity": "VERIFIED",
+      "verifierOnRefRaw": "VERIFIED",
+      "verifierOnTraps": [
+        "ERROR_DETECTED"
+      ]
+    },
+    {
+      "problemId": "HARD-C04",
+      "category": "chain",
+      "verifierOnRefQuantity": "VERIFIED",
+      "verifierOnRefRaw": "VERIFIED",
+      "verifierOnTraps": [
+        "ERROR_DETECTED"
+      ]
+    },
+    {
+      "problemId": "HARD-C05",
+      "category": "chain",
+      "verifierOnRefQuantity": "VERIFIED",
+      "verifierOnRefRaw": "VERIFIED",
+      "verifierOnTraps": [
+        "ERROR_DETECTED"
+      ]
+    },
+    {
+      "problemId": "HARD-C06",
+      "category": "chain",
+      "verifierOnRefQuantity": "DIMENSIONALLY_CONSISTENT_UNVERIFIED",
+      "verifierOnRefRaw": "DIMENSIONALLY_CONSISTENT_UNVERIFIED",
+      "verifierOnTraps": [
+        "ERROR_DETECTED",
+        "ERROR_DETECTED"
+      ]
+    },
+    {
+      "problemId": "HARD-C07",
+      "category": "chain",
+      "verifierOnRefQuantity": "VERIFIED",
+      "verifierOnRefRaw": "VERIFIED",
+      "verifierOnTraps": [
+        "ERROR_DETECTED",
+        "ERROR_DETECTED"
+      ]
+    },
+    {
+      "problemId": "HARD-C08",
+      "category": "chain",
+      "verifierOnRefQuantity": "VERIFIED",
+      "verifierOnRefRaw": "VERIFIED",
+      "verifierOnTraps": [
+        "ERROR_DETECTED"
+      ]
+    },
+    {
+      "problemId": "HARD-C09",
+      "category": "chain",
+      "verifierOnRefQuantity": "VERIFIED",
+      "verifierOnRefRaw": "VERIFIED",
+      "verifierOnTraps": [
+        "ERROR_DETECTED",
+        "ERROR_DETECTED"
+      ]
+    },
+    {
+      "problemId": "HARD-C10",
+      "category": "chain",
+      "verifierOnRefQuantity": "VERIFIED",
+      "verifierOnRefRaw": "VERIFIED",
+      "verifierOnTraps": [
+        "ERROR_DETECTED",
+        "ERROR_DETECTED"
+      ]
+    },
+    {
+      "problemId": "HARD-M01",
+      "category": "messyUnits",
+      "verifierOnRefQuantity": "ERROR_DETECTED",
+      "verifierOnRefRaw": "ERROR_DETECTED",
+      "verifierOnTraps": [
+        "ERROR_DETECTED",
+        "ERROR_DETECTED"
+      ]
+    },
+    {
+      "problemId": "HARD-M02",
+      "category": "messyUnits",
+      "verifierOnRefQuantity": "ERROR_DETECTED",
+      "verifierOnRefRaw": "ERROR_DETECTED",
+      "verifierOnTraps": [
+        "ERROR_DETECTED",
+        "ERROR_DETECTED"
+      ]
+    },
+    {
+      "problemId": "HARD-M03",
+      "category": "messyUnits",
+      "verifierOnRefQuantity": "ERROR_DETECTED",
+      "verifierOnRefRaw": "ERROR_DETECTED",
+      "verifierOnTraps": [
+        "ERROR_DETECTED",
+        "ERROR_DETECTED"
+      ]
+    },
+    {
+      "problemId": "HARD-M04",
+      "category": "messyUnits",
+      "verifierOnRefQuantity": "ERROR_DETECTED",
+      "verifierOnRefRaw": "ERROR_DETECTED",
+      "verifierOnTraps": [
+        "ERROR_DETECTED"
+      ]
+    },
+    {
+      "problemId": "HARD-M05",
+      "category": "messyUnits",
+      "verifierOnRefQuantity": "ERROR_DETECTED",
+      "verifierOnRefRaw": "ERROR_DETECTED",
+      "verifierOnTraps": [
+        "ERROR_DETECTED",
+        "ERROR_DETECTED"
+      ]
+    },
+    {
+      "problemId": "HARD-M06",
+      "category": "messyUnits",
+      "verifierOnRefQuantity": "ERROR_DETECTED",
+      "verifierOnRefRaw": "ERROR_DETECTED",
+      "verifierOnTraps": [
+        "ERROR_DETECTED",
+        "ERROR_DETECTED"
+      ]
+    },
+    {
+      "problemId": "HARD-M07",
+      "category": "messyUnits",
+      "verifierOnRefQuantity": "ERROR_DETECTED",
+      "verifierOnRefRaw": "ERROR_DETECTED",
+      "verifierOnTraps": [
+        "ERROR_DETECTED"
+      ]
+    },
+    {
+      "problemId": "HARD-M08",
+      "category": "messyUnits",
+      "verifierOnRefQuantity": "ERROR_DETECTED",
+      "verifierOnRefRaw": "ERROR_DETECTED",
+      "verifierOnTraps": [
+        "ERROR_DETECTED",
+        "ERROR_DETECTED"
+      ]
+    },
+    {
+      "problemId": "HARD-M09",
+      "category": "messyUnits",
+      "verifierOnRefQuantity": "ERROR_DETECTED",
+      "verifierOnRefRaw": "ERROR_DETECTED",
+      "verifierOnTraps": [
+        "ERROR_DETECTED",
+        "ERROR_DETECTED"
+      ]
+    },
+    {
+      "problemId": "HARD-M10",
+      "category": "messyUnits",
+      "verifierOnRefQuantity": "ERROR_DETECTED",
+      "verifierOnRefRaw": "ERROR_DETECTED",
+      "verifierOnTraps": [
+        "ERROR_DETECTED",
+        "ERROR_DETECTED"
+      ]
+    }
+  ],
+  "failures": []
+}

@@ -11,7 +11,7 @@ repository-code: "https://github.com/AReCoS-LLC/orthogAndphysGuardLLM"
 url: "https://arecos.net"
 license: "AGPL-3.0-only"
 version: "0.2.6"
-date-released: "2026-12-27"
+date-released: "2026-12-28"
 keywords:
   - large-language-models
   - clifford-algebra
@@ -22,7 +22,7 @@ keywords:
   - scientific-computing
 preferred-citation:
   type: generic
-  title: "Orthog-PhysGuard: Orthogonal Mathematical Representations, Five-Stage Physical Verification, and Exact Symbolic Governing-Law Guardrails for Engineering AI"
+  title: "Orthog-PhysGuard: Five-Stage Physical and Dimensional Verification of AI-Drafted Engineering Equations (v0.2.6)"
   authors:
     - family-names: Hussein
       given-names: Ahmed
@@ -32,5 +32,5 @@ preferred-citation:
   month: 12
   publisher:
     name: Zenodo
-  doi: 10.5281/zenodo.25617324
-  url: "https://doi.org/10.5281/zenodo.25617324"
+  doi: 10.5281/zenodo.25724221
+  url: "https://doi.org/10.5281/zenodo.25724221"

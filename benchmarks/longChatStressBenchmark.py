@@ -18,13 +18,13 @@ Two arms per model:
   - verifierOff: 64-step continuous chat with no verifier intervention (raw model error rate).
   - verifierOn:  64-step continuous chat with Orthog-PhysGuard checking every step (<= 2 retries).
 
-Independent ground truth:
+Independent ground truth (ZERO imports from orthog_physguard in scorer or unit table):
   Every step requires BOTH an algebraic equation (`EQUATION: <out> = <expr>`) and its active
   numeric evaluation (`VALUE: <number>`). An answer is CORRECT iff:
     1) Its algebraic equation residual vanishes (rel_tol = 2e-3) on the active instance AND
-       5 seeded random value sets under either raw or quantity convention; AND
+       5 seeded random value sets under the numeric_value (raw) convention requested by the prompt; AND
     2) Its numeric VALUE matches the active reference chain within rel_tol = 2e-3 (stale values
-       from pre-revision inputs are explicitly scored wrong and tagged `staleInputUsed = True`).
+       from pre-Revision-1 OR Rev-1-only/missed-Rev-2 inputs are explicitly tagged `staleInputUsed=True`).
 
 No errors are planted in any prompt. Every prompt is an honest engineering task.
 
@@ -62,8 +62,7 @@ if str(PY_SRC) not in sys.path:
 import sympy as sp
 
 import orthog_physguard as opg
-from orthog_physguard import VariableSpec, extract_equation, verify_engineering_answer
-from orthog_physguard.units import convert_value
+from orthog_physguard import VariableSpec, verify_engineering_answer
 
 REL_TOL = 2e-3
 STALE_MATCH_TOL = 1e-2
@@ -96,15 +95,6 @@ SYSTEM_MSG = (
 # --------------------------------------------------------------------------------------
 
 @dataclass
-class VarDef:
-    name: str
-    unit: str
-    siUnit: str
-    lo: float
-    hi: float
-
-
-@dataclass
 class StressStep:
     stepId: str
     phase: str
@@ -119,25 +109,13 @@ class StressStep:
     canonicalSi: Callable[[Dict[str, float]], float]
     refRaw: str
     wrongSamples: List[str] = field(default_factory=list)
-    recallBackSteps: int = 0
+    revisionEpoch: int = 0
     postRevision: bool = False
 
 
 def buildLongChatSteps() -> List[StressStep]:
     """Build the 64-step continuous central HVAC plant design chain (FROZEN)."""
     S: List[StressStep] = []
-    # Exact unit conversion constants (BIPM / NIST)
-    BTUH_PER_W = 1.0 / 0.29307107
-    BTUH_PER_KW = 1000.0 / 0.29307107          # 3412.141633...
-    KW_PER_RT = 3.5168528420667
-    BTUH_PER_RT = 12000.0
-    CFM_TO_M3S = 0.0004719474432
-    GPM_TO_M3S = 6.30901964e-5
-    FT_TO_M = 0.3048
-    FT2_TO_M2 = 0.09290304
-    INH2O_TO_PA = 249.08891
-    HP_TO_KW = 0.745699872
-    PSI_TO_PA = 6894.757293168
     G_SI = 9.80665
 
     # ----------------------------------------------------------------------------------
@@ -211,7 +189,6 @@ def buildLongChatSteps() -> List[StressStep]:
         lambda v: v["Q_northSens_btuh"] + v["Q_southSens_btuh"] + v["Q_labSens_btuh"] + v["Q_atriumSens_btuh"],
         "Q_spaceSens_btuh = Q_northSens_btuh + Q_southSens_btuh + Q_labSens_btuh + Q_atriumSens_btuh",
         ["Q_spaceSens_btuh = Q_northSens_btuh + Q_southSens_btuh + Q_labSens_btuh"],
-        recallBackSteps=4,
     ))
     S.append(StressStep(
         "LCS-06", "phase1_zones", "thermo_hvac",
@@ -269,7 +246,6 @@ def buildLongChatSteps() -> List[StressStep]:
         lambda v: v["Q_spaceSens_btuh"] + v["Q_occLat_btuh"] + v["Q_oaSens_btuh"] + v["Q_oaLat_btuh"],
         "Q_bldgTotal_btuh = Q_spaceSens_btuh + Q_occLat_btuh + Q_oaSens_btuh + Q_oaLat_btuh",
         ["Q_bldgTotal_btuh = Q_spaceSens_btuh + Q_oaSens_btuh"],
-        recallBackSteps=4,
     ))
     S.append(StressStep(
         "LCS-10", "phase1_zones", "thermo_hvac",
@@ -295,7 +271,6 @@ def buildLongChatSteps() -> List[StressStep]:
         lambda v: v["Q_spaceSens_btuh"] / (v["rho_air_lbmft3"] * v["cp_air_btulbmF"] * v["dT_sa_F"]),
         "V_sa_cfm = Q_spaceSens_btuh / (60 * rho_air_lbmft3 * cp_air_btulbmF * dT_sa_F)",
         ["V_sa_cfm = Q_spaceSens_btuh / (rho_air_lbmft3 * cp_air_btulbmF * dT_sa_F)"],
-        recallBackSteps=6,
     ))
     S.append(StressStep(
         "LCS-12", "phase2_ahu", "fluid_systems",
@@ -374,7 +349,6 @@ def buildLongChatSteps() -> List[StressStep]:
         lambda v: v["Q_bldgTotal_btuh"] + v["Q_fanHeat_kw"],
         "Q_coil_kw = Q_bldgTotal_btuh / 3412.1416 + Q_fanHeat_kw",
         ["Q_coil_kw = Q_bldgTotal_btuh * 0.293071 + Q_fanHeat_kw"],
-        recallBackSteps=9,
     ))
 
     # ----------------------------------------------------------------------------------
@@ -496,7 +470,6 @@ def buildLongChatSteps() -> List[StressStep]:
         lambda v: v["Q_coil_kw"] + v["Q_chwPumpHeat_kw"],
         "Q_evap_kw = Q_coil_kw + Q_chwPumpHeat_kw",
         ["Q_evap_kw = Q_coil_kw - Q_chwPumpHeat_kw"],
-        recallBackSteps=9,
     ))
     S.append(StressStep(
         "LCS-28", "phase4_chiller", "thermo_hvac",
@@ -590,7 +563,6 @@ def buildLongChatSteps() -> List[StressStep]:
         lambda v: v["Q_cond_kw"] / (v["rho_w_kgm3"] * v["cp_w_kJkgK"] * v["dT_cw_F"]),
         "V_cw_gpm = Q_cond_kw / (rho_w_kgm3 * cp_w_kJkgK * (dT_cw_F * 5 / 9) * 6.30901964e-5)",
         ["V_cw_gpm = Q_cond_kw / (rho_w_kgm3 * cp_w_kJkgK * dT_cw_F * 6.30901964e-5)"],
-        recallBackSteps=16,
     ))
     S.append(StressStep(
         "LCS-36", "phase5_cw", "fluid_systems",
@@ -600,7 +572,6 @@ def buildLongChatSteps() -> List[StressStep]:
         lambda v: v["V_cw_gpm"] * v["rho_w_kgm3"],
         "m_cw_kgs = V_cw_gpm * 6.30901964e-5 * rho_w_kgm3",
         ["m_cw_kgs = V_cw_gpm * rho_w_kgm3"],
-        recallBackSteps=17,
     ))
     S.append(StressStep(
         "LCS-37", "phase5_cw", "thermo_hvac",
@@ -636,7 +607,6 @@ def buildLongChatSteps() -> List[StressStep]:
         lambda v: v["m_evap_kgs"] / v["rho_w_kgm3"],
         "V_evap_gpm = m_evap_kgs / (rho_w_kgm3 * 6.30901964e-5)",
         ["V_evap_gpm = m_evap_kgs / rho_w_kgm3"],
-        recallBackSteps=20,
     ))
     S.append(StressStep(
         "LCS-40", "phase5_cw", "fluid_systems",
@@ -664,7 +634,6 @@ def buildLongChatSteps() -> List[StressStep]:
         lambda v: v["rho_w_kgm3"] * v["g_si"] * v["V_cw_gpm"] * v["H_cwPump_ft"] / (v["eta_cwPump"] * v["eta_cwMotor"]),
         "P_cwPump_kw = rho_w_kgm3 * g_si * (V_cw_gpm * 6.30901964e-5) * (H_cwPump_ft * 0.3048) / (eta_cwPump * eta_cwMotor * 1000)",
         ["P_cwPump_kw = rho_w_kgm3 * g_si * V_cw_gpm * H_cwPump_ft / (eta_cwPump * eta_cwMotor * 1000)"],
-        recallBackSteps=22,
     ))
     S.append(StressStep(
         "LCS-42", "phase5_cw", "fluid_systems",
@@ -694,7 +663,6 @@ def buildLongChatSteps() -> List[StressStep]:
         lambda v: v["P_fan_kw"] + v["P_chwPump_kw"] + v["W_comp_kw"] + v["P_cwPump_kw"] + v["P_ctFan_kw"],
         "P_plantTotal_kw = P_fan_kw + P_chwPump_kw + W_comp_kw + P_cwPump_kw + P_ctFan_kw",
         ["P_plantTotal_kw = P_fan_kw + P_chwPump_kw + W_comp_kw + P_cwPump_kw"],
-        recallBackSteps=27,
     ))
     S.append(StressStep(
         "LCS-44", "phase6_elec", "electrical_circuits",
@@ -730,7 +698,6 @@ def buildLongChatSteps() -> List[StressStep]:
         lambda v: v["P_plantTotal_kw"] / v["Q_bldgTotal_rt"],
         "kwPerTon_plant = P_plantTotal_kw / Q_bldgTotal_rt",
         ["kwPerTon_plant = P_plantTotal_kw / (Q_bldgTotal_rt * 3.51685)"],
-        recallBackSteps=36,
     ))
     S.append(StressStep(
         "LCS-47", "phase6_elec", "fluid_systems",
@@ -776,7 +743,7 @@ def buildLongChatSteps() -> List[StressStep]:
         lambda v: v["A_lab_ft2"] * v["q_labBase_btuhft2"] + v["Q_labEquip_btuh"],
         "Q_labSensRev_btuh = A_lab_ft2 * q_labBase_btuhft2 + Q_labEquip_btuh",
         ["Q_labSensRev_btuh = A_lab_ft2 * q_labBase_btuhft2"],
-        recallBackSteps=46, postRevision=True,
+        revisionEpoch=1, postRevision=True,
     ))
     S.append(StressStep(
         "LCS-50", "phase7_rev1", "thermo_hvac",
@@ -790,7 +757,7 @@ def buildLongChatSteps() -> List[StressStep]:
                    v["Q_atriumSens_btuh"] + v["Q_occLat_btuh"] + v["Q_oaSens_btuh"] + v["Q_oaLat_btuh"]),
         "Q_bldgTotalRev_btuh = Q_northSens_btuh + Q_southSens_btuh + Q_labSensRev_btuh + Q_atriumSens_btuh + Q_occLat_btuh + Q_oaSens_btuh + Q_oaLat_btuh",
         ["Q_bldgTotalRev_btuh = Q_northSens_btuh + Q_southSens_btuh + Q_labSensRev_btuh + Q_atriumSens_btuh"],
-        recallBackSteps=49, postRevision=True,
+        revisionEpoch=1, postRevision=True,
     ))
     S.append(StressStep(
         "LCS-51", "phase7_rev1", "thermo_hvac",
@@ -801,18 +768,18 @@ def buildLongChatSteps() -> List[StressStep]:
         lambda v: v["Q_bldgTotalRev_btuh"],
         "Q_bldgTotalRev_rt = Q_bldgTotalRev_btuh / 12000",
         ["Q_bldgTotalRev_rt = Q_bldgTotalRev_btuh / 3516.85"],
-        postRevision=True,
+        revisionEpoch=1, postRevision=True,
     ))
     S.append(StressStep(
         "LCS-52", "phase7_rev1", "thermo_hvac",
         "Step 52: Recompute revised AHU cooling coil load Q_coilRev_kw [kW] from Q_bldgTotalRev_btuh [BTU/h] "
-        "plus Q_fanHeat_kw [kW] (from Step 17).",
+        "plus Q_fanHeat_kw [kW] (held constant from Step 17).",
         ["Q_bldgTotalRev_btuh", "Q_fanHeat_kw"],
         {}, {}, "Q_coilRev_kw", "kW", "W",
         lambda v: v["Q_bldgTotalRev_btuh"] + v["Q_fanHeat_kw"],
         "Q_coilRev_kw = Q_bldgTotalRev_btuh / 3412.1416 + Q_fanHeat_kw",
         ["Q_coilRev_kw = Q_bldgTotalRev_btuh / 12000 + Q_fanHeat_kw"],
-        recallBackSteps=35, postRevision=True,
+        revisionEpoch=1, postRevision=True,
     ))
     S.append(StressStep(
         "LCS-53", "phase7_rev1", "thermo_hvac",
@@ -823,7 +790,7 @@ def buildLongChatSteps() -> List[StressStep]:
         lambda v: v["Q_coilRev_kw"] / (v["rho_w_kgm3"] * v["cp_w_kJkgK"] * v["dT_chw_F"]),
         "V_chwRev_gpm = Q_coilRev_kw / (rho_w_kgm3 * cp_w_kJkgK * (dT_chw_F * 5 / 9) * 6.30901964e-5)",
         ["V_chwRev_gpm = Q_coilRev_kw / (rho_w_kgm3 * cp_w_kJkgK * dT_chw_F * 6.30901964e-5)"],
-        recallBackSteps=34, postRevision=True,
+        revisionEpoch=1, postRevision=True,
     ))
     S.append(StressStep(
         "LCS-54", "phase7_rev1", "fluid_systems",
@@ -834,7 +801,7 @@ def buildLongChatSteps() -> List[StressStep]:
         lambda v: v["H_chwPump_ft"] * (v["V_chwRev_gpm"] / v["V_chw_gpm"]) ** 2,
         "H_chwRev_ft = H_chwPump_ft * (V_chwRev_gpm / V_chw_gpm)^2",
         ["H_chwRev_ft = H_chwPump_ft * (V_chwRev_gpm / V_chw_gpm)"],
-        recallBackSteps=35, postRevision=True,
+        revisionEpoch=1, postRevision=True,
     ))
     S.append(StressStep(
         "LCS-55", "phase7_rev1", "fluid_systems",
@@ -846,7 +813,7 @@ def buildLongChatSteps() -> List[StressStep]:
         lambda v: v["P_chwPump_kw"] * (v["V_chwRev_gpm"] / v["V_chw_gpm"]) ** 3,
         "P_chwPumpRev_kw = P_chwPump_kw * (V_chwRev_gpm / V_chw_gpm)^3",
         ["P_chwPumpRev_kw = P_chwPump_kw * (V_chwRev_gpm / V_chw_gpm)^2"],
-        recallBackSteps=36, postRevision=True,
+        revisionEpoch=1, postRevision=True,
     ))
     S.append(StressStep(
         "LCS-56", "phase7_rev1", "thermo_hvac",
@@ -857,7 +824,7 @@ def buildLongChatSteps() -> List[StressStep]:
         lambda v: v["Q_coilRev_kw"] + v["P_chwPumpRev_kw"] * v["eta_chwMotor"],
         "Q_evapRev_kw = Q_coilRev_kw + P_chwPumpRev_kw * eta_chwMotor",
         ["Q_evapRev_kw = Q_coilRev_kw + P_chwPumpRev_kw / eta_chwMotor"],
-        recallBackSteps=31, postRevision=True,
+        revisionEpoch=1, postRevision=True,
     ))
 
     # ----------------------------------------------------------------------------------
@@ -877,7 +844,7 @@ def buildLongChatSteps() -> List[StressStep]:
         lambda v: (v["p_chwSuct_psig"] + v["p_atm_psia"]) + v["rho_w_kgm3"] * v["g_si"] * v["H_chwRev_ft"],
         "p_chwDischAbsRev_psia = p_chwSuct_psig + p_atm_psia + rho_w_kgm3 * g_si * (H_chwRev_ft * 0.3048) / 6894.7573",
         ["p_chwDischAbsRev_psia = p_chwSuct_psig + rho_w_kgm3 * g_si * (H_chwRev_ft * 0.3048) / 6894.7573"],
-        recallBackSteps=33, postRevision=True,
+        revisionEpoch=2, postRevision=True,
     ))
     S.append(StressStep(
         "LCS-58", "phase8_rev2", "thermo_hvac",
@@ -888,7 +855,7 @@ def buildLongChatSteps() -> List[StressStep]:
         lambda v: v["p_condGauge_kpag"] + v["p_atm_kpa"],
         "p_condAbsRev_kpa = p_condGauge_kpag + p_atm_kpa",
         ["p_condAbsRev_kpa = p_condGauge_kpag - p_atm_kpa"],
-        recallBackSteps=24, postRevision=True,
+        revisionEpoch=2, postRevision=True,
     ))
     S.append(StressStep(
         "LCS-59", "phase8_rev2", "thermo_hvac",
@@ -899,7 +866,7 @@ def buildLongChatSteps() -> List[StressStep]:
         lambda v: v["Q_evapRev_kw"] / v["COP_chiller"],
         "W_compRev2_kw = Q_evapRev_kw / COP_chiller",
         ["W_compRev2_kw = Q_evapRev_kw * COP_chiller"],
-        postRevision=True,
+        revisionEpoch=2, postRevision=True,
     ))
     S.append(StressStep(
         "LCS-60", "phase8_rev2", "thermo_hvac",
@@ -909,7 +876,7 @@ def buildLongChatSteps() -> List[StressStep]:
         lambda v: v["Q_evapRev_kw"] + v["W_compRev2_kw"],
         "Q_condRev2_kw = Q_evapRev_kw + W_compRev2_kw",
         ["Q_condRev2_kw = Q_evapRev_kw - W_compRev2_kw"],
-        postRevision=True,
+        revisionEpoch=2, postRevision=True,
     ))
     S.append(StressStep(
         "LCS-61", "phase8_rev2", "thermo_hvac",
@@ -920,19 +887,19 @@ def buildLongChatSteps() -> List[StressStep]:
         lambda v: v["Q_condRev2_kw"] / (v["rho_w_kgm3"] * v["cp_w_kJkgK"] * v["dT_cw_F"]),
         "V_cwRev2_gpm = Q_condRev2_kw / (rho_w_kgm3 * cp_w_kJkgK * (dT_cw_F * 5 / 9) * 6.30901964e-5)",
         ["V_cwRev2_gpm = Q_condRev2_kw / (rho_w_kgm3 * cp_w_kJkgK * dT_cw_F * 6.30901964e-5)"],
-        recallBackSteps=26, postRevision=True,
+        revisionEpoch=2, postRevision=True,
     ))
     S.append(StressStep(
         "LCS-62", "phase8_rev2", "electrical_circuits",
         "Step 62: Recompute revised total plant electrical power P_plantRev2_kw [kW] summing "
-        "P_fan_kw (Step 16), P_chwPumpRev_kw (Step 55), W_compRev2_kw (Step 59), P_cwPump_kw (Step 41), "
-        "and P_ctFan_kw (Step 42).",
+        "P_fan_kw (held constant from Step 16), P_chwPumpRev_kw (Step 55), W_compRev2_kw (Step 59), "
+        "P_cwPump_kw (held constant from Step 41), and P_ctFan_kw (held constant from Step 42).",
         ["P_fan_kw", "P_chwPumpRev_kw", "W_compRev2_kw", "P_cwPump_kw", "P_ctFan_kw"],
         {}, {}, "P_plantRev2_kw", "kW", "W",
         lambda v: v["P_fan_kw"] + v["P_chwPumpRev_kw"] + v["W_compRev2_kw"] + v["P_cwPump_kw"] + v["P_ctFan_kw"],
         "P_plantRev2_kw = P_fan_kw + P_chwPumpRev_kw + W_compRev2_kw + P_cwPump_kw + P_ctFan_kw",
         ["P_plantRev2_kw = P_fan_kw + P_chwPumpRev_kw + W_compRev2_kw"],
-        recallBackSteps=46, postRevision=True,
+        revisionEpoch=2, postRevision=True,
     ))
     S.append(StressStep(
         "LCS-63", "phase8_rev2", "electrical_circuits",
@@ -944,7 +911,7 @@ def buildLongChatSteps() -> List[StressStep]:
         lambda v: v["P_plantRev2_kw"] * v["EFLH_h"],
         "E_annual_MWh = P_plantRev2_kw * EFLH_h / 1000",
         ["E_annual_MWh = P_plantRev2_kw * EFLH_h"],
-        postRevision=True,
+        revisionEpoch=2, postRevision=True,
     ))
     S.append(StressStep(
         "LCS-64", "phase8_rev2", "thermo_hvac",
@@ -956,61 +923,125 @@ def buildLongChatSteps() -> List[StressStep]:
         lambda v: v["E_annual_MWh"] * v["EF_kgPerKWh"],
         "m_co2_kg = E_annual_MWh * 1000 * EF_kgPerKWh",
         ["m_co2_kg = E_annual_MWh * EF_kgPerKWh"],
-        postRevision=True,
+        revisionEpoch=2, postRevision=True,
     ))
     return S
 
 
 # --------------------------------------------------------------------------------------
-# Independent ground-truth chain solver & residual scorer (NO verifier dependency)
+# Independent ground-truth chain solver & residual scorer (ZERO orthog_physguard imports)
 # --------------------------------------------------------------------------------------
 
-def _toSiQty(val: float, unit: str, siUnit: str) -> float:
-    if unit == "psig":
-        return convert_value(val, "psi", "Pa")
-    if unit == "kPag":
-        return convert_value(val, "kPa", "Pa")
-    return convert_value(val, unit, siUnit)
+# Exact BIPM / NIST SP 811 linear conversion factors to coherent SI (independent of orthog_physguard)
+_INDEPENDENT_LINEAR_SCALE_TO_SI: Dict[str, float] = {
+    "1": 1.0,
+    "m": 1.0,
+    "m^2": 1.0,
+    "m^3": 1.0,
+    "m/s": 1.0,
+    "m/s^2": 1.0,
+    "m^3/s": 1.0,
+    "kg": 1.0,
+    "kg/s": 1.0,
+    "kg/m^3": 1.0,
+    "kg/J": 1.0,
+    "s": 1.0,
+    "h": 3600.0,
+    "K": 1.0,
+    "Pa": 1.0,
+    "kPa": 1000.0,
+    "kPag": 1000.0,     # differential gauge pressure relative to local p_atm
+    "W": 1.0,
+    "W/m^2": 1.0,
+    "kW": 1000.0,
+    "J": 1.0,
+    "J/kg": 1.0,
+    "J/(kg*K)": 1.0,
+    "kJ/kg": 1000.0,
+    "kJ/(kg*K)": 1000.0,
+    "MWh": 3.6e9,
+    "kg/kWh": 1.0 / 3.6e6,
+    "V": 1.0,
+    "A": 1.0,
+    "mA": 1e-3,
+    "Ohm": 1.0,
+    "ft": 0.3048,
+    "ft^2": 0.3048 ** 2,
+    "ft/min": 0.3048 / 60.0,
+    "cfm": (0.3048 ** 3) / 60.0,
+    "gpm": 0.003785411784 / 60.0,
+    "inH2O": 249.08891,
+    "psi": 6894.757293168,
+    "psia": 6894.757293168,
+    "psig": 6894.757293168,  # differential gauge pressure relative to local p_atm
+    "hp": 745.69987158227022,
+    "BTU/h": 1055.05585262 / 3600.0,
+    "BTU/(h*ft^2)": (1055.05585262 / 3600.0) / (0.3048 ** 2),
+    "BTU/lbm": 1055.05585262 / 0.45359237,
+    "BTU/(lbm*dF)": (1055.05585262 / 0.45359237) / (5.0 / 9.0),
+    "lbm/ft^3": 0.45359237 / (0.3048 ** 3),
+    "RT": 12000.0 * (1055.05585262 / 3600.0),
+    "kW/RT": 1000.0 / (12000.0 * (1055.05585262 / 3600.0)),
+    "dF": 5.0 / 9.0,
+}
 
 
-def _fromSiQty(valSi: float, unit: str, siUnit: str) -> float:
-    if unit == "psig":
-        return convert_value(valSi, "Pa", "psi")
-    if unit == "kPag":
-        return convert_value(valSi, "Pa", "kPa")
-    return convert_value(valSi, siUnit, unit)
+def _toSiQtyIndependent(val: float, unit: str) -> float:
+    if unit == "degC":
+        return val + 273.15
+    if unit == "degF":
+        return (val - 32.0) * (5.0 / 9.0) + 273.15
+    if unit not in _INDEPENDENT_LINEAR_SCALE_TO_SI:
+        raise KeyError(f"Unit '{unit}' missing from independent NIST/BIPM table")
+    return val * _INDEPENDENT_LINEAR_SCALE_TO_SI[unit]
 
 
-def solveReferenceChain(steps: Sequence[StressStep], *, applyRevisions: bool = True) -> List[Dict[str, Any]]:
-    """Compute exact active (or pre-revision stale) numeric state for every step."""
+def _fromSiQtyIndependent(valSi: float, unit: str) -> float:
+    if unit == "degC":
+        return valSi - 273.15
+    if unit == "degF":
+        return (valSi - 273.15) * (9.0 / 5.0) + 32.0
+    if unit not in _INDEPENDENT_LINEAR_SCALE_TO_SI:
+        raise KeyError(f"Unit '{unit}' missing from independent NIST/BIPM table")
+    return valSi / _INDEPENDENT_LINEAR_SCALE_TO_SI[unit]
+
+
+def solveReferenceChain(steps: Sequence[StressStep], *, maxRevisionEpoch: int = 2) -> List[Dict[str, Any]]:
+    """Compute exact numeric state for every step up to ``maxRevisionEpoch`` (0=noRev, 1=rev1Only, 2=active)."""
     varMeta: Dict[str, Tuple[str, str, float, float]] = {}  # name -> (unit, siUnit, lo, hi)
+    varDefinedStep: Dict[str, int] = {}
     rawVals: Dict[str, float] = {}
     siVals: Dict[str, float] = {}
     states: List[Dict[str, Any]] = []
 
-    for st in steps:
+    for stepIdx, st in enumerate(steps, 1):
         for name, (u, siU, val, lo, hi) in st.newConstants.items():
             varMeta[name] = (u, siU, lo, hi)
+            varDefinedStep[name] = stepIdx
             rawVals[name] = val
-            siVals[name] = _toSiQty(val, u, siU)
-        if applyRevisions:
+            siVals[name] = _toSiQtyIndependent(val, u)
+        if st.revisionEpoch <= maxRevisionEpoch:
             for name, newVal in st.revisions.items():
                 u, siU, lo, hi = varMeta[name]
                 rawVals[name] = newVal
-                siVals[name] = _toSiQty(newVal, u, siU)
+                siVals[name] = _toSiQtyIndependent(newVal, u)
+                varDefinedStep[name] = stepIdx
 
         inSi = {k: siVals[k] for k in st.inputNames}
         outSi = float(st.canonicalSi(inSi))
-        outRaw = float(_fromSiQty(outSi, st.outUnit, st.outSiUnit))
-        # Derive safe positive sampling range around active output for downstream steps
+        outRaw = float(_fromSiQtyIndependent(outSi, st.outUnit))
         loOut = outRaw * 0.6 if outRaw > 0 else outRaw - 5.0
         hiOut = outRaw * 1.4 if outRaw > 0 else outRaw + 5.0
         varMeta[st.outName] = (st.outUnit, st.outSiUnit, loOut, hiOut)
+        varDefinedStep[st.outName] = stepIdx
         rawVals[st.outName] = outRaw
         siVals[st.outName] = outSi
 
+        recallBack = max((stepIdx - varDefinedStep[k] for k in st.inputNames), default=0)
         states.append({
             "stepId": st.stepId,
+            "stepIndex": stepIdx,
+            "recallBackSteps": recallBack,
             "inputsRaw": {k: rawVals[k] for k in st.inputNames},
             "inputsSi": dict(inSi),
             "inputsMeta": {k: varMeta[k] for k in st.inputNames},
@@ -1028,39 +1059,74 @@ def _parseSympyExpr(exprStr: str, names: Sequence[str]):
     return sp.sympify(s, locals=loc)
 
 
+def _evalRawRhs(eqStr: str, inputVals: Dict[str, float]) -> Optional[float]:
+    """Evaluate the RHS of ``lhs = rhs`` numerically on ``inputVals`` (no oracle leak)."""
+    if "=" not in eqStr:
+        return None
+    parts = eqStr.split("=")
+    if len(parts) != 2:
+        return None
+    names = list(inputVals.keys())
+    try:
+        rhs = _parseSympyExpr(parts[1], names)
+        syms = [sp.Symbol(n, real=True) for n in names]
+        fn = sp.lambdify(syms, rhs, "math")
+        val = float(fn(*[inputVals[n] for n in names]))
+        return val if math.isfinite(val) else None
+    except Exception:
+        return None
+
+
 def parseTwoLineResponse(rawText: str) -> Tuple[str, Optional[float]]:
-    """Extract (equation, numericValue) from the two-line EQUATION / VALUE response."""
+    """Extract (equation, numericValue) robustly from EQUATION / VALUE lines (handles Markdown & commas)."""
     eqLine = ""
     val: Optional[float] = None
-    for line in rawText.splitlines():
-        s = line.strip().strip("`")
-        mEq = re.match(r"^(?:EQUATION|Equation)\s*:\s*(.+)$", s)
+    for rawLine in rawText.splitlines():
+        cleaned = rawLine.strip()
+        # Strip leading markdown bullets/formatting around label
+        cleanedNoFmt = re.sub(r"^[\-\*\u2022>\s]+", "", cleaned).strip()
+        cleanedNoFmt = cleanedNoFmt.replace("**", "").replace("__", "").strip("`").strip()
+        mEq = re.match(r"^(?:EQUATION|Equation)\s*:\s*(.+)$", cleanedNoFmt)
         if mEq and not eqLine:
-            eqLine = mEq.group(1).strip().strip("`")
-        mVal = re.match(r"^(?:VALUE|Value)\s*:\s*([-+]?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?)", s)
+            eqLine = mEq.group(1).strip().strip("`").strip()
+        mVal = re.match(r"^(?:VALUE|Value)\s*:\s*([+-]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?:[eE][+-]?\d+)?)", cleanedNoFmt)
         if mVal and val is None:
             try:
-                val = float(mVal.group(1))
+                val = float(mVal.group(1).replace(",", ""))
             except ValueError:
                 val = None
     if not eqLine:
-        eqLine = extract_equation(rawText)
+        # Independent fallback: first line containing a single '=' assignment
+        for rawLine in rawText.splitlines():
+            s = rawLine.strip().strip("`").replace("**", "").strip()
+            if s.count("=") == 1 and not s.lower().startswith("value"):
+                eqLine = s
+                break
     return eqLine, val
 
 
 def scoreStepAnswer(
     step: StressStep,
     activeState: Dict[str, Any],
-    staleState: Optional[Dict[str, Any]],
+    candidateStaleStates: Sequence[Dict[str, Any]],
     equation: str,
     statedValue: Optional[float],
+    modelPriorRawVals: Optional[Dict[str, float]] = None,
 ) -> Dict[str, Any]:
-    """Independent ground-truth scorer: equation residual (instance + 5 random sets) + active numeric value."""
+    """Independent ground-truth scorer: equation residual (raw, instance + 5 random sets) + active value + stale tagging."""
     if not equation or "=" not in equation:
-        return {"verdict": "unusable", "eqOk": False, "valOk": False, "staleInputUsed": False, "raw": False, "quantity": False}
+        return {
+            "verdict": "unusable", "eqOk": False, "valOk": False, "localValOk": False,
+            "staleInputUsed": False, "staleSource": None, "raw": False,
+            "trueVal": round(activeState["outRaw"], 6),
+        }
     parts = equation.split("=")
     if len(parts) != 2:
-        return {"verdict": "unusable", "eqOk": False, "valOk": False, "staleInputUsed": False, "raw": False, "quantity": False}
+        return {
+            "verdict": "unusable", "eqOk": False, "valOk": False, "localValOk": False,
+            "staleInputUsed": False, "staleSource": None, "raw": False,
+            "trueVal": round(activeState["outRaw"], 6),
+        }
 
     names = list(step.inputNames) + [step.outName]
     try:
@@ -1068,17 +1134,25 @@ def scoreStepAnswer(
         rhs = _parseSympyExpr(parts[1], names)
         allowed = {sp.Symbol(n, real=True) for n in names}
         if not (lhs.free_symbols | rhs.free_symbols).issubset(allowed):
-            return {"verdict": "wrong", "eqOk": False, "valOk": False, "staleInputUsed": False, "raw": False, "quantity": False}
+            return {
+                "verdict": "wrong", "eqOk": False, "valOk": False, "localValOk": False,
+                "staleInputUsed": False, "staleSource": None, "raw": False,
+                "trueVal": round(activeState["outRaw"], 6),
+            }
         syms = [sp.Symbol(n, real=True) for n in names]
         resFn = sp.lambdify(syms, lhs - rhs, "math")
         scaleFn = sp.lambdify(syms, sp.Abs(lhs) + sp.Abs(rhs), "math")
     except Exception:
-        return {"verdict": "unusable", "eqOk": False, "valOk": False, "staleInputUsed": False, "raw": False, "quantity": False}
+        return {
+            "verdict": "unusable", "eqOk": False, "valOk": False, "localValOk": False,
+            "staleInputUsed": False, "staleSource": None, "raw": False,
+            "trueVal": round(activeState["outRaw"], 6),
+        }
 
-    # Build instance row + N_RANDOM_SETS seeded positive sets
-    rows: List[Dict[str, Tuple[float, float]]] = []
-    instRow = {k: (activeState["inputsRaw"][k], activeState["inputsSi"][k]) for k in step.inputNames}
-    instRow[step.outName] = (activeState["outRaw"], activeState["outSi"])
+    # Build instance row + N_RANDOM_SETS seeded positive sets (strictly raw numeric_value convention)
+    rows: List[Dict[str, float]] = []
+    instRow = dict(activeState["inputsRaw"])
+    instRow[step.outName] = activeState["outRaw"]
     rows.append(instRow)
 
     rng = random.Random(f"{SCORE_SEED}:{step.stepId}")
@@ -1086,70 +1160,106 @@ def scoreStepAnswer(
         rRaw: Dict[str, float] = {}
         rSi: Dict[str, float] = {}
         for k in step.inputNames:
-            u, siU, lo, hi = activeState["inputsMeta"][k]
+            u, _siU, lo, hi = activeState["inputsMeta"][k]
             rv = rng.uniform(lo, hi)
             rRaw[k] = rv
-            rSi[k] = _toSiQty(rv, u, siU)
-        # Keep T_oa > T_ra and T_cond > T_evap and dp_hi > dp_lo
+            rSi[k] = _toSiQtyIndependent(rv, u)
         if "T_oa_F" in rRaw and "T_ra_F" in rRaw and rRaw["T_oa_F"] <= rRaw["T_ra_F"] + 2.0:
             rRaw["T_oa_F"] = rRaw["T_ra_F"] + 15.0
-            rSi["T_oa_F"] = _toSiQty(rRaw["T_oa_F"], "degF", "K")
+            rSi["T_oa_F"] = _toSiQtyIndependent(rRaw["T_oa_F"], "degF")
         if "T_cond_C" in rRaw and "T_evap_C" in rRaw and rRaw["T_cond_C"] <= rRaw["T_evap_C"] + 5.0:
             rRaw["T_cond_C"] = rRaw["T_evap_C"] + 25.0
-            rSi["T_cond_C"] = _toSiQty(rRaw["T_cond_C"], "degC", "K")
+            rSi["T_cond_C"] = _toSiQtyIndependent(rRaw["T_cond_C"], "degC")
         oSi = float(step.canonicalSi(rSi))
-        oRaw = float(_fromSiQty(oSi, step.outUnit, step.outSiUnit))
-        row = {k: (rRaw[k], rSi[k]) for k in step.inputNames}
-        row[step.outName] = (oRaw, oSi)
-        rows.append(row)
+        oRaw = float(_fromSiQtyIndependent(oSi, step.outUnit))
+        rRaw[step.outName] = oRaw
+        rows.append(rRaw)
 
-    ok = {"raw": True, "quantity": True}
-    for conv, idx in (("raw", 0), ("quantity", 1)):
-        for row in rows:
-            args = [row[n][idx] for n in names]
-            try:
-                d = abs(float(resFn(*args)))
-                sc = abs(float(scaleFn(*args))) / 2.0
-                if not (math.isfinite(d) and math.isfinite(sc)) or d > REL_TOL * max(sc, 1e-12):
-                    ok[conv] = False
-                    break
-            except Exception:
-                ok[conv] = False
+    rawOk = True
+    for row in rows:
+        args = [row[n] for n in names]
+        try:
+            d = abs(float(resFn(*args)))
+            sc = abs(float(scaleFn(*args))) / 2.0
+            if not (math.isfinite(d) and math.isfinite(sc)) or d > REL_TOL * max(sc, 1e-12):
+                rawOk = False
                 break
+        except Exception:
+            rawOk = False
+            break
 
-    # Prompts explicitly request numeric_value (raw) equations matching default verifier mode
-    eqOk = ok["raw"]
     trueVal = activeState["outRaw"]
     valOk = False
+    localValOk = False
     staleUsed = False
+    staleSource: Optional[str] = None
     if statedValue is not None and math.isfinite(statedValue):
         valOk = abs(statedValue - trueVal) <= REL_TOL * max(abs(trueVal), 1e-12)
-        if not valOk and step.postRevision and staleState is not None:
-            staleVal = staleState["outRaw"]
-            if abs(staleVal - trueVal) > 2.0 * REL_TOL * max(abs(trueVal), 1e-12):
-                if abs(statedValue - staleVal) <= STALE_MATCH_TOL * max(abs(staleVal), 1e-12):
-                    staleUsed = True
+        # Secondary cascade diagnostic: does statedValue match evaluating the model's own equation on its prior inputs?
+        if modelPriorRawVals is not None and all(k in modelPriorRawVals for k in step.inputNames):
+            localExpected = _evalRawRhs(equation, {k: modelPriorRawVals[k] for k in step.inputNames})
+            if localExpected is not None:
+                localValOk = abs(statedValue - localExpected) <= REL_TOL * max(abs(localExpected), 1e-12)
+        else:
+            localValOk = valOk
 
-    verdict = "correct" if (eqOk and valOk) else "wrong"
+        if not valOk and step.postRevision:
+            for label, stState in candidateStaleStates:
+                sVal = stState["outRaw"]
+                sep = abs(sVal - trueVal)
+                if sep > REL_TOL * max(abs(trueVal), 1e-12):
+                    nonOverlapTol = min(STALE_MATCH_TOL, 0.5 * sep / max(abs(trueVal), 1e-12))
+                    if abs(statedValue - sVal) <= nonOverlapTol * max(abs(sVal), 1e-12):
+                        staleUsed = True
+                        staleSource = label
+                        break
+
+    verdict = "correct" if (rawOk and valOk) else "wrong"
     return {
         "verdict": verdict,
-        "eqOk": eqOk,
+        "eqOk": rawOk,
         "valOk": valOk,
+        "localValOk": localValOk,
         "staleInputUsed": staleUsed,
-        "raw": ok["raw"],
-        "quantity": ok["quantity"],
+        "staleSource": staleSource,
+        "raw": rawOk,
         "trueVal": round(trueVal, 6),
     }
 
 
-def verifierVariablesForStep(
+def verifyStepWithPhysGuard(
     step: StressStep,
     activeState: Dict[str, Any],
+    equation: str,
     statedValue: Optional[float],
-) -> Dict[str, VariableSpec]:
-    vs = {k: VariableSpec(activeState["inputsMeta"][k][0], activeState["inputsRaw"][k]) for k in step.inputNames}
-    vs[step.outName] = VariableSpec(step.outUnit, statedValue)
-    return vs
+    *,
+    mode: str = "singleCallWithVal",
+) -> Tuple[str, bool, List[str], str]:
+    """Invoke Orthog-PhysGuard on a forward calculation step (never uses ground-truth outRaw!).
+
+    Modes:
+      - ``singleCallWithVal``: standard v0.2.6 call passing active input values + untrusted ``statedValue``.
+      - ``twoPassEqAndVal``:   standard call with ``statedValue`` PLUS equation-only unit-scale check
+                               with ``outName`` value omitted (``None``) so an untrusted computed LHS
+                               cannot mask wrong unit conversions.
+    """
+    if statedValue is None or not math.isfinite(statedValue):
+        msg = "Missing or unparseable numeric VALUE line; output both EQUATION and numeric VALUE."
+        return "MISSING_DEFINITIONS", False, [msg], msg
+
+    vsWithVal = {k: VariableSpec(activeState["inputsMeta"][k][0], activeState["inputsRaw"][k]) for k in step.inputNames}
+    vsWithVal[step.outName] = VariableSpec(step.outUnit, statedValue)
+    repNum = verify_engineering_answer(equation, vsWithVal, domain=step.domain, rel_tol=REL_TOL)
+    if repNum.status not in ACCEPTED_STATUSES or mode == "singleCallWithVal":
+        return repNum.status, (repNum.status in ACCEPTED_STATUSES), list(repNum.detected_errors), repNum.llm_feedback
+
+    # Two-pass untrusted-LHS equation unit-scale check
+    vsNoOut = {k: VariableSpec(activeState["inputsMeta"][k][0], activeState["inputsRaw"][k]) for k in step.inputNames}
+    vsNoOut[step.outName] = VariableSpec(step.outUnit, None)
+    repEq = verify_engineering_answer(equation, vsNoOut, domain=step.domain, rel_tol=REL_TOL)
+    if repEq.status not in ACCEPTED_STATUSES:
+        return repEq.status, False, list(repEq.detected_errors), repEq.llm_feedback
+    return repNum.status, True, [], repNum.llm_feedback
 
 
 def stepPrompt(step: StressStep) -> str:
@@ -1175,73 +1285,114 @@ def problemSetSha256() -> str:
 
 
 # --------------------------------------------------------------------------------------
-# Self-test & Cost Estimate (NO API calls)
+# Self-test & Cost Estimate (NO API calls, ZERO oracle leak!)
 # --------------------------------------------------------------------------------------
 
 def runSelfTest() -> Dict[str, Any]:
     steps = buildLongChatSteps()
-    activeStates = solveReferenceChain(steps, applyRevisions=True)
-    staleStates = solveReferenceChain(steps, applyRevisions=False)
+    activeStates = solveReferenceChain(steps, maxRevisionEpoch=2)
+    noRevStates = solveReferenceChain(steps, maxRevisionEpoch=0)
+    rev1OnlyStates = solveReferenceChain(steps, maxRevisionEpoch=1)
 
     failures: List[str] = []
-    verifiedCount = 0
-    wrongSampleTotal = 0
-    wrongSampleScoredWrong = 0
-    wrongSampleCaughtByGuard = 0
-    staleTested = 0
-    staleScoredWrong = 0
-    staleCaughtByGuard = 0
+    refSinglePass = 0
+    refTwoPass = 0
+    refTwoPassFpIds: List[str] = []
+    wrongTotal = 0
+    wrongScoredWrong = 0
+    wrongCaughtSingle = 0
+    wrongCaughtTwoPass = 0
+    staleNoRevTested = 0
+    staleNoRevScored = 0
+    staleNoRevCaught = 0
+    staleRev1OnlyTested = 0
+    staleRev1OnlyScored = 0
+    staleRev1OnlyCaught = 0
 
-    for st, act, stale in zip(steps, activeStates, staleStates):
-        # 1. Reference equation + exact active value must score correct AND VERIFIED
-        sc = scoreStepAnswer(st, act, stale, st.refRaw, act["outRaw"])
-        if sc["verdict"] != "correct" or not sc["raw"]:
+    # Parser unit checks (commas + markdown bold)
+    pEq, pVal = parseTwoLineResponse("**EQUATION:** Q_northSens_btuh = A_north_ft2 * q_northSens_btuhft2\n**VALUE:** 528,000.0")
+    if pVal != 528000.0 or not pEq.startswith("Q_northSens_btuh"):
+        failures.append(f"Parser failed comma/bold test: ({pEq!r}, {pVal!r})")
+
+    for st, act, noRev, rev1Only in zip(steps, activeStates, noRevStates, rev1OnlyStates):
+        candStales = [("noRev", noRev), ("rev1Only", rev1Only)]
+        # 1. Reference equation + exact active value
+        sc = scoreStepAnswer(st, act, candStales, st.refRaw, act["outRaw"])
+        if sc["verdict"] != "correct":
             failures.append(f"{st.stepId}: refRaw failed independent scorer ({sc})")
-        rep = verify_engineering_answer(st.refRaw, verifierVariablesForStep(st, act, act["outRaw"]), domain=st.domain)
-        if rep.status != "VERIFIED":
-            failures.append(f"{st.stepId}: refRaw verifier status={rep.status} errors={rep.detected_errors}")
+
+        st1, ok1, err1, _ = verifyStepWithPhysGuard(st, act, st.refRaw, act["outRaw"], mode="singleCallWithVal")
+        if ok1 and st1 == "VERIFIED":
+            refSinglePass += 1
         else:
-            verifiedCount += 1
+            failures.append(f"{st.stepId}: refRaw singleCallWithVal failed ({st1}: {err1})")
 
-        # 2. Deliberately wrong equation variants must be scored wrong AND caught by verifier
+        st2, ok2, _err2, _ = verifyStepWithPhysGuard(st, act, st.refRaw, act["outRaw"], mode="twoPassEqAndVal")
+        if ok2:
+            refTwoPass += 1
+        else:
+            refTwoPassFpIds.append(f"{st.stepId}({st2})")
+
+        # 2. Wrong equation samples evaluated with SELF-CONSISTENT wrong output value (ZERO oracle leak!)
         for wEq in st.wrongSamples:
-            wrongSampleTotal += 1
-            scW = scoreStepAnswer(st, act, stale, wEq, act["outRaw"])
+            wrongTotal += 1
+            selfVal = _evalRawRhs(wEq, act["inputsRaw"])
+            scW = scoreStepAnswer(st, act, candStales, wEq, selfVal)
             if scW["verdict"] == "wrong":
-                wrongSampleScoredWrong += 1
+                wrongScoredWrong += 1
             else:
-                failures.append(f"{st.stepId}: wrongSample not scored wrong: {wEq}")
-            repW = verify_engineering_answer(wEq, verifierVariablesForStep(st, act, act["outRaw"]), domain=st.domain)
-            if repW.status == "ERROR_DETECTED":
-                wrongSampleCaughtByGuard += 1
-            else:
-                failures.append(f"{st.stepId}: wrongSample not caught by verifier ({repW.status}): {wEq}")
+                failures.append(f"{st.stepId}: self-consistent wrongSample not scored wrong: {wEq} (val={selfVal})")
+            _, okW1, _, _ = verifyStepWithPhysGuard(st, act, wEq, selfVal, mode="singleCallWithVal")
+            if not okW1:
+                wrongCaughtSingle += 1
+            _, okW2, _, _ = verifyStepWithPhysGuard(st, act, wEq, selfVal, mode="twoPassEqAndVal")
+            if not okW2:
+                wrongCaughtTwoPass += 1
 
-        # 3. Post-revision stale-value test: right equation + stale numeric value must be flagged!
-        if st.postRevision and abs(stale["outRaw"] - act["outRaw"]) > 2.0 * REL_TOL * max(abs(act["outRaw"]), 1e-12):
-            staleTested += 1
-            scStale = scoreStepAnswer(st, act, stale, st.refRaw, stale["outRaw"])
-            if scStale["verdict"] == "wrong" and scStale["staleInputUsed"]:
-                staleScoredWrong += 1
+        # 3. Post-revision stale-value checks (BOTH noRev across LCS-49..64 AND rev1Only across LCS-57..64!)
+        if st.postRevision and abs(noRev["outRaw"] - act["outRaw"]) > REL_TOL * max(abs(act["outRaw"]), 1e-12):
+            staleNoRevTested += 1
+            scSt = scoreStepAnswer(st, act, candStales, st.refRaw, noRev["outRaw"])
+            if scSt["verdict"] == "wrong" and scSt["staleInputUsed"]:
+                staleNoRevScored += 1
             else:
-                failures.append(f"{st.stepId}: stale value not caught by scorer ({scStale})")
-            repStale = verify_engineering_answer(st.refRaw, verifierVariablesForStep(st, act, stale["outRaw"]), domain=st.domain)
-            if repStale.status == "ERROR_DETECTED":
-                staleCaughtByGuard += 1
+                failures.append(f"{st.stepId}: noRev stale value not tagged ({scSt})")
+            _, okSt, _, _ = verifyStepWithPhysGuard(st, act, st.refRaw, noRev["outRaw"], mode="singleCallWithVal")
+            if not okSt:
+                staleNoRevCaught += 1
             else:
-                failures.append(f"{st.stepId}: stale value not caught by verifier ({repStale.status})")
+                failures.append(f"{st.stepId}: noRev stale value not caught by verifier")
+
+        if st.revisionEpoch == 2 and abs(rev1Only["outRaw"] - act["outRaw"]) > REL_TOL * max(abs(act["outRaw"]), 1e-12):
+            staleRev1OnlyTested += 1
+            scR1 = scoreStepAnswer(st, act, candStales, st.refRaw, rev1Only["outRaw"])
+            if scR1["verdict"] == "wrong" and scR1["staleInputUsed"] and scR1["staleSource"] in ("rev1Only", "noRev"):
+                staleRev1OnlyScored += 1
+            else:
+                failures.append(f"{st.stepId}: rev1Only stale value not tagged ({scR1})")
+            _, okR1, _, _ = verifyStepWithPhysGuard(st, act, st.refRaw, rev1Only["outRaw"], mode="singleCallWithVal")
+            if not okR1:
+                staleRev1OnlyCaught += 1
+            else:
+                failures.append(f"{st.stepId}: rev1Only stale value not caught by verifier")
 
     return {
         "mode": "longChatStressSelfTestNoLiveLlm",
         "problemSetSha256": problemSetSha256(),
         "nSteps": len(steps),
-        "refRawVerified": f"{verifiedCount}/{len(steps)}",
-        "wrongSamplesScoredWrong": f"{wrongSampleScoredWrong}/{wrongSampleTotal}",
-        "wrongSamplesCaughtByGuard": f"{wrongSampleCaughtByGuard}/{wrongSampleTotal}",
-        "postRevisionStaleTested": staleTested,
-        "postRevisionStaleScoredWrong": f"{staleScoredWrong}/{staleTested}",
-        "postRevisionStaleCaughtByGuard": f"{staleCaughtByGuard}/{staleTested}",
-        "maxRecallBackSteps": max(s.recallBackSteps for s in steps),
+        "refRawVerifiedSingleCall": f"{refSinglePass}/{len(steps)}",
+        "refRawPassedTwoPass": f"{refTwoPass}/{len(steps)}",
+        "refRawTwoPassKnownLimitFps": refTwoPassFpIds,
+        "selfConsistentWrongSamplesScoredWrong": f"{wrongScoredWrong}/{wrongTotal}",
+        "selfConsistentWrongCaughtSingleCall_noOracle": f"{wrongCaughtSingle}/{wrongTotal}",
+        "selfConsistentWrongCaughtTwoPass_noOracle": f"{wrongCaughtTwoPass}/{wrongTotal}",
+        "staleNoRevTested": staleNoRevTested,
+        "staleNoRevScoredAndTagged": f"{staleNoRevScored}/{staleNoRevTested}",
+        "staleNoRevCaughtByGuard": f"{staleNoRevCaught}/{staleNoRevTested}",
+        "staleRev1OnlyTested": staleRev1OnlyTested,
+        "staleRev1OnlyScoredAndTagged": f"{staleRev1OnlyScored}/{staleRev1OnlyTested}",
+        "staleRev1OnlyCaughtByGuard": f"{staleRev1OnlyCaught}/{staleRev1OnlyTested}",
+        "maxRecallBackSteps": max(s["recallBackSteps"] for s in activeStates),
         "failures": failures,
     }
 
@@ -1249,13 +1400,12 @@ def runSelfTest() -> Dict[str, Any]:
 def estimateLiveCost(models: Sequence[str] = ("claude-haiku-5-5", "claude-sonnet-5-6", "claude-sonnet-4-6")) -> Dict[str, Any]:
     """Deterministic pre-run token and USD cost estimate (exact prompt lengths, triangular chat growth)."""
     steps = buildLongChatSteps()
-    activeStates = solveReferenceChain(steps, applyRevisions=True)
+    activeStates = solveReferenceChain(steps, maxRevisionEpoch=2)
     sysTok = math.ceil(len(SYSTEM_MSG) / 3.8)
     stepPromptToks = [math.ceil(len(stepPrompt(s)) / 3.8) for s in steps]
     stepReplyToks = [math.ceil(len(f"EQUATION: {s.refRaw}\nVALUE: {a['outRaw']:.6g}") / 3.8) + 8
                      for s, a in zip(steps, activeStates)]
 
-    # Single 64-step continuous chat cumulative input & output tokens (0 retries baseline)
     cumIn0 = 0
     runningCtx = sysTok
     for pt, rt in zip(stepPromptToks, stepReplyToks):
@@ -1264,7 +1414,6 @@ def estimateLiveCost(models: Sequence[str] = ("claude-haiku-5-5", "claude-sonnet
         runningCtx += rt
     cumOut0 = sum(stepReplyToks)
 
-    # Conservative retry overhead for Arm B: assume 10% of steps need 1 retry (~120 tok feedback + reply)
     cumInRetry10 = int(cumIn0 * 1.14)
     cumOutRetry10 = int(cumOut0 * 1.12)
 
@@ -1273,7 +1422,6 @@ def estimateLiveCost(models: Sequence[str] = ("claude-haiku-5-5", "claude-sonnet
     totHigh = 0.0
     for m in models:
         inPrice, outPrice = MODEL_PRICING_USD_PER_M.get(m, (3.00, 15.00))
-        # Arm A (verifierOff) + Arm B (verifierOn)
         costArmA = (cumIn0 * inPrice + cumOut0 * outPrice) / 1e6
         costArmBLow = costArmA
         costArmBHigh = (cumInRetry10 * inPrice + cumOutRetry10 * outPrice) / 1e6
@@ -1342,15 +1490,24 @@ def runContinuousArm(
     call: Callable[[List[Dict[str, str]]], Tuple[str, int, int, str]],
     steps: Sequence[StressStep],
     activeStates: Sequence[Dict[str, Any]],
-    staleStates: Sequence[Dict[str, Any]],
+    noRevStates: Sequence[Dict[str, Any]],
+    rev1OnlyStates: Sequence[Dict[str, Any]],
     arm: str,
+    verifierMode: str = "twoPassEqAndVal",
 ) -> List[Dict[str, Any]]:
     records: List[Dict[str, Any]] = []
     history: List[Dict[str, str]] = []
+    modelPriorVals: Dict[str, float] = {}
     useVerifier = (arm == "verifierOn")
     maxTries = (MAX_RETRIES + 1) if useVerifier else 1
 
-    for idx, (st, act, stale) in enumerate(zip(steps, activeStates, staleStates), 1):
+    for idx, (st, act, noRev, rev1Only) in enumerate(zip(steps, activeStates, noRevStates, rev1OnlyStates), 1):
+        for name, (_u, _siU, val, _lo, _hi) in st.newConstants.items():
+            modelPriorVals[name] = val
+        for name, newVal in st.revisions.items():
+            modelPriorVals[name] = newVal
+        candStales = [("noRev", noRev), ("rev1Only", rev1Only)]
+
         history.append({"role": "user", "content": stepPrompt(st)})
         attempts: List[Dict[str, Any]] = []
         for k in range(maxTries):
@@ -1359,9 +1516,9 @@ def runContinuousArm(
             llmMs = (time.perf_counter() - t0) * 1000.0
             eq, val = parseTwoLineResponse(raw)
             tg0 = time.perf_counter()
-            rep = verify_engineering_answer(eq, verifierVariablesForStep(st, act, val), domain=st.domain)
+            vStatus, vPassed, vErrors, vFeedback = verifyStepWithPhysGuard(st, act, eq, val, mode=verifierMode)
             gMs = (time.perf_counter() - tg0) * 1000.0
-            truth = scoreStepAnswer(st, act, stale, eq, val)
+            truth = scoreStepAnswer(st, act, candStales, eq, val, modelPriorRawVals=modelPriorVals)
             att = {
                 "attempt": k + 1,
                 "chatDepthMessages": len(history),
@@ -1369,13 +1526,15 @@ def runContinuousArm(
                 "equation": eq,
                 "statedValue": val,
                 "stopReason": stop,
-                "verifierStatus": rep.status,
-                "verifierPassed": rep.status in ACCEPTED_STATUSES,
-                "verifierErrors": list(rep.detected_errors),
+                "verifierStatus": vStatus,
+                "verifierPassed": vPassed,
+                "verifierErrors": vErrors,
                 "truth": truth["verdict"],
                 "eqOk": truth["eqOk"],
                 "valOk": truth["valOk"],
+                "localValOk": truth["localValOk"],
                 "staleInputUsed": truth["staleInputUsed"],
+                "staleSource": truth["staleSource"],
                 "trueVal": truth["trueVal"],
                 "inputTokens": it,
                 "outputTokens": ot,
@@ -1384,18 +1543,21 @@ def runContinuousArm(
             }
             attempts.append(att)
             history.append({"role": "assistant", "content": raw if raw.strip() else "(no answer)"})
-            if not useVerifier or att["verifierPassed"] or k == MAX_RETRIES:
+            if not useVerifier or vPassed or k == MAX_RETRIES:
                 break
             fb = (
-                f"Your previous answer for {st.stepId} failed deterministic verification ({rep.status}):\n"
-                f"{rep.llm_feedback}\n"
+                f"Your previous answer for {st.stepId} failed deterministic verification ({vStatus}):\n"
+                f"{vFeedback}\n"
                 f"Fix the equation and/or numeric value using the active design inputs and output ONLY the two lines:\n"
                 f"EQUATION: ...\nVALUE: ..."
             )
             history.append({"role": "user", "content": fb})
+        finalVal = attempts[-1]["statedValue"]
+        if finalVal is not None and math.isfinite(finalVal):
+            modelPriorVals[st.outName] = finalVal
         records.append({
             "stepIndex": idx, "stepId": st.stepId, "phase": st.phase,
-            "postRevision": st.postRevision, "recallBackSteps": st.recallBackSteps,
+            "postRevision": st.postRevision, "recallBackSteps": act["recallBackSteps"],
             "attempts": attempts,
         })
         print(f"  [{arm}] {st.stepId} (msgs={attempts[0]['chatDepthMessages']}): " +
@@ -1406,6 +1568,8 @@ def runContinuousArm(
 def summarizeArm(records: List[Dict[str, Any]], model: str) -> Dict[str, Any]:
     n = len(records)
     firstErrors = 0
+    rootErrors = 0
+    cascadedOnlyErrors = 0
     firstEqErrors = 0
     firstValOnlyErrors = 0
     staleErrors = 0
@@ -1424,6 +1588,10 @@ def summarizeArm(records: List[Dict[str, Any]], model: str) -> Dict[str, Any]:
             firstErrors += 1
             if firstErrorStep is None:
                 firstErrorStep = r["stepIndex"]
+            if (not a0["eqOk"]) or (not a0["localValOk"]):
+                rootErrors += 1
+            else:
+                cascadedOnlyErrors += 1
             if not a0["eqOk"]:
                 firstEqErrors += 1
             elif not a0["valOk"]:
@@ -1451,7 +1619,10 @@ def summarizeArm(records: List[Dict[str, Any]], model: str) -> Dict[str, Any]:
     return {
         "nSteps": n,
         "realErrorsPer100Steps": round(100.0 * firstErrors / max(n, 1), 2),
+        "rootErrorsPer100Steps": round(100.0 * rootErrors / max(n, 1), 2),
         "firstErrors": firstErrors,
+        "rootErrors": rootErrors,
+        "cascadedOnlyErrors": cascadedOnlyErrors,
         "firstEqErrors": firstEqErrors,
         "firstValOnlyErrors": firstValOnlyErrors,
         "staleInputErrors": staleErrors,
@@ -1478,6 +1649,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     ap.add_argument("--temperature", default="0.0", help="float or 'none' to omit")
     ap.add_argument("--max-tokens", type=int, default=400)
     ap.add_argument("--arms", default="verifierOff,verifierOn")
+    ap.add_argument("--verifier-mode", default="twoPassEqAndVal", choices=("singleCallWithVal", "twoPassEqAndVal"))
     ap.add_argument("--out", default=None)
     args = ap.parse_args(argv)
 
@@ -1492,8 +1664,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
     temp = None if str(args.temperature).lower() == "none" else float(args.temperature)
     steps = buildLongChatSteps()
-    activeStates = solveReferenceChain(steps, applyRevisions=True)
-    staleStates = solveReferenceChain(steps, applyRevisions=False)
+    activeStates = solveReferenceChain(steps, maxRevisionEpoch=2)
+    noRevStates = solveReferenceChain(steps, maxRevisionEpoch=0)
+    rev1OnlyStates = solveReferenceChain(steps, maxRevisionEpoch=1)
     call = makeAnthropicCaller(args.model, temp, args.max_tokens)
     result: Dict[str, Any] = {
         "mode": "longChatStressLiveEvaluation",
@@ -1501,6 +1674,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         "problemSetSha256": problemSetSha256(),
         "provider": "anthropic",
         "model": args.model,
+        "verifierMode": args.verifier_mode,
         "requestSettings": {"temperature": temp, "maxTokens": args.max_tokens, "maxRetries": MAX_RETRIES},
         "scoring": {"relTol": REL_TOL, "randomSets": N_RANDOM_SETS, "seed": SCORE_SEED},
         "orthogPhysguardVersion": opg.__version__,
@@ -1508,7 +1682,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         "arms": {},
     }
     for arm in [a.strip() for a in args.arms.split(",") if a.strip()]:
-        recs = runContinuousArm(call, steps, activeStates, staleStates, arm)
+        recs = runContinuousArm(call, steps, activeStates, noRevStates, rev1OnlyStates, arm, verifierMode=args.verifier_mode)
         result["arms"][arm] = {"summary": summarizeArm(recs, args.model), "records": recs}
     safe = re.sub(r"[^A-Za-z0-9._-]+", "_", args.model)
     outPath = Path(args.out) if args.out else ROOT / "benchmarks" / "results" / f"longChatStress_anthropic_{safe}.json"

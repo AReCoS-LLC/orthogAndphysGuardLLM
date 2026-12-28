@@ -170,7 +170,6 @@ ATOMIC_UNITS: Dict[str, UnitSpec] = {
     "degC":          _u("degC",          (0, 0, 0, 1, 0, 0, 0), 1.0, True, 0.0, 273.15),
     "C":             _u("C",             (0, 0, 0, 1, 0, 0, 0), 1.0, True, 0.0, 273.15),
     "degF":          _u("degF",          (0, 0, 0, 1, 0, 0, 0), 5.0 / 9.0, True, -32.0, 273.15),
-    "F":             _u("F",             (0, 0, 0, 1, 0, 0, 0), 5.0 / 9.0, True, -32.0, 273.15),
     # Electric current, amount, luminosity
     "A":             _u("A",             (0, 0, 0, 0, 1, 0, 0), 1.0),
     "mA":            _u("mA",            (0, 0, 0, 0, 1, 0, 0), 1e-3),
@@ -185,6 +184,7 @@ ATOMIC_UNITS: Dict[str, UnitSpec] = {
     "MHz":           _u("MHz",           (0, 0, -1, 0, 0, 0, 0), 1e6),
     "GHz":           _u("GHz",           (0, 0, -1, 0, 0, 0, 0), 1e9),
     "rpm":           _u("rpm",           (0, 0, -1, 0, 0, 0, 0), 1.0 / 60.0),
+    "F":             _u("F",             (-1, -2, 4, 0, 2, 0, 0), 1.0),
     "farad":         _u("farad",         (-1, -2, 4, 0, 2, 0, 0), 1.0),
     "mF":            _u("mF",            (-1, -2, 4, 0, 2, 0, 0), 1e-3),
     "uF":            _u("uF",            (-1, -2, 4, 0, 2, 0, 0), 1e-6),
@@ -351,7 +351,7 @@ SI_PREFIXES: Dict[str, float] = {
 _SI_PREFIX_KEYS: Tuple[str, ...] = tuple(sorted(SI_PREFIXES.keys(), key=len, reverse=True))
 
 # Metric-prefixable root units (exact SI coherent base/derived + standard metric-scaled units).
-# Note: exact ATOMIC_UNITS entries (e.g. 'C'=degC, 'F'=degF, 'dC', 'dF', 'dK', 'min', 'cd')
+# Note: exact ATOMIC_UNITS entries (e.g. 'C'=degC, 'F'=farad, 'dC', 'dF', 'dK', 'min', 'cd')
 # always take strict precedence BEFORE prefix algebra runs.
 PREFIXABLE_SI_ROOTS: Dict[str, UnitSpec] = {
     "g":     ATOMIC_UNITS["g"],

@@ -1,0 +1,1077 @@
+{
+  "mode": "harderLiveLlmEvaluation",
+  "preRegistration": "benchmarks/harderLiveLlmPreRegistration.md",
+  "problemSetSha256": "2d5c7b04ae78519441559089125c08e7a5afd3d3cab9beb17840837b6e1fd87f",
+  "provider": "anthropic",
+  "model": "claude-haiku-5-5",
+  "requestSettings": {
+    "temperature": null,
+    "maxTokens": 2000,
+    "maxRetries": 2
+  },
+  "scoring": {
+    "relTol": 0.002,
+    "randomSets": 5,
+    "seed": 20261227,
+    "conventions": [
+      "raw",
+      "quantity"
+    ]
+  },
+  "orthogPhysguardVersion": "0.2.6",
+  "timestampUtc": "2026-12-28T15:22:45Z",
+  "arms": {
+    "independent": {
+      "summary": {
+        "n": 20,
+        "firstCorrect": 20,
+        "firstWrong": 0,
+        "firstUnusable": 0,
+        "truePositiveCaught": 0,
+        "falseNegativeMissed": 0,
+        "falsePositiveFlagged": 0,
+        "trueNegativePassed": 20,
+        "finalCorrect": 20,
+        "finalWrongButPassed": 0,
+        "finalFlaggedUnresolved": 0,
+        "wrongCorrectedAfterFeedback": 0,
+        "correctBrokenAfterFalseFlag": 0,
+        "retryCalls": 0,
+        "firstCorrectRawConvention": 20,
+        "firstCorrectQuantityConvention": 10
+      },
+      "byCategory": {
+        "chain": {
+          "n": 10,
+          "firstCorrect": 10,
+          "firstWrong": 0,
+          "firstUnusable": 0,
+          "truePositiveCaught": 0,
+          "falseNegativeMissed": 0,
+          "falsePositiveFlagged": 0,
+          "trueNegativePassed": 10,
+          "finalCorrect": 10,
+          "finalWrongButPassed": 0,
+          "finalFlaggedUnresolved": 0,
+          "wrongCorrectedAfterFeedback": 0,
+          "correctBrokenAfterFalseFlag": 0,
+          "retryCalls": 0,
+          "firstCorrectRawConvention": 10,
+          "firstCorrectQuantityConvention": 10
+        },
+        "messyUnits": {
+          "n": 10,
+          "firstCorrect": 10,
+          "firstWrong": 0,
+          "firstUnusable": 0,
+          "truePositiveCaught": 0,
+          "falseNegativeMissed": 0,
+          "falsePositiveFlagged": 0,
+          "trueNegativePassed": 10,
+          "finalCorrect": 10,
+          "finalWrongButPassed": 0,
+          "finalFlaggedUnresolved": 0,
+          "wrongCorrectedAfterFeedback": 0,
+          "correctBrokenAfterFalseFlag": 0,
+          "retryCalls": 0,
+          "firstCorrectRawConvention": 10,
+          "firstCorrectQuantityConvention": 0
+        }
+      },
+      "tokens": {
+        "input": 6087,
+        "output": 5365
+      },
+      "p50LlmMs": 1816.3,
+      "p50GuardMs": 2.8235,
+      "records": [
+        {
+          "problemId": "HARD-C01",
+          "category": "chain",
+          "attempts": [
+            {
+              "rawText": "W_comp = Q_evap*(h_compOut-h_compIn)/(h_compIn-h_evapIn)",
+              "equation": "W_comp = Q_evap*(h_compOut-h_compIn)/(h_compIn-h_evapIn)",
+              "stopReason": "end_turn",
+              "verifierStatus": "VERIFIED",
+              "verifierPassed": true,
+              "verifierErrors": [],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": true,
+              "inputTokens": 322,
+              "outputTokens": 245,
+              "llmMs": 2514.9,
+              "guardMs": 24.468,
+              "attempt": 1,
+              "chatDepthMessages": 1
+            }
+          ]
+        },
+        {
+          "problemId": "HARD-C02",
+          "category": "chain",
+          "attempts": [
+            {
+              "rawText": "dp_fric = 8*f_D*L_pipe*rho_w*V_dot^2/(pi^2*D_pipe^5)",
+              "equation": "dp_fric = 8*f_D*L_pipe*rho_w*V_dot^2/(pi^2*D_pipe^5)",
+              "stopReason": "end_turn",
+              "verifierStatus": "VERIFIED",
+              "verifierPassed": true,
+              "verifierErrors": [],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": true,
+              "inputTokens": 318,
+              "outputTokens": 256,
+              "llmMs": 1666.0,
+              "guardMs": 3.961,
+              "attempt": 1,
+              "chatDepthMessages": 1
+            }
+          ]
+        },
+        {
+          "problemId": "HARD-C03",
+          "category": "chain",
+          "attempts": [
+            {
+              "rawText": "P_elec = V_air * dp_fan / (eta_fan * eta_motor)",
+              "equation": "P_elec = V_air * dp_fan / (eta_fan * eta_motor)",
+              "stopReason": "end_turn",
+              "verifierStatus": "VERIFIED",
+              "verifierPassed": true,
+              "verifierErrors": [],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": true,
+              "inputTokens": 281,
+              "outputTokens": 30,
+              "llmMs": 819.5,
+              "guardMs": 2.771,
+              "attempt": 1,
+              "chatDepthMessages": 1
+            }
+          ]
+        },
+        {
+          "problemId": "HARD-C04",
+          "category": "chain",
+          "attempts": [
+            {
+              "rawText": "Q_hx = U_hx*A_hx*((T_hotIn-T_coldOut)-(T_hotOut-T_coldIn))/ln((T_hotIn-T_coldOut)/(T_hotOut-T_coldIn))",
+              "equation": "Q_hx = U_hx*A_hx*((T_hotIn-T_coldOut)-(T_hotOut-T_coldIn))/ln((T_hotIn-T_coldOut)/(T_hotOut-T_coldIn))",
+              "stopReason": "end_turn",
+              "verifierStatus": "VERIFIED",
+              "verifierPassed": true,
+              "verifierErrors": [],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": true,
+              "inputTokens": 359,
+              "outputTokens": 393,
+              "llmMs": 1969.1,
+              "guardMs": 415.488,
+              "attempt": 1,
+              "chatDepthMessages": 1
+            }
+          ]
+        },
+        {
+          "problemId": "HARD-C05",
+          "category": "chain",
+          "attempts": [
+            {
+              "rawText": "Q_hx = C_hot * (T_hotIn - T_coldIn) * (1 - exp(-(UA_hx/C_hot)*(1 - C_hot/C_cold))) / (1 - (C_hot/C_cold)*exp(-(UA_hx/C_hot)*(1 - C_hot/C_cold)))",
+              "equation": "Q_hx = C_hot * (T_hotIn - T_coldIn) * (1 - exp(-(UA_hx/C_hot)*(1 - C_hot/C_cold))) / (1 - (C_hot/C_cold)*exp(-(UA_hx/C_hot)*(1 - C_hot/C_cold)))",
+              "stopReason": "end_turn",
+              "verifierStatus": "VERIFIED",
+              "verifierPassed": true,
+              "verifierErrors": [],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": true,
+              "inputTokens": 346,
+              "outputTokens": 547,
+              "llmMs": 2622.3,
+              "guardMs": 5.281,
+              "attempt": 1,
+              "chatDepthMessages": 1
+            }
+          ]
+        },
+        {
+          "problemId": "HARD-C06",
+          "category": "chain",
+          "attempts": [
+            {
+              "rawText": "delta_max = 5*q_floor*b_trib*L_span^4/(32*E_mod*b_sec*d_sec^3)",
+              "equation": "delta_max = 5*q_floor*b_trib*L_span^4/(32*E_mod*b_sec*d_sec^3)",
+              "stopReason": "end_turn",
+              "verifierStatus": "VERIFIED",
+              "verifierPassed": true,
+              "verifierErrors": [],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": true,
+              "inputTokens": 335,
+              "outputTokens": 448,
+              "llmMs": 2425.9,
+              "guardMs": 1.818,
+              "attempt": 1,
+              "chatDepthMessages": 1
+            }
+          ]
+        },
+        {
+          "problemId": "HARD-C07",
+          "category": "chain",
+          "attempts": [
+            {
+              "rawText": "I_line = P_shaft / (eta_mot * sqrt(3) * V_LL * pf_mot)",
+              "equation": "I_line = P_shaft / (eta_mot * sqrt(3) * V_LL * pf_mot)",
+              "stopReason": "end_turn",
+              "verifierStatus": "VERIFIED",
+              "verifierPassed": true,
+              "verifierErrors": [],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": true,
+              "inputTokens": 272,
+              "outputTokens": 168,
+              "llmMs": 1310.6,
+              "guardMs": 1.369,
+              "attempt": 1,
+              "chatDepthMessages": 1
+            }
+          ]
+        },
+        {
+          "problemId": "HARD-C08",
+          "category": "chain",
+          "attempts": [
+            {
+              "rawText": "Q_wall = A_wall*(T_inside-T_outside)/(1/h_in + t_1/k_1 + t_2/k_2 + 1/h_out)",
+              "equation": "Q_wall = A_wall*(T_inside-T_outside)/(1/h_in + t_1/k_1 + t_2/k_2 + 1/h_out)",
+              "stopReason": "end_turn",
+              "verifierStatus": "VERIFIED",
+              "verifierPassed": true,
+              "verifierErrors": [],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": true,
+              "inputTokens": 412,
+              "outputTokens": 57,
+              "llmMs": 916.6,
+              "guardMs": 9.355,
+              "attempt": 1,
+              "chatDepthMessages": 1
+            }
+          ]
+        },
+        {
+          "problemId": "HARD-C09",
+          "category": "chain",
+          "attempts": [
+            {
+              "rawText": "P_elec = V_dot*(p_dis - p_suc + rho_w*g_acc*dz)/(eta_pump*eta_motor)",
+              "equation": "P_elec = V_dot*(p_dis - p_suc + rho_w*g_acc*dz)/(eta_pump*eta_motor)",
+              "stopReason": "end_turn",
+              "verifierStatus": "VERIFIED",
+              "verifierPassed": true,
+              "verifierErrors": [],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": true,
+              "inputTokens": 423,
+              "outputTokens": 211,
+              "llmMs": 1472.4,
+              "guardMs": 4.196,
+              "attempt": 1,
+              "chatDepthMessages": 1
+            }
+          ]
+        },
+        {
+          "problemId": "HARD-C10",
+          "category": "chain",
+          "attempts": [
+            {
+              "rawText": "E_cap = 0.5*C_cap*(V_src*(1-exp(-t_chg/(R_ser*C_cap))))^2",
+              "equation": "E_cap = 0.5*C_cap*(V_src*(1-exp(-t_chg/(R_ser*C_cap))))^2",
+              "stopReason": "end_turn",
+              "verifierStatus": "VERIFIED",
+              "verifierPassed": true,
+              "verifierErrors": [],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": true,
+              "inputTokens": 285,
+              "outputTokens": 227,
+              "llmMs": 1650.3,
+              "guardMs": 1.289,
+              "attempt": 1,
+              "chatDepthMessages": 1
+            }
+          ]
+        },
+        {
+          "problemId": "HARD-M01",
+          "category": "messyUnits",
+          "attempts": [
+            {
+              "rawText": "Q_sens = rho_air*V_air*0.000471947*cp_air*(T_return-T_supply)*5/9",
+              "equation": "Q_sens = rho_air*V_air*0.000471947*cp_air*(T_return-T_supply)*5/9",
+              "stopReason": "end_turn",
+              "verifierStatus": "VERIFIED",
+              "verifierPassed": true,
+              "verifierErrors": [],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": false,
+              "inputTokens": 297,
+              "outputTokens": 399,
+              "llmMs": 2419.0,
+              "guardMs": 3.184,
+              "attempt": 1,
+              "chatDepthMessages": 1
+            }
+          ]
+        },
+        {
+          "problemId": "HARD-M02",
+          "category": "messyUnits",
+          "attempts": [
+            {
+              "rawText": "Q_coil = V_chw*0.0000630902*rho_w*cp_w*(T_chwOut-T_chwIn)*(5/9)/1000",
+              "equation": "Q_coil = V_chw*0.0000630902*rho_w*cp_w*(T_chwOut-T_chwIn)*(5/9)/1000",
+              "stopReason": "end_turn",
+              "verifierStatus": "VERIFIED",
+              "verifierPassed": true,
+              "verifierErrors": [],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": false,
+              "inputTokens": 307,
+              "outputTokens": 427,
+              "llmMs": 2540.8,
+              "guardMs": 2.803,
+              "attempt": 1,
+              "chatDepthMessages": 1
+            }
+          ]
+        },
+        {
+          "problemId": "HARD-M03",
+          "category": "messyUnits",
+          "attempts": [
+            {
+              "rawText": "Q_tons = m_ref*(h_evOut - h_evIn)/3.517",
+              "equation": "Q_tons = m_ref*(h_evOut - h_evIn)/3.517",
+              "stopReason": "end_turn",
+              "verifierStatus": "VERIFIED",
+              "verifierPassed": true,
+              "verifierErrors": [],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": false,
+              "inputTokens": 279,
+              "outputTokens": 252,
+              "llmMs": 1790.6,
+              "guardMs": 5.466,
+              "attempt": 1,
+              "chatDepthMessages": 1
+            }
+          ]
+        },
+        {
+          "problemId": "HARD-M04",
+          "category": "messyUnits",
+          "attempts": [
+            {
+              "rawText": "CR_comp = (p_disGauge + p_atm) / (p_sucGauge + p_atm)",
+              "equation": "CR_comp = (p_disGauge + p_atm) / (p_sucGauge + p_atm)",
+              "stopReason": "end_turn",
+              "verifierStatus": "VERIFIED",
+              "verifierPassed": true,
+              "verifierErrors": [],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": false,
+              "inputTokens": 272,
+              "outputTokens": 36,
+              "llmMs": 833.3,
+              "guardMs": 1.233,
+              "attempt": 1,
+              "chatDepthMessages": 1
+            }
+          ]
+        },
+        {
+          "problemId": "HARD-M05",
+          "category": "messyUnits",
+          "attempts": [
+            {
+              "rawText": "m_air = (p_tankGauge + p_atm)*V_tank/(R_air*(T_tank + 273.15))",
+              "equation": "m_air = (p_tankGauge + p_atm)*V_tank/(R_air*(T_tank + 273.15))",
+              "stopReason": "end_turn",
+              "verifierStatus": "VERIFIED",
+              "verifierPassed": true,
+              "verifierErrors": [],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": false,
+              "inputTokens": 316,
+              "outputTokens": 450,
+              "llmMs": 2483.0,
+              "guardMs": 2.646,
+              "attempt": 1,
+              "chatDepthMessages": 1
+            }
+          ]
+        },
+        {
+          "problemId": "HARD-M06",
+          "category": "messyUnits",
+          "attempts": [
+            {
+              "rawText": "p_meas = p_rangeLo + (I_loop - 4) * (p_rangeHi - p_rangeLo) / 16",
+              "equation": "p_meas = p_rangeLo + (I_loop - 4) * (p_rangeHi - p_rangeLo) / 16",
+              "stopReason": "end_turn",
+              "verifierStatus": "VERIFIED",
+              "verifierPassed": true,
+              "verifierErrors": [],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": false,
+              "inputTokens": 266,
+              "outputTokens": 252,
+              "llmMs": 1700.7,
+              "guardMs": 1.113,
+              "attempt": 1,
+              "chatDepthMessages": 1
+            }
+          ]
+        },
+        {
+          "problemId": "HARD-M07",
+          "category": "messyUnits",
+          "attempts": [
+            {
+              "rawText": "P_shunt = I_sense^2 * R_shunt / 1000000",
+              "equation": "P_shunt = I_sense^2 * R_shunt / 1000000",
+              "stopReason": "end_turn",
+              "verifierStatus": "VERIFIED",
+              "verifierPassed": true,
+              "verifierErrors": [],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": false,
+              "inputTokens": 225,
+              "outputTokens": 176,
+              "llmMs": 1456.5,
+              "guardMs": 0.851,
+              "attempt": 1,
+              "chatDepthMessages": 1
+            }
+          ]
+        },
+        {
+          "problemId": "HARD-M08",
+          "category": "messyUnits",
+          "attempts": [
+            {
+              "rawText": "p_vel = rho_air*(0.00508*v_duct)^2/2",
+              "equation": "p_vel = rho_air*(0.00508*v_duct)^2/2",
+              "stopReason": "end_turn",
+              "verifierStatus": "VERIFIED",
+              "verifierPassed": true,
+              "verifierErrors": [],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": false,
+              "inputTokens": 226,
+              "outputTokens": 237,
+              "llmMs": 1842.0,
+              "guardMs": 2.844,
+              "attempt": 1,
+              "chatDepthMessages": 1
+            }
+          ]
+        },
+        {
+          "problemId": "HARD-M09",
+          "category": "messyUnits",
+          "attempts": [
+            {
+              "rawText": "I_line = 746*P_motor/(sqrt(3)*V_LL*eta_mot*pf_mot)",
+              "equation": "I_line = 746*P_motor/(sqrt(3)*V_LL*eta_mot*pf_mot)",
+              "stopReason": "end_turn",
+              "verifierStatus": "VERIFIED",
+              "verifierPassed": true,
+              "verifierErrors": [],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": false,
+              "inputTokens": 273,
+              "outputTokens": 208,
+              "llmMs": 2137.9,
+              "guardMs": 1.084,
+              "attempt": 1,
+              "chatDepthMessages": 1
+            }
+          ]
+        },
+        {
+          "problemId": "HARD-M10",
+          "category": "messyUnits",
+          "attempts": [
+            {
+              "rawText": "Q_win = U_win*(A_win*0.09290304)*(5/9)*(T_in-T_out)",
+              "equation": "Q_win = U_win*(A_win*0.09290304)*(5/9)*(T_in-T_out)",
+              "stopReason": "end_turn",
+              "verifierStatus": "VERIFIED",
+              "verifierPassed": true,
+              "verifierErrors": [],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": false,
+              "inputTokens": 273,
+              "outputTokens": 346,
+              "llmMs": 2223.2,
+              "guardMs": 3.447,
+              "attempt": 1,
+              "chatDepthMessages": 1
+            }
+          ]
+        }
+      ]
+    },
+    "longChat": {
+      "summary": {
+        "n": 20,
+        "firstCorrect": 20,
+        "firstWrong": 0,
+        "firstUnusable": 0,
+        "truePositiveCaught": 0,
+        "falseNegativeMissed": 0,
+        "falsePositiveFlagged": 0,
+        "trueNegativePassed": 20,
+        "finalCorrect": 20,
+        "finalWrongButPassed": 0,
+        "finalFlaggedUnresolved": 0,
+        "wrongCorrectedAfterFeedback": 0,
+        "correctBrokenAfterFalseFlag": 0,
+        "retryCalls": 0,
+        "firstCorrectRawConvention": 20,
+        "firstCorrectQuantityConvention": 10
+      },
+      "byCategory": {
+        "chain": {
+          "n": 10,
+          "firstCorrect": 10,
+          "firstWrong": 0,
+          "firstUnusable": 0,
+          "truePositiveCaught": 0,
+          "falseNegativeMissed": 0,
+          "falsePositiveFlagged": 0,
+          "trueNegativePassed": 10,
+          "finalCorrect": 10,
+          "finalWrongButPassed": 0,
+          "finalFlaggedUnresolved": 0,
+          "wrongCorrectedAfterFeedback": 0,
+          "correctBrokenAfterFalseFlag": 0,
+          "retryCalls": 0,
+          "firstCorrectRawConvention": 10,
+          "firstCorrectQuantityConvention": 10
+        },
+        "messyUnits": {
+          "n": 10,
+          "firstCorrect": 10,
+          "firstWrong": 0,
+          "firstUnusable": 0,
+          "truePositiveCaught": 0,
+          "falseNegativeMissed": 0,
+          "falsePositiveFlagged": 0,
+          "trueNegativePassed": 10,
+          "finalCorrect": 10,
+          "finalWrongButPassed": 0,
+          "finalFlaggedUnresolved": 0,
+          "wrongCorrectedAfterFeedback": 0,
+          "correctBrokenAfterFalseFlag": 0,
+          "retryCalls": 0,
+          "firstCorrectRawConvention": 10,
+          "firstCorrectQuantityConvention": 0
+        }
+      },
+      "tokens": {
+        "input": 55648,
+        "output": 2509
+      },
+      "p50LlmMs": 902.6500000000001,
+      "p50GuardMs": 3.449,
+      "records": [
+        {
+          "problemId": "HARD-C06",
+          "category": "chain",
+          "attempts": [
+            {
+              "rawText": "delta_max = 5*q_floor*b_trib*L_span^4/(32*E_mod*b_sec*d_sec^3)",
+              "equation": "delta_max = 5*q_floor*b_trib*L_span^4/(32*E_mod*b_sec*d_sec^3)",
+              "stopReason": "end_turn",
+              "verifierStatus": "VERIFIED",
+              "verifierPassed": true,
+              "verifierErrors": [],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": true,
+              "inputTokens": 335,
+              "outputTokens": 413,
+              "llmMs": 2256.3,
+              "guardMs": 2.017,
+              "attempt": 1,
+              "chatDepthMessages": 1
+            }
+          ]
+        },
+        {
+          "problemId": "HARD-C03",
+          "category": "chain",
+          "attempts": [
+            {
+              "rawText": "P_elec = V_air*dp_fan/(eta_fan*eta_motor)",
+              "equation": "P_elec = V_air*dp_fan/(eta_fan*eta_motor)",
+              "stopReason": "end_turn",
+              "verifierStatus": "VERIFIED",
+              "verifierPassed": true,
+              "verifierErrors": [],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": true,
+              "inputTokens": 563,
+              "outputTokens": 30,
+              "llmMs": 803.0,
+              "guardMs": 2.669,
+              "attempt": 1,
+              "chatDepthMessages": 3
+            }
+          ]
+        },
+        {
+          "problemId": "HARD-C01",
+          "category": "chain",
+          "attempts": [
+            {
+              "rawText": "W_comp = Q_evap*(h_compOut-h_compIn)/(h_compIn-h_evapIn)",
+              "equation": "W_comp = Q_evap*(h_compOut-h_compIn)/(h_compIn-h_evapIn)",
+              "stopReason": "end_turn",
+              "verifierStatus": "VERIFIED",
+              "verifierPassed": true,
+              "verifierErrors": [],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": true,
+              "inputTokens": 816,
+              "outputTokens": 165,
+              "llmMs": 1236.1,
+              "guardMs": 4.399,
+              "attempt": 1,
+              "chatDepthMessages": 5
+            }
+          ]
+        },
+        {
+          "problemId": "HARD-C02",
+          "category": "chain",
+          "attempts": [
+            {
+              "rawText": "dp_fric = f_D*L_pipe*rho_w*(4*V_dot/(pi*D_pipe^2))^2/(2*D_pipe)",
+              "equation": "dp_fric = f_D*L_pipe*rho_w*(4*V_dot/(pi*D_pipe^2))^2/(2*D_pipe)",
+              "stopReason": "end_turn",
+              "verifierStatus": "VERIFIED",
+              "verifierPassed": true,
+              "verifierErrors": [],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": true,
+              "inputTokens": 1076,
+              "outputTokens": 55,
+              "llmMs": 912.1,
+              "guardMs": 4.572,
+              "attempt": 1,
+              "chatDepthMessages": 7
+            }
+          ]
+        },
+        {
+          "problemId": "HARD-M04",
+          "category": "messyUnits",
+          "attempts": [
+            {
+              "rawText": "CR_comp = (p_disGauge+p_atm)/(p_sucGauge+p_atm)",
+              "equation": "CR_comp = (p_disGauge+p_atm)/(p_sucGauge+p_atm)",
+              "stopReason": "end_turn",
+              "verifierStatus": "VERIFIED",
+              "verifierPassed": true,
+              "verifierErrors": [],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": false,
+              "inputTokens": 1304,
+              "outputTokens": 36,
+              "llmMs": 769.3,
+              "guardMs": 1.183,
+              "attempt": 1,
+              "chatDepthMessages": 9
+            }
+          ]
+        },
+        {
+          "problemId": "HARD-C05",
+          "category": "chain",
+          "attempts": [
+            {
+              "rawText": "Q_hx = C_hot*(T_hotIn-T_coldIn)*(1-exp(-(UA_hx/C_hot)*(1-C_hot/C_cold)))/(1-(C_hot/C_cold)*exp(-(UA_hx/C_hot)*(1-C_hot/C_cold)))",
+              "equation": "Q_hx = C_hot*(T_hotIn-T_coldIn)*(1-exp(-(UA_hx/C_hot)*(1-C_hot/C_cold)))/(1-(C_hot/C_cold)*exp(-(UA_hx/C_hot)*(1-C_hot/C_cold)))",
+              "stopReason": "end_turn",
+              "verifierStatus": "VERIFIED",
+              "verifierPassed": true,
+              "verifierErrors": [],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": true,
+              "inputTokens": 1587,
+              "outputTokens": 520,
+              "llmMs": 2552.6,
+              "guardMs": 4.443,
+              "attempt": 1,
+              "chatDepthMessages": 11
+            }
+          ]
+        },
+        {
+          "problemId": "HARD-M02",
+          "category": "messyUnits",
+          "attempts": [
+            {
+              "rawText": "Q_coil = V_chw*6.309e-5*rho_w*cp_w*(T_chwOut-T_chwIn)*(5/9)/1000",
+              "equation": "Q_coil = V_chw*6.309e-5*rho_w*cp_w*(T_chwOut-T_chwIn)*(5/9)/1000",
+              "stopReason": "end_turn",
+              "verifierStatus": "VERIFIED",
+              "verifierPassed": true,
+              "verifierErrors": [],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": false,
+              "inputTokens": 1905,
+              "outputTokens": 326,
+              "llmMs": 2073.7,
+              "guardMs": 4.745,
+              "attempt": 1,
+              "chatDepthMessages": 13
+            }
+          ]
+        },
+        {
+          "problemId": "HARD-C08",
+          "category": "chain",
+          "attempts": [
+            {
+              "rawText": "Q_wall = A_wall*(T_inside-T_outside)/(1/h_in + t_1/k_1 + t_2/k_2 + 1/h_out)",
+              "equation": "Q_wall = A_wall*(T_inside-T_outside)/(1/h_in + t_1/k_1 + t_2/k_2 + 1/h_out)",
+              "stopReason": "end_turn",
+              "verifierStatus": "VERIFIED",
+              "verifierPassed": true,
+              "verifierErrors": [],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": true,
+              "inputTokens": 2272,
+              "outputTokens": 57,
+              "llmMs": 1043.3,
+              "guardMs": 7.454,
+              "attempt": 1,
+              "chatDepthMessages": 15
+            }
+          ]
+        },
+        {
+          "problemId": "HARD-M09",
+          "category": "messyUnits",
+          "attempts": [
+            {
+              "rawText": "I_line = P_motor*746/(sqrt(3)*V_LL*eta_mot*pf_mot)",
+              "equation": "I_line = P_motor*746/(sqrt(3)*V_LL*eta_mot*pf_mot)",
+              "stopReason": "end_turn",
+              "verifierStatus": "VERIFIED",
+              "verifierPassed": true,
+              "verifierErrors": [],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": false,
+              "inputTokens": 2503,
+              "outputTokens": 39,
+              "llmMs": 819.5,
+              "guardMs": 1.329,
+              "attempt": 1,
+              "chatDepthMessages": 17
+            }
+          ]
+        },
+        {
+          "problemId": "HARD-C07",
+          "category": "chain",
+          "attempts": [
+            {
+              "rawText": "I_line = P_shaft/(sqrt(3)*V_LL*eta_mot*pf_mot)",
+              "equation": "I_line = P_shaft/(sqrt(3)*V_LL*eta_mot*pf_mot)",
+              "stopReason": "end_turn",
+              "verifierStatus": "VERIFIED",
+              "verifierPassed": true,
+              "verifierErrors": [],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": true,
+              "inputTokens": 2715,
+              "outputTokens": 38,
+              "llmMs": 945.0,
+              "guardMs": 3.448,
+              "attempt": 1,
+              "chatDepthMessages": 19
+            }
+          ]
+        },
+        {
+          "problemId": "HARD-C09",
+          "category": "chain",
+          "attempts": [
+            {
+              "rawText": "P_elec = V_dot*(p_dis-p_suc+rho_w*g_acc*dz)/(eta_pump*eta_motor)",
+              "equation": "P_elec = V_dot*(p_dis-p_suc+rho_w*g_acc*dz)/(eta_pump*eta_motor)",
+              "stopReason": "end_turn",
+              "verifierStatus": "VERIFIED",
+              "verifierPassed": true,
+              "verifierErrors": [],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": true,
+              "inputTokens": 3077,
+              "outputTokens": 50,
+              "llmMs": 826.2,
+              "guardMs": 4.44,
+              "attempt": 1,
+              "chatDepthMessages": 21
+            }
+          ]
+        },
+        {
+          "problemId": "HARD-M03",
+          "category": "messyUnits",
+          "attempts": [
+            {
+              "rawText": "Q_tons = m_ref*(h_evOut-h_evIn)/3.517",
+              "equation": "Q_tons = m_ref*(h_evOut-h_evIn)/3.517",
+              "stopReason": "end_turn",
+              "verifierStatus": "VERIFIED",
+              "verifierPassed": true,
+              "verifierErrors": [],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": false,
+              "inputTokens": 3307,
+              "outputTokens": 30,
+              "llmMs": 846.0,
+              "guardMs": 9.492,
+              "attempt": 1,
+              "chatDepthMessages": 23
+            }
+          ]
+        },
+        {
+          "problemId": "HARD-C10",
+          "category": "chain",
+          "attempts": [
+            {
+              "rawText": "E_cap = 0.5*C_cap*V_src^2*(1-exp(-t_chg/(R_ser*C_cap)))^2",
+              "equation": "E_cap = 0.5*C_cap*V_src^2*(1-exp(-t_chg/(R_ser*C_cap)))^2",
+              "stopReason": "end_turn",
+              "verifierStatus": "VERIFIED",
+              "verifierPassed": true,
+              "verifierErrors": [],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": true,
+              "inputTokens": 3523,
+              "outputTokens": 49,
+              "llmMs": 761.5,
+              "guardMs": 2.429,
+              "attempt": 1,
+              "chatDepthMessages": 25
+            }
+          ]
+        },
+        {
+          "problemId": "HARD-M06",
+          "category": "messyUnits",
+          "attempts": [
+            {
+              "rawText": "p_meas = p_rangeLo + (I_loop-4)*(p_rangeHi-p_rangeLo)/16",
+              "equation": "p_meas = p_rangeLo + (I_loop-4)*(p_rangeHi-p_rangeLo)/16",
+              "stopReason": "end_turn",
+              "verifierStatus": "VERIFIED",
+              "verifierPassed": true,
+              "verifierErrors": [],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": false,
+              "inputTokens": 3739,
+              "outputTokens": 43,
+              "llmMs": 760.7,
+              "guardMs": 1.13,
+              "attempt": 1,
+              "chatDepthMessages": 27
+            }
+          ]
+        },
+        {
+          "problemId": "HARD-M05",
+          "category": "messyUnits",
+          "attempts": [
+            {
+              "rawText": "m_air = V_tank*(p_tankGauge+p_atm)/(R_air*(T_tank+273.15))",
+              "equation": "m_air = V_tank*(p_tankGauge+p_atm)/(R_air*(T_tank+273.15))",
+              "stopReason": "end_turn",
+              "verifierStatus": "VERIFIED",
+              "verifierPassed": true,
+              "verifierErrors": [],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": false,
+              "inputTokens": 3999,
+              "outputTokens": 336,
+              "llmMs": 2171.6,
+              "guardMs": 3.45,
+              "attempt": 1,
+              "chatDepthMessages": 29
+            }
+          ]
+        },
+        {
+          "problemId": "HARD-M10",
+          "category": "messyUnits",
+          "attempts": [
+            {
+              "rawText": "Q_win = U_win*A_win*0.092903*(T_in-T_out)*(5/9)",
+              "equation": "Q_win = U_win*A_win*0.092903*(T_in-T_out)*(5/9)",
+              "stopReason": "end_turn",
+              "verifierStatus": "VERIFIED",
+              "verifierPassed": true,
+              "verifierErrors": [],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": false,
+              "inputTokens": 4214,
+              "outputTokens": 35,
+              "llmMs": 944.4,
+              "guardMs": 3.809,
+              "attempt": 1,
+              "chatDepthMessages": 31
+            }
+          ]
+        },
+        {
+          "problemId": "HARD-M08",
+          "category": "messyUnits",
+          "attempts": [
+            {
+              "rawText": "p_vel = rho_air*(v_duct*0.00508)^2/2",
+              "equation": "p_vel = rho_air*(v_duct*0.00508)^2/2",
+              "stopReason": "end_turn",
+              "verifierStatus": "VERIFIED",
+              "verifierPassed": true,
+              "verifierErrors": [],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": false,
+              "inputTokens": 4376,
+              "outputTokens": 27,
+              "llmMs": 893.2,
+              "guardMs": 2.553,
+              "attempt": 1,
+              "chatDepthMessages": 33
+            }
+          ]
+        },
+        {
+          "problemId": "HARD-M07",
+          "category": "messyUnits",
+          "attempts": [
+            {
+              "rawText": "P_shunt = (I_sense/1000)^2*R_shunt",
+              "equation": "P_shunt = (I_sense/1000)^2*R_shunt",
+              "stopReason": "end_turn",
+              "verifierStatus": "VERIFIED",
+              "verifierPassed": true,
+              "verifierErrors": [],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": false,
+              "inputTokens": 4529,
+              "outputTokens": 25,
+              "llmMs": 853.8,
+              "guardMs": 1.106,
+              "attempt": 1,
+              "chatDepthMessages": 35
+            }
+          ]
+        },
+        {
+          "problemId": "HARD-M01",
+          "category": "messyUnits",
+          "attempts": [
+            {
+              "rawText": "Q_sens = V_air*0.000471947*rho_air*cp_air*(T_return-T_supply)*(5/9)",
+              "equation": "Q_sens = V_air*0.000471947*rho_air*cp_air*(T_return-T_supply)*(5/9)",
+              "stopReason": "end_turn",
+              "verifierStatus": "VERIFIED",
+              "verifierPassed": true,
+              "verifierErrors": [],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": false,
+              "inputTokens": 4752,
+              "outputTokens": 44,
+              "llmMs": 884.0,
+              "guardMs": 4.592,
+              "attempt": 1,
+              "chatDepthMessages": 37
+            }
+          ]
+        },
+        {
+          "problemId": "HARD-C04",
+          "category": "chain",
+          "attempts": [
+            {
+              "rawText": "Counterflow LMTD: dT1 = T_hotIn - T_coldOut, dT2 = T_hotOut - T_coldIn.\ndT1 = 360 - 312 = 48, dT2 = 325 - 295 = 30. LMTD = (dT1-dT2)/ln(dT1/dT2).\n\nQ_hx = U_hx*A_hx*((T_hotIn-T_coldOut)-(T_hotOut-T_coldIn))/ln((T_hotIn-T_coldOut)/(T_hotOut-T_coldIn))",
+              "equation": "Q_hx = U_hx*A_hx*((T_hotIn-T_coldOut)-(T_hotOut-T_coldIn))/ln((T_hotIn-T_coldOut)/(T_hotOut-T_coldIn))",
+              "stopReason": "end_turn",
+              "verifierStatus": "VERIFIED",
+              "verifierPassed": true,
+              "verifierErrors": [],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": true,
+              "inputTokens": 5056,
+              "outputTokens": 191,
+              "llmMs": 1465.9,
+              "guardMs": 3.394,
+              "attempt": 1,
+              "chatDepthMessages": 39
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

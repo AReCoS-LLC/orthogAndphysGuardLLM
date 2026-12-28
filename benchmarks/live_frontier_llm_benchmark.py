@@ -596,6 +596,8 @@ def _make_provider_caller(
     api_key: Optional[str] = None,
     base_url: Optional[str] = None,
     timeout_s: float = 45.0,
+    temperature: Optional[float] = 0.0,
+    max_tokens: int = 160,
 ) -> Callable[[str], Tuple[str, int, int]]:
     """Return callable(prompt) -> (raw_text, input_tokens, output_tokens)."""
     system_msg = (
@@ -611,13 +613,17 @@ def _make_provider_caller(
             raise ValueError("Set ANTHROPIC_API_KEY (or pass --api-key) for --provider anthropic.")
 
         def _call_anthropic(prompt: str) -> Tuple[str, int, int]:
-            payload = json.dumps({
+            req_body: Dict[str, Any] = {
                 "model": model,
-                "max_tokens": 160,
-                "temperature": 0.0,
+                "max_tokens": max_tokens,
                 "system": system_msg,
                 "messages": [{"role": "user", "content": prompt}],
-            }).encode("utf-8")
+            }
+            # Newer models (e.g. claude-sonnet-5-6, claude-haiku-5-5) reject `temperature`;
+            # pass --temperature none for them. The setting used is recorded in the output JSON.
+            if temperature is not None:
+                req_body["temperature"] = temperature
+            payload = json.dumps(req_body).encode("utf-8")
             req = urllib.request.Request(
                 base_url or "https://api.anthropic.com/v1/messages",
                 data=payload,
@@ -631,7 +637,9 @@ def _make_provider_caller(
             with urllib.request.urlopen(req, timeout=timeout_s) as resp:
                 body = json.loads(resp.read().decode("utf-8"))
             usage = body.get("usage", {})
-            return str(body["content"][0]["text"]), int(usage.get("input_tokens", 0)), int(usage.get("output_tokens", 0))
+            # Models with adaptive thinking return a `thinking` block before the answer text.
+            text = "".join(str(b.get("text", "")) for b in body.get("content", []) if b.get("type") == "text")
+            return text, int(usage.get("input_tokens", 0)), int(usage.get("output_tokens", 0))
 
         return _call_anthropic
 
@@ -760,9 +768,12 @@ def run_live_benchmark(
     max_retries: int = 2,
     api_key: Optional[str] = None,
     base_url: Optional[str] = None,
+    temperature: Optional[float] = 0.0,
+    max_tokens: int = 160,
 ) -> Dict[str, Any]:
     """Run Condition A (single-shot unverified) vs Condition B (Orthog-PhysGuard loop) on a live LLM."""
-    caller = _make_provider_caller(provider, model, api_key=api_key, base_url=base_url)
+    caller = _make_provider_caller(provider, model, api_key=api_key, base_url=base_url,
+                                   temperature=temperature, max_tokens=max_tokens)
 
     first_pass_ok = 0
     post_guard_ok = 0
@@ -857,6 +868,7 @@ def run_live_benchmark(
         "orthog_physguard_version": opg.__version__,
         "n_problems": n,
         "max_retries": max_retries,
+        "request_settings": {"temperature": temperature, "max_tokens": max_tokens},
         "summary": {
             "unverified_single_shot_passed": f"{first_pass_ok}/{n}",
             "unverified_single_shot_pct": round(100.0 * first_pass_ok / n, 1),
@@ -881,6 +893,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     parser.add_argument("--provider", choices=("anthropic", "gemini", "openai", "openrouter", "ollama"), default=None)
     parser.add_argument("--model", default=None, help="Model ID (e.g. claude-sonnet-4-20250514, gemini-2.5-flash, gpt-4o-mini, qwen2.5:14b)")
     parser.add_argument("--max-retries", type=int, default=2)
+    parser.add_argument("--temperature", default="0.0",
+                        help="Sampling temperature, or 'none' to omit it (required for models that reject it; anthropic only)")
+    parser.add_argument("--max-tokens", type=int, default=160,
+                        help="Max output tokens per call (anthropic only; raise it for models that think before answering)")
     parser.add_argument("--limit", type=int, default=40, help="Run first N problems (default 40)")
     parser.add_argument("--api-key", default=None)
     parser.add_argument("--base-url", default=None)
@@ -909,6 +925,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         max_retries=args.max_retries,
         api_key=args.api_key,
         base_url=args.base_url,
+        temperature=None if str(args.temperature).lower() == "none" else float(args.temperature),
+        max_tokens=args.max_tokens,
     )
     safe_model = re.sub(r"[^A-Za-z0-9._-]+", "_", model)
     out_path = Path(args.out) if args.out else (ROOT / "benchmarks" / "results" / f"live_llm_{args.provider}_{safe_model}.json")

@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Orthog-PhysGuard — Reliable Engineering AI, Built on Mathematics and Physics | AReCoS LLC</title>
-  <meta name="description" content="Orthog-PhysGuard supports existing LLMs through orthogonal representations, physical constraints, and deterministic verification across engineering disciplines." />
-  <meta property="og:title" content="Orthog-PhysGuard — Reliable Engineering AI, Built on Mathematics and Physics" />
-  <meta property="og:description" content="Orthogonal Clifford Cl(N,0) role preservation, exact rational 7D SI verification, and 4 maintained engineering domain packages. REST API, Docker, Python/PyTorch & C++17." />
+  <meta name="description" content="Orthog-PhysGuard v0.2.6: the 4 ms, $0.00-runtime deterministic physics compiler and CI audit layer for human- and AI-drafted engineering calculations across HVAC-R, fluids, structures, and electrical." />
+  <meta property="og:title" content="Orthog-PhysGuard v0.2.6 — Deterministic Physics Compiler &amp; CI Audit Layer" />
+  <meta property="og:description" content="4 ms, $0.00-runtime deterministic verification: 60 governing laws, 176 atomic units, 355 NIST CODATA 2022 constants, ISO 80000-1 unit conventions, 10-tool MCP plugin, and 43.8% to 100.0% recovery on a 64-step live LLM HVAC plant pilot." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://arecos-llc.github.io/orthogAndphysGuardLLM/" />
   <meta property="og:image" content="https://arecos-llc.github.io/orthogAndphysGuardLLM/banner.png" />
@@ -447,6 +447,47 @@
     .cmp-honesty strong { color: var(--navy); }
     .cmp-honesty a { color: var(--blue); }
 
+    /* Live-LLM Pilot Highlight Styles */
+    .delta-bad {
+      display: inline-block; padding: 2px 8px; border-radius: 6px;
+      background: var(--red-bg); color: var(--red); border: 1px solid var(--red-line);
+      font-weight: 800;
+    }
+    .delta-good {
+      display: inline-block; padding: 2px 8px; border-radius: 6px;
+      background: var(--green-bg); color: var(--green); border: 1px solid var(--green-line);
+      font-weight: 800;
+    }
+    .delta-neutral {
+      display: inline-block; padding: 2px 8px; border-radius: 6px;
+      background: #EEF4FB; color: var(--blue); border: 1px solid #BFDBFE;
+      font-weight: 700;
+    }
+    table.cmp-table tbody tr.live-fail-row td { background: #FFF8F7; }
+    table.cmp-table tbody tr.live-total-row td {
+      background: #F4F5F7; border-top: 1.5px solid #CBD5E1; font-weight: 700; color: var(--navy);
+    }
+    .live-callout-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px; margin-bottom: 22px;
+    }
+    .live-callout {
+      background: var(--white); border-radius: 14px; padding: 20px 20px;
+      border: 1px solid var(--line); box-shadow: var(--shadow-sm);
+    }
+    .live-callout.good { border-left: 4px solid var(--teal); background: linear-gradient(135deg, #F4FBF9 0%, #FFFFFF 100%); }
+    .live-callout.blue { border-left: 4px solid var(--blue); background: linear-gradient(135deg, #EEF4FB 0%, #FFFFFF 100%); }
+    .live-callout.slate { border-left: 4px solid var(--navy); background: linear-gradient(135deg, #F4F5F7 0%, #FFFFFF 100%); }
+    .live-kpi { font-size: 1.6rem; font-weight: 800; letter-spacing: -0.025em; line-height: 1.15; margin-bottom: 6px; color: var(--navy); }
+    .live-callout.good .live-kpi { color: var(--teal); }
+    .live-callout.blue .live-kpi { color: var(--blue); }
+    .live-title { font-size: 0.92rem; font-weight: 750; color: var(--ink); margin-bottom: 4px; }
+    .live-desc { font-size: 0.81rem; color: var(--slate); line-height: 1.5; }
+    .sub-card-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 18px; margin-bottom: 18px;
+    }
+
     footer {
       border-top: 1px solid var(--line); padding: 32px 0; text-align: center;
       color: var(--slate); font-size: 0.88rem; background: var(--white);
@@ -467,6 +508,7 @@
         <a href="#interactive">Live Demo</a>
         <a href="#orthogonal-core">Cl(N,0) Core</a>
         <a href="#domain-kits">Domains</a>
+        <a href="#live-proof">Live Proof</a>
         <a href="#comparison">Compare</a>
         <a href="#free-plugin">Free Plugin</a>
         <a href="#benchmarks">Evidence</a>
@@ -480,10 +522,10 @@
     <!-- HERO -->
     <section class="hero">
       <div class="wrap">
-        <div class="eyebrow">v0.2.3 &middot; Zero-Dependency Core &middot; Free 7-Tool MCP Plugin &middot; GitHub Action &middot; REST &middot; C++17</div>
-        <h1>Deterministic Physics, Unit &amp; Role-Swap Verification for Engineering AI.</h1>
+        <div class="eyebrow">v0.2.6 &middot; Ruleset 2026.12.v3 &middot; 60 Laws &middot; 176 Units &middot; 355 CODATA Constants &middot; Free 10-Tool MCP</div>
+        <h1>The 4&nbsp;ms, $0.00-Runtime Deterministic Physics Compiler &amp; CI Audit Layer.</h1>
         <p class="hero-sub">
-          Verify algebraic equations around existing LLMs across 4 engineering domains, 50 canonical laws, and tamper-evident SHA-256 audit reports: <strong>routine checks (Stages 1&ndash;4) run at p50 1.07&ndash;1.81&nbsp;ms</strong>, while <strong>opt-in Stage 5 symbolic law checks run at p50 444.6&nbsp;ms</strong>. Differentiable Clifford <code>Cl(N,0)</code> / Cayley <code>SO(K)</code> layers for open-weight models are evaluated separately.
+          Deterministic 7D SI unit, gauge/affine, role-swap, and symbolic governing-law verification for both <strong>human- and AI-drafted engineering calculations</strong> across HVAC-R, fluids, structures, and electrical. Engineering sign-off requires deterministic proof&mdash;not &ldquo;99% probabilistic&rdquo;: catch silent unit, decimal, and addition slips before they cascade across multi-step designs, and unlock <strong>10&times; LLM cost arbitrage</strong> (<code>claude-haiku-5-5</code> verified at <strong>$0.17</strong> vs. <code>claude-sonnet-5-6</code> at <strong>$1.74</strong> per 64-step plant chat) or safe on-prem model deployment. Routine checks (Stages&nbsp;1&ndash;4) run at <strong>p50 1.07&ndash;1.81&nbsp;ms</strong> (1.55&ndash;4.56&nbsp;ms in live chats); opt-in Stage&nbsp;5 symbolic laws run at <strong>p50 444.6&nbsp;ms</strong>.
         </p>
 
         <!-- Animated Workflow Diagram: LLM Proposes -> Error Caught -> LLM Revises -> Verified -->
@@ -553,18 +595,20 @@
 
         <div class="cta-row">
           <a class="btn btn-primary" href="#interactive">Try Live Demo</a>
-          <a class="btn btn-teal" href="#free-plugin">Free Plugin (Claude &middot; Gemini &middot; Codex)</a>
-          <a class="btn btn-outline" href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM">Explore GitHub</a>
-          <a class="btn btn-outline" href="#licensing">Commercial Licensing</a>
+          <a class="btn btn-teal" href="#live-proof">See 64-Step Live Proof</a>
+          <a class="btn btn-outline" href="#free-plugin">Free 10-Tool Plugin</a>
+          <a class="btn btn-outline" href="paper/OrthogPhysGuard_Preprint_2026.pdf">Preprint PDF (v0.2.6, 10 pp.)</a>
         </div>
 
         <!-- Compact Evidence Strip Directly Below Hero CTAs -->
         <div class="proof-strip" aria-label="Verified benchmark highlights">
-          <span><strong>Routine Checks (Stages 1&ndash;4):</strong> p50 1.07&ndash;1.81&nbsp;ms</span>
+          <span><strong>Live 64-Step Plant Chat:</strong> <code>sonnet-4-6</code> 43.8% &rarr; <strong>100.0%</strong> (25 &rarr; 0 cascades)</span>
           <span class="proof-sep">&middot;</span>
-          <span><strong>Opt-In Stage 5 Symbolic Laws:</strong> p50 444.6&nbsp;ms</span>
+          <span><strong>10&times; Cost Arbitrage:</strong> $0.17 vs. $1.74/chat ($0.00 guard)</span>
           <span class="proof-sep">&middot;</span>
-          <span><strong>240/240</strong> &amp; <strong>48/48</strong> <em>(synthetic fixtures; 0 missed, 0 false rej)</em></span>
+          <span><strong>Field-Unit FPs:</strong> 60/60 &rarr; <strong>0/60</strong> in v0.2.6</span>
+          <span class="proof-sep">&middot;</span>
+          <span><strong>Routine / Stage 5:</strong> p50 1.07&ndash;1.81&nbsp;ms / 444.6&nbsp;ms</span>
           <span class="proof-sep">&middot;</span>
           <span><a href="#blind-eval" style="color:var(--teal);font-weight:700;text-decoration:none;">Join Blind External Eval &rarr;</a></span>
         </div>
@@ -644,10 +688,10 @@
             <div class="pane-kicker" style="color:var(--teal);">Track 1 &middot; External Verifier Product (Deploy Today)</div>
             <h3 style="margin-bottom:8px;">Coverage, Actionable Diagnostics, Integrations &amp; Audit Reports</h3>
             <p style="font-size:0.86rem; color:var(--slate); margin-bottom:8px;">
-              <strong>Engineering coverage:</strong> Exact &#8474;<sup>7</sup> SI + unit scales, affine/gauge guards, 4 domain kits (CoolProp, Carnot, SF&ge;1, &eta;<sub>p</sub>&le;1), AST same-unit swaps, and 50 canonical Stage 5 laws.
+              <strong>Engineering coverage (v0.2.6 &middot; ruleset <code>2026.12.v3</code>):</strong> Exact &#8474;<sup>7</sup> SI + explicit ISO 80000-1 <code>numeric_value</code>/<code>quantity</code>/<code>auto</code> unit conventions, <strong>176 built-in atomic units</strong>, BIPM <code>C</code> (coulomb) &amp; <code>F</code> (farad), gauge-pressure &amp; affine-temperature algebra, <strong>355 bundled NIST CODATA 2022 constants</strong>, offline-first BIPM SI / UCUM v2.3 / QUDT / Wikidata lookups, 4 domain kits (CoolProp, Carnot, SF&ge;1, &eta;<sub>p</sub>&le;1), AST same-unit swaps, and <strong>60 curated Stage 5 laws</strong>.
             </p>
             <p style="font-size:0.86rem; color:var(--slate); margin-bottom:8px;">
-              <strong>Integrations:</strong> Zero-dependency 7-tool MCP (Claude, Gemini, Codex, Cursor, VS Code), GitHub Action (SARIF 2.1.0), <code>pre-commit</code>, Python <code>@physguard_verified</code>, REST API &amp; Docker.
+              <strong>Integrations:</strong> Zero-dependency <strong>10-tool MCP</strong> (Claude, Gemini, Codex, Cursor, VS Code), GitHub Action (SARIF 2.1.0), <code>pre-commit</code>, Python <code>@physguard_verified</code>, REST API &amp; Docker.
             </p>
             <p style="font-size:0.86rem; color:var(--slate);">
               <strong>Auditability:</strong> Stage-separated diagnostics plus tamper-evident SHA-256 Verification Certificates verified offline via <code>orthog-physguard verify-cert</code>.
@@ -904,14 +948,170 @@
       </div>
     </section>
 
-    <!-- HONEST TOOL POSITIONING & EFFICIENCY COMPARISON MATRIX -->
-    <section class="band alt" id="comparison">
+    <!-- LIVE-LLM COMPARISON TABLE #1: 64-STEP STRESS PILOT & v0.2.6 LIVE RE-RUN -->
+    <section class="band alt" id="live-proof">
       <div class="wrap">
         <div class="section-head">
-          <div class="section-kicker">Honest Tool Positioning &amp; Engineering Efficiency</div>
+          <div class="section-kicker">Pre-Registered Live-LLM Evidence &middot; v0.2.6 (Ruleset 2026.12.v3) &middot; Zero Planted Errors</div>
+          <h2>Comparison Table #1: 64-Step Continuous-Chat HVAC Plant Stress Pilot &amp; Live Field-Unit Runs</h2>
+          <p class="lead">
+            Unlike author-written planted-error suites (Table&nbsp;#2 below), these runs contain <strong>zero planted errors in any prompt</strong>. Every number below comes verbatim from the pre-registered 384-step HVAC plant stress pilot (<a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/benchmarks/results/longChatStressResults_20261228.md"><code>longChatStressResults_20261228.md</code></a>, frozen problem-set SHA-256 <code>89c2952c&hellip;</code>) and the frozen 160-instance live re-run (<a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/benchmarks/results/liveRerunV026_20261228.md"><code>liveRerunV026_20261228.md</code></a>).
+          </p>
+        </div>
+
+        <div class="live-callout-grid">
+          <div class="live-callout good">
+            <div class="live-kpi">43.8% &rarr; 100.0%</div>
+            <div class="live-title">Cascade Elimination on <code>claude-sonnet-4-6</code></div>
+            <div class="live-desc">
+              Lifted 64-step accuracy from <strong>28/64</strong> (11 root + <strong>25 cascaded errors</strong>) to <strong>64/64</strong>: <strong>12/12 real errors caught &amp; fixed</strong>, <strong>25 &rarr; 0 cascades</strong>, <strong>0 broken answers</strong>, at <strong>3.77&nbsp;ms</strong> guard p50 and <strong>$0.00</strong> verifier cost.
+            </div>
+          </div>
+          <div class="live-callout blue">
+            <div class="live-kpi">10&times; Cost Arbitrage</div>
+            <div class="live-title">Verified Haiku 5.5 ($0.17) vs. Sonnet 5.6 ($1.74)</div>
+            <div class="live-desc">
+              Pair a fast low-cost model (<code>claude-haiku-5-5</code> verified at <strong>$0.17</strong>/chat; Step&nbsp;62 addition slip caught &amp; fixed 1/1) or an on-prem local model with deterministic physics verification instead of paying 10&times; per chat on blind trust.
+            </div>
+          </div>
+          <div class="live-callout slate">
+            <div class="live-kpi">60/60 &rarr; 0/60 FPs</div>
+            <div class="live-title">v0.2.6 ISO 80000-1 Field-Unit Precision</div>
+            <div class="live-desc">
+              On 160 frozen live instances (120/120 harder + 40/40 original), explicit <code>numeric_value</code> conventions cut messy field-unit false flags from <strong>60/60</strong> (v0.2.5) to <strong>0/60</strong> and lost answers from <strong>5 &rarr; 0</strong> (guard p50 <strong>4.07&nbsp;ms</strong> vs. LLM <strong>1006.5&nbsp;ms</strong>).
+            </div>
+          </div>
+        </div>
+
+        <!-- Comparison Table #1: 384-Step Continuous-Chat Stress Pilot -->
+        <div class="cmp-card">
+          <div class="cmp-scroll">
+            <table class="cmp-table" aria-label="Pre-registered 64-step continuous-chat HVAC plant stress pilot across 3 Claude models and 2 arms">
+              <thead>
+                <tr>
+                  <th style="width:18%;">Model &amp; Arm<br><span style="font-weight:400;opacity:0.85;">(max_tokens = 2000)</span></th>
+                  <th style="width:14%;">Final Correct</th>
+                  <th style="width:21%;">Real Errors<br><span style="font-weight:400;opacity:0.85;">(Root / Cascaded)</span></th>
+                  <th style="width:14%;">Fixed After Feedback</th>
+                  <th style="width:10%;">Broken After FP*</th>
+                  <th style="width:11%;">Guard p50</th>
+                  <th style="width:12%;">Actual LLM Cost</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="cmp-tool">claude-haiku-5-5</span><span class="cmp-sub">verifierOff</span></td>
+                  <td><span class="cmp-score">64/64 (100.0%)</span></td>
+                  <td>0 (0 root / 0 casc)</td>
+                  <td>&mdash;</td>
+                  <td>0</td>
+                  <td>3.76 ms</td>
+                  <td>$0.16</td>
+                </tr>
+                <tr>
+                  <td><span class="cmp-tool">claude-haiku-5-5</span><span class="cmp-sub">verifierOn &middot; <strong>10&times; cheaper than Sonnet 5.6</strong></span></td>
+                  <td><span class="cmp-score">63/64 (98.4%)&dagger;</span></td>
+                  <td><strong>1</strong> (1 root / 0 casc)<span class="cmp-note-line">Step 62 addition slip (0.33%)</span></td>
+                  <td><span class="delta-good">1/1 fixed</span></td>
+                  <td>1*</td>
+                  <td>3.76 ms</td>
+                  <td><span class="delta-neutral">$0.17</span></td>
+                </tr>
+                <tr>
+                  <td><span class="cmp-tool">claude-sonnet-5-6</span><span class="cmp-sub">verifierOff / verifierOn</span></td>
+                  <td><span class="cmp-score">64/64 (100.0%)</span><span class="cmp-note-line">Both arms</span></td>
+                  <td>0/128 real errors<span class="cmp-note-line">0 root / 0 casc across both arms</span></td>
+                  <td>0</td>
+                  <td>0 / 0</td>
+                  <td>4.56 / 4.51 ms</td>
+                  <td>$1.74 / $1.88</td>
+                </tr>
+                <tr class="live-fail-row">
+                  <td><span class="cmp-tool">claude-sonnet-4-6</span><span class="cmp-sub">verifierOff (unverified baseline)</span></td>
+                  <td><span class="delta-bad">28/64 (43.8%)</span></td>
+                  <td><span class="delta-bad">36 errors</span> <span class="cmp-note-line">11 root (incl. 4 repeated mixed-unit eq bugs on LCS-19/35/53/61) + <strong>25 cascaded</strong></span></td>
+                  <td>0</td>
+                  <td>0</td>
+                  <td>1.55 ms</td>
+                  <td>$1.31</td>
+                </tr>
+                <tr class="cmp-ours">
+                  <td><span class="cmp-tool">claude-sonnet-4-6</span><span class="cmp-sub">verifierOn (Orthog-PhysGuard v0.2.6)</span></td>
+                  <td><span class="delta-good">64/64 (100.0%)</span></td>
+                  <td><strong>12</strong> (12 root / <span class="delta-good">25 &rarr; 0 casc</span>)<span class="cmp-note-line">LCS-19 unit bug caught &amp; prevented repeats</span></td>
+                  <td><span class="delta-good">12/12 (100%)</span></td>
+                  <td><span class="delta-good">0</span></td>
+                  <td><strong>3.77 ms</strong></td>
+                  <td><strong>$2.58</strong><span class="cmp-note-line">+$1.27 retry, $0.00 guard</span></td>
+                </tr>
+                <tr class="live-total-row">
+                  <td>Total (6 chats &middot; 384 steps)</td>
+                  <td>347/384<span class="cmp-note-line">Off: 156/192 &middot; On: 191/192</span></td>
+                  <td>49/384 (49/49 caught, 0 missed)<span class="cmp-note-line">24 root, 25 cascaded</span></td>
+                  <td>13/13 (100%)</td>
+                  <td>1*</td>
+                  <td>1.55&ndash;4.56 ms</td>
+                  <td>$7.83 total<span class="cmp-note-line">$0.00 verifier</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Compact Sub-Table: Frozen Shorter Live Runs (v0.2.5 -> v0.2.6) -->
+        <div class="cmp-card">
+          <div class="cmp-scroll">
+            <table class="cmp-table" aria-label="Frozen shorter live-LLM runs comparing v0.2.5 and v0.2.6 on field units">
+              <thead>
+                <tr>
+                  <th style="width:28%;">Frozen Shorter Live-LLM Suite (Zero Planted Errors)</th>
+                  <th style="width:20%;">Models Tested</th>
+                  <th style="width:14%;">Correct Answers</th>
+                  <th style="width:14%;">Field-Unit False Flags</th>
+                  <th style="width:10%;">Lost Answers</th>
+                  <th style="width:14%;">Guard vs. LLM &amp; Cost</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="cmp-ours">
+                  <td><span class="cmp-tool">Harder 20-Problem Set (SHA 2d5c7b04&hellip;)</span><span class="cmp-sub">10 chained + 10 messy field units (cfm, gpm, psi, &deg;F, kW, mA) &times; 2 arms</span></td>
+                  <td>haiku-5-5, sonnet-5-6, sonnet-4-6</td>
+                  <td><span class="delta-good">120 / 120</span></td>
+                  <td><span class="delta-good">0 / 60</span><span class="cmp-note-line">was <span style="color:var(--red);font-weight:700;">60/60</span> in v0.2.5</span></td>
+                  <td><span class="delta-good">0</span><span class="cmp-note-line">was 5 in v0.2.5</span></td>
+                  <td>$0.34 LLM API<span class="cmp-note-line">$0.00 verifier</span></td>
+                </tr>
+                <tr>
+                  <td><span class="cmp-tool">Original 40-Problem Live Suite</span><span class="cmp-sub">SymPy-verified equivalence on all 40 responses</span></td>
+                  <td>claude-sonnet-5-6</td>
+                  <td><span class="cmp-score">40 / 40</span></td>
+                  <td>0 / 40</td>
+                  <td>0</td>
+                  <td><strong>4.07 ms</strong> vs. 1006.5 ms<span class="cmp-note-line">$0.03 LLM API</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="cmp-honesty">
+          <strong>*Honest Live-Run Footnotes &amp; Limits:</strong>
+          (1)&nbsp;<strong>Known Limit 1 (<code>LCS-31</code>):</strong> All 6 false flags (1/arm across 384 steps) came from the single pre-registered v0.2.6 Known Limit&nbsp;1 on <code>LCS-31</code> (<code>COP_carnot = (T_evap_C + 273.15) / (T_cond_C - T_evap_C)</code> in Pass&nbsp;2 with <code>outValue=None</code>); <strong>0/378 FPs</strong> occurred on all other steps. &dagger;That single FP caused 1 literal-hardcoding retry on <code>haiku-5-5</code> (<code>63/64</code>) and 0 broken answers on <code>sonnet-5-6</code> / <code>sonnet-4-6</code>.
+          (2)&nbsp;<strong>Earlier <code>max_tokens=400</code> Haiku canary:</strong> Reported transparently in <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/benchmarks/results/longChatStress_anthropic_claude-haiku-5-5_max400.json"><code>longChatStress_anthropic_claude-haiku-5-5_max400.json</code></a>: hidden reasoning tokens truncated at Step 13/16 (motivating <code>--max-tokens 2000</code> with zero changes to the frozen problem set), and Orthog-PhysGuard also caught &amp; fixed two clean <code>end_turn</code> errors on <code>LCS-47</code> (<code>25.0</code> vs. <code>31.25 psi</code>, 20%) and <code>LCS-48</code> (<code>0.49</code> vs. <code>0.049 W</code>, 10&times;) to <code>VERIFIED</code>.
+          (3)&nbsp;<strong>Scope &amp; non-catches:</strong> Because reasoning <code>claude-sonnet-5-6</code> made <code>0/128</code> errors on the 64-step chain and all 3 models made <code>0/160</code> errors on the shorter suites, real catches are evidenced on <code>claude-sonnet-4-6</code> (12/12 fixed) and <code>claude-haiku-5-5</code> (1/1 in <code>max2000</code>, 2/2 in <code>max400</code>), not on <code>sonnet-5-6</code>. Orthog-PhysGuard catches encoded error classes only (never wrong input values or wrong physical assumptions), refuses no-value affine/combined-literal conversions fail-closed (<a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/docs/verifierUnitConventions.md"><code>verifierUnitConventions.md</code></a>), and the blind external-partner protocol still has no collected results.
+          Raw JSONs: <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/benchmarks/results/longChatStress_anthropic_claude-sonnet-4-6_max2000.json"><code>sonnet-4-6</code></a> &middot; <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/benchmarks/results/longChatStress_anthropic_claude-haiku-5-5_max2000.json"><code>haiku-5-5</code></a> &middot; <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/benchmarks/results/longChatStress_anthropic_claude-sonnet-5-6_max2000.json"><code>sonnet-5-6</code></a>.
+        </div>
+      </div>
+    </section>
+
+    <!-- HONEST TOOL POSITIONING & EFFICIENCY COMPARISON MATRIX -->
+    <section class="band" id="comparison">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="section-kicker">Comparison Table #2 &middot; Deterministic Planted-Error Suites &amp; Tool Positioning</div>
           <h2>How Orthog-PhysGuard Differs from SymPy, Lean 4, Unit Checkers &amp; XGrammar</h2>
           <p class="lead">
-            Orthog-PhysGuard does <strong>not</strong> claim to replace SymPy for open-ended symbolic algebra or Lean&nbsp;4&nbsp;/&nbsp;Coq&nbsp;/&nbsp;Z3 for formal mathematical theorem proving. It fills the fast, zero-proof-script verification layer built specifically for live engineering AI workflows&mdash;combining one unified orthogonal basis with five deterministic checks.
+            Orthog-PhysGuard does <strong>not</strong> claim to replace SymPy for open-ended symbolic algebra or Lean&nbsp;4&nbsp;/&nbsp;Coq&nbsp;/&nbsp;Z3 for formal mathematical theorem proving. It fills the fast, zero-proof-script verification layer built specifically for live engineering AI workflows. <em>Note: rows below summarize author-written planted-error <strong>synthetic deterministic fixtures</strong> and <strong>surrogate baselines</strong>, kept strictly separate from the zero-planted-error live-LLM runs in Table&nbsp;#1 above.</em>
           </p>
         </div>
 
@@ -1017,7 +1217,7 @@
                   </td>
                   <td>
                     <span class="cmp-score">76/240 (31.7%)*</span>
-                    <span class="cmp-note-line">Surrogate on synthetic fixtures; Dict+7D: 155/240</span>
+                    <span class="cmp-note-line">124 missed, <strong>24/64 false rej</strong>; Dict+7D: 155/240</span>
                   </td>
                 </tr>
                 <tr>
@@ -1082,32 +1282,32 @@
                 </tr>
                 <tr class="cmp-ours">
                   <td>
-                    <span class="cmp-tool">Orthog-PhysGuard v0.2.3</span>
-                    <span class="cmp-sub">AReCoS LLC &middot; 5-stage gate + Cl(N,0)</span>
+                    <span class="cmp-tool">Orthog-PhysGuard v0.2.6</span>
+                    <span class="cmp-sub">AReCoS LLC &middot; Ruleset 2026.12.v3 &middot; 5-stage gate + Cl(N,0)</span>
                   </td>
                   <td>
                     <span class="cmp-pill cmp-yes">Exact &#8474;<sup>7</sup> SI</span>
-                    <span class="cmp-note-line">Dim-before-numeric gate, scales, affine &amp; gauge</span>
+                    <span class="cmp-note-line">ISO 80000-1 conventions, 176 units, BIPM C/F, gauge &amp; affine</span>
                   </td>
                   <td>
                     <span class="cmp-pill cmp-yes">4 domains + AST</span>
-                    <span class="cmp-note-line">Carnot, SF&ge;1, &eta;<sub>p</sub>&le;1, CoolProp, Cl(N,0) + AST swaps</span>
+                    <span class="cmp-note-line">Carnot, SF&ge;1, &eta;<sub>p</sub>&le;1, CoolProp, Cl(N,0) + AST swaps (7/7 &amp; 32/32)</span>
                   </td>
                   <td>
                     <span class="cmp-pill cmp-yes">Opt-in Stage 5</span>
-                    <span class="cmp-note-line">50 laws via selective SymPy (<strong>p50 444.6 ms</strong>)</span>
+                    <span class="cmp-note-line"><strong>60 curated laws</strong> + Wikidata via selective SymPy (<strong>p50 444.6 ms</strong>)</span>
                   </td>
                   <td>
                     <span class="cmp-pill cmp-yes">Full gate stack</span>
-                    <span class="cmp-note-line">7-tool MCP, GitHub Action SARIF, pre-commit &amp; cert</span>
+                    <span class="cmp-note-line"><strong>10-tool MCP</strong>, GitHub Action SARIF, pre-commit &amp; SHA-256 cert</span>
                   </td>
                   <td>
                     <span class="cmp-score">Routine p50 1.07&ndash;1.81 ms</span>
-                    <span class="cmp-note-line">Stage 5 opt-in p50 444.6 ms; 331&ndash;388 KB RAM</span>
+                    <span class="cmp-note-line">Stage 5 opt-in p50 444.6 ms; 253&ndash;388 KB RAM; $0.00 guard</span>
                   </td>
                   <td>
-                    <span class="cmp-score">64/64 &middot; 240/240 &middot; 40/40</span>
-                    <span class="cmp-note-line">Synthetic fixtures; 12/12 live ONNX; Cl 0.00e+00</span>
+                    <span class="cmp-score">64/64 &middot; 240/240 &middot; 40/40 &middot; 48/48</span>
+                    <span class="cmp-note-line">Planted fixtures (0/168 &amp; 0/15 missed); 12/12 ONNX; Cl 0.00e+00</span>
                   </td>
                 </tr>
               </tbody>
@@ -1164,13 +1364,13 @@
     </section>
 
     <!-- EVIDENCE HIGHLIGHTS + EXPANDABLE TECHNICAL DEPTH -->
-    <section class="band" id="benchmarks">
+    <section class="band alt" id="benchmarks">
       <div class="wrap">
         <div class="section-head">
           <div class="section-kicker">Verified Evidence &middot; One-Command Reproducible</div>
-          <h2>Measured Results at a Glance &mdash; Routine vs. Symbolic Latency &amp; Fixture Scope</h2>
+          <h2>Measured Results at a Glance &mdash; Live Runs, Planted-Error Suites &amp; Latency Separation</h2>
           <p class="lead">
-            Every metric below states whether it comes from <strong>synthetic deterministic fixtures</strong>, <strong>surrogate baselines</strong>, or <strong>live local ONNX decoding</strong>, and separates routine Stages 1&ndash;4 latency from opt-in Stage 5 symbolic-law latency. Reproduce all committed JSONs in one command with pinned dependencies (<a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/requirements-benchmarks.lock.txt"><code>requirements-benchmarks.lock.txt</code></a> &middot; <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/reproduce_benchmarks.py"><code>python reproduce_benchmarks.py</code></a>).
+            Every metric below states whether it comes from <strong>live-LLM runs (zero planted errors)</strong>, <strong>author-written planted-error synthetic fixtures</strong>, <strong>surrogate baselines</strong>, or <strong>live local ONNX decoding</strong>, and separates routine Stages 1&ndash;4 latency from opt-in Stage 5 symbolic-law latency. Reproduce all committed deterministic JSONs in one command with pinned dependencies (<a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/requirements-benchmarks.lock.txt"><code>requirements-benchmarks.lock.txt</code></a> &middot; <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/reproduce_benchmarks.py"><code>python reproduce_benchmarks.py</code></a>).
           </p>
         </div>
 
@@ -1178,22 +1378,22 @@
           <div class="metric-card teal">
             <div class="metric-val">1.07&ndash;1.81 ms</div>
             <div class="metric-title">Routine Checks (Stages 1&ndash;4 p50)</div>
-            <div class="metric-cond"><strong>Opt-in Stage 5 symbolic laws: p50 444.6 ms</strong> (p95 3592 ms; N=240 mean 132.4 ms across 24 Stage 5 calls). Peak RAM: 331&ndash;388 KB.</div>
+            <div class="metric-cond"><strong>Opt-in Stage 5 symbolic laws: p50 444.6 ms</strong> (240.5&nbsp;ms warm load; N=240 mean 132.4&nbsp;ms across 24 Stage&nbsp;5 calls). Live chat p50: 1.55&ndash;4.56&nbsp;ms. Peak RAM: 253&ndash;388&nbsp;KB.</div>
+          </div>
+          <div class="metric-card teal">
+            <div class="metric-val">43.8% &rarr; 100%</div>
+            <div class="metric-title">Live 64-Step Plant Chat (0 Planted)</div>
+            <div class="metric-cond"><code>claude-sonnet-4-6</code>: 12/12 real errors fixed, 25 &rarr; 0 cascades, 0 broken. Frozen field units: 60/60 &rarr; 0/60 FPs. <code>sonnet-5-6</code> made 0/128 errors.</div>
           </div>
           <div class="metric-card">
             <div class="metric-val">240/240 &middot; 48/48</div>
-            <div class="metric-title">Synthetic / Deterministic Fixtures</div>
-            <div class="metric-cond">0 missed errors, 0 false rejections, 32/32 AST swaps (N=240) &amp; 7/7 kit swaps; scripted revisions only (not live frontier LLMs).</div>
-          </div>
-          <div class="metric-card teal">
-            <div class="metric-val">12 / 12 (100%)</div>
-            <div class="metric-title">Live Local ONNX Decoding</div>
-            <div class="metric-cond">Zero-oracle 7D SI BPE trie on DistilGPT-2 &amp; GPT-2 (0.72&ndash;0.81 ms guard) vs. 1/12 grammar-trie surrogate and 0/12 unconstrained.</div>
+            <div class="metric-title">Planted Synthetic Fixtures &amp; ONNX</div>
+            <div class="metric-cond">0/168 missed (N=240), 0/15 missed (24 HVAC+CoolProp), 64/64 vs 44/64 SymPy, 40/40 Stage&nbsp;5, 7/7 kit swaps; 12/12 live local ONNX (0.72&ndash;0.81&nbsp;ms).</div>
           </div>
           <div class="metric-card">
             <div class="metric-val">0.00e+00</div>
             <div class="metric-title">Cl(N,0) Representation (Track 2)</div>
-            <div class="metric-cond">Evaluated separately: K=64 (d=16) L2 error vs. 1.008 HRR / 1.032 MAP; plain dict+AST matches CPU checks at 1.39 vs. 1.81 ms.</div>
+            <div class="metric-cond">Evaluated separately: K=64 (d=16) L2 error vs. 1.008 HRR / 1.032 MAP; plain dict+AST matches CPU checks at 1.39 vs. 1.81&nbsp;ms.</div>
           </div>
         </div>
 
@@ -1377,7 +1577,7 @@
                 <tr><th>Method (N = 240 Unseen: 64 Valid, 168 Defective, 8 Unverified)</th><th>Exact Acc</th><th>Missed</th><th>False Rej</th><th>Unresolved</th><th>AST Swaps</th><th>Zero-Num Laws</th><th>p50 Latency</th><th>Est. Retry Cost</th></tr>
               </thead>
               <tbody>
-                <tr><td>1. Unverified LLM Output</td><td>64 / 240 (26.7%)</td><td>168 / 168</td><td>0</td><td>0</td><td>0 / 32</td><td>0 / 24</td><td>0.00 ms</td><td>$0.00000 / prob</td></tr>
+                <tr><td>1. Unverified Input Fixtures (synthetic)</td><td>64 / 240 (26.7%)</td><td>168 / 168</td><td>0</td><td>0</td><td>0 / 32</td><td>0 / 24</td><td>0.00 ms</td><td>$0.00000 / prob</td></tr>
                 <tr><td>2. Basic Integer-SI Checker</td><td>76 / 240 (31.7%)</td><td>124 / 168</td><td>24</td><td>0</td><td>0 / 32</td><td>2 / 24</td><td>0.27 ms</td><td>$0.00045 / prob</td></tr>
                 <tr><td>3. SymPy 1.14 CAS Baseline</td><td>155 / 240 (64.6%)</td><td>77 / 168</td><td>0</td><td>8</td><td>0 / 32</td><td>0 / 24</td><td>4.35 ms</td><td>$0.00055 / prob</td></tr>
                 <tr><td>4. Role-Set Dict + 7D SI Baseline</td><td>155 / 240 (64.6%)</td><td>77 / 168</td><td>0</td><td>8</td><td>0 / 32</td><td>0 / 24</td><td>0.54 ms</td><td>$0.00056 / prob</td></tr>
@@ -1409,18 +1609,18 @@
           </div>
         </details>
 
-        <!-- Searchable Catalog of 50 Canonical Governing Laws -->
+        <!-- Searchable Catalog of 60 Curated Canonical Governing Laws -->
         <details class="tech-drawer">
-          <summary>Searchable Catalog: 50 Curated Canonical Governing Laws (Stage 5 Exact Symbolic Verifier)</summary>
+          <summary>Searchable Catalog: 60 Curated Canonical Governing Laws (Stage 5 Exact Symbolic Verifier &middot; v0.2.6)</summary>
           <div class="drawer-body">
-            <input id="lawSearchInput" class="eq-input" style="font-size:0.9rem; padding:10px 14px; margin-bottom:12px; width:100%;" type="text" placeholder="Filter 50 laws by name, domain, or equation (e.g. bernoulli, newton, lmtd, buckling, capacitor, mach, poiseuille)..." oninput="renderLawCatalog()" />
+            <input id="lawSearchInput" class="eq-input" style="font-size:0.9rem; padding:10px 14px; margin-bottom:12px; width:100%;" type="text" placeholder="Filter 60 curated laws by name, domain, or equation (e.g. bernoulli, newton, lmtd, superheat, affinity, three_phase)..." oninput="renderLawCatalog()" />
             <div id="lawCatalogList" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:10px;"></div>
           </div>
         </details>
 
         <!-- Expandable Technical Evidence Drawer 7 (Production Load, Concurrency & Bounded Execution) -->
         <details class="tech-drawer">
-          <summary>Technical Evidence 7: Production Load, Concurrent HTTP Capacity, Bounded Guards &amp; CPU RAM (v0.2.4)</summary>
+          <summary>Technical Evidence 7: Production Load, Concurrent HTTP Capacity, Bounded Guards &amp; CPU RAM</summary>
           <div class="drawer-body">
             <p class="meta-note">
               Script: <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/benchmarks/production_load_benchmark.py"><code>benchmarks/production_load_benchmark.py</code></a> &middot;
@@ -1451,7 +1651,9 @@
           <div class="drawer-body">
             <img src="banner.png" alt="Orthog-PhysGuard Architecture Overview" style="width:100%; border-radius:10px; border:1px solid var(--line);" />
             <p class="meta-note">
-              Full documentation: <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/paper/OrthogPhysGuard_Preprint_2026.pdf">Technical Preprint PDF (7 pp., 6 Figs.)</a> (<a href="paper/">paper page and DOI</a>) &middot;
+              Full documentation: <a href="paper/OrthogPhysGuard_Preprint_2026.pdf">Technical Preprint PDF (v0.2.6 &mdash; 10 pp., 6 Figs.)</a> (<a href="paper/">paper page &amp; DOI</a> &middot; <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/paper/OrthogPhysGuard_Preprint_2026.pdf">GitHub PDF</a>) &middot;
+              <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/docs/verifierUnitConventions.md">Unit Conventions Spec (ISO 80000-1)</a> &middot;
+              <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/docs/EXTERNAL_KNOWLEDGE_SOURCES.md">External Knowledge Sources (BIPM/CODATA/UCUM/QUDT/Wikidata)</a> &middot;
               <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/docs/COMMERCIAL_ROADMAP_AND_PILOTS.md">Milestones 1&ndash;7 &amp; 6-Week Joint Evaluation Offer</a> &middot;
               <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/docs/INDEPENDENT_REPRODUCTION_GUIDE.md">Independent Reproduction Guide</a> &middot;
               <a href="https://github.com/AReCoS-LLC/orthogAndphysGuardLLM/blob/main/docs/STANDARD_REPO_TEST_CLASS.md">Standard Repo Test Class</a> &middot;
@@ -1464,13 +1666,13 @@
     </section>
 
     <!-- FREE AI PLUGIN FOR CLAUDE, GEMINI, CODEX, CURSOR & VS CODE -->
-    <section class="band alt" id="free-plugin">
+    <section class="band" id="free-plugin">
       <div class="wrap">
         <div class="section-head">
-          <div class="section-kicker">Free Open-Source MCP Plugin &middot; 7 Deterministic Tools &middot; Zero Required Dependencies</div>
+          <div class="section-kicker">Free Open-Source MCP Plugin &middot; 10 Deterministic Tools &middot; Zero Required Dependencies</div>
           <h2>Enforce Physics &amp; Math Across Every AI Client, Git Commit, and Pull Request</h2>
           <p class="lead">
-            Connect one zero-dependency <code>stdio</code> MCP server (7 tools) to <strong>Claude Code / Desktop</strong>, <strong>Google Antigravity / Gemini CLI</strong>, <strong>OpenAI Codex CLI</strong>, <strong>Cursor</strong>, and <strong>VS Code Copilot</strong>&mdash;and enforce the exact same deterministic checks automatically via GitHub Actions (SARIF 2.1.0), <code>pre-commit</code>, and Python <code>@physguard_verified</code> contracts.
+            Connect one zero-dependency <code>stdio</code> MCP server (<strong>10 tools</strong>) to <strong>Claude Code / Desktop</strong>, <strong>Google Antigravity / Gemini CLI</strong>, <strong>OpenAI Codex CLI</strong>, <strong>Cursor</strong>, and <strong>VS Code Copilot</strong>&mdash;and enforce the exact same deterministic checks automatically via GitHub Actions (SARIF 2.1.0), <code>pre-commit</code>, and Python <code>@physguard_verified</code> contracts.
           </p>
         </div>
 
@@ -1497,13 +1699,16 @@
           <pre id="pluginCodeBox"></pre>
 
           <div class="vars-strip" style="margin-top:16px; margin-bottom:10px;">
-            <span class="var-chip"><strong>verify_engineering_equation</strong> &mdash; 5-stage SI, domain &amp; law check</span>
-            <span class="var-chip"><strong>verify_governing_law</strong> &mdash; 50 canonical textbook laws (0-numeric)</span>
+            <span class="var-chip"><strong>verify_engineering_equation</strong> &mdash; 5-stage SI, unit-convention, domain &amp; law check</span>
+            <span class="var-chip"><strong>verify_governing_law</strong> &mdash; 60 curated textbook laws + opt-in Wikidata (0-numeric)</span>
             <span class="var-chip"><strong>verify_role_bindings</strong> &mdash; Cl(N,0) AST same-unit swap check</span>
             <span class="var-chip"><strong>verify_equation_chain</strong> &mdash; Coupled multi-step SI handoff audit</span>
             <span class="var-chip"><strong>verify_code_or_document</strong> &mdash; Python/MATLAB/LaTeX/MD gate</span>
             <span class="var-chip"><strong>verify_engineering_batch</strong> &mdash; Multi-equation audit summary</span>
-            <span class="var-chip"><strong>list_domains_and_units</strong> &mdash; 4 domains, 50 laws &amp; SI units</span>
+            <span class="var-chip"><strong>list_domains_and_units</strong> &mdash; 4 domains, 60 laws &amp; 176 atomic units</span>
+            <span class="var-chip"><strong>lookup_governing_law</strong> &mdash; Opt-in Wikidata/TheorIA law + 7D SI self-check</span>
+            <span class="var-chip"><strong>lookup_unit_or_constant</strong> &mdash; BIPM SI, 355 CODATA 2022, UCUM v2.3 &amp; QUDT</span>
+            <span class="var-chip"><strong>sync_knowledge_sources</strong> &mdash; Local SHA-256 offline cache sync</span>
           </div>
           <p class="meta-note">
             <strong>Free vs. Commercial:</strong> Free for individual, academic, and AGPL-3.0 open-source use. Need closed-source/SaaS embedding, private air-gapped Docker, or custom proprietary domain rules? See <a href="#licensing">Commercial Licensing</a> below.
@@ -1513,7 +1718,7 @@
     </section>
 
     <!-- PROMINENT 1-MINUTE DEVELOPER QUICKSTART -->
-    <section class="band" id="quickstart">
+    <section class="band alt" id="quickstart">
       <div class="wrap">
         <div class="section-head">
           <div class="section-kicker">Developer &amp; Repo Gate Quickstart (Under 1 Minute)</div>
@@ -1555,7 +1760,7 @@ orthog-physguard serve --host 127.0.0.1 --port 8080</pre>
     </section>
 
     <!-- 3 CLEAN COMMERCIAL PRICING CARDS -->
-    <section class="band alt" id="licensing">
+    <section class="band" id="licensing">
       <div class="wrap">
         <div class="section-head">
           <div class="section-kicker">Commercial Licensing &amp; Integration</div>
@@ -2835,8 +3040,8 @@ orthog-physguard serve --host 127.0.0.1 --port 8080</pre>
     const PLUGIN_TABS = {
       claude: {
         title: "Claude Code & Claude Desktop Setup (Zero Dependencies)",
-        code: `# 1. Install the pinned v0.2.3 zero-dependency Python verification engine (once)
-pip install "git+https://github.com/AReCoS-LLC/orthogAndphysGuardLLM.git@v0.2.3"
+        code: `# 1. Install the pinned v0.2.6 zero-dependency Python verification engine (once)
+pip install "git+https://github.com/AReCoS-LLC/orthogAndphysGuardLLM.git@v0.2.6"
 orthog-physguard demo   # Optional 4-case walkthrough (< 10 ms routine checks)
 
 # 2a. Claude Code (1-line install)
@@ -2854,8 +3059,8 @@ claude mcp add orthog-physguard -- orthog-physguard mcp
       },
       gemini: {
         title: "Google Antigravity (Native Plugin) & Gemini CLI Setup",
-        code: `# 1. Install the pinned v0.2.3 zero-dependency Python verification engine (once)
-pip install "git+https://github.com/AReCoS-LLC/orthogAndphysGuardLLM.git@v0.2.3"
+        code: `# 1. Install the pinned v0.2.6 zero-dependency Python verification engine (once)
+pip install "git+https://github.com/AReCoS-LLC/orthogAndphysGuardLLM.git@v0.2.6"
 
 # 2a. Google Antigravity — unzip orthog-physguard-plugin.zip into:
 #     ~/.gemini/config/plugins/orthog-physguard/   (or run: python install.py --client antigravity)
@@ -2873,8 +3078,8 @@ pip install "git+https://github.com/AReCoS-LLC/orthogAndphysGuardLLM.git@v0.2.3"
       },
       codex: {
         title: "OpenAI Codex CLI Setup",
-        code: `# 1. Install the pinned v0.2.3 zero-dependency Python verification engine (once)
-pip install "git+https://github.com/AReCoS-LLC/orthogAndphysGuardLLM.git@v0.2.3"
+        code: `# 1. Install the pinned v0.2.6 zero-dependency Python verification engine (once)
+pip install "git+https://github.com/AReCoS-LLC/orthogAndphysGuardLLM.git@v0.2.6"
 
 # 2. Add to ~/.codex/config.toml (or run: python install.py --client codex)
 [mcp_servers.orthog_physguard]
@@ -2883,8 +3088,8 @@ args = ["mcp"]`
       },
       cursor_vscode: {
         title: "Cursor IDE & VS Code Copilot MCP Setup",
-        code: `# 1. Install once (pinned v0.2.3, zero required dependencies)
-pip install "git+https://github.com/AReCoS-LLC/orthogAndphysGuardLLM.git@v0.2.3"
+        code: `# 1. Install once (pinned v0.2.6, zero required dependencies)
+pip install "git+https://github.com/AReCoS-LLC/orthogAndphysGuardLLM.git@v0.2.6"
 
 # 2a. Cursor IDE (~/.cursor/mcp.json) — or run: python install.py --client cursor
 {
@@ -2903,7 +3108,7 @@ pip install "git+https://github.com/AReCoS-LLC/orthogAndphysGuardLLM.git@v0.2.3"
       ci_gate: {
         title: "GitHub Actions PR Gate (SARIF 2.1.0) & Local pre-commit Hook",
         code: `# 1. GitHub Actions (.github/workflows/physics-gate.yml) — blocks PRs on physics/unit/law bugs
-- uses: AReCoS-LLC/orthogAndphysGuardLLM@v0.2.3
+- uses: AReCoS-LLC/orthogAndphysGuardLLM@v0.2.6
   with:
     paths: "src/ docs/ paper/"
     sarif-file: "orthog-physguard.sarif"
@@ -2911,7 +3116,7 @@ pip install "git+https://github.com/AReCoS-LLC/orthogAndphysGuardLLM.git@v0.2.3"
 # 2. Local Git pre-commit (.pre-commit-config.yaml)
 repos:
   - repo: https://github.com/AReCoS-LLC/orthogAndphysGuardLLM
-    rev: v0.2.3
+    rev: v0.2.6
     hooks:
       - id: orthog-physguard-gate
 
@@ -2947,7 +3152,7 @@ Q_dot = h_conv * A_area * (T1 - T2)`
       }
     }
 
-    const LAW_CATALOG_50 = [
+    const LAW_CATALOG_60 = [
       ["newton_second_law", "mechanics", "F = m * a"],
       ["kinetic_energy", "mechanics", "KE = (1/2) * m * v^2"],
       ["potential_energy", "mechanics", "PE = m * g * h"],
@@ -2974,15 +3179,24 @@ Q_dot = h_conv * A_area * (T1 - T2)`
       ["transient_energy_balance", "thermo_hvac", "dE_dt = Q_in - Q_loss"],
       ["fourier_conduction_1d", "thermo_hvac", "Q_dot = k_th * A_area * (T1 - T2) / L_wall"],
       ["carnot_cooling_cop", "thermo_hvac", "COP_carnot = T_evap / (T_cond - T_evap)"],
+      ["carnot_heating_cop", "thermo_hvac", "COP_h_carnot = T_cond / (T_cond - T_evap)"],
       ["carnot_heat_engine_efficiency", "thermo_hvac", "eta_carnot = 1 - T_cold / T_hot"],
       ["compressor_isentropic_efficiency", "thermo_hvac", "eta_is = (h_dis_s - h_suc) / (h_dis - h_suc)"],
       ["latent_heat_rate", "thermo_hvac", "Q_dot = m_dot * h_fg"],
+      ["vapor_compression_energy_balance", "thermo_hvac", "Q_cond = Q_evap + W_comp"],
+      ["evaporator_superheat", "thermo_hvac", "DeltaT_sh = T_suc - T_sat_evap"],
+      ["condenser_subcooling", "thermo_hvac", "DeltaT_sc = T_sat_cond - T_liq"],
+      ["refrigeration_capacity_enthalpy", "thermo_hvac", "Q_evap = m_dot * (h_evap_out - h_evap_in)"],
+      ["compressor_work_enthalpy", "thermo_hvac", "W_comp = m_dot * (h_dis - h_suc)"],
+      ["airside_sensible_cooling", "thermo_hvac", "Q_sens = rho_air * V_dot * c_p_air * (T_ra - T_sa)"],
       ["ohms_law", "electrical", "V = I * R"],
       ["joule_power", "electrical", "P = I^2 * R"],
       ["resistive_power_v", "electrical", "P = V^2 / R"],
       ["electric_power_vi", "electrical", "P = V * I"],
       ["voltage_divider", "electrical", "V_out = V_in * R2 / (R1 + R2)"],
       ["kcl_two_branch", "electrical", "I_total = I_b1 + I_b2"],
+      ["parallel_resistance_two", "electrical", "R_eq = (R1 * R2) / (R1 + R2)"],
+      ["three_phase_real_power", "electrical", "P_3ph = sqrt(3) * V_ll * I_line * PF"],
       ["capacitor_energy", "electrical", "E_cap = (1/2) * C_cap * V^2"],
       ["inductor_energy", "electrical", "E_ind = (1/2) * L_ind * I^2"],
       ["rc_time_constant", "electrical", "tau_rc = R * C_cap"],
@@ -2993,6 +3207,7 @@ Q_dot = h_conv * A_area * (T1 - T2)`
       ["dynamic_pressure", "fluids", "P_dyn = (1/2) * rho * v^2"],
       ["torricelli_velocity", "fluids", "v_jet = sqrt(2 * g * H)"],
       ["pump_shaft_power", "fluids", "W_shaft = rho * g * Q_vol * H_pump / eta_pump"],
+      ["fan_affinity_power", "fluids", "P_2 = P_1 * (N_2 / N_1)^3"],
       ["continuity_area", "fluids", "Q_vol = A_pipe * v"],
       ["drag_force", "fluids", "F_drag = (1/2) * rho * v^2 * C_d * A_ref"],
       ["hydrostatic_pressure", "fluids", "P_abs = P_0 + rho * g * h_depth"],
@@ -3005,7 +3220,7 @@ Q_dot = h_conv * A_area * (T1 - T2)`
       if (!box) return;
       const qEl = document.getElementById("lawSearchInput");
       const q = (qEl && qEl.value ? qEl.value : "").trim().toLowerCase();
-      const rows = LAW_CATALOG_50.filter(([id, dom, eq]) => !q || id.includes(q) || dom.includes(q) || eq.toLowerCase().includes(q));
+      const rows = LAW_CATALOG_60.filter(([id, dom, eq]) => !q || id.includes(q) || dom.includes(q) || eq.toLowerCase().includes(q));
       box.innerHTML = rows.map(([id, dom, eq]) => `
         <div style="background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:9px 11px;">
           <div style="font-size:0.72rem;font-weight:700;text-transform:uppercase;color:var(--teal);">${dom} &middot; <code>${id}</code></div>

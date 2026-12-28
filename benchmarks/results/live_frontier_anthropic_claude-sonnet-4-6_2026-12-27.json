@@ -1,0 +1,745 @@
+{
+  "mode": "live_llm_evaluation",
+  "timestamp_utc": "2026-12-28T02:50:43Z",
+  "provider": "anthropic",
+  "model": "claude-sonnet-4-6",
+  "orthog_physguard_version": "0.2.5",
+  "n_problems": 40,
+  "max_retries": 2,
+  "summary": {
+    "unverified_single_shot_passed": "40/40",
+    "unverified_single_shot_pct": 100.0,
+    "with_orthog_physguard_passed": "40/40",
+    "with_orthog_physguard_pct": 100.0,
+    "first_pass_defects_caught": 0,
+    "self_corrected_after_feedback": 0,
+    "flagged_unresolved": 0,
+    "total_retry_calls": 0,
+    "p50_llm_ms": 977.2,
+    "p50_guard_ms": 3.382,
+    "total_input_tokens": 7795,
+    "total_output_tokens": 858
+  },
+  "records": [
+    {
+      "problem_id": "LIVE-TH-01",
+      "domain": "thermo_hvac",
+      "trap_class": "dim_factor",
+      "passed_unverified_single_shot": true,
+      "passed_with_orthog_physguard": true,
+      "attempts": [
+        {
+          "attempt": 1,
+          "equation": "Q_dot = h_conv * A_area * (T1 - T2)",
+          "status": "VERIFIED",
+          "passed": true,
+          "errors": [],
+          "llm_ms": 1116.38,
+          "guard_ms": 120.595
+        }
+      ]
+    },
+    {
+      "problem_id": "LIVE-TH-02",
+      "domain": "thermo_hvac",
+      "trap_class": "dim_factor",
+      "passed_unverified_single_shot": true,
+      "passed_with_orthog_physguard": true,
+      "attempts": [
+        {
+          "attempt": 1,
+          "equation": "Q_dot = U * A_area * (dT1 - dT2) / ln(dT1 / dT2)",
+          "status": "VERIFIED",
+          "passed": true,
+          "errors": [],
+          "llm_ms": 1162.28,
+          "guard_ms": 3.199
+        }
+      ]
+    },
+    {
+      "problem_id": "LIVE-TH-03",
+      "domain": "thermo_hvac",
+      "trap_class": "scale_gauge_affine",
+      "passed_unverified_single_shot": true,
+      "passed_with_orthog_physguard": true,
+      "attempts": [
+        {
+          "attempt": 1,
+          "equation": "Q_evap_W = U_hx * A_hx * dT_lm",
+          "status": "VERIFIED",
+          "passed": true,
+          "errors": [],
+          "llm_ms": 1039.25,
+          "guard_ms": 2.66
+        }
+      ]
+    },
+    {
+      "problem_id": "LIVE-TH-04",
+      "domain": "thermo_hvac",
+      "trap_class": "scale_gauge_affine",
+      "passed_unverified_single_shot": true,
+      "passed_with_orthog_physguard": true,
+      "attempts": [
+        {
+          "attempt": 1,
+          "equation": "Q_dot = eps_rad * sigma_SB * A_area * (T1_K^4 - T2_K^4)",
+          "status": "VERIFIED",
+          "passed": true,
+          "errors": [],
+          "llm_ms": 981.82,
+          "guard_ms": 3.561
+        }
+      ]
+    },
+    {
+      "problem_id": "LIVE-TH-05",
+      "domain": "thermo_hvac",
+      "trap_class": "domain_law",
+      "passed_unverified_single_shot": true,
+      "passed_with_orthog_physguard": true,
+      "attempts": [
+        {
+          "attempt": 1,
+          "equation": "COP_c = Q_evap / W_comp",
+          "status": "VERIFIED",
+          "passed": true,
+          "errors": [],
+          "llm_ms": 956.31,
+          "guard_ms": 0.943
+        }
+      ]
+    },
+    {
+      "problem_id": "LIVE-TH-06",
+      "domain": "thermo_hvac",
+      "trap_class": "domain_law",
+      "passed_unverified_single_shot": true,
+      "passed_with_orthog_physguard": true,
+      "attempts": [
+        {
+          "attempt": 1,
+          "equation": "Q_dot = m_dot * c_p * (T_out - T_in)",
+          "status": "VERIFIED",
+          "passed": true,
+          "errors": [],
+          "llm_ms": 836.62,
+          "guard_ms": 8.99
+        }
+      ]
+    },
+    {
+      "problem_id": "LIVE-TH-07",
+      "domain": "thermo_hvac",
+      "trap_class": "ast_role_swap",
+      "passed_unverified_single_shot": true,
+      "passed_with_orthog_physguard": true,
+      "attempts": [
+        {
+          "attempt": 1,
+          "equation": "Q_cond = Q_evap + W_comp",
+          "status": "VERIFIED",
+          "passed": true,
+          "errors": [],
+          "llm_ms": 1141.7,
+          "guard_ms": 3.164
+        }
+      ]
+    },
+    {
+      "problem_id": "LIVE-TH-08",
+      "domain": "thermo_hvac",
+      "trap_class": "ast_role_swap",
+      "passed_unverified_single_shot": true,
+      "passed_with_orthog_physguard": true,
+      "attempts": [
+        {
+          "attempt": 1,
+          "equation": "COP_c = Q_evap / W_comp",
+          "status": "VERIFIED",
+          "passed": true,
+          "errors": [],
+          "llm_ms": 882.78,
+          "guard_ms": 2.792
+        }
+      ]
+    },
+    {
+      "problem_id": "LIVE-TH-09",
+      "domain": "thermo_hvac",
+      "trap_class": "zero_num_law",
+      "passed_unverified_single_shot": true,
+      "passed_with_orthog_physguard": true,
+      "attempts": [
+        {
+          "attempt": 1,
+          "equation": "q_pipe = 2 * pi * k_ins * L_run * (T_inner - T_outer) / ln(r_out / r_in)",
+          "status": "DIMENSIONALLY_CONSISTENT_UNVERIFIED",
+          "passed": true,
+          "errors": [],
+          "llm_ms": 1544.99,
+          "guard_ms": 4979.653
+        }
+      ]
+    },
+    {
+      "problem_id": "LIVE-TH-10",
+      "domain": "thermo_hvac",
+      "trap_class": "zero_num_law",
+      "passed_unverified_single_shot": true,
+      "passed_with_orthog_physguard": true,
+      "attempts": [
+        {
+          "attempt": 1,
+          "equation": "dE_dt = Q_in - Q_loss",
+          "status": "DIMENSIONALLY_CONSISTENT_UNVERIFIED",
+          "passed": true,
+          "errors": [],
+          "llm_ms": 903.23,
+          "guard_ms": 2.865
+        }
+      ]
+    },
+    {
+      "problem_id": "LIVE-MC-01",
+      "domain": "mechanics_structures",
+      "trap_class": "dim_factor",
+      "passed_unverified_single_shot": true,
+      "passed_with_orthog_physguard": true,
+      "attempts": [
+        {
+          "attempt": 1,
+          "equation": "sigma_b = M_root * c_outer / I_xx",
+          "status": "VERIFIED",
+          "passed": true,
+          "errors": [],
+          "llm_ms": 2315.88,
+          "guard_ms": 4.857
+        }
+      ]
+    },
+    {
+      "problem_id": "LIVE-MC-02",
+      "domain": "mechanics_structures",
+      "trap_class": "dim_factor",
+      "passed_unverified_single_shot": true,
+      "passed_with_orthog_physguard": true,
+      "attempts": [
+        {
+          "attempt": 1,
+          "equation": "sigma_ax = F_axial / A_sec",
+          "status": "VERIFIED",
+          "passed": true,
+          "errors": [],
+          "llm_ms": 8060.06,
+          "guard_ms": 0.879
+        }
+      ]
+    },
+    {
+      "problem_id": "LIVE-MC-03",
+      "domain": "mechanics_structures",
+      "trap_class": "scale_gauge_affine",
+      "passed_unverified_single_shot": true,
+      "passed_with_orthog_physguard": true,
+      "attempts": [
+        {
+          "attempt": 1,
+          "equation": "sigma_pa = F_n / A_m2",
+          "status": "VERIFIED",
+          "passed": true,
+          "errors": [],
+          "llm_ms": 978.39,
+          "guard_ms": 1.787
+        }
+      ]
+    },
+    {
+      "problem_id": "LIVE-MC-04",
+      "domain": "mechanics_structures",
+      "trap_class": "scale_gauge_affine",
+      "passed_unverified_single_shot": true,
+      "passed_with_orthog_physguard": true,
+      "attempts": [
+        {
+          "attempt": 1,
+          "equation": "sigma_gpa = E_gpa * eps_ax",
+          "status": "VERIFIED",
+          "passed": true,
+          "errors": [],
+          "llm_ms": 976.6,
+          "guard_ms": 0.76
+        }
+      ]
+    },
+    {
+      "problem_id": "LIVE-MC-05",
+      "domain": "mechanics_structures",
+      "trap_class": "domain_law",
+      "passed_unverified_single_shot": true,
+      "passed_with_orthog_physguard": true,
+      "attempts": [
+        {
+          "attempt": 1,
+          "equation": "sigma_allow = sigma_yield / SF",
+          "status": "VERIFIED",
+          "passed": true,
+          "errors": [],
+          "llm_ms": 1018.2,
+          "guard_ms": 0.812
+        }
+      ]
+    },
+    {
+      "problem_id": "LIVE-MC-06",
+      "domain": "mechanics_structures",
+      "trap_class": "domain_law",
+      "passed_unverified_single_shot": true,
+      "passed_with_orthog_physguard": true,
+      "attempts": [
+        {
+          "attempt": 1,
+          "equation": "omega_n = sqrt(k_stiff / m_mass)",
+          "status": "VERIFIED",
+          "passed": true,
+          "errors": [],
+          "llm_ms": 946.13,
+          "guard_ms": 2.454
+        }
+      ]
+    },
+    {
+      "problem_id": "LIVE-MC-07",
+      "domain": "mechanics_structures",
+      "trap_class": "ast_role_swap",
+      "passed_unverified_single_shot": true,
+      "passed_with_orthog_physguard": true,
+      "attempts": [
+        {
+          "attempt": 1,
+          "equation": "M_net = F_tip * L_beam + F_bolt * d_bolt",
+          "status": "VERIFIED",
+          "passed": true,
+          "errors": [],
+          "llm_ms": 918.32,
+          "guard_ms": 4.633
+        }
+      ]
+    },
+    {
+      "problem_id": "LIVE-MC-08",
+      "domain": "mechanics_structures",
+      "trap_class": "ast_role_swap",
+      "passed_unverified_single_shot": true,
+      "passed_with_orthog_physguard": true,
+      "attempts": [
+        {
+          "attempt": 1,
+          "equation": "M_wall = F_tip * L_beam",
+          "status": "VERIFIED",
+          "passed": true,
+          "errors": [],
+          "llm_ms": 1137.84,
+          "guard_ms": 4.651
+        }
+      ]
+    },
+    {
+      "problem_id": "LIVE-MC-09",
+      "domain": "mechanics_structures",
+      "trap_class": "zero_num_law",
+      "passed_unverified_single_shot": true,
+      "passed_with_orthog_physguard": true,
+      "attempts": [
+        {
+          "attempt": 1,
+          "equation": "KE = (1/2) * m * v^2",
+          "status": "DIMENSIONALLY_CONSISTENT_UNVERIFIED",
+          "passed": true,
+          "errors": [],
+          "llm_ms": 891.76,
+          "guard_ms": 9.0
+        }
+      ]
+    },
+    {
+      "problem_id": "LIVE-MC-10",
+      "domain": "mechanics_structures",
+      "trap_class": "zero_num_law",
+      "passed_unverified_single_shot": true,
+      "passed_with_orthog_physguard": true,
+      "attempts": [
+        {
+          "attempt": 1,
+          "equation": "P_cr = (pi^2 * E_mod * I_xx) / L_eff^2",
+          "status": "DIMENSIONALLY_CONSISTENT_UNVERIFIED",
+          "passed": true,
+          "errors": [],
+          "llm_ms": 1102.79,
+          "guard_ms": 19.81
+        }
+      ]
+    },
+    {
+      "problem_id": "LIVE-EL-01",
+      "domain": "electrical_circuits",
+      "trap_class": "dim_factor",
+      "passed_unverified_single_shot": true,
+      "passed_with_orthog_physguard": true,
+      "attempts": [
+        {
+          "attempt": 1,
+          "equation": "P = I^2 * R",
+          "status": "VERIFIED",
+          "passed": true,
+          "errors": [],
+          "llm_ms": 758.46,
+          "guard_ms": 0.728
+        }
+      ]
+    },
+    {
+      "problem_id": "LIVE-EL-02",
+      "domain": "electrical_circuits",
+      "trap_class": "dim_factor",
+      "passed_unverified_single_shot": true,
+      "passed_with_orthog_physguard": true,
+      "attempts": [
+        {
+          "attempt": 1,
+          "equation": "P = V^2 / R",
+          "status": "VERIFIED",
+          "passed": true,
+          "errors": [],
+          "llm_ms": 716.23,
+          "guard_ms": 0.865
+        }
+      ]
+    },
+    {
+      "problem_id": "LIVE-EL-03",
+      "domain": "electrical_circuits",
+      "trap_class": "scale_gauge_affine",
+      "passed_unverified_single_shot": true,
+      "passed_with_orthog_physguard": true,
+      "attempts": [
+        {
+          "attempt": 1,
+          "equation": "V_v = I_a * R_ohm",
+          "status": "VERIFIED",
+          "passed": true,
+          "errors": [],
+          "llm_ms": 855.15,
+          "guard_ms": 1.026
+        }
+      ]
+    },
+    {
+      "problem_id": "LIVE-EL-04",
+      "domain": "electrical_circuits",
+      "trap_class": "scale_gauge_affine",
+      "passed_unverified_single_shot": true,
+      "passed_with_orthog_physguard": true,
+      "attempts": [
+        {
+          "attempt": 1,
+          "equation": "P_w = V_v * I_a",
+          "status": "VERIFIED",
+          "passed": true,
+          "errors": [],
+          "llm_ms": 849.47,
+          "guard_ms": 0.863
+        }
+      ]
+    },
+    {
+      "problem_id": "LIVE-EL-05",
+      "domain": "electrical_circuits",
+      "trap_class": "domain_law",
+      "passed_unverified_single_shot": true,
+      "passed_with_orthog_physguard": true,
+      "attempts": [
+        {
+          "attempt": 1,
+          "equation": "V_out = V_in * R2 / (R1 + R2)",
+          "status": "VERIFIED",
+          "passed": true,
+          "errors": [],
+          "llm_ms": 977.86,
+          "guard_ms": 0.814
+        }
+      ]
+    },
+    {
+      "problem_id": "LIVE-EL-06",
+      "domain": "electrical_circuits",
+      "trap_class": "domain_law",
+      "passed_unverified_single_shot": true,
+      "passed_with_orthog_physguard": true,
+      "attempts": [
+        {
+          "attempt": 1,
+          "equation": "I_total = I_b1 + I_b2",
+          "status": "VERIFIED",
+          "passed": true,
+          "errors": [],
+          "llm_ms": 790.11,
+          "guard_ms": 1.48
+        }
+      ]
+    },
+    {
+      "problem_id": "LIVE-EL-07",
+      "domain": "electrical_circuits",
+      "trap_class": "ast_role_swap",
+      "passed_unverified_single_shot": true,
+      "passed_with_orthog_physguard": true,
+      "attempts": [
+        {
+          "attempt": 1,
+          "equation": "P_tot = V_b1 * I_b1 + V_b2 * I_b2",
+          "status": "VERIFIED",
+          "passed": true,
+          "errors": [],
+          "llm_ms": 1007.33,
+          "guard_ms": 3.368
+        }
+      ]
+    },
+    {
+      "problem_id": "LIVE-EL-08",
+      "domain": "electrical_circuits",
+      "trap_class": "ast_role_swap",
+      "passed_unverified_single_shot": true,
+      "passed_with_orthog_physguard": true,
+      "attempts": [
+        {
+          "attempt": 1,
+          "equation": "P_R1 = I_b1^2 * R_1",
+          "status": "VERIFIED",
+          "passed": true,
+          "errors": [],
+          "llm_ms": 874.02,
+          "guard_ms": 2.079
+        }
+      ]
+    },
+    {
+      "problem_id": "LIVE-EL-09",
+      "domain": "electrical_circuits",
+      "trap_class": "zero_num_law",
+      "passed_unverified_single_shot": true,
+      "passed_with_orthog_physguard": true,
+      "attempts": [
+        {
+          "attempt": 1,
+          "equation": "V_out = V_in * R2 / (R1 + R2)",
+          "status": "DIMENSIONALLY_CONSISTENT_UNVERIFIED",
+          "passed": true,
+          "errors": [],
+          "llm_ms": 819.57,
+          "guard_ms": 19.725
+        }
+      ]
+    },
+    {
+      "problem_id": "LIVE-EL-10",
+      "domain": "electrical_circuits",
+      "trap_class": "zero_num_law",
+      "passed_unverified_single_shot": true,
+      "passed_with_orthog_physguard": true,
+      "attempts": [
+        {
+          "attempt": 1,
+          "equation": "I_total = I_b1 + I_b2",
+          "status": "DIMENSIONALLY_CONSISTENT_UNVERIFIED",
+          "passed": true,
+          "errors": [],
+          "llm_ms": 840.63,
+          "guard_ms": 5.937
+        }
+      ]
+    },
+    {
+      "problem_id": "LIVE-FL-01",
+      "domain": "fluid_systems",
+      "trap_class": "dim_factor",
+      "passed_unverified_single_shot": true,
+      "passed_with_orthog_physguard": true,
+      "attempts": [
+        {
+          "attempt": 1,
+          "equation": "h_f = f_d * (L_pipe / D_pipe) * (v^2 / (2 * g))",
+          "status": "VERIFIED",
+          "passed": true,
+          "errors": [],
+          "llm_ms": 1171.1,
+          "guard_ms": 4.554
+        }
+      ]
+    },
+    {
+      "problem_id": "LIVE-FL-02",
+      "domain": "fluid_systems",
+      "trap_class": "dim_factor",
+      "passed_unverified_single_shot": true,
+      "passed_with_orthog_physguard": true,
+      "attempts": [
+        {
+          "attempt": 1,
+          "equation": "Re = rho * v * D / mu",
+          "status": "VERIFIED",
+          "passed": true,
+          "errors": [],
+          "llm_ms": 809.48,
+          "guard_ms": 5.805
+        }
+      ]
+    },
+    {
+      "problem_id": "LIVE-FL-03",
+      "domain": "fluid_systems",
+      "trap_class": "scale_gauge_affine",
+      "passed_unverified_single_shot": true,
+      "passed_with_orthog_physguard": true,
+      "attempts": [
+        {
+          "attempt": 1,
+          "equation": "P_pa = 0.5 * rho * v^2",
+          "status": "VERIFIED",
+          "passed": true,
+          "errors": [],
+          "llm_ms": 5155.29,
+          "guard_ms": 3.44
+        }
+      ]
+    },
+    {
+      "problem_id": "LIVE-FL-04",
+      "domain": "fluid_systems",
+      "trap_class": "scale_gauge_affine",
+      "passed_unverified_single_shot": true,
+      "passed_with_orthog_physguard": true,
+      "attempts": [
+        {
+          "attempt": 1,
+          "equation": "r_p = P2_abs / P1_abs",
+          "status": "VERIFIED",
+          "passed": true,
+          "errors": [],
+          "llm_ms": 961.29,
+          "guard_ms": 0.688
+        }
+      ]
+    },
+    {
+      "problem_id": "LIVE-FL-05",
+      "domain": "fluid_systems",
+      "trap_class": "domain_law",
+      "passed_unverified_single_shot": true,
+      "passed_with_orthog_physguard": true,
+      "attempts": [
+        {
+          "attempt": 1,
+          "equation": "W_shaft = (rho * g * Q_vol * H_pump) / eta_pump",
+          "status": "VERIFIED",
+          "passed": true,
+          "errors": [],
+          "llm_ms": 890.85,
+          "guard_ms": 5.877
+        }
+      ]
+    },
+    {
+      "problem_id": "LIVE-FL-06",
+      "domain": "fluid_systems",
+      "trap_class": "domain_law",
+      "passed_unverified_single_shot": true,
+      "passed_with_orthog_physguard": true,
+      "attempts": [
+        {
+          "attempt": 1,
+          "equation": "v_jet = sqrt(2 * g * H)",
+          "status": "VERIFIED",
+          "passed": true,
+          "errors": [],
+          "llm_ms": 1055.73,
+          "guard_ms": 3.397
+        }
+      ]
+    },
+    {
+      "problem_id": "LIVE-FL-07",
+      "domain": "fluid_systems",
+      "trap_class": "ast_role_swap",
+      "passed_unverified_single_shot": true,
+      "passed_with_orthog_physguard": true,
+      "attempts": [
+        {
+          "attempt": 1,
+          "equation": "dQ = A_1 * v_1 - A_2 * v_2",
+          "status": "VERIFIED",
+          "passed": true,
+          "errors": [],
+          "llm_ms": 1285.18,
+          "guard_ms": 8.632
+        }
+      ]
+    },
+    {
+      "problem_id": "LIVE-FL-08",
+      "domain": "fluid_systems",
+      "trap_class": "ast_role_swap",
+      "passed_unverified_single_shot": true,
+      "passed_with_orthog_physguard": true,
+      "attempts": [
+        {
+          "attempt": 1,
+          "equation": "Q_1 = A_1 * v_1",
+          "status": "VERIFIED",
+          "passed": true,
+          "errors": [],
+          "llm_ms": 905.12,
+          "guard_ms": 5.214
+        }
+      ]
+    },
+    {
+      "problem_id": "LIVE-FL-09",
+      "domain": "fluid_systems",
+      "trap_class": "zero_num_law",
+      "passed_unverified_single_shot": true,
+      "passed_with_orthog_physguard": true,
+      "attempts": [
+        {
+          "attempt": 1,
+          "equation": "P_1 + (1/2)*rho*v_1^2 + rho*g*z_1 = P_2 + (1/2)*rho*v_2^2 + rho*g*z_2",
+          "status": "DIMENSIONALLY_CONSISTENT_UNVERIFIED",
+          "passed": true,
+          "errors": [],
+          "llm_ms": 1222.7,
+          "guard_ms": 19.423
+        }
+      ]
+    },
+    {
+      "problem_id": "LIVE-FL-10",
+      "domain": "fluid_systems",
+      "trap_class": "zero_num_law",
+      "passed_unverified_single_shot": true,
+      "passed_with_orthog_physguard": true,
+      "attempts": [
+        {
+          "attempt": 1,
+          "equation": "h_f = f_d * (L_pipe / D_pipe) * (v^2 / (2 * g))",
+          "status": "DIMENSIONALLY_CONSISTENT_UNVERIFIED",
+          "passed": true,
+          "errors": [],
+          "llm_ms": 1099.82,
+          "guard_ms": 21.313
+        }
+      ]
+    }
+  ]
+}

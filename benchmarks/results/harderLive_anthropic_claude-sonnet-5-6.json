@@ -1,0 +1,1894 @@
+{
+  "mode": "harderLiveLlmEvaluation",
+  "preRegistration": "benchmarks/harderLiveLlmPreRegistration.md",
+  "problemSetSha256": "2d5c7b04ae78519441559089125c08e7a5afd3d3cab9beb17840837b6e1fd87f",
+  "provider": "anthropic",
+  "model": "claude-sonnet-5-6",
+  "requestSettings": {
+    "temperature": null,
+    "maxTokens": 2000,
+    "maxRetries": 2
+  },
+  "scoring": {
+    "relTol": 0.002,
+    "randomSets": 5,
+    "seed": 20261227,
+    "conventions": [
+      "raw",
+      "quantity"
+    ]
+  },
+  "orthogPhysguardVersion": "0.2.5",
+  "timestampUtc": "2026-12-28T03:16:39Z",
+  "arms": {
+    "independent": {
+      "summary": {
+        "n": 20,
+        "firstCorrect": 20,
+        "firstWrong": 0,
+        "firstUnusable": 0,
+        "truePositiveCaught": 0,
+        "falseNegativeMissed": 0,
+        "falsePositiveFlagged": 10,
+        "trueNegativePassed": 10,
+        "finalCorrect": 19,
+        "finalWrongButPassed": 0,
+        "finalFlaggedUnresolved": 10,
+        "wrongCorrectedAfterFeedback": 0,
+        "correctBrokenAfterFalseFlag": 1,
+        "retryCalls": 20,
+        "firstCorrectRawConvention": 20,
+        "firstCorrectQuantityConvention": 10
+      },
+      "byCategory": {
+        "chain": {
+          "n": 10,
+          "firstCorrect": 10,
+          "firstWrong": 0,
+          "firstUnusable": 0,
+          "truePositiveCaught": 0,
+          "falseNegativeMissed": 0,
+          "falsePositiveFlagged": 0,
+          "trueNegativePassed": 10,
+          "finalCorrect": 10,
+          "finalWrongButPassed": 0,
+          "finalFlaggedUnresolved": 0,
+          "wrongCorrectedAfterFeedback": 0,
+          "correctBrokenAfterFalseFlag": 0,
+          "retryCalls": 0,
+          "firstCorrectRawConvention": 10,
+          "firstCorrectQuantityConvention": 10
+        },
+        "messyUnits": {
+          "n": 10,
+          "firstCorrect": 10,
+          "firstWrong": 0,
+          "firstUnusable": 0,
+          "truePositiveCaught": 0,
+          "falseNegativeMissed": 0,
+          "falsePositiveFlagged": 10,
+          "trueNegativePassed": 0,
+          "finalCorrect": 9,
+          "finalWrongButPassed": 0,
+          "finalFlaggedUnresolved": 10,
+          "wrongCorrectedAfterFeedback": 0,
+          "correctBrokenAfterFalseFlag": 1,
+          "retryCalls": 20,
+          "firstCorrectRawConvention": 10,
+          "firstCorrectQuantityConvention": 0
+        }
+      },
+      "tokens": {
+        "input": 22463,
+        "output": 10279
+      },
+      "p50LlmMs": 2298.65,
+      "p50GuardMs": 9.885000000000002,
+      "records": [
+        {
+          "problemId": "HARD-C01",
+          "category": "chain",
+          "attempts": [
+            {
+              "rawText": "W_comp = Q_evap * (h_compOut - h_compIn) / (h_compIn - h_evapIn)",
+              "equation": "W_comp = Q_evap * (h_compOut - h_compIn) / (h_compIn - h_evapIn)",
+              "stopReason": "end_turn",
+              "verifierStatus": "VERIFIED",
+              "verifierPassed": true,
+              "verifierErrors": [],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": true,
+              "inputTokens": 322,
+              "outputTokens": 79,
+              "llmMs": 1820.9,
+              "guardMs": 108.93,
+              "attempt": 1,
+              "chatDepthMessages": 1
+            }
+          ]
+        },
+        {
+          "problemId": "HARD-C02",
+          "category": "chain",
+          "attempts": [
+            {
+              "rawText": "dp_fric = f_D * (L_pipe / D_pipe) * (rho_w / 2) * (4 * V_dot / (pi * D_pipe^2))^2",
+              "equation": "dp_fric = f_D * (L_pipe / D_pipe) * (rho_w / 2) * (4 * V_dot / (pi * D_pipe^2))^2",
+              "stopReason": "end_turn",
+              "verifierStatus": "VERIFIED",
+              "verifierPassed": true,
+              "verifierErrors": [],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": true,
+              "inputTokens": 318,
+              "outputTokens": 105,
+              "llmMs": 1562.6,
+              "guardMs": 105.941,
+              "attempt": 1,
+              "chatDepthMessages": 1
+            }
+          ]
+        },
+        {
+          "problemId": "HARD-C03",
+          "category": "chain",
+          "attempts": [
+            {
+              "rawText": "P_elec = V_air * dp_fan / (eta_fan * eta_motor)",
+              "equation": "P_elec = V_air * dp_fan / (eta_fan * eta_motor)",
+              "stopReason": "end_turn",
+              "verifierStatus": "VERIFIED",
+              "verifierPassed": true,
+              "verifierErrors": [],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": true,
+              "inputTokens": 281,
+              "outputTokens": 52,
+              "llmMs": 1272.7,
+              "guardMs": 3.303,
+              "attempt": 1,
+              "chatDepthMessages": 1
+            }
+          ]
+        },
+        {
+          "problemId": "HARD-C04",
+          "category": "chain",
+          "attempts": [
+            {
+              "rawText": "Q_hx = U_hx * A_hx * ((T_hotIn - T_coldOut) - (T_hotOut - T_coldIn)) / ln((T_hotIn - T_coldOut) / (T_hotOut - T_coldIn))",
+              "equation": "Q_hx = U_hx * A_hx * ((T_hotIn - T_coldOut) - (T_hotOut - T_coldIn)) / ln((T_hotIn - T_coldOut) / (T_hotOut - T_coldIn))",
+              "stopReason": "end_turn",
+              "verifierStatus": "VERIFIED",
+              "verifierPassed": true,
+              "verifierErrors": [],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": true,
+              "inputTokens": 359,
+              "outputTokens": 137,
+              "llmMs": 1644.2,
+              "guardMs": 194.5,
+              "attempt": 1,
+              "chatDepthMessages": 1
+            }
+          ]
+        },
+        {
+          "problemId": "HARD-C05",
+          "category": "chain",
+          "attempts": [
+            {
+              "rawText": "Q_hx = C_hot*(T_hotIn - T_coldIn)*(1 - exp(-(UA_hx/C_hot)*(1 - C_hot/C_cold)))/(1 - (C_hot/C_cold)*exp(-(UA_hx/C_hot)*(1 - C_hot/C_cold)))",
+              "equation": "Q_hx = C_hot*(T_hotIn - T_coldIn)*(1 - exp(-(UA_hx/C_hot)*(1 - C_hot/C_cold)))/(1 - (C_hot/C_cold)*exp(-(UA_hx/C_hot)*(1 - C_hot/C_cold)))",
+              "stopReason": "end_turn",
+              "verifierStatus": "VERIFIED",
+              "verifierPassed": true,
+              "verifierErrors": [],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": true,
+              "inputTokens": 346,
+              "outputTokens": 197,
+              "llmMs": 2060.9,
+              "guardMs": 15.673,
+              "attempt": 1,
+              "chatDepthMessages": 1
+            }
+          ]
+        },
+        {
+          "problemId": "HARD-C06",
+          "category": "chain",
+          "attempts": [
+            {
+              "rawText": "delta_max = 5 * (q_floor * b_trib) * L_span^4 / (384 * E_mod * (b_sec * d_sec^3 / 12))",
+              "equation": "delta_max = 5 * (q_floor * b_trib) * L_span^4 / (384 * E_mod * (b_sec * d_sec^3 / 12))",
+              "stopReason": "end_turn",
+              "verifierStatus": "DIMENSIONALLY_CONSISTENT_UNVERIFIED",
+              "verifierPassed": true,
+              "verifierErrors": [],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": true,
+              "inputTokens": 335,
+              "outputTokens": 93,
+              "llmMs": 1532.6,
+              "guardMs": 1.482,
+              "attempt": 1,
+              "chatDepthMessages": 1
+            }
+          ]
+        },
+        {
+          "problemId": "HARD-C07",
+          "category": "chain",
+          "attempts": [
+            {
+              "rawText": "I_line = P_shaft / (sqrt(3) * V_LL * eta_mot * pf_mot)",
+              "equation": "I_line = P_shaft / (sqrt(3) * V_LL * eta_mot * pf_mot)",
+              "stopReason": "end_turn",
+              "verifierStatus": "VERIFIED",
+              "verifierPassed": true,
+              "verifierErrors": [],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": true,
+              "inputTokens": 272,
+              "outputTokens": 76,
+              "llmMs": 1408.9,
+              "guardMs": 4.769,
+              "attempt": 1,
+              "chatDepthMessages": 1
+            }
+          ]
+        },
+        {
+          "problemId": "HARD-C08",
+          "category": "chain",
+          "attempts": [
+            {
+              "rawText": "Q_wall = A_wall*(T_inside - T_outside)/(1/h_in + t_1/k_1 + t_2/k_2 + 1/h_out)",
+              "equation": "Q_wall = A_wall*(T_inside - T_outside)/(1/h_in + t_1/k_1 + t_2/k_2 + 1/h_out)",
+              "stopReason": "end_turn",
+              "verifierStatus": "VERIFIED",
+              "verifierPassed": true,
+              "verifierErrors": [],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": true,
+              "inputTokens": 412,
+              "outputTokens": 57,
+              "llmMs": 1150.2,
+              "guardMs": 14.403,
+              "attempt": 1,
+              "chatDepthMessages": 1
+            }
+          ]
+        },
+        {
+          "problemId": "HARD-C09",
+          "category": "chain",
+          "attempts": [
+            {
+              "rawText": "P_elec = V_dot*((p_dis - p_suc) + rho_w*g_acc*dz)/(eta_pump*eta_motor)",
+              "equation": "P_elec = V_dot*((p_dis - p_suc) + rho_w*g_acc*dz)/(eta_pump*eta_motor)",
+              "stopReason": "end_turn",
+              "verifierStatus": "VERIFIED",
+              "verifierPassed": true,
+              "verifierErrors": [],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": true,
+              "inputTokens": 423,
+              "outputTokens": 127,
+              "llmMs": 1666.9,
+              "guardMs": 29.443,
+              "attempt": 1,
+              "chatDepthMessages": 1
+            }
+          ]
+        },
+        {
+          "problemId": "HARD-C10",
+          "category": "chain",
+          "attempts": [
+            {
+              "rawText": "E_cap = 0.5 * C_cap * (V_src * (1 - exp(-t_chg / (R_ser * C_cap))))^2",
+              "equation": "E_cap = 0.5 * C_cap * (V_src * (1 - exp(-t_chg / (R_ser * C_cap))))^2",
+              "stopReason": "end_turn",
+              "verifierStatus": "VERIFIED",
+              "verifierPassed": true,
+              "verifierErrors": [],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": true,
+              "inputTokens": 285,
+              "outputTokens": 81,
+              "llmMs": 1644.8,
+              "guardMs": 1.281,
+              "attempt": 1,
+              "chatDepthMessages": 1
+            }
+          ]
+        },
+        {
+          "problemId": "HARD-M01",
+          "category": "messyUnits",
+          "attempts": [
+            {
+              "rawText": "Q_sens = rho_air * (V_air * 0.3048^3 / 60) * cp_air * ((T_return - T_supply) * 5 / 9)",
+              "equation": "Q_sens = rho_air * (V_air * 0.3048^3 / 60) * cp_air * ((T_return - T_supply) * 5 / 9)",
+              "stopReason": "end_turn",
+              "verifierStatus": "ERROR_DETECTED",
+              "verifierPassed": false,
+              "verifierErrors": [
+                "Unit-scale mismatch across '=': LHS unit scale is 1 while RHS unit scale is 0.000262193 (factor of 3813.98x missing \u2014 explicit unit conversion required, e.g. kW vs W or BTU/h vs W)."
+              ],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": false,
+              "inputTokens": 297,
+              "outputTokens": 104,
+              "llmMs": 1703.7,
+              "guardMs": 53.229,
+              "attempt": 1,
+              "chatDepthMessages": 1
+            },
+            {
+              "rawText": "Q_sens = rho_air * (V_air * 0.3048^3 / 60) * cp_air * ((T_return - T_supply) * 5 / 9)",
+              "equation": "Q_sens = rho_air * (V_air * 0.3048^3 / 60) * cp_air * ((T_return - T_supply) * 5 / 9)",
+              "stopReason": "end_turn",
+              "verifierStatus": "ERROR_DETECTED",
+              "verifierPassed": false,
+              "verifierErrors": [
+                "Unit-scale mismatch across '=': LHS unit scale is 1 while RHS unit scale is 0.000262193 (factor of 3813.98x missing \u2014 explicit unit conversion required, e.g. kW vs W or BTU/h vs W)."
+              ],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": false,
+              "inputTokens": 704,
+              "outputTokens": 500,
+              "llmMs": 4854.6,
+              "guardMs": 16.963,
+              "attempt": 2,
+              "chatDepthMessages": 3
+            },
+            {
+              "rawText": "Q_sens = rho_air * (V_air * 0.3048^3 / 60) * cp_air * ((T_return - T_supply) * 5 / 9)",
+              "equation": "Q_sens = rho_air * (V_air * 0.3048^3 / 60) * cp_air * ((T_return - T_supply) * 5 / 9)",
+              "stopReason": "end_turn",
+              "verifierStatus": "ERROR_DETECTED",
+              "verifierPassed": false,
+              "verifierErrors": [
+                "Unit-scale mismatch across '=': LHS unit scale is 1 while RHS unit scale is 0.000262193 (factor of 3813.98x missing \u2014 explicit unit conversion required, e.g. kW vs W or BTU/h vs W)."
+              ],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": false,
+              "inputTokens": 1111,
+              "outputTokens": 459,
+              "llmMs": 4640.3,
+              "guardMs": 10.635,
+              "attempt": 3,
+              "chatDepthMessages": 5
+            }
+          ]
+        },
+        {
+          "problemId": "HARD-M02",
+          "category": "messyUnits",
+          "attempts": [
+            {
+              "rawText": "Q_coil = rho_w * (V_chw * 0.0000630901964) * cp_w * ((T_chwOut - T_chwIn) * 5 / 9) / 1000",
+              "equation": "Q_coil = rho_w * (V_chw * 0.0000630901964) * cp_w * ((T_chwOut - T_chwIn) * 5 / 9) / 1000",
+              "stopReason": "end_turn",
+              "verifierStatus": "ERROR_DETECTED",
+              "verifierPassed": false,
+              "verifierErrors": [
+                "Unit-scale mismatch across '=': LHS unit scale is 1000 while RHS unit scale is 3.50501e-05 (factor of 2.85306e+07x missing \u2014 explicit unit conversion required, e.g. kW vs W or BTU/h vs W)."
+              ],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": false,
+              "inputTokens": 307,
+              "outputTokens": 136,
+              "llmMs": 2008.3,
+              "guardMs": 36.295,
+              "attempt": 1,
+              "chatDepthMessages": 1
+            },
+            {
+              "rawText": "Q_coil = rho_w * cp_w * V_chw * (T_chwOut - T_chwIn) * (231 * 0.0254^3 / 60) * (5 / 9) / 1000",
+              "equation": "Q_coil = rho_w * cp_w * V_chw * (T_chwOut - T_chwIn) * (231 * 0.0254^3 / 60) * (5 / 9) / 1000",
+              "stopReason": "end_turn",
+              "verifierStatus": "ERROR_DETECTED",
+              "verifierPassed": false,
+              "verifierErrors": [
+                "Unit-scale mismatch across '=': LHS unit scale is 1000 while RHS unit scale is 3.50501e-05 (factor of 2.85306e+07x missing \u2014 explicit unit conversion required, e.g. kW vs W or BTU/h vs W)."
+              ],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": false,
+              "inputTokens": 748,
+              "outputTokens": 592,
+              "llmMs": 6022.3,
+              "guardMs": 13.029,
+              "attempt": 2,
+              "chatDepthMessages": 3
+            },
+            {
+              "rawText": "Q_coil = rho_w * cp_w * V_chw * (T_chwOut - T_chwIn) * (231 * 0.0254^3 / 60) * (5 / 9) / 1000",
+              "equation": "Q_coil = rho_w * cp_w * V_chw * (T_chwOut - T_chwIn) * (231 * 0.0254^3 / 60) * (5 / 9) / 1000",
+              "stopReason": "end_turn",
+              "verifierStatus": "ERROR_DETECTED",
+              "verifierPassed": false,
+              "verifierErrors": [
+                "Unit-scale mismatch across '=': LHS unit scale is 1000 while RHS unit scale is 3.50501e-05 (factor of 2.85306e+07x missing \u2014 explicit unit conversion required, e.g. kW vs W or BTU/h vs W)."
+              ],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": false,
+              "inputTokens": 1204,
+              "outputTokens": 482,
+              "llmMs": 5056.6,
+              "guardMs": 6.383,
+              "attempt": 3,
+              "chatDepthMessages": 5
+            }
+          ]
+        },
+        {
+          "problemId": "HARD-M03",
+          "category": "messyUnits",
+          "attempts": [
+            {
+              "rawText": "Q_tons = m_ref * (h_evOut - h_evIn) / 3.5168528420667",
+              "equation": "Q_tons = m_ref * (h_evOut - h_evIn) / 3.5168528420667",
+              "stopReason": "end_turn",
+              "verifierStatus": "ERROR_DETECTED",
+              "verifierPassed": false,
+              "verifierErrors": [
+                "Unit-scale mismatch across '=': LHS unit scale is 3516.85 while RHS unit scale is 1000 (factor of 3.51685x missing \u2014 explicit unit conversion required, e.g. kW vs W or BTU/h vs W)."
+              ],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": false,
+              "inputTokens": 279,
+              "outputTokens": 74,
+              "llmMs": 1542.4,
+              "guardMs": 10.505,
+              "attempt": 1,
+              "chatDepthMessages": 1
+            },
+            {
+              "rawText": "Q_tons = m_ref * (h_evOut - h_evIn) * 1000 / 3516.8528420667",
+              "equation": "Q_tons = m_ref * (h_evOut - h_evIn) * 1000 / 3516.8528420667",
+              "stopReason": "end_turn",
+              "verifierStatus": "ERROR_DETECTED",
+              "verifierPassed": false,
+              "verifierErrors": [
+                "Unit-scale mismatch across '=': LHS unit scale is 3516.85 while RHS unit scale is 1000 (factor of 3.51685x missing \u2014 explicit unit conversion required, e.g. kW vs W or BTU/h vs W)."
+              ],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": false,
+              "inputTokens": 617,
+              "outputTokens": 425,
+              "llmMs": 4092.1,
+              "guardMs": 9.265,
+              "attempt": 2,
+              "chatDepthMessages": 3
+            },
+            {
+              "rawText": "Q_tons = m_ref * (h_evOut - h_evIn) / 3.5168528420667",
+              "equation": "Q_tons = m_ref * (h_evOut - h_evIn) / 3.5168528420667",
+              "stopReason": "end_turn",
+              "verifierStatus": "ERROR_DETECTED",
+              "verifierPassed": false,
+              "verifierErrors": [
+                "Unit-scale mismatch across '=': LHS unit scale is 3516.85 while RHS unit scale is 1000 (factor of 3.51685x missing \u2014 explicit unit conversion required, e.g. kW vs W or BTU/h vs W)."
+              ],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": false,
+              "inputTokens": 970,
+              "outputTokens": 288,
+              "llmMs": 3192.7,
+              "guardMs": 17.385,
+              "attempt": 3,
+              "chatDepthMessages": 5
+            }
+          ]
+        },
+        {
+          "problemId": "HARD-M04",
+          "category": "messyUnits",
+          "attempts": [
+            {
+              "rawText": "CR_comp = (p_disGauge + p_atm) / (p_sucGauge + p_atm)",
+              "equation": "CR_comp = (p_disGauge + p_atm) / (p_sucGauge + p_atm)",
+              "stopReason": "end_turn",
+              "verifierStatus": "ERROR_DETECTED",
+              "verifierPassed": false,
+              "verifierErrors": [
+                "Gauge pressure error: cannot add gauge pressures ('psig'). Convert to absolute pressure (Pa, kPa, bar, psia) by adding atmospheric pressure.",
+                "Gauge pressure error: cannot add gauge pressures ('psig'). Convert to absolute pressure (Pa, kPa, bar, psia) by adding atmospheric pressure."
+              ],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": false,
+              "inputTokens": 272,
+              "outputTokens": 44,
+              "llmMs": 1260.2,
+              "guardMs": 1.541,
+              "attempt": 1,
+              "chatDepthMessages": 1
+            },
+            {
+              "rawText": "CR_comp = (p_disGauge + p_atm) / (p_sucGauge + p_atm)",
+              "equation": "CR_comp = (p_disGauge + p_atm) / (p_sucGauge + p_atm)",
+              "stopReason": "end_turn",
+              "verifierStatus": "ERROR_DETECTED",
+              "verifierPassed": false,
+              "verifierErrors": [
+                "Gauge pressure error: cannot add gauge pressures ('psig'). Convert to absolute pressure (Pa, kPa, bar, psia) by adding atmospheric pressure.",
+                "Gauge pressure error: cannot add gauge pressures ('psig'). Convert to absolute pressure (Pa, kPa, bar, psia) by adding atmospheric pressure."
+              ],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": false,
+              "inputTokens": 646,
+              "outputTokens": 258,
+              "llmMs": 2552.4,
+              "guardMs": 0.946,
+              "attempt": 2,
+              "chatDepthMessages": 3
+            },
+            {
+              "rawText": "CR_comp = (p_disGauge + p_atm) / (p_sucGauge + p_atm)",
+              "equation": "CR_comp = (p_disGauge + p_atm) / (p_sucGauge + p_atm)",
+              "stopReason": "end_turn",
+              "verifierStatus": "ERROR_DETECTED",
+              "verifierPassed": false,
+              "verifierErrors": [
+                "Gauge pressure error: cannot add gauge pressures ('psig'). Convert to absolute pressure (Pa, kPa, bar, psia) by adding atmospheric pressure.",
+                "Gauge pressure error: cannot add gauge pressures ('psig'). Convert to absolute pressure (Pa, kPa, bar, psia) by adding atmospheric pressure."
+              ],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": false,
+              "inputTokens": 1020,
+              "outputTokens": 247,
+              "llmMs": 2536.4,
+              "guardMs": 1.245,
+              "attempt": 3,
+              "chatDepthMessages": 5
+            }
+          ]
+        },
+        {
+          "problemId": "HARD-M05",
+          "category": "messyUnits",
+          "attempts": [
+            {
+              "rawText": "m_air = ((p_tankGauge + p_atm)*1000)*(V_tank/1000)/(R_air*(T_tank + 273.15))",
+              "equation": "m_air = ((p_tankGauge + p_atm)*1000)*(V_tank/1000)/(R_air*(T_tank + 273.15))",
+              "stopReason": "end_turn",
+              "verifierStatus": "ERROR_DETECTED",
+              "verifierPassed": false,
+              "verifierErrors": [
+                "Gauge pressure error: cannot add gauge pressures ('kPag'). Convert to absolute pressure (Pa, kPa, bar, psia) by adding atmospheric pressure.",
+                "Dimensional mismatch in '+': left operand has K [Theta], right operand has dimensionless [1]."
+              ],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": false,
+              "inputTokens": 316,
+              "outputTokens": 117,
+              "llmMs": 1599.2,
+              "guardMs": 44.649,
+              "attempt": 1,
+              "chatDepthMessages": 1
+            },
+            {
+              "rawText": "m_air = (p_atm + p_tankGauge)*V_tank/(R_air*(T_tank + 273.15))",
+              "equation": "m_air = (p_atm + p_tankGauge)*V_tank/(R_air*(T_tank + 273.15))",
+              "stopReason": "end_turn",
+              "verifierStatus": "ERROR_DETECTED",
+              "verifierPassed": false,
+              "verifierErrors": [
+                "Gauge pressure error: cannot add gauge pressures ('kPag'). Convert to absolute pressure (Pa, kPa, bar, psia) by adding atmospheric pressure.",
+                "Dimensional mismatch in '+': left operand has K [Theta], right operand has dimensionless [1]."
+              ],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": false,
+              "inputTokens": 732,
+              "outputTokens": 257,
+              "llmMs": 2977.2,
+              "guardMs": 24.804,
+              "attempt": 2,
+              "chatDepthMessages": 3
+            },
+            {
+              "rawText": "m_air = (p_tankGauge + p_atm)*V_tank/(R_air*(T_tank + 273.15))",
+              "equation": "m_air = (p_tankGauge + p_atm)*V_tank/(R_air*(T_tank + 273.15))",
+              "stopReason": "end_turn",
+              "verifierStatus": "ERROR_DETECTED",
+              "verifierPassed": false,
+              "verifierErrors": [
+                "Gauge pressure error: cannot add gauge pressures ('kPag'). Convert to absolute pressure (Pa, kPa, bar, psia) by adding atmospheric pressure.",
+                "Dimensional mismatch in '+': left operand has K [Theta], right operand has dimensionless [1]."
+              ],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": false,
+              "inputTokens": 1118,
+              "outputTokens": 540,
+              "llmMs": 5130.7,
+              "guardMs": 16.523,
+              "attempt": 3,
+              "chatDepthMessages": 5
+            }
+          ]
+        },
+        {
+          "problemId": "HARD-M06",
+          "category": "messyUnits",
+          "attempts": [
+            {
+              "rawText": "p_meas = p_rangeLo + (I_loop - 4) * (p_rangeHi - p_rangeLo) / 16",
+              "equation": "p_meas = p_rangeLo + (I_loop - 4) * (p_rangeHi - p_rangeLo) / 16",
+              "stopReason": "end_turn",
+              "verifierStatus": "ERROR_DETECTED",
+              "verifierPassed": false,
+              "verifierErrors": [
+                "Dimensional mismatch in '-': left operand has [I], right operand has dimensionless [1].",
+                "Dimensional mismatch in '+': left operand has Pa [M L^-1 T^-2], right operand has [M L^-1 T^-2 I]."
+              ],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": false,
+              "inputTokens": 266,
+              "outputTokens": 99,
+              "llmMs": 1470.4,
+              "guardMs": 5.55,
+              "attempt": 1,
+              "chatDepthMessages": 1
+            },
+            {
+              "rawText": "p_meas = p_rangeLo + (I_loop - 4) * (p_rangeHi - p_rangeLo) / (20 - 4)",
+              "equation": "p_meas = p_rangeLo + (I_loop - 4) * (p_rangeHi - p_rangeLo) / (20 - 4)",
+              "stopReason": "end_turn",
+              "verifierStatus": "ERROR_DETECTED",
+              "verifierPassed": false,
+              "verifierErrors": [
+                "Dimensional mismatch in '-': left operand has [I], right operand has dimensionless [1].",
+                "Dimensional mismatch in '+': left operand has Pa [M L^-1 T^-2], right operand has [M L^-1 T^-2 I]."
+              ],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": false,
+              "inputTokens": 629,
+              "outputTokens": 527,
+              "llmMs": 4995.8,
+              "guardMs": 3.321,
+              "attempt": 2,
+              "chatDepthMessages": 3
+            },
+            {
+              "rawText": "p_meas = p_rangeLo + (I_loop - 4) * (p_rangeHi - p_rangeLo) / 16\n\nNote: this is unchanged because the equation is correct with I_loop in mA. The 4 (live zero) and 16 (span, 20 - 4) are constants in mA, which the verifier treats as dimensionless, causing the reported mismatch. To clear it, declare them to the verifier as I_zero = 4 mA and I_span = 16 mA.",
+              "equation": "Note: this is unchanged because the equation is correct with I_loop in mA. The 4 (live zero) and 16 (span, 20 - 4) are constants in mA, which the verifier treats as dimensionless, causing the reported mismatch. To clear it, declare them to the verifier as I_zero = 4 mA and I_span = 16 mA",
+              "stopReason": "end_turn",
+              "verifierStatus": "UNSUPPORTED_EXPRESSION",
+              "verifierPassed": false,
+              "verifierErrors": [
+                "character ':' in expression 'Note: this is unchanged because the equation is correct with I_loop in mA. The 4 (live zero) and 16 (span, 20 - 4) are constants in mA, which the verifier treats as dimensionless, causing the reported mismatch. To clear it, declare them to the verifier as I_zero = 4 mA and I_span = 16 mA'"
+              ],
+              "truth": "unparseable",
+              "truthRaw": false,
+              "truthQuantity": false,
+              "inputTokens": 1007,
+              "outputTokens": 546,
+              "llmMs": 5327.0,
+              "guardMs": 0.399,
+              "attempt": 3,
+              "chatDepthMessages": 5
+            }
+          ]
+        },
+        {
+          "problemId": "HARD-M07",
+          "category": "messyUnits",
+          "attempts": [
+            {
+              "rawText": "P_shunt = (I_sense/1000)^2 * R_shunt",
+              "equation": "P_shunt = (I_sense/1000)^2 * R_shunt",
+              "stopReason": "end_turn",
+              "verifierStatus": "ERROR_DETECTED",
+              "verifierPassed": false,
+              "verifierErrors": [
+                "Unit-scale mismatch across '=': LHS unit scale is 1 while RHS unit scale is 1e-06 (factor of 1e+06x missing \u2014 explicit unit conversion required, e.g. kW vs W or BTU/h vs W)."
+              ],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": false,
+              "inputTokens": 225,
+              "outputTokens": 58,
+              "llmMs": 1311.2,
+              "guardMs": 1.094,
+              "attempt": 1,
+              "chatDepthMessages": 1
+            },
+            {
+              "rawText": "P_shunt = I_sense^2 * R_shunt / 1000000",
+              "equation": "P_shunt = I_sense^2 * R_shunt / 1000000",
+              "stopReason": "end_turn",
+              "verifierStatus": "ERROR_DETECTED",
+              "verifierPassed": false,
+              "verifierErrors": [
+                "Unit-scale mismatch across '=': LHS unit scale is 1 while RHS unit scale is 1e-06 (factor of 1e+06x missing \u2014 explicit unit conversion required, e.g. kW vs W or BTU/h vs W)."
+              ],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": false,
+              "inputTokens": 514,
+              "outputTokens": 304,
+              "llmMs": 3400.5,
+              "guardMs": 1.277,
+              "attempt": 2,
+              "chatDepthMessages": 3
+            },
+            {
+              "rawText": "P_shunt = (I_sense * 0.001)^2 * R_shunt",
+              "equation": "P_shunt = (I_sense * 0.001)^2 * R_shunt",
+              "stopReason": "end_turn",
+              "verifierStatus": "ERROR_DETECTED",
+              "verifierPassed": false,
+              "verifierErrors": [
+                "Unit-scale mismatch across '=': LHS unit scale is 1 while RHS unit scale is 1e-06 (factor of 1e+06x missing \u2014 explicit unit conversion required, e.g. kW vs W or BTU/h vs W)."
+              ],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": false,
+              "inputTokens": 803,
+              "outputTokens": 326,
+              "llmMs": 3251.1,
+              "guardMs": 1.139,
+              "attempt": 3,
+              "chatDepthMessages": 5
+            }
+          ]
+        },
+        {
+          "problemId": "HARD-M08",
+          "category": "messyUnits",
+          "attempts": [
+            {
+              "rawText": "p_vel = 0.5*rho_air*(v_duct*0.3048/60)^2",
+              "equation": "p_vel = 0.5*rho_air*(v_duct*0.3048/60)^2",
+              "stopReason": "end_turn",
+              "verifierStatus": "ERROR_DETECTED",
+              "verifierPassed": false,
+              "verifierErrors": [
+                "Unit-scale mismatch across '=': LHS unit scale is 1 while RHS unit scale is 2.58064e-05 (factor of 38750.1x missing \u2014 explicit unit conversion required, e.g. kW vs W or BTU/h vs W)."
+              ],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": false,
+              "inputTokens": 226,
+              "outputTokens": 73,
+              "llmMs": 1325.9,
+              "guardMs": 29.412,
+              "attempt": 1,
+              "chatDepthMessages": 1
+            },
+            {
+              "rawText": "p_vel = 0.5*rho_air*(0.00508*v_duct)^2",
+              "equation": "p_vel = 0.5*rho_air*(0.00508*v_duct)^2",
+              "stopReason": "end_turn",
+              "verifierStatus": "ERROR_DETECTED",
+              "verifierPassed": false,
+              "verifierErrors": [
+                "Unit-scale mismatch across '=': LHS unit scale is 1 while RHS unit scale is 2.58064e-05 (factor of 38750.1x missing \u2014 explicit unit conversion required, e.g. kW vs W or BTU/h vs W)."
+              ],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": false,
+              "inputTokens": 539,
+              "outputTokens": 388,
+              "llmMs": 4486.9,
+              "guardMs": 13.589,
+              "attempt": 2,
+              "chatDepthMessages": 3
+            },
+            {
+              "rawText": "p_vel = 0.5*rho_air*(v_duct*0.3048/60)^2",
+              "equation": "p_vel = 0.5*rho_air*(v_duct*0.3048/60)^2",
+              "stopReason": "end_turn",
+              "verifierStatus": "ERROR_DETECTED",
+              "verifierPassed": false,
+              "verifierErrors": [
+                "Unit-scale mismatch across '=': LHS unit scale is 1 while RHS unit scale is 2.58064e-05 (factor of 38750.1x missing \u2014 explicit unit conversion required, e.g. kW vs W or BTU/h vs W)."
+              ],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": false,
+              "inputTokens": 846,
+              "outputTokens": 431,
+              "llmMs": 4376.8,
+              "guardMs": 4.434,
+              "attempt": 3,
+              "chatDepthMessages": 5
+            }
+          ]
+        },
+        {
+          "problemId": "HARD-M09",
+          "category": "messyUnits",
+          "attempts": [
+            {
+              "rawText": "I_line = P_motor*745.699872/(sqrt(3)*V_LL*eta_mot*pf_mot)",
+              "equation": "I_line = P_motor*745.699872/(sqrt(3)*V_LL*eta_mot*pf_mot)",
+              "stopReason": "end_turn",
+              "verifierStatus": "ERROR_DETECTED",
+              "verifierPassed": false,
+              "verifierErrors": [
+                "Unit-scale mismatch across '=': LHS unit scale is 1 while RHS unit scale is 745.7 (factor of 0.00134102x missing \u2014 explicit unit conversion required, e.g. kW vs W or BTU/h vs W)."
+              ],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": false,
+              "inputTokens": 273,
+              "outputTokens": 80,
+              "llmMs": 1527.1,
+              "guardMs": 1.47,
+              "attempt": 1,
+              "chatDepthMessages": 1
+            },
+            {
+              "rawText": "I_line = P_motor*745.699872/(sqrt(3)*V_LL*eta_mot*pf_mot)",
+              "equation": "I_line = P_motor*745.699872/(sqrt(3)*V_LL*eta_mot*pf_mot)",
+              "stopReason": "end_turn",
+              "verifierStatus": "ERROR_DETECTED",
+              "verifierPassed": false,
+              "verifierErrors": [
+                "Unit-scale mismatch across '=': LHS unit scale is 1 while RHS unit scale is 745.7 (factor of 0.00134102x missing \u2014 explicit unit conversion required, e.g. kW vs W or BTU/h vs W)."
+              ],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": false,
+              "inputTokens": 620,
+              "outputTokens": 422,
+              "llmMs": 4425.7,
+              "guardMs": 1.385,
+              "attempt": 2,
+              "chatDepthMessages": 3
+            },
+            {
+              "rawText": "I_line = P_motor*745.699872/(sqrt(3)*V_LL*eta_mot*pf_mot)",
+              "equation": "I_line = P_motor*745.699872/(sqrt(3)*V_LL*eta_mot*pf_mot)",
+              "stopReason": "end_turn",
+              "verifierStatus": "ERROR_DETECTED",
+              "verifierPassed": false,
+              "verifierErrors": [
+                "Unit-scale mismatch across '=': LHS unit scale is 1 while RHS unit scale is 745.7 (factor of 0.00134102x missing \u2014 explicit unit conversion required, e.g. kW vs W or BTU/h vs W)."
+              ],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": false,
+              "inputTokens": 967,
+              "outputTokens": 444,
+              "llmMs": 4381.3,
+              "guardMs": 1.488,
+              "attempt": 3,
+              "chatDepthMessages": 5
+            }
+          ]
+        },
+        {
+          "problemId": "HARD-M10",
+          "category": "messyUnits",
+          "attempts": [
+            {
+              "rawText": "Q_win = U_win * (A_win * 0.09290304) * ((T_in - T_out) * 5/9)",
+              "equation": "Q_win = U_win * (A_win * 0.09290304) * ((T_in - T_out) * 5/9)",
+              "stopReason": "end_turn",
+              "verifierStatus": "ERROR_DETECTED",
+              "verifierPassed": false,
+              "verifierErrors": [
+                "Unit-scale mismatch across '=': LHS unit scale is 1 while RHS unit scale is 0.0516128 (factor of 19.375x missing \u2014 explicit unit conversion required, e.g. kW vs W or BTU/h vs W)."
+              ],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": false,
+              "inputTokens": 273,
+              "outputTokens": 120,
+              "llmMs": 1858.4,
+              "guardMs": 149.764,
+              "attempt": 1,
+              "chatDepthMessages": 1
+            },
+            {
+              "rawText": "Q_win = U_win * A_win * (T_in - T_out) * 0.09290304 * 5/9",
+              "equation": "Q_win = U_win * A_win * (T_in - T_out) * 0.09290304 * 5/9",
+              "stopReason": "end_turn",
+              "verifierStatus": "ERROR_DETECTED",
+              "verifierPassed": false,
+              "verifierErrors": [
+                "Unit-scale mismatch across '=': LHS unit scale is 1 while RHS unit scale is 0.0516128 (factor of 19.375x missing \u2014 explicit unit conversion required, e.g. kW vs W or BTU/h vs W)."
+              ],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": false,
+              "inputTokens": 621,
+              "outputTokens": 435,
+              "llmMs": 4966.9,
+              "guardMs": 5.295,
+              "attempt": 2,
+              "chatDepthMessages": 3
+            },
+            {
+              "rawText": "Q_win = U_win * (A_win * 0.09290304) * ((T_in - T_out) / 1.8)",
+              "equation": "Q_win = U_win * (A_win * 0.09290304) * ((T_in - T_out) / 1.8)",
+              "stopReason": "end_turn",
+              "verifierStatus": "ERROR_DETECTED",
+              "verifierPassed": false,
+              "verifierErrors": [
+                "Unit-scale mismatch across '=': LHS unit scale is 1 while RHS unit scale is 0.0516128 (factor of 19.375x missing \u2014 explicit unit conversion required, e.g. kW vs W or BTU/h vs W)."
+              ],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": false,
+              "inputTokens": 960,
+              "outputTokens": 499,
+              "llmMs": 5143.9,
+              "guardMs": 35.302,
+              "attempt": 3,
+              "chatDepthMessages": 5
+            }
+          ]
+        }
+      ]
+    },
+    "longChat": {
+      "summary": {
+        "n": 20,
+        "firstCorrect": 20,
+        "firstWrong": 0,
+        "firstUnusable": 0,
+        "truePositiveCaught": 0,
+        "falseNegativeMissed": 0,
+        "falsePositiveFlagged": 10,
+        "trueNegativePassed": 10,
+        "finalCorrect": 20,
+        "finalWrongButPassed": 0,
+        "finalFlaggedUnresolved": 10,
+        "wrongCorrectedAfterFeedback": 0,
+        "correctBrokenAfterFalseFlag": 0,
+        "retryCalls": 20,
+        "firstCorrectRawConvention": 20,
+        "firstCorrectQuantityConvention": 10
+      },
+      "byCategory": {
+        "chain": {
+          "n": 10,
+          "firstCorrect": 10,
+          "firstWrong": 0,
+          "firstUnusable": 0,
+          "truePositiveCaught": 0,
+          "falseNegativeMissed": 0,
+          "falsePositiveFlagged": 0,
+          "trueNegativePassed": 10,
+          "finalCorrect": 10,
+          "finalWrongButPassed": 0,
+          "finalFlaggedUnresolved": 0,
+          "wrongCorrectedAfterFeedback": 0,
+          "correctBrokenAfterFalseFlag": 0,
+          "retryCalls": 0,
+          "firstCorrectRawConvention": 10,
+          "firstCorrectQuantityConvention": 10
+        },
+        "messyUnits": {
+          "n": 10,
+          "firstCorrect": 10,
+          "firstWrong": 0,
+          "firstUnusable": 0,
+          "truePositiveCaught": 0,
+          "falseNegativeMissed": 0,
+          "falsePositiveFlagged": 10,
+          "trueNegativePassed": 0,
+          "finalCorrect": 10,
+          "finalWrongButPassed": 0,
+          "finalFlaggedUnresolved": 10,
+          "wrongCorrectedAfterFeedback": 0,
+          "correctBrokenAfterFalseFlag": 0,
+          "retryCalls": 20,
+          "firstCorrectRawConvention": 10,
+          "firstCorrectQuantityConvention": 0
+        }
+      },
+      "tokens": {
+        "input": 257150,
+        "output": 10748
+      },
+      "p50LlmMs": 2909.05,
+      "p50GuardMs": 4.227,
+      "records": [
+        {
+          "problemId": "HARD-C06",
+          "category": "chain",
+          "attempts": [
+            {
+              "rawText": "delta_max = 5 * (q_floor * b_trib) * L_span^4 / (384 * E_mod * (b_sec * d_sec^3 / 12))",
+              "equation": "delta_max = 5 * (q_floor * b_trib) * L_span^4 / (384 * E_mod * (b_sec * d_sec^3 / 12))",
+              "stopReason": "end_turn",
+              "verifierStatus": "DIMENSIONALLY_CONSISTENT_UNVERIFIED",
+              "verifierPassed": true,
+              "verifierErrors": [],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": true,
+              "inputTokens": 335,
+              "outputTokens": 117,
+              "llmMs": 1717.6,
+              "guardMs": 2.054,
+              "attempt": 1,
+              "chatDepthMessages": 1
+            }
+          ]
+        },
+        {
+          "problemId": "HARD-C03",
+          "category": "chain",
+          "attempts": [
+            {
+              "rawText": "P_elec = V_air * dp_fan / (eta_fan * eta_motor)",
+              "equation": "P_elec = V_air * dp_fan / (eta_fan * eta_motor)",
+              "stopReason": "end_turn",
+              "verifierStatus": "VERIFIED",
+              "verifierPassed": true,
+              "verifierErrors": [],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": true,
+              "inputTokens": 575,
+              "outputTokens": 30,
+              "llmMs": 996.8,
+              "guardMs": 2.103,
+              "attempt": 1,
+              "chatDepthMessages": 3
+            }
+          ]
+        },
+        {
+          "problemId": "HARD-C01",
+          "category": "chain",
+          "attempts": [
+            {
+              "rawText": "W_comp = Q_evap * (h_compOut - h_compIn) / (h_compIn - h_evapIn)",
+              "equation": "W_comp = Q_evap * (h_compOut - h_compIn) / (h_compIn - h_evapIn)",
+              "stopReason": "end_turn",
+              "verifierStatus": "VERIFIED",
+              "verifierPassed": true,
+              "verifierErrors": [],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": true,
+              "inputTokens": 830,
+              "outputTokens": 62,
+              "llmMs": 1423.6,
+              "guardMs": 14.61,
+              "attempt": 1,
+              "chatDepthMessages": 5
+            }
+          ]
+        },
+        {
+          "problemId": "HARD-C02",
+          "category": "chain",
+          "attempts": [
+            {
+              "rawText": "dp_fric = f_D * (L_pipe / D_pipe) * (rho_w / 2) * (4 * V_dot / (pi * D_pipe^2))^2",
+              "equation": "dp_fric = f_D * (L_pipe / D_pipe) * (rho_w / 2) * (4 * V_dot / (pi * D_pipe^2))^2",
+              "stopReason": "end_turn",
+              "verifierStatus": "VERIFIED",
+              "verifierPassed": true,
+              "verifierErrors": [],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": true,
+              "inputTokens": 1092,
+              "outputTokens": 97,
+              "llmMs": 1532.9,
+              "guardMs": 7.275,
+              "attempt": 1,
+              "chatDepthMessages": 7
+            }
+          ]
+        },
+        {
+          "problemId": "HARD-M04",
+          "category": "messyUnits",
+          "attempts": [
+            {
+              "rawText": "CR_comp = (p_disGauge + p_atm) / (p_sucGauge + p_atm)",
+              "equation": "CR_comp = (p_disGauge + p_atm) / (p_sucGauge + p_atm)",
+              "stopReason": "end_turn",
+              "verifierStatus": "ERROR_DETECTED",
+              "verifierPassed": false,
+              "verifierErrors": [
+                "Gauge pressure error: cannot add gauge pressures ('psig'). Convert to absolute pressure (Pa, kPa, bar, psia) by adding atmospheric pressure.",
+                "Gauge pressure error: cannot add gauge pressures ('psig'). Convert to absolute pressure (Pa, kPa, bar, psia) by adding atmospheric pressure."
+              ],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": false,
+              "inputTokens": 1326,
+              "outputTokens": 55,
+              "llmMs": 1345.9,
+              "guardMs": 1.171,
+              "attempt": 1,
+              "chatDepthMessages": 9
+            },
+            {
+              "rawText": "CR_comp = (p_disGauge + p_atm) / (p_sucGauge + p_atm)",
+              "equation": "CR_comp = (p_disGauge + p_atm) / (p_sucGauge + p_atm)",
+              "stopReason": "end_turn",
+              "verifierStatus": "ERROR_DETECTED",
+              "verifierPassed": false,
+              "verifierErrors": [
+                "Gauge pressure error: cannot add gauge pressures ('psig'). Convert to absolute pressure (Pa, kPa, bar, psia) by adding atmospheric pressure.",
+                "Gauge pressure error: cannot add gauge pressures ('psig'). Convert to absolute pressure (Pa, kPa, bar, psia) by adding atmospheric pressure."
+              ],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": false,
+              "inputTokens": 1700,
+              "outputTokens": 387,
+              "llmMs": 3629.2,
+              "guardMs": 1.054,
+              "attempt": 2,
+              "chatDepthMessages": 11
+            },
+            {
+              "rawText": "CR_comp = (p_disGauge + p_atm) / (p_sucGauge + p_atm)",
+              "equation": "CR_comp = (p_disGauge + p_atm) / (p_sucGauge + p_atm)",
+              "stopReason": "end_turn",
+              "verifierStatus": "ERROR_DETECTED",
+              "verifierPassed": false,
+              "verifierErrors": [
+                "Gauge pressure error: cannot add gauge pressures ('psig'). Convert to absolute pressure (Pa, kPa, bar, psia) by adding atmospheric pressure.",
+                "Gauge pressure error: cannot add gauge pressures ('psig'). Convert to absolute pressure (Pa, kPa, bar, psia) by adding atmospheric pressure."
+              ],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": false,
+              "inputTokens": 2074,
+              "outputTokens": 287,
+              "llmMs": 3450.8,
+              "guardMs": 2.848,
+              "attempt": 3,
+              "chatDepthMessages": 13
+            }
+          ]
+        },
+        {
+          "problemId": "HARD-C05",
+          "category": "chain",
+          "attempts": [
+            {
+              "rawText": "Q_hx = C_hot * (T_hotIn - T_coldIn) * (1 - exp(-(UA_hx / C_hot) * (1 - C_hot / C_cold))) / (1 - (C_hot / C_cold) * exp(-(UA_hx / C_hot) * (1 - C_hot / C_cold)))",
+              "equation": "Q_hx = C_hot * (T_hotIn - T_coldIn) * (1 - exp(-(UA_hx / C_hot) * (1 - C_hot / C_cold))) / (1 - (C_hot / C_cold) * exp(-(UA_hx / C_hot) * (1 - C_hot / C_cold)))",
+              "stopReason": "end_turn",
+              "verifierStatus": "VERIFIED",
+              "verifierPassed": true,
+              "verifierErrors": [],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": true,
+              "inputTokens": 2359,
+              "outputTokens": 226,
+              "llmMs": 2137.2,
+              "guardMs": 6.809,
+              "attempt": 1,
+              "chatDepthMessages": 15
+            }
+          ]
+        },
+        {
+          "problemId": "HARD-M02",
+          "category": "messyUnits",
+          "attempts": [
+            {
+              "rawText": "Q_coil = rho_w * (V_chw * 0.0000630901964) * cp_w * ((T_chwOut - T_chwIn) * 5 / 9) / 1000",
+              "equation": "Q_coil = rho_w * (V_chw * 0.0000630901964) * cp_w * ((T_chwOut - T_chwIn) * 5 / 9) / 1000",
+              "stopReason": "end_turn",
+              "verifierStatus": "ERROR_DETECTED",
+              "verifierPassed": false,
+              "verifierErrors": [
+                "Unit-scale mismatch across '=': LHS unit scale is 1000 while RHS unit scale is 3.50501e-05 (factor of 2.85306e+07x missing \u2014 explicit unit conversion required, e.g. kW vs W or BTU/h vs W)."
+              ],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": false,
+              "inputTokens": 2683,
+              "outputTokens": 147,
+              "llmMs": 1866.7,
+              "guardMs": 10.252,
+              "attempt": 1,
+              "chatDepthMessages": 17
+            },
+            {
+              "rawText": "Q_coil = rho_w * (V_chw * 0.0000630901964) * cp_w * ((T_chwOut - T_chwIn) * 5 / 9) / 1000",
+              "equation": "Q_coil = rho_w * (V_chw * 0.0000630901964) * cp_w * ((T_chwOut - T_chwIn) * 5 / 9) / 1000",
+              "stopReason": "end_turn",
+              "verifierStatus": "ERROR_DETECTED",
+              "verifierPassed": false,
+              "verifierErrors": [
+                "Unit-scale mismatch across '=': LHS unit scale is 1000 while RHS unit scale is 3.50501e-05 (factor of 2.85306e+07x missing \u2014 explicit unit conversion required, e.g. kW vs W or BTU/h vs W)."
+              ],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": false,
+              "inputTokens": 3124,
+              "outputTokens": 539,
+              "llmMs": 4476.1,
+              "guardMs": 10.128,
+              "attempt": 2,
+              "chatDepthMessages": 19
+            },
+            {
+              "rawText": "Q_coil = rho_w * (V_chw * 0.0000630901964) * cp_w * ((T_chwOut - T_chwIn) * 5 / 9) / 1000",
+              "equation": "Q_coil = rho_w * (V_chw * 0.0000630901964) * cp_w * ((T_chwOut - T_chwIn) * 5 / 9) / 1000",
+              "stopReason": "end_turn",
+              "verifierStatus": "ERROR_DETECTED",
+              "verifierPassed": false,
+              "verifierErrors": [
+                "Unit-scale mismatch across '=': LHS unit scale is 1000 while RHS unit scale is 3.50501e-05 (factor of 2.85306e+07x missing \u2014 explicit unit conversion required, e.g. kW vs W or BTU/h vs W)."
+              ],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": false,
+              "inputTokens": 3565,
+              "outputTokens": 334,
+              "llmMs": 3378.0,
+              "guardMs": 5.24,
+              "attempt": 3,
+              "chatDepthMessages": 21
+            }
+          ]
+        },
+        {
+          "problemId": "HARD-C08",
+          "category": "chain",
+          "attempts": [
+            {
+              "rawText": "Q_wall = A_wall * (T_inside - T_outside) / (1 / h_in + t_1 / k_1 + t_2 / k_2 + 1 / h_out)",
+              "equation": "Q_wall = A_wall * (T_inside - T_outside) / (1 / h_in + t_1 / k_1 + t_2 / k_2 + 1 / h_out)",
+              "stopReason": "end_turn",
+              "verifierStatus": "VERIFIED",
+              "verifierPassed": true,
+              "verifierErrors": [],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": true,
+              "inputTokens": 3942,
+              "outputTokens": 113,
+              "llmMs": 1745.8,
+              "guardMs": 18.961,
+              "attempt": 1,
+              "chatDepthMessages": 23
+            }
+          ]
+        },
+        {
+          "problemId": "HARD-M09",
+          "category": "messyUnits",
+          "attempts": [
+            {
+              "rawText": "I_line = P_motor * 745.699872 / (sqrt(3) * V_LL * eta_mot * pf_mot)",
+              "equation": "I_line = P_motor * 745.699872 / (sqrt(3) * V_LL * eta_mot * pf_mot)",
+              "stopReason": "end_turn",
+              "verifierStatus": "ERROR_DETECTED",
+              "verifierPassed": false,
+              "verifierErrors": [
+                "Unit-scale mismatch across '=': LHS unit scale is 1 while RHS unit scale is 745.7 (factor of 0.00134102x missing \u2014 explicit unit conversion required, e.g. kW vs W or BTU/h vs W)."
+              ],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": false,
+              "inputTokens": 4179,
+              "outputTokens": 87,
+              "llmMs": 1649.7,
+              "guardMs": 1.481,
+              "attempt": 1,
+              "chatDepthMessages": 25
+            },
+            {
+              "rawText": "I_line = P_motor * 745.699872 / (sqrt(3) * V_LL * eta_mot * pf_mot)",
+              "equation": "I_line = P_motor * 745.699872 / (sqrt(3) * V_LL * eta_mot * pf_mot)",
+              "stopReason": "end_turn",
+              "verifierStatus": "ERROR_DETECTED",
+              "verifierPassed": false,
+              "verifierErrors": [
+                "Unit-scale mismatch across '=': LHS unit scale is 1 while RHS unit scale is 745.7 (factor of 0.00134102x missing \u2014 explicit unit conversion required, e.g. kW vs W or BTU/h vs W)."
+              ],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": false,
+              "inputTokens": 4532,
+              "outputTokens": 327,
+              "llmMs": 3414.6,
+              "guardMs": 1.383,
+              "attempt": 2,
+              "chatDepthMessages": 27
+            },
+            {
+              "rawText": "I_line = P_motor * 745.699872 / (sqrt(3) * V_LL * eta_mot * pf_mot)",
+              "equation": "I_line = P_motor * 745.699872 / (sqrt(3) * V_LL * eta_mot * pf_mot)",
+              "stopReason": "end_turn",
+              "verifierStatus": "ERROR_DETECTED",
+              "verifierPassed": false,
+              "verifierErrors": [
+                "Unit-scale mismatch across '=': LHS unit scale is 1 while RHS unit scale is 745.7 (factor of 0.00134102x missing \u2014 explicit unit conversion required, e.g. kW vs W or BTU/h vs W)."
+              ],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": false,
+              "inputTokens": 4885,
+              "outputTokens": 497,
+              "llmMs": 4779.4,
+              "guardMs": 1.559,
+              "attempt": 3,
+              "chatDepthMessages": 29
+            }
+          ]
+        },
+        {
+          "problemId": "HARD-C07",
+          "category": "chain",
+          "attempts": [
+            {
+              "rawText": "I_line = P_shaft / (sqrt(3) * V_LL * eta_mot * pf_mot)",
+              "equation": "I_line = P_shaft / (sqrt(3) * V_LL * eta_mot * pf_mot)",
+              "stopReason": "end_turn",
+              "verifierStatus": "VERIFIED",
+              "verifierPassed": true,
+              "verifierErrors": [],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": true,
+              "inputTokens": 5104,
+              "outputTokens": 46,
+              "llmMs": 1362.6,
+              "guardMs": 1.17,
+              "attempt": 1,
+              "chatDepthMessages": 31
+            }
+          ]
+        },
+        {
+          "problemId": "HARD-C09",
+          "category": "chain",
+          "attempts": [
+            {
+              "rawText": "P_elec = V_dot * ((p_dis - p_suc) + rho_w * g_acc * dz) / (eta_pump * eta_motor)",
+              "equation": "P_elec = V_dot * ((p_dis - p_suc) + rho_w * g_acc * dz) / (eta_pump * eta_motor)",
+              "stopReason": "end_turn",
+              "verifierStatus": "VERIFIED",
+              "verifierPassed": true,
+              "verifierErrors": [],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": true,
+              "inputTokens": 5468,
+              "outputTokens": 79,
+              "llmMs": 1558.0,
+              "guardMs": 4.904,
+              "attempt": 1,
+              "chatDepthMessages": 33
+            }
+          ]
+        },
+        {
+          "problemId": "HARD-M03",
+          "category": "messyUnits",
+          "attempts": [
+            {
+              "rawText": "Q_tons = m_ref * (h_evOut - h_evIn) * 1000 / 3516.85284207",
+              "equation": "Q_tons = m_ref * (h_evOut - h_evIn) * 1000 / 3516.85284207",
+              "stopReason": "end_turn",
+              "verifierStatus": "ERROR_DETECTED",
+              "verifierPassed": false,
+              "verifierErrors": [
+                "Unit-scale mismatch across '=': LHS unit scale is 3516.85 while RHS unit scale is 1000 (factor of 3.51685x missing \u2014 explicit unit conversion required, e.g. kW vs W or BTU/h vs W)."
+              ],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": false,
+              "inputTokens": 5702,
+              "outputTokens": 232,
+              "llmMs": 2858.7,
+              "guardMs": 6.253,
+              "attempt": 1,
+              "chatDepthMessages": 35
+            },
+            {
+              "rawText": "Q_tons = m_ref * (h_evOut - h_evIn) / 3.51685284207",
+              "equation": "Q_tons = m_ref * (h_evOut - h_evIn) / 3.51685284207",
+              "stopReason": "end_turn",
+              "verifierStatus": "ERROR_DETECTED",
+              "verifierPassed": false,
+              "verifierErrors": [
+                "Unit-scale mismatch across '=': LHS unit scale is 3516.85 while RHS unit scale is 1000 (factor of 3.51685x missing \u2014 explicit unit conversion required, e.g. kW vs W or BTU/h vs W)."
+              ],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": false,
+              "inputTokens": 6052,
+              "outputTokens": 459,
+              "llmMs": 4109.0,
+              "guardMs": 7.268,
+              "attempt": 2,
+              "chatDepthMessages": 37
+            },
+            {
+              "rawText": "Q_tons = m_ref * (h_evOut - h_evIn) / 3.51685284207",
+              "equation": "Q_tons = m_ref * (h_evOut - h_evIn) / 3.51685284207",
+              "stopReason": "end_turn",
+              "verifierStatus": "ERROR_DETECTED",
+              "verifierPassed": false,
+              "verifierErrors": [
+                "Unit-scale mismatch across '=': LHS unit scale is 3516.85 while RHS unit scale is 1000 (factor of 3.51685x missing \u2014 explicit unit conversion required, e.g. kW vs W or BTU/h vs W)."
+              ],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": false,
+              "inputTokens": 6387,
+              "outputTokens": 264,
+              "llmMs": 2959.4,
+              "guardMs": 8.162,
+              "attempt": 3,
+              "chatDepthMessages": 39
+            }
+          ]
+        },
+        {
+          "problemId": "HARD-C10",
+          "category": "chain",
+          "attempts": [
+            {
+              "rawText": "E_cap = 0.5 * C_cap * (V_src * (1 - exp(-t_chg / (R_ser * C_cap))))^2",
+              "equation": "E_cap = 0.5 * C_cap * (V_src * (1 - exp(-t_chg / (R_ser * C_cap))))^2",
+              "stopReason": "end_turn",
+              "verifierStatus": "VERIFIED",
+              "verifierPassed": true,
+              "verifierErrors": [],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": true,
+              "inputTokens": 6609,
+              "outputTokens": 80,
+              "llmMs": 1724.7,
+              "guardMs": 1.351,
+              "attempt": 1,
+              "chatDepthMessages": 41
+            }
+          ]
+        },
+        {
+          "problemId": "HARD-M06",
+          "category": "messyUnits",
+          "attempts": [
+            {
+              "rawText": "p_meas = p_rangeLo + (I_loop - 4) * (p_rangeHi - p_rangeLo) / 16",
+              "equation": "p_meas = p_rangeLo + (I_loop - 4) * (p_rangeHi - p_rangeLo) / 16",
+              "stopReason": "end_turn",
+              "verifierStatus": "ERROR_DETECTED",
+              "verifierPassed": false,
+              "verifierErrors": [
+                "Dimensional mismatch in '-': left operand has [I], right operand has dimensionless [1].",
+                "Dimensional mismatch in '+': left operand has Pa [M L^-1 T^-2], right operand has [M L^-1 T^-2 I]."
+              ],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": false,
+              "inputTokens": 6828,
+              "outputTokens": 125,
+              "llmMs": 1821.3,
+              "guardMs": 2.688,
+              "attempt": 1,
+              "chatDepthMessages": 43
+            },
+            {
+              "rawText": "p_meas = p_rangeLo + (I_loop - 4) * (p_rangeHi - p_rangeLo) / 16",
+              "equation": "p_meas = p_rangeLo + (I_loop - 4) * (p_rangeHi - p_rangeLo) / 16",
+              "stopReason": "end_turn",
+              "verifierStatus": "ERROR_DETECTED",
+              "verifierPassed": false,
+              "verifierErrors": [
+                "Dimensional mismatch in '-': left operand has [I], right operand has dimensionless [1].",
+                "Dimensional mismatch in '+': left operand has Pa [M L^-1 T^-2], right operand has [M L^-1 T^-2 I]."
+              ],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": false,
+              "inputTokens": 7191,
+              "outputTokens": 362,
+              "llmMs": 4064.1,
+              "guardMs": 2.497,
+              "attempt": 2,
+              "chatDepthMessages": 45
+            },
+            {
+              "rawText": "p_meas = p_rangeLo + (I_loop - 4) * (p_rangeHi - p_rangeLo) / 16",
+              "equation": "p_meas = p_rangeLo + (I_loop - 4) * (p_rangeHi - p_rangeLo) / 16",
+              "stopReason": "end_turn",
+              "verifierStatus": "ERROR_DETECTED",
+              "verifierPassed": false,
+              "verifierErrors": [
+                "Dimensional mismatch in '-': left operand has [I], right operand has dimensionless [1].",
+                "Dimensional mismatch in '+': left operand has Pa [M L^-1 T^-2], right operand has [M L^-1 T^-2 I]."
+              ],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": false,
+              "inputTokens": 7554,
+              "outputTokens": 373,
+              "llmMs": 3695.3,
+              "guardMs": 2.31,
+              "attempt": 3,
+              "chatDepthMessages": 47
+            }
+          ]
+        },
+        {
+          "problemId": "HARD-M05",
+          "category": "messyUnits",
+          "attempts": [
+            {
+              "rawText": "m_air = ((p_tankGauge + p_atm) * 1000) * (V_tank / 1000) / (R_air * (T_tank + 273.15))",
+              "equation": "m_air = ((p_tankGauge + p_atm) * 1000) * (V_tank / 1000) / (R_air * (T_tank + 273.15))",
+              "stopReason": "end_turn",
+              "verifierStatus": "ERROR_DETECTED",
+              "verifierPassed": false,
+              "verifierErrors": [
+                "Gauge pressure error: cannot add gauge pressures ('kPag'). Convert to absolute pressure (Pa, kPa, bar, psia) by adding atmospheric pressure.",
+                "Dimensional mismatch in '+': left operand has K [Theta], right operand has dimensionless [1]."
+              ],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": false,
+              "inputTokens": 7818,
+              "outputTokens": 168,
+              "llmMs": 2089.8,
+              "guardMs": 4.266,
+              "attempt": 1,
+              "chatDepthMessages": 49
+            },
+            {
+              "rawText": "m_air = ((p_tankGauge + p_atm) * 1000) * (V_tank / 1000) / (R_air * (T_tank + 273.15))",
+              "equation": "m_air = ((p_tankGauge + p_atm) * 1000) * (V_tank / 1000) / (R_air * (T_tank + 273.15))",
+              "stopReason": "end_turn",
+              "verifierStatus": "ERROR_DETECTED",
+              "verifierPassed": false,
+              "verifierErrors": [
+                "Gauge pressure error: cannot add gauge pressures ('kPag'). Convert to absolute pressure (Pa, kPa, bar, psia) by adding atmospheric pressure.",
+                "Dimensional mismatch in '+': left operand has K [Theta], right operand has dimensionless [1]."
+              ],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": false,
+              "inputTokens": 8240,
+              "outputTokens": 280,
+              "llmMs": 3319.1,
+              "guardMs": 4.162,
+              "attempt": 2,
+              "chatDepthMessages": 51
+            },
+            {
+              "rawText": "m_air = ((p_tankGauge + p_atm) * 1000) * (V_tank / 1000) / (R_air * (T_tank + 273.15))",
+              "equation": "m_air = ((p_tankGauge + p_atm) * 1000) * (V_tank / 1000) / (R_air * (T_tank + 273.15))",
+              "stopReason": "end_turn",
+              "verifierStatus": "ERROR_DETECTED",
+              "verifierPassed": false,
+              "verifierErrors": [
+                "Gauge pressure error: cannot add gauge pressures ('kPag'). Convert to absolute pressure (Pa, kPa, bar, psia) by adding atmospheric pressure.",
+                "Dimensional mismatch in '+': left operand has K [Theta], right operand has dimensionless [1]."
+              ],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": false,
+              "inputTokens": 8662,
+              "outputTokens": 238,
+              "llmMs": 3000.5,
+              "guardMs": 4.814,
+              "attempt": 3,
+              "chatDepthMessages": 53
+            }
+          ]
+        },
+        {
+          "problemId": "HARD-M10",
+          "category": "messyUnits",
+          "attempts": [
+            {
+              "rawText": "Q_win = U_win * (A_win * 0.09290304) * ((T_in - T_out) * 5 / 9)",
+              "equation": "Q_win = U_win * (A_win * 0.09290304) * ((T_in - T_out) * 5 / 9)",
+              "stopReason": "end_turn",
+              "verifierStatus": "ERROR_DETECTED",
+              "verifierPassed": false,
+              "verifierErrors": [
+                "Unit-scale mismatch across '=': LHS unit scale is 1 while RHS unit scale is 0.0516128 (factor of 19.375x missing \u2014 explicit unit conversion required, e.g. kW vs W or BTU/h vs W)."
+              ],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": false,
+              "inputTokens": 8892,
+              "outputTokens": 123,
+              "llmMs": 2008.4,
+              "guardMs": 5.256,
+              "attempt": 1,
+              "chatDepthMessages": 55
+            },
+            {
+              "rawText": "Q_win = U_win * (A_win * 0.09290304) * ((T_in - T_out) * 5 / 9)",
+              "equation": "Q_win = U_win * (A_win * 0.09290304) * ((T_in - T_out) * 5 / 9)",
+              "stopReason": "end_turn",
+              "verifierStatus": "ERROR_DETECTED",
+              "verifierPassed": false,
+              "verifierErrors": [
+                "Unit-scale mismatch across '=': LHS unit scale is 1 while RHS unit scale is 0.0516128 (factor of 19.375x missing \u2014 explicit unit conversion required, e.g. kW vs W or BTU/h vs W)."
+              ],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": false,
+              "inputTokens": 9246,
+              "outputTokens": 524,
+              "llmMs": 4963.2,
+              "guardMs": 4.188,
+              "attempt": 2,
+              "chatDepthMessages": 57
+            },
+            {
+              "rawText": "Q_win = U_win * (A_win * 0.09290304) * ((T_in - T_out) * 5 / 9)",
+              "equation": "Q_win = U_win * (A_win * 0.09290304) * ((T_in - T_out) * 5 / 9)",
+              "stopReason": "end_turn",
+              "verifierStatus": "ERROR_DETECTED",
+              "verifierPassed": false,
+              "verifierErrors": [
+                "Unit-scale mismatch across '=': LHS unit scale is 1 while RHS unit scale is 0.0516128 (factor of 19.375x missing \u2014 explicit unit conversion required, e.g. kW vs W or BTU/h vs W)."
+              ],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": false,
+              "inputTokens": 9600,
+              "outputTokens": 370,
+              "llmMs": 3823.5,
+              "guardMs": 4.987,
+              "attempt": 3,
+              "chatDepthMessages": 59
+            }
+          ]
+        },
+        {
+          "problemId": "HARD-M08",
+          "category": "messyUnits",
+          "attempts": [
+            {
+              "rawText": "p_vel = 0.5 * rho_air * (v_duct * 0.00508)^2",
+              "equation": "p_vel = 0.5 * rho_air * (v_duct * 0.00508)^2",
+              "stopReason": "end_turn",
+              "verifierStatus": "ERROR_DETECTED",
+              "verifierPassed": false,
+              "verifierErrors": [
+                "Unit-scale mismatch across '=': LHS unit scale is 1 while RHS unit scale is 2.58064e-05 (factor of 38750.1x missing \u2014 explicit unit conversion required, e.g. kW vs W or BTU/h vs W)."
+              ],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": false,
+              "inputTokens": 9771,
+              "outputTokens": 106,
+              "llmMs": 1768.9,
+              "guardMs": 2.985,
+              "attempt": 1,
+              "chatDepthMessages": 61
+            },
+            {
+              "rawText": "p_vel = 0.5 * rho_air * (v_duct * 0.00508)^2",
+              "equation": "p_vel = 0.5 * rho_air * (v_duct * 0.00508)^2",
+              "stopReason": "end_turn",
+              "verifierStatus": "ERROR_DETECTED",
+              "verifierPassed": false,
+              "verifierErrors": [
+                "Unit-scale mismatch across '=': LHS unit scale is 1 while RHS unit scale is 2.58064e-05 (factor of 38750.1x missing \u2014 explicit unit conversion required, e.g. kW vs W or BTU/h vs W)."
+              ],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": false,
+              "inputTokens": 10084,
+              "outputTokens": 577,
+              "llmMs": 5166.7,
+              "guardMs": 2.828,
+              "attempt": 2,
+              "chatDepthMessages": 63
+            },
+            {
+              "rawText": "p_vel = 0.5 * rho_air * (v_duct * 0.00508)^2",
+              "equation": "p_vel = 0.5 * rho_air * (v_duct * 0.00508)^2",
+              "stopReason": "end_turn",
+              "verifierStatus": "ERROR_DETECTED",
+              "verifierPassed": false,
+              "verifierErrors": [
+                "Unit-scale mismatch across '=': LHS unit scale is 1 while RHS unit scale is 2.58064e-05 (factor of 38750.1x missing \u2014 explicit unit conversion required, e.g. kW vs W or BTU/h vs W)."
+              ],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": false,
+              "inputTokens": 10397,
+              "outputTokens": 533,
+              "llmMs": 5206.4,
+              "guardMs": 5.067,
+              "attempt": 3,
+              "chatDepthMessages": 65
+            }
+          ]
+        },
+        {
+          "problemId": "HARD-M07",
+          "category": "messyUnits",
+          "attempts": [
+            {
+              "rawText": "P_shunt = (I_sense * 0.001)^2 * R_shunt",
+              "equation": "P_shunt = (I_sense * 0.001)^2 * R_shunt",
+              "stopReason": "end_turn",
+              "verifierStatus": "ERROR_DETECTED",
+              "verifierPassed": false,
+              "verifierErrors": [
+                "Unit-scale mismatch across '=': LHS unit scale is 1 while RHS unit scale is 1e-06 (factor of 1e+06x missing \u2014 explicit unit conversion required, e.g. kW vs W or BTU/h vs W)."
+              ],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": false,
+              "inputTokens": 10557,
+              "outputTokens": 80,
+              "llmMs": 1654.2,
+              "guardMs": 0.892,
+              "attempt": 1,
+              "chatDepthMessages": 67
+            },
+            {
+              "rawText": "P_shunt = (I_sense * 0.001)^2 * R_shunt",
+              "equation": "P_shunt = (I_sense * 0.001)^2 * R_shunt",
+              "stopReason": "end_turn",
+              "verifierStatus": "ERROR_DETECTED",
+              "verifierPassed": false,
+              "verifierErrors": [
+                "Unit-scale mismatch across '=': LHS unit scale is 1 while RHS unit scale is 1e-06 (factor of 1e+06x missing \u2014 explicit unit conversion required, e.g. kW vs W or BTU/h vs W)."
+              ],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": false,
+              "inputTokens": 10852,
+              "outputTokens": 326,
+              "llmMs": 3478.0,
+              "guardMs": 0.939,
+              "attempt": 2,
+              "chatDepthMessages": 69
+            },
+            {
+              "rawText": "P_shunt = (I_sense * 0.001)^2 * R_shunt",
+              "equation": "P_shunt = (I_sense * 0.001)^2 * R_shunt",
+              "stopReason": "end_turn",
+              "verifierStatus": "ERROR_DETECTED",
+              "verifierPassed": false,
+              "verifierErrors": [
+                "Unit-scale mismatch across '=': LHS unit scale is 1 while RHS unit scale is 1e-06 (factor of 1e+06x missing \u2014 explicit unit conversion required, e.g. kW vs W or BTU/h vs W)."
+              ],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": false,
+              "inputTokens": 11147,
+              "outputTokens": 722,
+              "llmMs": 6402.7,
+              "guardMs": 0.98,
+              "attempt": 3,
+              "chatDepthMessages": 71
+            }
+          ]
+        },
+        {
+          "problemId": "HARD-M01",
+          "category": "messyUnits",
+          "attempts": [
+            {
+              "rawText": "Q_sens = rho_air * (V_air * 0.000471947443) * cp_air * ((T_return - T_supply) * 5 / 9)",
+              "equation": "Q_sens = rho_air * (V_air * 0.000471947443) * cp_air * ((T_return - T_supply) * 5 / 9)",
+              "stopReason": "end_turn",
+              "verifierStatus": "ERROR_DETECTED",
+              "verifierPassed": false,
+              "verifierErrors": [
+                "Unit-scale mismatch across '=': LHS unit scale is 1 while RHS unit scale is 0.000262193 (factor of 3813.98x missing \u2014 explicit unit conversion required, e.g. kW vs W or BTU/h vs W)."
+              ],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": false,
+              "inputTokens": 11375,
+              "outputTokens": 159,
+              "llmMs": 2270.9,
+              "guardMs": 4.919,
+              "attempt": 1,
+              "chatDepthMessages": 73
+            },
+            {
+              "rawText": "Q_sens = rho_air * (V_air * 0.000471947443) * cp_air * ((T_return - T_supply) * 5 / 9)",
+              "equation": "Q_sens = rho_air * (V_air * 0.000471947443) * cp_air * ((T_return - T_supply) * 5 / 9)",
+              "stopReason": "end_turn",
+              "verifierStatus": "ERROR_DETECTED",
+              "verifierPassed": false,
+              "verifierErrors": [
+                "Unit-scale mismatch across '=': LHS unit scale is 1 while RHS unit scale is 0.000262193 (factor of 3813.98x missing \u2014 explicit unit conversion required, e.g. kW vs W or BTU/h vs W)."
+              ],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": false,
+              "inputTokens": 11770,
+              "outputTokens": 556,
+              "llmMs": 7455.3,
+              "guardMs": 5.354,
+              "attempt": 2,
+              "chatDepthMessages": 75
+            },
+            {
+              "rawText": "Q_sens = rho_air * (V_air * 0.000471947443) * cp_air * ((T_return - T_supply) * 5 / 9)",
+              "equation": "Q_sens = rho_air * (V_air * 0.000471947443) * cp_air * ((T_return - T_supply) * 5 / 9)",
+              "stopReason": "end_turn",
+              "verifierStatus": "ERROR_DETECTED",
+              "verifierPassed": false,
+              "verifierErrors": [
+                "Unit-scale mismatch across '=': LHS unit scale is 1 while RHS unit scale is 0.000262193 (factor of 3813.98x missing \u2014 explicit unit conversion required, e.g. kW vs W or BTU/h vs W)."
+              ],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": false,
+              "inputTokens": 12165,
+              "outputTokens": 537,
+              "llmMs": 5142.6,
+              "guardMs": 4.506,
+              "attempt": 3,
+              "chatDepthMessages": 77
+            }
+          ]
+        },
+        {
+          "problemId": "HARD-C04",
+          "category": "chain",
+          "attempts": [
+            {
+              "rawText": "Q_hx = U_hx * A_hx * ((T_hotIn - T_coldOut) - (T_hotOut - T_coldIn)) / ln((T_hotIn - T_coldOut) / (T_hotOut - T_coldIn))",
+              "equation": "Q_hx = U_hx * A_hx * ((T_hotIn - T_coldOut) - (T_hotOut - T_coldIn)) / ln((T_hotIn - T_coldOut) / (T_hotOut - T_coldIn))",
+              "stopReason": "end_turn",
+              "verifierStatus": "VERIFIED",
+              "verifierPassed": true,
+              "verifierErrors": [],
+              "truth": "correct",
+              "truthRaw": true,
+              "truthQuantity": true,
+              "inputTokens": 12478,
+              "outputTokens": 124,
+              "llmMs": 1815.5,
+              "guardMs": 5.025,
+              "attempt": 1,
+              "chatDepthMessages": 79
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

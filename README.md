@@ -477,6 +477,16 @@ ctest --test-dir build --output-on-failure -C Release
 
 ---
 
+## Module C2 — Slow Memory Governor (`GainScheduledKalmanMemoryGovernor`)
+
+Companion estimation-theoretic state governor (`python/orthog_physguard/memory_governor.py`, covered under the same **`AGPL-3.0-only OR Commercial`** dual license; lazily imported so core `import orthog_physguard` remains zero-dependency) designed to protect persistent numerical engineering/HVAC agent state $x_t \in \mathbb{R}^d$ against unverified hallucinated spikes while immediately absorbing C1-verified (`Orthog-PhysGuard`) regime shifts:
+
+- **First-principles formulation:** Exact Joseph-form SPD Kalman covariance update, C1-aware measurement noise ($R_{\text{ver}} \ll R_{\text{unv}}$), $\chi^2_d$ Mahalanobis innovation outlier gate (`0.000` drift on isolated spikes), and two-channel regime-shift tracking (coherent-cluster sequential confirmation `k_confirm` + directional CUSUM).
+- **20-Seed Empirical Verification ([`benchmarks/results/module_c2_governor_20seed.json`](benchmarks/results/module_c2_governor_20seed.json), [`docs/PREREGISTRATION_MODULE_C2_GOVERNOR.md`](docs/PREREGISTRATION_MODULE_C2_GOVERNOR.md)):** Across all **6 regimes (A–F)** on 4D engineering/HVAC trajectories, **`C2 (k = 3)`** beat all **7 baselines** (`one_shot_overwrite`, `fixed_ema`, `rolling_huber_median`, `mad_trimmed_median`, `recency_rag_majority`, `c1_aware_huber_median`, `c1_aware_recency_rag`) at `p < 0.01`, including correlated 2-shot hallucinations (`0.463`, `100%` rej vs `c1_rag 0.864`) and severe `3×` noise + ramp drift (`0.966` vs `mad_trimmed 1.198`, `c1_rag 8.001`).
+- **Honest scope & exact breakdown law:** Verified on 4D numerical engineering/HVAC state vectors (not free-form text); exact sequential confirmation guarantee is **`k_confirm >= m + 1`** against $m$-shot correlated hallucinations (`k = 2` fails at $m = 2$, whereas `k = 3` rejects `100%`).
+
+---
+
 ## Commercial Licensing, Domain Packages & Integration Support
 
 `orthogAndphysGuardLLM` is **dual-licensed** by **[AReCoS LLC](https://arecos.net)**. Full terms, SLA response times, and fulfillment steps are in **[`COMMERCIAL_LICENSE.md`](COMMERCIAL_LICENSE.md)**.

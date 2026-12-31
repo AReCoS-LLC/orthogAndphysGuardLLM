@@ -310,20 +310,35 @@ _LAZY_TORCH_EXPORTS = (
     "RecursiveOrthogonalSubspaceModule",
 )
 
+_LAZY_NUMPY_EXPORTS = (
+    "GainScheduledKalmanMemoryGovernor",
+    "GovernorConfig",
+    "GovernorStepInfo",
+)
+
 if _importlib_util.find_spec("torch") is not None:
     __all__.extend(_LAZY_TORCH_EXPORTS)
 
+if _importlib_util.find_spec("numpy") is not None:
+    __all__.extend(_LAZY_NUMPY_EXPORTS)
+
 
 def __getattr__(name: str):
-    """PEP 562 lazy loading for heavy optional PyTorch modules.
+    """PEP 562 lazy loading for heavy optional PyTorch / NumPy modules.
 
     Keeps ``import orthog_physguard`` and CLI/MCP cold startup sub-second
-    without loading PyTorch DLLs unless neural layers are explicitly accessed.
+    without loading PyTorch or NumPy DLLs unless those modules are explicitly accessed.
     """
     if name in _LAZY_TORCH_EXPORTS:
         from . import torch_module
 
         value = getattr(torch_module, name)
+        globals()[name] = value
+        return value
+    if name in _LAZY_NUMPY_EXPORTS:
+        from . import memory_governor
+
+        value = getattr(memory_governor, name)
         globals()[name] = value
         return value
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

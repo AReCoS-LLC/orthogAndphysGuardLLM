@@ -4,6 +4,7 @@
 
 __version__ = "0.2.6"
 
+from .calcStepCheck import CalcSession, CalcStepRecord, PhysGuardRejection
 from .batch import (
     BatchItemResult,
     BatchVerificationReport,
@@ -169,6 +170,9 @@ from .verifier import (
 )
 
 __all__ = [
+    "CalcSession",
+    "CalcStepRecord",
+    "PhysGuardRejection",
     "__version__",
     "ATOMIC_UNITS",
     "DYNAMIC_UNITS",

@@ -57,6 +57,7 @@ import re
 import time
 from typing import Any, Callable, Dict, List, Mapping, Optional, Tuple, Union
 
+from . import __version__
 from .verifier import StageCheckResult, VariableSpec, VerificationReport, verify_engineering_answer
 
 QuantityInput = Tuple[float, str]          # (value, unit)
@@ -105,6 +106,16 @@ def _safeName(text: str) -> str:
     return re.sub(r"[^A-Za-z0-9._-]+", "_", text).strip("_") or "step"
 
 
+def _mdCell(text: str) -> str:
+    return re.sub(r"[\r\n]+", " ", text).replace("|", "/")
+
+
+def _validateConvention(convention: str, paramName: str = "unitConvention") -> str:
+    if convention not in ("numeric_value", "quantity", "auto"):
+        raise ValueError(f"{paramName} must be 'numeric_value', 'quantity', or 'auto'")
+    return convention
+
+
 def _validateFiniteNumber(name: str, value: Any, stepName: str, role: str) -> float:
     if value is None:
         raise ValueError(f"{role} '{name}' of step '{stepName}' has no value; the calculation step needs all values.")
@@ -123,12 +134,78 @@ def _combineReports(
 ) -> VerificationReport:
     """Return the authoritative VerificationReport across Pass 1 (structure) and Pass 2 (values).
 
-    When Pass 1 rejects (e.g., wrong unit-conversion literal that the code agrees with), Pass 2 may
-    still report ``VERIFIED``. Combining the reports guarantees that rejected steps never record
-    ``status="VERIFIED"`` or emit a signed green ``VERIFIED`` HTML certificate.
+    1. When Pass 1 rejects (e.g., wrong unit-conversion literal that the code agrees with), Pass 2 may
+       still report ``VERIFIED``. Combining the reports guarantees that rejected steps never record
+       ``status="VERIFIED"`` or emit a signed green ``VERIFIED`` HTML certificate or contradictory
+       green ``Independent recomputation passed`` constraints.
+    2. When Pass 1 passes only via literal-to-prefactor attribution (``unitAttributionNotes``) and no
+       Stage 5 ``governing_law`` independently verified the symbolic form—or when Stage 3 ``numerical``
+       did not pass—Pass 2's tautological agreement with code-computed output cannot certify the step
+       as ``VERIFIED``; downgrade to ``DIMENSIONALLY_CONSISTENT_UNVERIFIED`` preserving all notes.
     """
     if structure.passed:
-        return report
+        extraUnverified: List[str] = []
+        lawStage = report.checks.get("governing_law")
+        lawPassed = lawStage is not None and lawStage.status == "passed"
+        structNotes = (
+            list(structure.expression_analysis.unitAttributionNotes)
+            if structure.expression_analysis is not None
+            else []
+        )
+        if structNotes and not lawPassed:
+            for note in structNotes:
+                if note not in report.unverified_aspects and note not in extraUnverified:
+                    extraUnverified.append(note)
+
+        numStage = report.checks.get("numerical")
+        if report.status == "VERIFIED" and (numStage is None or numStage.status != "passed"):
+            extraUnverified.append(
+                "Stage 3 numerical verification did not pass; computed output value was not confirmed numerically."
+            )
+
+        if not extraUnverified:
+            return report
+
+        unverified = list(report.unverified_aspects) + extraUnverified
+        downgraded = report.status == "VERIFIED"
+        newStatus = "DIMENSIONALLY_CONSISTENT_UNVERIFIED" if downgraded else report.status
+        newExplanation = (
+            "Dimensionally consistent with declared units, but unverified aspect(s) remain "
+            "(code-computed output cannot independently confirm attributed prefactors without a governing_law)."
+            if downgraded
+            else report.explanation
+        )
+        newFeedback = (
+            f"Your equation `{report.equation}` is dimensionally consistent, "
+            f"but full physical correctness could not be verified: {' '.join(unverified)}"
+            if downgraded
+            else report.llm_feedback
+        )
+        return VerificationReport(
+            status=newStatus,
+            equation=report.equation,
+            domain=report.domain,
+            dimensional_consistent=report.dimensional_consistent,
+            unit_scale_consistent=report.unit_scale_consistent,
+            checks=dict(report.checks),
+            satisfied_constraints=list(report.satisfied_constraints),
+            detected_errors=list(report.detected_errors),
+            unverified_aspects=unverified,
+            missing_variables=list(report.missing_variables),
+            missing_context=list(report.missing_context),
+            active_assumptions=dict(report.active_assumptions),
+            rules_applied=list(report.rules_applied),
+            equipment_context=report.equipment_context,
+            coolprop_properties=dict(report.coolprop_properties),
+            tolerances=dict(report.tolerances),
+            explanation=newExplanation,
+            llm_feedback=newFeedback,
+            latency_ms=structure.latency_ms + report.latency_ms,
+            ruleset_version=report.ruleset_version,
+            ruleset_sha256=report.ruleset_sha256,
+            unit_convention_matched=report.unit_convention_matched,
+            expression_analysis=report.expression_analysis,
+        )
 
     combinedStatus = (
         "ERROR_DETECTED"
@@ -158,10 +235,11 @@ def _combineReports(
         if rNum.status == "failed":
             checks["numerical"] = rNum
         else:
+            numNote = "Numeric evaluation ran on code-computed output, but units-only structure check failed."
             checks["numerical"] = StageCheckResult(
                 "unverified",
-                "Numeric evaluation ran on code-computed output, but units-only structure check failed.",
-                list(rNum.details),
+                numNote,
+                [numNote],
                 tolerance=rNum.tolerance,
             )
     elif "numerical" in structure.checks:
@@ -180,16 +258,29 @@ def _combineReports(
         dropSat.add("Exact rational 7D SI dimensional consistency satisfied.")
     if not scaleOk:
         dropSat.add("Unit-scale & reference-convention consistency satisfied.")
-    satisfied = [s for s in report.satisfied_constraints if s not in dropSat]
+    numPassed = checks.get("numerical") is not None and checks["numerical"].status == "passed"
+    satisfied = [
+        s for s in report.satisfied_constraints
+        if s not in dropSat
+        and (numPassed or not s.startswith(("Independent SI recomputation", "Independent recomputation")))
+    ]
 
     unverified = list(report.unverified_aspects)
-    for note in structure.unverified_aspects:
-        if note not in unverified:
-            unverified.append(note)
+    if structure.expression_analysis is not None:
+        for note in structure.expression_analysis.unitAttributionNotes:
+            if note not in unverified:
+                unverified.append(note)
 
     missingVars = list(dict.fromkeys(list(structure.missing_variables) + list(report.missing_variables)))
-    missingCtx = list(dict.fromkeys(list(structure.missing_context) + list(report.missing_context)))
+    missingCtx = list(report.missing_context)
     rulesApplied = list(dict.fromkeys(list(structure.rules_applied) + list(report.rules_applied)))
+
+    if report.passed:
+        combinedFeedback = structure.llm_feedback
+    elif structure.llm_feedback and structure.llm_feedback != report.llm_feedback:
+        combinedFeedback = f"{structure.llm_feedback}\n{report.llm_feedback}"
+    else:
+        combinedFeedback = report.llm_feedback
 
     return VerificationReport(
         status=combinedStatus,
@@ -209,7 +300,7 @@ def _combineReports(
         coolprop_properties=dict(report.coolprop_properties),
         tolerances=dict(report.tolerances),
         explanation=" ".join(errors),
-        llm_feedback=structure.llm_feedback if report.passed else report.llm_feedback,
+        llm_feedback=combinedFeedback,
         latency_ms=structure.latency_ms + report.latency_ms,
         ruleset_version=report.ruleset_version,
         ruleset_sha256=report.ruleset_sha256,
@@ -234,8 +325,7 @@ class CalcSession:
     def __post_init__(self) -> None:
         if self.onReject not in ("raise", "record"):
             raise ValueError("onReject must be 'raise' or 'record'")
-        if self.unitConvention not in ("numeric_value", "quantity", "auto"):
-            raise ValueError("unitConvention must be 'numeric_value', 'quantity', or 'auto'")
+        _validateConvention(self.unitConvention)
 
     # ------------------------------------------------------------------ core check
     def check(
@@ -246,11 +336,19 @@ class CalcSession:
         inputs: Mapping[str, QuantityInput],
         output: OutputSpec,
         domain: Optional[str] = None,
+        unitConvention: Optional[str] = None,
         governingLaw: Optional[str] = None,
         lawSymbolMap: Optional[Mapping[str, str]] = None,
         assumptions: Optional[Mapping[str, Any]] = None,
     ) -> float:
         """Verify one step with its actual values; return the computed result if it may be used."""
+        if equation.count("=") != 1:
+            raise ValueError(
+                f"Equation for step '{stepName}' must contain exactly one '=' "
+                f"(got {equation.count('=')}: {equation!r})."
+            )
+        stepConvention = _validateConvention(unitConvention or self.unitConvention)
+
         outName, outValue, outUnit = output
         variables: Dict[str, VariableSpec] = {}
         cleanInputs: Dict[str, Dict[str, Any]] = {}
@@ -272,8 +370,32 @@ class CalcSession:
             {n: VariableSpec(v.unit) for n, v in variables.items()},
             domain=dom,
             assumptions=assumptions,
-            unit_convention=self.unitConvention,
+            unit_convention=stepConvention,
         )
+        sSyntax = structure.checks.get("syntax")
+        if (
+            structure.expression_analysis is not None
+            and sSyntax is not None
+            and sSyntax.status == "passed"
+            and structure.status not in ("MISSING_DEFINITIONS", "UNSUPPORTED_EXPRESSION", "TIMEOUT")
+            and outName not in structure.expression_analysis.used_variables
+        ):
+            raise ValueError(
+                f"Output '{outName}' of step '{stepName}' does not appear in equation '{equation}'."
+            )
+
+        # Under unitConvention="auto", lock Pass 2 to the convention established by Pass 1 so the two
+        # passes cannot match mutually contradictory conventions (e.g., Pass 1 quantity + Pass 2 raw).
+        pass2Convention = (
+            structure.unit_convention_matched
+            if (
+                stepConvention == "auto"
+                and structure.passed
+                and structure.unit_convention_matched in ("quantity", "numeric_value")
+            )
+            else stepConvention
+        )
+
         # Pass 2: actual inputs and computed result.
         report = verify_engineering_answer(
             equation,
@@ -282,22 +404,22 @@ class CalcSession:
             assumptions=assumptions,
             governing_law=governingLaw,
             law_symbol_map=lawSymbolMap,
-            unit_convention=self.unitConvention,
+            unit_convention=pass2Convention,
         )
         latencyMs = (time.perf_counter() - t0) * 1000.0
 
         errors = [f"structure: {e}" for e in structure.detected_errors] if not structure.passed else []
         errors += list(report.detected_errors)
+        effectiveReport = _combineReports(structure, report, errors)
+
         if not structure.passed:
             outcome = OUTCOME_REJECTED
-        elif report.status == "VERIFIED":
+        elif effectiveReport.status == "VERIFIED":
             outcome = OUTCOME_VERIFIED
-        elif report.status == "DIMENSIONALLY_CONSISTENT_UNVERIFIED" and not self.rejectNeedsReview:
+        elif effectiveReport.status == "DIMENSIONALLY_CONSISTENT_UNVERIFIED" and not self.rejectNeedsReview:
             outcome = OUTCOME_NEEDS_REVIEW
         else:
             outcome = OUTCOME_REJECTED
-
-        effectiveReport = _combineReports(structure, report, errors)
 
         record = CalcStepRecord(
             stepName=stepName,
@@ -337,6 +459,7 @@ class CalcSession:
         governingLaw: Optional[str] = None,
         lawSymbolMap: Optional[Mapping[str, str]] = None,
         domain: Optional[str] = None,
+        unitConvention: Optional[str] = None,
         assumptions: Optional[Mapping[str, Any]] = None,
     ) -> Callable[[Callable[..., float]], Callable[..., float]]:
         """Decorate a function that computes one equation; every call is checked with its actual arguments.
@@ -347,6 +470,14 @@ class CalcSession:
 
         def deco(fn: Callable[..., float]) -> Callable[..., float]:
             sig = inspect.signature(fn)
+            variadic = [
+                p.name for p in sig.parameters.values()
+                if p.kind in (inspect.Parameter.VAR_POSITIONAL, inspect.Parameter.VAR_KEYWORD)
+            ]
+            if variadic:
+                raise ValueError(
+                    f"Decorated function '{fn.__name__}' cannot use variadic parameter(s) {variadic}."
+                )
             missing = [p for p in sig.parameters if p not in units]
             if missing:
                 raise ValueError(f"No unit declared for parameter(s) {missing} of '{fn.__name__}'.")
@@ -362,6 +493,7 @@ class CalcSession:
                     inputs={n: (bound.arguments[n], units[n]) for n in sig.parameters},
                     output=(outName, result, outUnit),
                     domain=domain,
+                    unitConvention=unitConvention,
                     governingLaw=governingLaw,
                     lawSymbolMap=lawSymbolMap,
                     assumptions=assumptions,
@@ -377,6 +509,7 @@ class CalcSession:
         count = lambda o: sum(1 for r in self.records if r.outcome == o)  # noqa: E731
         return {
             "project": self.project,
+            "verifierVersion": __version__,
             "steps": n,
             "verified": count(OUTCOME_VERIFIED),
             "needsReview": count(OUTCOME_NEEDS_REVIEW),
@@ -397,10 +530,10 @@ class CalcSession:
             "| ---: | :--- | :--- | :--- | :--- | :--- |",
         ]
         for i, r in enumerate(self.records, 1):
-            stepCell = r.stepName.replace("|", "/")
-            eqCell = r.equation.replace("|", "/")
-            notes = "; ".join(r.errors or r.unverifiedAspects).replace("|", "/")[:300]
-            res = f"{r.output['name']} = {r.output['value']:.6g} {r.output['unit']}".replace("|", "/")
+            stepCell = _mdCell(r.stepName)
+            eqCell = _mdCell(r.equation)
+            notes = _mdCell("; ".join(r.errors or r.unverifiedAspects))[:300]
+            res = _mdCell(f"{r.output['name']} = {r.output['value']:.6g} {r.output['unit']}")
             lines.append(f"| {i} | {stepCell} | `{eqCell}` | {res} | {r.outcome} | {notes} |")
         lines += ["", "Every step was checked with its actual input values and computed result.",
                   "`needsReview` steps are dimensionally consistent but carry something the verifier could not confirm;",

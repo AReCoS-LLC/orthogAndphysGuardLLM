@@ -36,7 +36,7 @@ from orthog_physguard import CalcSession, PhysGuardRejection
 
 CFM_TO_M3S = 0.00047194744320000004   # 1 cfm = 0.3048^3 / 60 m^3/s (exact)
 GPM_TO_M3S = 6.30901964e-05           # 1 US gpm = 3.785411784e-3 / 60 m^3/s (exact)
-PSI_TO_PA = 6894.757293168            # 1 psi = 0.45359237 * 9.80665 / 0.0254^2 Pa (exact)
+PSI_TO_PA = 6894.757293168            # 1 psi = 0.45359237 * 9.80665 / 0.0254^2 Pa (12 sig figs, matches units.py)
 
 DESIGN = {
     "V_air": 4000.0, "rho_air": 1.20, "cp_air": 1006.0, "T_return": 76.0, "T_supply": 55.0,   # cfm, kg/m^3, J/(kg K), degF
@@ -89,14 +89,19 @@ def runSizing(calc: CalcSession, variant: str = "correct") -> dict:
 
     pPump = pumpPower(vChw, d["dp_pump"], d["eta_pump"], d["eta_motor"])
 
-    # Step 4: motor line current on a three-phase supply (kW -> A)
+    # Step 4: motor line current on a three-phase supply (kW -> A), verified in quantity mode
+    # against the canonical Stage 5 governing law ``three_phase_real_power`` so sqrt(3) is proven symbolically
+    # while Pass 2 still checks exact SI numeric agreement (catches a forgotten * 1000 in code).
     iLine = pPump * 1000.0 / (math.sqrt(3.0) * d["V_LL"] * d["pf_mot"])
     calc.check(
         "4 motor line current",
-        "I_line = P_pump * 1000 / (sqrt(3) * V_LL * pf_mot)",
+        "I_line = P_pump / (sqrt(3) * V_LL * pf_mot)",
         inputs={"P_pump": (pPump, "kW"), "V_LL": (d["V_LL"], "V"), "pf_mot": (d["pf_mot"], "1")},
         output=("I_line", iLine, "A"),
         domain="electrical_circuits",
+        unitConvention="quantity",
+        governingLaw="three_phase_real_power",
+        lawSymbolMap={"P_pump": "P_3ph", "V_LL": "V_ll", "I_line": "I_line", "pf_mot": "PF"},
     )
     return {"Q_sens_W": qSens, "V_chw_gpm": vChw, "P_pump_kW": pPump, "I_line_A": iLine}
 

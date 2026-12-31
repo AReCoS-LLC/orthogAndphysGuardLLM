@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import hashlib
+import importlib.util
 import json
 from pathlib import Path
 import sys
@@ -16,7 +17,7 @@ PY_SRC = ROOT / "python"
 if str(PY_SRC) not in sys.path:
     sys.path.insert(0, str(PY_SRC))
 
-from orthog_physguard import CalcSession, PhysGuardRejection, verify_certificate_file
+from orthog_physguard import CalcSession, PhysGuardRejection, __version__, verify_certificate_file
 
 CFM = 0.00047194744320000004
 GPM = 6.30901964e-05
@@ -81,20 +82,114 @@ class TestCalcStepCheck(unittest.TestCase):
         s = calc.summary()
         self.assertEqual((s["steps"], s["verified"], s["rejected"]), (2, 2, 0))
 
-    def test_physical_prefactor_with_conversion_is_verified(self) -> None:
+    def test_physical_prefactor_with_conversion_requires_review_without_law(self) -> None:
+        # P0-3 regression: without Stage 5 governingLaw, Pass 1's literal-to-prefactor attribution
+        # (sqrt(3)) cannot be discharged by code-computed Pass 2 output, so it must remain needsReview.
         calc = CalcSession("t", domain="electrical_circuits")
         i = 25.0 * 1000.0 / (3.0 ** 0.5 * 460.0 * 0.85)
         calc.check("current", "I_line = P_kw * 1000 / (sqrt(3) * V_ll * pf)",
                    inputs={"P_kw": (25.0, "kW"), "V_ll": (460.0, "V"), "pf": (0.85, "1")}, output=("I_line", i, "A"))
-        self.assertEqual(calc.records[0].outcome, "verified")
-        self.assertEqual(calc.records[0].structureStatus, "DIMENSIONALLY_CONSISTENT_UNVERIFIED")
+        rec = calc.records[0]
+        self.assertEqual(rec.outcome, "needsReview")
+        self.assertEqual(rec.status, "DIMENSIONALLY_CONSISTENT_UNVERIFIED")
+        self.assertEqual(rec.structureStatus, "DIMENSIONALLY_CONSISTENT_UNVERIFIED")
+        self.assertTrue(any("physical prefactor" in u and "3" in u for u in rec.unverifiedAspects))
 
-    def test_decorator_requires_units_for_all_parameters(self) -> None:
+    def test_double_conversion_and_field_unit_empirical_multiplier_never_verified(self) -> None:
+        # P0-3 regression: L_in = L_ft * 12 * 12 (12x bug) and field-unit empirical 1.7 multiplier
+        # must NEVER return VERIFIED; they must be flagged needsReview and rejected under rejectNeedsReview=True.
+        calc = CalcSession("t", domain="mechanics_structures")
+        calc.check("doubleConv", "L_in = L_ft * 12 * 12",
+                   inputs={"L_ft": (2.0, "ft")}, output=("L_in", 288.0, "in"))
+        rec = calc.records[0]
+        self.assertEqual(rec.outcome, "needsReview")
+        self.assertEqual(rec.status, "DIMENSIONALLY_CONSISTENT_UNVERIFIED")
+        self.assertTrue(any("12" in u for u in rec.unverifiedAspects))
+
+        qEmp = 1.7 * 2000.0 * CFM * 1.2 * 1006.0 * (75.0 - 55.0) * 5 / 9
+        calcStrict = CalcSession("t", domain="thermo_hvac", rejectNeedsReview=True)
+        with self.assertRaises(PhysGuardRejection) as cm:
+            calcStrict.check(
+                "empField",
+                "Q_sens = 1.7 * V_air * 0.00047194744320000004 * rho_air * cp_air * (T_return - T_supply) * 5 / 9",
+                inputs=_airInputs(),
+                output=("Q_sens", qEmp, "W"),
+            )
+        self.assertEqual(cm.exception.record.outcome, "rejected")
+        self.assertEqual(cm.exception.record.status, "DIMENSIONALLY_CONSISTENT_UNVERIFIED")
+        self.assertTrue(any("1.7" in u for u in cm.exception.record.unverifiedAspects))
+
+    def test_auto_convention_locks_pass2_to_pass1_and_catches_missing_conversion(self) -> None:
+        # P0-1 regression: under unitConvention="auto", Pass 1 accepts pure-symbol mixed-unit equations
+        # only under "quantity"; Pass 2 must lock to "quantity" so buggy raw output (3,814x too large)
+        # is rejected while genuine quantity-calculus output passes.
+        calcBad = CalcSession("t", domain="thermo_hvac", unitConvention="auto")
+        qBuggy = 2000.0 * 1.2 * 1006.0 * (75.0 - 55.0)
+        with self.assertRaises(PhysGuardRejection) as cm:
+            calcBad.check("load", "Q_sens = V_air * rho_air * cp_air * (T_return - T_supply)",
+                          inputs=_airInputs(), output=("Q_sens", qBuggy, "W"))
+        self.assertEqual(cm.exception.record.outcome, "rejected")
+        self.assertEqual(cm.exception.record.status, "ERROR_DETECTED")
+
+        calcOk = CalcSession("t", domain="electrical_circuits", unitConvention="auto")
+        vOut = calcOk.check("ohm", "V_v = I_ma * R_ohm",
+                            inputs={"I_ma": (20.0, "mA"), "R_ohm": (300.0, "Ohm")}, output=("V_v", 6.0, "V"))
+        self.assertAlmostEqual(vOut, 6.0)
+        self.assertEqual(calcOk.records[0].outcome, "verified")
+        self.assertEqual(calcOk.records[0].unitConventionMatched, "quantity")
+
+    def test_single_equality_and_output_reference_are_enforced(self) -> None:
+        # P0-2 regression: missing '=', chained '=', and unreferenced output must all be refused.
+        calc = CalcSession("t", domain="mechanics_structures")
+        with self.assertRaises(ValueError):
+            calc.check("noEq", "A * B", inputs={"A": (2.0, "m"), "B": (3.0, "m")}, output=("C", 999.0, "m^2"))
+        with self.assertRaises(ValueError):
+            calc.check("chained", "A = 999 * B = C", inputs={"A": (2.0, "m"), "B": (2.0, "m")}, output=("C", 2.0, "m"))
+        with self.assertRaises(ValueError):
+            calc.check("unusedOut", "A = B", inputs={"A": (1.0, "m"), "B": (1.0, "m")}, output=("C", 999.0, "kg"))
+
+    @unittest.skipUnless(importlib.util.find_spec("sympy") is not None, "SymPy not installed")
+    def test_governing_law_passing_and_failing_in_calc_session(self) -> None:
+        # P1-2 regression: Stage 5 governingLaw verifies canonical prefactors (sqrt(3)) in quantity mode
+        # and rejects wrong physical form (missing sqrt(3)) even when code agrees with its wrong equation.
+        calc = CalcSession("t", domain="electrical_circuits")
+        iGood = 25.0 * 1000.0 / (3.0 ** 0.5 * 460.0 * 0.85)
+        calc.check(
+            "currentOk",
+            "I_line = P_kw / (sqrt(3) * V_ll * pf)",
+            inputs={"P_kw": (25.0, "kW"), "V_ll": (460.0, "V"), "pf": (0.85, "1")},
+            output=("I_line", iGood, "A"),
+            unitConvention="quantity",
+            governingLaw="three_phase_real_power",
+            lawSymbolMap={"P_kw": "P_3ph", "V_ll": "V_ll", "I_line": "I_line", "pf": "PF"},
+        )
+        self.assertEqual(calc.records[0].outcome, "verified")
+        self.assertEqual(calc.records[0].status, "VERIFIED")
+
+        iBad = 25.0 * 1000.0 / (460.0 * 0.85)   # missing sqrt(3) in code AND equation
+        with self.assertRaises(PhysGuardRejection) as cm:
+            calc.check(
+                "currentNoSqrt3",
+                "I_line = P_kw / (V_ll * pf)",
+                inputs={"P_kw": (25.0, "kW"), "V_ll": (460.0, "V"), "pf": (0.85, "1")},
+                output=("I_line", iBad, "A"),
+                unitConvention="quantity",
+                governingLaw="three_phase_real_power",
+                lawSymbolMap={"P_kw": "P_3ph", "V_ll": "V_ll", "I_line": "I_line", "pf": "PF"},
+            )
+        self.assertEqual(cm.exception.record.outcome, "rejected")
+        self.assertEqual(cm.exception.record.status, "ERROR_DETECTED")
+
+    def test_decorator_requires_units_for_all_parameters_and_rejects_variadic(self) -> None:
         calc = CalcSession("t")
         with self.assertRaises(ValueError):
             @calc.equation("y = a * b", units={"a": "m"}, output=("y", "m^2"))
             def f(a: float, b: float) -> float:
                 return a * b
+        with self.assertRaises(ValueError):
+            @calc.equation("y = a * b", units={"a": "m", "b": "m"}, output=("y", "m^2"))
+            def g(a: float, *args: float) -> float:
+                return a * args[0]
 
     def test_missing_input_value_is_refused(self) -> None:
         calc = CalcSession("t")
@@ -148,6 +243,16 @@ class TestCalcStepCheck(unittest.TestCase):
             certRes = verify_certificate_file(out / rec.certificateFile)
             self.assertTrue(certRes.authentic, certRes.errors)
             self.assertEqual(certRes.status, "ERROR_DETECTED")
+            # P0-4 regression: failed certificate must not claim "Independent recomputation passed"
+            certHtml = (out / rec.certificateFile).read_text(encoding="utf-8")
+            self.assertNotIn("Independent recomputation passed", certHtml)
+            # P1-1 regression: verifierVersion present in calcLog.json summary
+            logData = json.loads((out / "calcLog.json").read_text(encoding="utf-8"))
+            self.assertEqual(logData["summary"]["verifierVersion"], __version__)
+            # P1-3 regression: Markdown table has single-line rows (no embedded newlines)
+            md = calc.toMarkdown()
+            tableRows = [ln for ln in md.splitlines() if ln.startswith("| 1 |")]
+            self.assertEqual(len(tableRows), 1)
 
     def test_non_finite_bool_and_invalid_convention_are_refused(self) -> None:
         with self.assertRaises(ValueError):

@@ -17,7 +17,7 @@ The calculation step comes first because the verifier is strongest when every qu
 ```python
 from orthog_physguard import CalcSession, PhysGuardRejection
 
-calc = CalcSession("AHU-3 chilled-water sizing", domain="thermo_hvac")   # unit_convention numeric_value
+calc = CalcSession("AHU-3 chilled-water sizing", domain="thermo_hvac")   # unitConvention="numeric_value"
 
 qSens = vAir * 0.00047194744320000004 * rhoAir * cpAir * (tReturn - tSupply) * 5 / 9
 calc.check(
@@ -67,7 +67,10 @@ Each step is checked in two passes:
 ## What it cannot do
 
 - It checks the equation that was declared. If the declared equation uses the wrong physics but has consistent units and correct conversions, for example the wrong governing law, it passes unless a `governingLaw` is given.
-- Without values, a literal that combines a conversion and a physical prefactor (`577.35` = 1000/√3) cannot be split, and some absolute affine conversions (`T_K = T_C + 273.15`) are rejected. At the calculation step values are always present, so this applies only to the structure pass; write such factors separately (`1000 / sqrt(3)`) so both passes accept them. See `docs/verifierUnitConventions.md`.
+- Stage 5 `governingLaw` checks exact symbolic equivalence in unit-free / coherent-SI form (without raw unit-conversion literals). When checking a step against a `governingLaw`, write the step in coherent SI or pass `unitConvention="quantity"` for that step (as in Step 4 of `examples/hvacSizingWithRuntimeCheck.py`, where Pass 2 still checks exact SI numeric agreement against the code-computed result).
+- Under `unitConvention="numeric_value"`, Pass 1 checks units without values:
+  - A literal that combines a conversion and a physical prefactor (`577.35` = 1000/√3) cannot be split and is rejected; write the factors separately (`1000 / sqrt(3)`) so Pass 1 can attribute the physical prefactor (reported as `needsReview` until confirmed by a `governingLaw` or engineer review).
+  - All absolute affine temperature conversions (`T_K = T_C + 273.15`, `T_K = (T_F - 32) * 5 / 9 + 273.15`) are unconditionally rejected by Pass 1 under `numeric_value` because the additive offset is not a multiplicative literal; temperature *differences* such as `(T_return - T_supply) * 5 / 9` pass. See `docs/verifierUnitConventions.md`.
 - In the 2026-12-27 live tests, three Claude models made no equation errors on 120 problems. The check's value in practice therefore has to be measured on real work. That is what the pilot below is for.
 
 ## Two-week pilot protocol

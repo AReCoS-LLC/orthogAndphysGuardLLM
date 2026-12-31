@@ -51,12 +51,13 @@ import functools
 import hashlib
 import inspect
 import json
+import math
 from pathlib import Path
 import re
 import time
-from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Tuple, Union
+from typing import Any, Callable, Dict, List, Mapping, Optional, Tuple, Union
 
-from .verifier import VariableSpec, VerificationReport, verify_engineering_answer
+from .verifier import StageCheckResult, VariableSpec, VerificationReport, verify_engineering_answer
 
 QuantityInput = Tuple[float, str]          # (value, unit)
 OutputSpec = Tuple[str, float, str]        # (name, computedValue, unit)
@@ -104,6 +105,119 @@ def _safeName(text: str) -> str:
     return re.sub(r"[^A-Za-z0-9._-]+", "_", text).strip("_") or "step"
 
 
+def _validateFiniteNumber(name: str, value: Any, stepName: str, role: str) -> float:
+    if value is None:
+        raise ValueError(f"{role} '{name}' of step '{stepName}' has no value; the calculation step needs all values.")
+    if isinstance(value, bool):
+        raise ValueError(f"{role} '{name}' of step '{stepName}' must be a real number, not bool.")
+    num = float(value)
+    if not math.isfinite(num):
+        raise ValueError(f"{role} '{name}' of step '{stepName}' must be a finite real number (got {num}).")
+    return num
+
+
+def _combineReports(
+    structure: VerificationReport,
+    report: VerificationReport,
+    errors: List[str],
+) -> VerificationReport:
+    """Return the authoritative VerificationReport across Pass 1 (structure) and Pass 2 (values).
+
+    When Pass 1 rejects (e.g., wrong unit-conversion literal that the code agrees with), Pass 2 may
+    still report ``VERIFIED``. Combining the reports guarantees that rejected steps never record
+    ``status="VERIFIED"`` or emit a signed green ``VERIFIED`` HTML certificate.
+    """
+    if structure.passed:
+        return report
+
+    combinedStatus = (
+        "ERROR_DETECTED"
+        if (not report.passed and report.status == "ERROR_DETECTED")
+        else structure.status
+    )
+    dimOk = structure.dimensional_consistent and report.dimensional_consistent
+    scaleOk = structure.unit_scale_consistent and report.unit_scale_consistent
+
+    checks: Dict[str, StageCheckResult] = {}
+    sSyntax = structure.checks.get("syntax")
+    rSyntax = report.checks.get("syntax")
+    if sSyntax is not None and sSyntax.status != "passed":
+        checks["syntax"] = sSyntax
+    elif rSyntax is not None:
+        checks["syntax"] = rSyntax
+    elif sSyntax is not None:
+        checks["syntax"] = sSyntax
+
+    if "dimensions" in structure.checks:
+        checks["dimensions"] = structure.checks["dimensions"]
+    elif "dimensions" in report.checks:
+        checks["dimensions"] = report.checks["dimensions"]
+
+    rNum = report.checks.get("numerical")
+    if rNum is not None:
+        if rNum.status == "failed":
+            checks["numerical"] = rNum
+        else:
+            checks["numerical"] = StageCheckResult(
+                "unverified",
+                "Numeric evaluation ran on code-computed output, but units-only structure check failed.",
+                list(rNum.details),
+                tolerance=rNum.tolerance,
+            )
+    elif "numerical" in structure.checks:
+        checks["numerical"] = structure.checks["numerical"]
+
+    if "physical_constraints" in report.checks:
+        checks["physical_constraints"] = report.checks["physical_constraints"]
+    elif "physical_constraints" in structure.checks:
+        checks["physical_constraints"] = structure.checks["physical_constraints"]
+
+    if "governing_law" in report.checks:
+        checks["governing_law"] = report.checks["governing_law"]
+
+    dropSat = set()
+    if not dimOk:
+        dropSat.add("Exact rational 7D SI dimensional consistency satisfied.")
+    if not scaleOk:
+        dropSat.add("Unit-scale & reference-convention consistency satisfied.")
+    satisfied = [s for s in report.satisfied_constraints if s not in dropSat]
+
+    unverified = list(report.unverified_aspects)
+    for note in structure.unverified_aspects:
+        if note not in unverified:
+            unverified.append(note)
+
+    missingVars = list(dict.fromkeys(list(structure.missing_variables) + list(report.missing_variables)))
+    missingCtx = list(dict.fromkeys(list(structure.missing_context) + list(report.missing_context)))
+    rulesApplied = list(dict.fromkeys(list(structure.rules_applied) + list(report.rules_applied)))
+
+    return VerificationReport(
+        status=combinedStatus,
+        equation=report.equation,
+        domain=report.domain,
+        dimensional_consistent=dimOk,
+        unit_scale_consistent=scaleOk,
+        checks=checks,
+        satisfied_constraints=satisfied,
+        detected_errors=list(errors),
+        unverified_aspects=unverified,
+        missing_variables=missingVars,
+        missing_context=missingCtx,
+        active_assumptions=dict(report.active_assumptions),
+        rules_applied=rulesApplied,
+        equipment_context=report.equipment_context,
+        coolprop_properties=dict(report.coolprop_properties),
+        tolerances=dict(report.tolerances),
+        explanation=" ".join(errors),
+        llm_feedback=structure.llm_feedback if report.passed else report.llm_feedback,
+        latency_ms=structure.latency_ms + report.latency_ms,
+        ruleset_version=report.ruleset_version,
+        ruleset_sha256=report.ruleset_sha256,
+        unit_convention_matched=None,
+        expression_analysis=structure.expression_analysis,
+    )
+
+
 @dataclass
 class CalcSession:
     """Collects verified calculation steps for one calculation run (one project, one design case)."""
@@ -120,6 +234,8 @@ class CalcSession:
     def __post_init__(self) -> None:
         if self.onReject not in ("raise", "record"):
             raise ValueError("onReject must be 'raise' or 'record'")
+        if self.unitConvention not in ("numeric_value", "quantity", "auto"):
+            raise ValueError("unitConvention must be 'numeric_value', 'quantity', or 'auto'")
 
     # ------------------------------------------------------------------ core check
     def check(
@@ -137,14 +253,16 @@ class CalcSession:
         """Verify one step with its actual values; return the computed result if it may be used."""
         outName, outValue, outUnit = output
         variables: Dict[str, VariableSpec] = {}
+        cleanInputs: Dict[str, Dict[str, Any]] = {}
         for name, spec in inputs.items():
             value, unit = spec
-            if value is None:
-                raise ValueError(f"Input '{name}' of step '{stepName}' has no value; the calculation step needs all values.")
-            variables[name] = VariableSpec(unit, value=float(value))
+            numVal = _validateFiniteNumber(name, value, stepName, "Input")
+            variables[name] = VariableSpec(unit, value=numVal)
+            cleanInputs[name] = {"value": numVal, "unit": unit}
         if outName in variables:
             raise ValueError(f"Output '{outName}' of step '{stepName}' is also listed as an input.")
-        variables[outName] = VariableSpec(outUnit, value=float(outValue))
+        cleanOut = _validateFiniteNumber(outName, outValue, stepName, "Output")
+        variables[outName] = VariableSpec(outUnit, value=cleanOut)
 
         dom = domain or self.domain
         t0 = time.perf_counter()
@@ -179,32 +297,34 @@ class CalcSession:
         else:
             outcome = OUTCOME_REJECTED
 
+        effectiveReport = _combineReports(structure, report, errors)
+
         record = CalcStepRecord(
             stepName=stepName,
             equation=equation,
             domain=dom,
-            inputs={n: {"value": float(v), "unit": u} for n, (v, u) in inputs.items()},
-            output={"name": outName, "value": float(outValue), "unit": outUnit},
-            status=report.status,
+            inputs=cleanInputs,
+            output={"name": outName, "value": cleanOut, "unit": outUnit},
+            status=effectiveReport.status,
             outcome=outcome,
             errors=errors,
-            unverifiedAspects=list(report.unverified_aspects),
+            unverifiedAspects=list(effectiveReport.unverified_aspects),
             structureStatus=structure.status,
-            unitConventionMatched=report.unit_convention_matched,
+            unitConventionMatched=effectiveReport.unit_convention_matched,
             governingLaw=governingLaw,
-            rulesetVersion=report.ruleset_version,
-            rulesetSha256=report.ruleset_sha256,
+            rulesetVersion=effectiveReport.ruleset_version,
+            rulesetSha256=effectiveReport.ruleset_sha256,
             latencyMs=round(latencyMs, 3),
             timestampUtc=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         )
         idx = len(self.records)
         self.records.append(record)
-        self._reports[idx] = report
+        self._reports[idx] = effectiveReport
         self._variables[idx] = variables
 
         if outcome == OUTCOME_REJECTED and self.onReject == "raise":
-            raise PhysGuardRejection(record, report)
-        return float(outValue)
+            raise PhysGuardRejection(record, effectiveReport)
+        return cleanOut
 
     # ------------------------------------------------------------------ decorator form
     def equation(
@@ -217,6 +337,7 @@ class CalcSession:
         governingLaw: Optional[str] = None,
         lawSymbolMap: Optional[Mapping[str, str]] = None,
         domain: Optional[str] = None,
+        assumptions: Optional[Mapping[str, Any]] = None,
     ) -> Callable[[Callable[..., float]], Callable[..., float]]:
         """Decorate a function that computes one equation; every call is checked with its actual arguments.
 
@@ -243,6 +364,7 @@ class CalcSession:
                     domain=domain,
                     governingLaw=governingLaw,
                     lawSymbolMap=lawSymbolMap,
+                    assumptions=assumptions,
                 )
 
             return wrapper
@@ -275,9 +397,11 @@ class CalcSession:
             "| ---: | :--- | :--- | :--- | :--- | :--- |",
         ]
         for i, r in enumerate(self.records, 1):
+            stepCell = r.stepName.replace("|", "/")
+            eqCell = r.equation.replace("|", "/")
             notes = "; ".join(r.errors or r.unverifiedAspects).replace("|", "/")[:300]
-            res = f"{r.output['name']} = {r.output['value']:.6g} {r.output['unit']}"
-            lines.append(f"| {i} | {r.stepName} | `{r.equation}` | {res} | {r.outcome} | {notes} |")
+            res = f"{r.output['name']} = {r.output['value']:.6g} {r.output['unit']}".replace("|", "/")
+            lines.append(f"| {i} | {stepCell} | `{eqCell}` | {res} | {r.outcome} | {notes} |")
         lines += ["", "Every step was checked with its actual input values and computed result.",
                   "`needsReview` steps are dimensionally consistent but carry something the verifier could not confirm;",
                   "the reviewing engineer decides on them."]
@@ -288,17 +412,24 @@ class CalcSession:
         out = Path(outDir)
         certDir = out / "certificates"
         certDir.mkdir(parents=True, exist_ok=True)
+        writtenPaths: List[Path] = []
         for idx, rec in enumerate(self.records):
             html = self._reports[idx].to_certificate_html(variables=self._variables[idx])
             fname = f"{idx + 1:02d}_{_safeName(rec.stepName)}.html"
-            (certDir / fname).write_text(html, encoding="utf-8")
+            certPath = certDir / fname
+            certPath.write_text(html, encoding="utf-8")
             rec.certificateFile = f"certificates/{fname}"
+            writtenPaths.append(certPath)
         log = {"summary": self.summary(), "steps": [r.toDict() for r in self.records]}
-        (out / "calcLog.json").write_text(json.dumps(log, indent=2), encoding="utf-8")
-        (out / "calcReport.md").write_text(self.toMarkdown(), encoding="utf-8")
+        logPath = out / "calcLog.json"
+        logPath.write_text(json.dumps(log, indent=2), encoding="utf-8")
+        writtenPaths.append(logPath)
+        reportPath = out / "calcReport.md"
+        reportPath.write_text(self.toMarkdown(), encoding="utf-8")
+        writtenPaths.append(reportPath)
         manifest = {
             str(p.relative_to(out)).replace("\\", "/"): hashlib.sha256(p.read_bytes()).hexdigest()
-            for p in sorted(out.rglob("*")) if p.is_file() and p.name != "manifest.sha256.json"
+            for p in sorted(writtenPaths, key=lambda q: str(q.relative_to(out)).replace("\\", "/"))
         }
         (out / "manifest.sha256.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
         return out

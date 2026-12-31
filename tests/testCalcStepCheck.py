@@ -47,6 +47,8 @@ class TestCalcStepCheck(unittest.TestCase):
             calc.check("load", "Q_sens = V_air * 0.00047194744320000004 * rho_air * cp_air * (T_return - T_supply)",
                        inputs=_airInputs(), output=("Q_sens", qWrong, "W"))
         self.assertEqual(cm.exception.record.outcome, "rejected")
+        self.assertEqual(cm.exception.record.status, "ERROR_DETECTED")
+        self.assertEqual(cm.exception.report.status, "ERROR_DETECTED")
         self.assertNotIn(cm.exception.record.structureStatus, ("VERIFIED", "DIMENSIONALLY_CONSISTENT_UNVERIFIED"))
         self.assertTrue(any(e.startswith("structure:") for e in cm.exception.record.errors))
 
@@ -124,6 +126,62 @@ class TestCalcStepCheck(unittest.TestCase):
         with self.assertRaises(PhysGuardRejection):
             calc.check("flow", "V_m3s = V_cfm * 0.0283168466",
                        inputs={"V_cfm": (2000.0, "cfm")}, output=("V_m3s", vWrong, "m^3/s"))
+
+    def test_record_mode_structure_rejection_writes_honest_failed_certificate(self) -> None:
+        # Regression: in onReject="record" mode, a step rejected by Pass 1 (structure) whose computed
+        # output agrees with its own wrong equation must NOT record status="VERIFIED" or emit a green
+        # VERIFIED HTML certificate.
+        calc = CalcSession("pilot", domain="thermo_hvac", onReject="record")
+        qWrong = 2000.0 * CFM * 1.2 * 1006.0 * (75.0 - 55.0)
+        calc.check("load", "Q_sens = V_air * 0.00047194744320000004 * rho_air * cp_air * (T_return - T_supply)",
+                   inputs=_airInputs(), output=("Q_sens", qWrong, "W"))
+        rec = calc.records[0]
+        self.assertEqual(rec.outcome, "rejected")
+        self.assertEqual(rec.status, "ERROR_DETECTED")
+        self.assertIsNone(rec.unitConventionMatched)
+        with tempfile.TemporaryDirectory() as td:
+            stale = Path(td) / "unrelated.txt"
+            stale.write_text("keep me out of manifest", encoding="utf-8")
+            out = calc.writeBundle(td)
+            manifest = json.loads((out / "manifest.sha256.json").read_text(encoding="utf-8"))
+            self.assertNotIn("unrelated.txt", manifest)
+            certRes = verify_certificate_file(out / rec.certificateFile)
+            self.assertTrue(certRes.authentic, certRes.errors)
+            self.assertEqual(certRes.status, "ERROR_DETECTED")
+
+    def test_non_finite_bool_and_invalid_convention_are_refused(self) -> None:
+        with self.assertRaises(ValueError):
+            CalcSession("t", unitConvention="bogus")
+        calc = CalcSession("t")
+        with self.assertRaises(ValueError):
+            calc.check("x", "y = a * b", inputs={"a": (float("nan"), "m"), "b": (2.0, "m")}, output=("y", 1.0, "m^2"))
+        with self.assertRaises(ValueError):
+            calc.check("x", "y = a * b", inputs={"a": (1.0, "m"), "b": (2.0, "m")}, output=("y", float("nan"), "m^2"))
+        with self.assertRaises(ValueError):
+            calc.check("x", "y = a * b", inputs={"a": (1.0, "m"), "b": (2.0, "m")}, output=("y", float("inf"), "m^2"))
+        with self.assertRaises(ValueError):
+            calc.check("x", "y = a * b", inputs={"a": (True, "m"), "b": (2.0, "m")}, output=("y", 2.0, "m^2"))
+        with self.assertRaises(ValueError):
+            calc.check("x", "y = a * b", inputs={"a": (1.0, "m"), "b": (2.0, "m")}, output=("y", None, "m^2"))
+
+    def test_needs_review_and_reject_needs_review_policy(self) -> None:
+        # Unverified dimensionless multiplier (1.7) -> needsReview by default, rejected when rejectNeedsReview=True.
+        inputs = {"h_conv": (50.0, "W/(m^2*K)"), "A_area": (2.0, "m^2"), "T1": (350.0, "K"), "T2": (300.0, "K")}
+        q = 1.7 * 50.0 * 2.0 * (350.0 - 300.0)
+        calcAllow = CalcSession("t", domain="thermo_hvac", rejectNeedsReview=False)
+        out = calcAllow.check("emp", "Q_dot = 1.7 * h_conv * A_area * (T1 - T2)",
+                              inputs=inputs, output=("Q_dot", q, "W"))
+        self.assertAlmostEqual(out, q)
+        self.assertEqual(calcAllow.records[0].outcome, "needsReview")
+        self.assertEqual(calcAllow.records[0].status, "DIMENSIONALLY_CONSISTENT_UNVERIFIED")
+        self.assertEqual(calcAllow.summary()["needsReview"], 1)
+
+        calcStrict = CalcSession("t", domain="thermo_hvac", rejectNeedsReview=True)
+        with self.assertRaises(PhysGuardRejection) as cm:
+            calcStrict.check("emp", "Q_dot = 1.7 * h_conv * A_area * (T1 - T2)",
+                             inputs=inputs, output=("Q_dot", q, "W"))
+        self.assertEqual(cm.exception.record.outcome, "rejected")
+        self.assertEqual(cm.exception.record.status, "DIMENSIONALLY_CONSISTENT_UNVERIFIED")
 
 
 if __name__ == "__main__":

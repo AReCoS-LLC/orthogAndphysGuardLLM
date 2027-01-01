@@ -95,7 +95,7 @@ def paired_seed_test(a: Sequence[float], b: Sequence[float]) -> Dict[str, Any]:
         "mean_diff": round(mean_d, 6),
         "std_diff": round(std_d, 6),
         "t_stat": round(t_stat, 4) if math.isfinite(t_stat) else t_stat,
-        "p_paired_t": round(p_t, 8),
+        "p_paired_t": float(f"{p_t:.4e}") if p_t > 0.0 else 0.0,
         "wins_a_gt_b": int(np.sum(diffs > 0)),
         "ties": int(np.sum(diffs == 0)),
         "losses_a_lt_b": int(np.sum(diffs < 0)),
@@ -534,8 +534,8 @@ def run_c2_benchmark(seeds: Sequence[int] = C2_SEEDS) -> Dict[str, Any]:
             }
 
         c2_pl = [r["pareto_loss"] for r in per_arm["c2_kalman_governor"]]
-        paired = {}
-        for base in (
+        c2_k3_pl = [r["pareto_loss"] for r in per_arm["c2_kalman_governor_k3"]]
+        all_baselines = (
             "rolling_huber_median",
             "mad_trimmed_median",
             "recency_rag_majority",
@@ -543,20 +543,14 @@ def run_c2_benchmark(seeds: Sequence[int] = C2_SEEDS) -> Dict[str, Any]:
             "c1_aware_recency_rag",
             "fixed_ema",
             "one_shot_overwrite",
-        ):
+        )
+        paired = {}
+        for base in all_baselines:
             base_pl = [r["pareto_loss"] for r in per_arm[base]]
             # Test base - c2 > 0 (positive diff => c2 has LOWER pareto_loss, i.e., C2 WINS!)
-            pt = paired_seed_test(base_pl, c2_pl)
-            paired[f"c2_improvement_over_{base}"] = pt
-
-        c2_k3_pl = [r["pareto_loss"] for r in per_arm["c2_kalman_governor_k3"]]
+            paired[f"c2_improvement_over_{base}"] = paired_seed_test(base_pl, c2_pl)
+            paired[f"c2_k3_improvement_over_{base}"] = paired_seed_test(base_pl, c2_k3_pl)
         paired["c2_k3_improvement_over_c2_k2"] = paired_seed_test(c2_pl, c2_k3_pl)
-        paired["c2_k3_improvement_over_c1_aware_rag"] = paired_seed_test(
-            [r["pareto_loss"] for r in per_arm["c1_aware_recency_rag"]], c2_k3_pl
-        )
-        paired["c2_k3_improvement_over_c1_aware_huber"] = paired_seed_test(
-            [r["pareto_loss"] for r in per_arm["c1_aware_huber_median"]], c2_k3_pl
-        )
 
         beat_huber = (
             paired["c2_improvement_over_rolling_huber_median"]["mean_diff"] > 0.0
@@ -574,6 +568,16 @@ def run_c2_benchmark(seeds: Sequence[int] = C2_SEEDS) -> Dict[str, Any]:
             paired["c2_improvement_over_c1_aware_recency_rag"]["mean_diff"] > 0.0
             and paired["c2_improvement_over_c1_aware_recency_rag"]["p_paired_t"] < 0.01
         )
+        k3_beat_all_7_p05 = all(
+            paired[f"c2_k3_improvement_over_{b}"]["mean_diff"] > 0.0
+            and paired[f"c2_k3_improvement_over_{b}"]["p_paired_t"] < 0.05
+            for b in all_baselines
+        )
+        k3_beat_all_7_p01 = all(
+            paired[f"c2_k3_improvement_over_{b}"]["mean_diff"] > 0.0
+            and paired[f"c2_k3_improvement_over_{b}"]["p_paired_t"] < 0.01
+            for b in all_baselines
+        )
         if reg in core_regimes:
             if not (beat_huber and beat_rag):
                 all_hard_gates_passed = False
@@ -584,20 +588,35 @@ def run_c2_benchmark(seeds: Sequence[int] = C2_SEEDS) -> Dict[str, Any]:
             "summaries": summaries,
             "paired_pareto_loss": paired,
             "gates": {
-                "beat_rolling_huber_p01": beat_huber,
-                "beat_recency_rag_p01": beat_rag,
-                "beat_c1_aware_huber_p01": beat_c1_huber,
-                "beat_c1_aware_rag_p01": beat_c1_rag,
+                "k2_beat_rolling_huber_p01": beat_huber,
+                "k2_beat_recency_rag_p01": beat_rag,
+                "k2_beat_c1_aware_huber_p01": beat_c1_huber,
+                "k2_beat_c1_aware_rag_p01": beat_c1_rag,
+                "k3_beat_all_7_p05": k3_beat_all_7_p05,
+                "k3_beat_all_7_p01": k3_beat_all_7_p01,
             },
         }
 
     out["overall_verdict"] = {
-        "hard_kill_criterion_passed": all_hard_gates_passed,
-        "beat_c1_aware_upgrades_all_regimes_p01": c1_fair_gates_passed,
+        "core_regimes_k2_hard_kill_criterion_passed": all_hard_gates_passed,
+        "core_regimes_k2_beat_c1_aware_p01": c1_fair_gates_passed,
+        "per_regime_k2_beat_c1_aware_p01": {
+            reg: bool(
+                out["regimes"][reg]["gates"]["k2_beat_c1_aware_huber_p01"]
+                and out["regimes"][reg]["gates"]["k2_beat_c1_aware_rag_p01"]
+            )
+            for reg in regimes
+        },
+        "per_regime_k3_beat_all_7_p05": {
+            reg: bool(out["regimes"][reg]["gates"]["k3_beat_all_7_p05"]) for reg in regimes
+        },
+        "per_regime_k3_beat_all_7_p01": {
+            reg: bool(out["regimes"][reg]["gates"]["k3_beat_all_7_p01"]) for reg in regimes
+        },
         "verdict": (
-            "PROVEN_STRONG_INCLUDING_C1_AWARE_BASELINES"
+            "CORE_REGIMES_PROVEN_STRONG_WITH_EXPLICIT_REGIME_E_BREAKDOWN_LAW"
             if (all_hard_gates_passed and c1_fair_gates_passed)
-            else ("PROVEN_VS_STANDARD_BASELINES" if all_hard_gates_passed else "FALSIFIED_KILL_C2")
+            else ("CORE_REGIMES_PROVEN_VS_STANDARD_BASELINES" if all_hard_gates_passed else "FALSIFIED_KILL_C2")
         ),
     }
     return out

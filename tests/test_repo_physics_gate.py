@@ -52,7 +52,7 @@ class TestProductionContractsAndMilestones(unittest.TestCase):
         self.assertEqual(manifest["ruleset_version"], RULESET_VERSION)
         self.assertEqual(len(manifest["ruleset_sha256"]), 64)
         self.assertEqual(manifest["domains_count"], 4)
-        self.assertGreaterEqual(manifest["governing_laws_count"], 50)
+        self.assertGreaterEqual(manifest["governing_laws_count"], 72)
 
         code_h, _, body_h = dispatch_api_request("GET", "/health")
         self.assertEqual(code_h, 200)
@@ -149,13 +149,35 @@ class TestProductionContractsAndMilestones(unittest.TestCase):
         cchk = verify_certificate_html(data.decode("utf-8"))
         self.assertTrue(cchk.authentic, cchk.errors)
 
-        # Helper assertion smoke test
+        # Helper assertion smoke test (including unit_convention forwarding)
         rep = assert_physics_verified(
             "P = V * I",
             {"P": {"unit": "W", "value": 24.0}, "V": {"unit": "V", "value": 12.0}, "I": {"unit": "A", "value": 2.0}},
             domain="electrical_circuits",
         )
         self.assertEqual(rep.status, "VERIFIED")
+
+        rep_qty = assert_physics_verified(
+            "V_v = I_ma * R_ohm",
+            {"V_v": {"unit": "V", "value": 6.0}, "I_ma": {"unit": "mA", "value": 20.0}, "R_ohm": {"unit": "Ohm", "value": 300.0}},
+            domain="electrical_circuits",
+            unit_convention="quantity",
+        )
+        self.assertEqual(rep_qty.status, "VERIFIED")
+
+    def test_matlab_gate_template_is_neutral_and_well_formed(self) -> None:
+        tpl = (ROOT / "templates" / "testOrthogPhysGuardGate.m").read_text(encoding="utf-8")
+        self.assertIn("classdef testOrthogPhysGuardGate < matlab.unittest.TestCase", tpl)
+        self.assertIn("TargetPaths", tpl)
+        self.assertIn("StrictMode", tpl)
+        self.assertIn("PythonExe", tpl)
+        self.assertIn("-m orthog_physguard gate", tpl)
+        # Neutral template must remain decoupled from repository-specific branding
+        self.assertNotIn("arecos", tpl.lower())
+        # Consecutive properties assignments must have vertically aligned '='
+        prop_lines = [ln for ln in tpl.splitlines() if any(k in ln for k in ("TargetPaths", "StrictMode", "PythonExe")) and "=" in ln]
+        eq_cols = {ln.index("=") for ln in prop_lines}
+        self.assertEqual(len(eq_cols), 1, f"Misaligned '=' columns in template properties: {prop_lines}")
 
     def test_milestone1_pre_approval_and_milestone2_cohort_validator(self) -> None:
         from examples.pre_approval_workflow import main as pre_approval_main

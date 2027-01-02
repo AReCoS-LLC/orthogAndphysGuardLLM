@@ -81,13 +81,16 @@ _POSITIVE_SYMBOLS: Set[str] = {
 }
 _UNIT_INTERVAL_SYMBOLS: Set[str] = {
     "eps_rad", "emissivity", "epsilon", "eps_hx", "eta", "eta_is", "eta_mech",
-    "eta_th", "eta_vol", "f_lmtd", "f_corr", "x_quality",
+    "eta_th", "eta_vol", "f_lmtd", "f_corr", "x_quality", "x_q", "rh", "phi_rh",
+}
+_HUMIDITY_RATIO_SYMBOLS: Set[str] = {
+    "w_hum", "w_air", "w_in", "w_out", "w_sup", "w_room", "w_ra", "w_sa", "omega_hum",
 }
 _STORAGE_SYMBOLS: Set[str] = {
     "de_dt", "du_dt", "dm_dt", "dt_dt", "dq_storage", "m_cv", "c_th", "d_e_dt", "d_u_dt",
 }
-_DIFF_TEMP_PREFIXES = ("dt", "delta_t", "lmtd", "mtd")
-_DIFF_PRESS_PREFIXES = ("dp", "delta_p")
+_DIFF_TEMP_PREFIXES = ("dt", "delta_t", "deltat", "lmtd", "mtd")
+_DIFF_PRESS_PREFIXES = ("dp", "delta_p", "deltap")
 _KNOWN_EXACT_CONSTANTS = (
     0.5, 1.0 / 3.0, 2.0, 3.0, 4.0, 8.0, 12.0,
     math.pi, 2.0 * math.pi, 4.0 * math.pi, math.pi ** 2,
@@ -284,7 +287,7 @@ class ThermoHVACDomain(DomainPackage):
         if "second_law_carnot" in enabled:
             self._check_second_law_carnot(equation, analysis, variables, res)
         if "hx_thermodynamics" in enabled:
-            self._check_hx_thermodynamics(equation, analysis, variables, merged, res)
+            self._check_hx_thermodynamics(equation, analysis, variables, merged, equipment, res)
         if "correlations" in enabled:
             self._check_correlations(equation, analysis, variables, res)
         if "coolprop_properties" in enabled:
@@ -350,10 +353,16 @@ class ThermoHVACDomain(DomainPackage):
                     f"Physical limit violation: mass flow rate '{sym}' = {val_si:g} kg/s cannot be negative."
                 )
 
-            if low in _UNIT_INTERVAL_SYMBOLS:
+            if low in _UNIT_INTERVAL_SYMBOLS and uspec.dims.is_dimensionless():
                 if val_si < 0.0 or val_si > 1.0:
                     res.detected_errors.append(
                         f"Physical bound violation: '{sym}' = {val_si:g} must lie in [0, 1]."
+                    )
+
+            if (low in _HUMIDITY_RATIO_SYMBOLS or (low == "w" and uspec.dims.is_dimensionless())) and uspec.dims.is_dimensionless():
+                if val_si < 0.0:
+                    res.detected_errors.append(
+                        f"Physical mass-conservation violation: humidity ratio '{sym}' = {val_si:g} cannot be negative."
                     )
 
         if checked_any and len(res.detected_errors) == err_before:
@@ -438,6 +447,39 @@ class ThermoHVACDomain(DomainPackage):
                 else:
                     res.satisfied_constraints.append(
                         f"Steady-state mass conservation satisfied (m_dot_in = m_dot_out = {m_in:g} kg/s)."
+                    )
+
+            q_tot = _get_val_si(variables, "Q_total", "Q_tot", "Q_coil")
+            q_sens = _get_val_si(variables, "Q_sens", "Q_sensible")
+            q_lat = _get_val_si(variables, "Q_lat", "Q_latent")
+            if q_tot is not None and q_sens is not None and q_lat is not None:
+                expected_tot = q_sens + q_lat
+                denom = max(abs(q_tot), abs(expected_tot), 1e-12)
+                rel = abs(q_tot - expected_tot) / denom
+                if rel > rel_tol:
+                    res.detected_errors.append(
+                        f"1st-Law coil sensible/latent energy balance violation: Q_total ({q_tot:g} W) must equal "
+                        f"Q_sens + Q_lat ({q_sens:g} + {q_lat:g} = {expected_tot:g} W)."
+                    )
+                else:
+                    res.satisfied_constraints.append(
+                        f"1st-Law coil sensible/latent energy balance satisfied (Q_total = Q_sens + Q_lat = {q_tot:g} W)."
+                    )
+
+            shr = _get_val_si(variables, "SHR")
+            q_ref_tot = q_tot if q_tot is not None else (
+                (q_sens + q_lat) if (q_sens is not None and q_lat is not None) else None
+            )
+            if shr is not None and q_sens is not None and q_ref_tot is not None and abs(q_ref_tot) > 1e-12:
+                shr_expected = q_sens / q_ref_tot
+                if abs(shr - shr_expected) > max(1e-3, rel_tol * max(abs(shr_expected), 1.0)):
+                    res.detected_errors.append(
+                        f"Sensible Heat Ratio mismatch: reported SHR = {shr:.4f}, "
+                        f"but Q_sens / Q_total = {shr_expected:.4f}."
+                    )
+                else:
+                    res.satisfied_constraints.append(
+                        f"Sensible Heat Ratio consistency satisfied (SHR = {shr:.4f})."
                     )
 
     def _check_transient_regime(
@@ -625,9 +667,91 @@ class ThermoHVACDomain(DomainPackage):
         analysis: ExpressionAnalysis,
         variables: Mapping[str, VariableSpec],
         assumptions: Mapping[str, Any],
+        equipment: Optional[EquipmentContext],
         res: DomainCheckResult,
     ) -> None:
         flow = str(assumptions.get("flow_arrangement", "counterflow")).lower()
+
+        # Gibbs phase-equilibrium ordering for matched-pressure zeotropic/pure saturation pairs:
+        # at any constant subcritical pressure P < P_crit, T_dew(P) >= T_bubble(P) always holds.
+        sat_pairs = (
+            ("isobaric", ("T_dew",), ("T_bubble", "T_bub")),
+            ("evaporator", ("T_dew_evap",), ("T_bubble_evap", "T_bub_evap")),
+            ("condenser", ("T_dew_cond",), ("T_bubble_cond", "T_bub_cond")),
+        )
+        for label, dew_names, bub_names in sat_pairs:
+            t_dew = _get_val_si(variables, *dew_names)
+            t_bub = _get_val_si(variables, *bub_names)
+            if t_dew is not None and t_bub is not None:
+                if t_dew < t_bub - 1e-6:
+                    res.detected_errors.append(
+                        f"Thermodynamic phase-equilibrium violation ({label}): dew-point temperature "
+                        f"T_dew ({t_dew:.2f} K) < bubble-point temperature T_bubble ({t_bub:.2f} K); "
+                        f"at constant subcritical pressure T_dew >= T_bubble always holds (check bubble/dew swap)."
+                    )
+                else:
+                    res.satisfied_constraints.append(
+                        f"Isobaric saturation ordering satisfied ({label}: T_dew = {t_dew:.2f} K >= "
+                        f"T_bubble = {t_bub:.2f} K, glide = {t_dew - t_bub:.2f} K)."
+                    )
+
+        # Supercritical vs subcritical pressure boundary relative to P_crit:
+        # above P_crit there is no two-phase vapor dome, saturation temperature, subcooling, or h_fg.
+        used_low = {s.lower() for s in analysis.used_variables}
+        p_crit = _get_val_si(variables, "P_crit", "p_crit")
+        p_gc = _get_val_si(variables, "P_gc", "P_high")
+        p_cond = _get_val_si(variables, "P_cond", "P_dis")
+        p_evap = _get_val_si(variables, "P_evap", "P_suc")
+        p_gen = _get_val_si(variables, "P")
+        is_supercrit_decl = bool(assumptions.get("supercritical", False))
+        is_transcrit_decl = bool(assumptions.get("transcritical", False))
+        is_gas_cooler_eq = equipment is not None and equipment.equipment_type.lower() == "gas_cooler"
+
+        if is_supercrit_decl or is_transcrit_decl or is_gas_cooler_eq:
+            p_high = p_gc if p_gc is not None else p_cond
+            if p_crit is not None and p_high is not None:
+                if p_high <= p_crit:
+                    res.detected_errors.append(
+                        f"Supercritical pressure-regime violation: high-side pressure ({p_high:g} Pa) "
+                        f"<= critical pressure P_crit ({p_crit:g} Pa); supercritical gas cooling requires P > P_crit."
+                    )
+                else:
+                    res.satisfied_constraints.append(
+                        f"Supercritical high-side pressure regime satisfied (P = {p_high:g} Pa > P_crit = {p_crit:g} Pa)."
+                    )
+            high_side_two_phase = {"t_sat_cond", "deltat_sc", "dt_sc", "h_fg_cond"}
+            all_two_phase = high_side_two_phase | {"h_fg", "x_quality", "x_q", "t_sat", "t_sat_evap", "t_dew", "t_bubble"}
+            forbidden = all_two_phase if (is_supercrit_decl or is_gas_cooler_eq) else high_side_two_phase
+            bad_two_phase = sorted(used_low & forbidden)
+            if bad_two_phase:
+                res.detected_errors.append(
+                    f"Supercritical phase-boundary error: two-phase saturation variable(s) {bad_two_phase} "
+                    f"are undefined at supercritical pressure (P > P_crit has no phase dome or latent heat; "
+                    f"use enthalpy difference h_in - h_out)."
+                )
+        elif p_crit is not None:
+            p_high = p_gc if p_gc is not None else p_cond
+            if p_high is not None and p_high >= p_crit:
+                bad_cond = sorted(used_low & {"t_sat_cond", "deltat_sc", "dt_sc", "h_fg_cond"})
+                if bad_cond:
+                    res.detected_errors.append(
+                        f"Supercritical phase-boundary error: high-side pressure ({p_high:g} Pa) >= P_crit "
+                        f"({p_crit:g} Pa), so subcritical saturation variable(s) {bad_cond} are undefined."
+                    )
+            if p_evap is not None and p_evap >= p_crit:
+                bad_evap = sorted(used_low & {"t_sat_evap", "t_dew", "t_bubble", "deltat_sh", "dt_sh", "h_fg"})
+                if bad_evap:
+                    res.detected_errors.append(
+                        f"Supercritical phase-boundary error: evaporator pressure ({p_evap:g} Pa) >= P_crit "
+                        f"({p_crit:g} Pa), so subcritical saturation variable(s) {bad_evap} are undefined."
+                    )
+            if p_gen is not None and p_gen >= p_crit:
+                bad_gen = sorted(used_low & {"h_fg", "x_quality", "x_q", "t_sat", "t_dew", "t_bubble"})
+                if bad_gen:
+                    res.detected_errors.append(
+                        f"Supercritical phase-boundary error: pressure P ({p_gen:g} Pa) >= P_crit "
+                        f"({p_crit:g} Pa), so two-phase variable(s) {bad_gen} are undefined."
+                    )
 
         t_h_in = _get_val_si(variables, "T_h_in", "T_hot_in")
         t_h_out = _get_val_si(variables, "T_h_out", "T_hot_out")

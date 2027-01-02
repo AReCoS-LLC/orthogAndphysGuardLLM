@@ -13,7 +13,7 @@ a dimensionally valid symbolic equation (with zero numeric values) that carries:
   - a wrong functional form or exponent (e.g., arithmetic mean vs counterflow LMTD).
 
 This module verifies a proposed algebraic equation directly against a curated
-registry of 32 canonical first-principles governing laws using exact rational
+registry of 72 canonical first-principles governing laws using exact rational
 symbolic algebra in SymPy (never ``eval()``, never ``nsimplify`` decimal rounding).
 Valid algebraic rearrangements (``a = F / m``, ``m = F / a``, ``F - m*a = 0``,
 ``F/(m*a) = 1``, ``2*KE = m*v^2``, ``omega_n^2 = k_stiff/m_mass``, reordered
@@ -123,7 +123,7 @@ class LawVerificationResult:
 
 
 # ---------------------------------------------------------------------------
-# Curated First-Principles Governing-Law Registry (50 laws, 4 domains)
+# Curated First-Principles Governing-Law Registry (72 laws, 4 domains)
 # ---------------------------------------------------------------------------
 
 def _default_laws() -> List[GoverningLaw]:
@@ -885,6 +885,178 @@ def _default_laws() -> List[GoverningLaw]:
             },
             required_assumptions=("balanced_three_phase_ac", "sinusoidal_rms"),
             positive_symbols=("V_ll", "I_line"),
+        ),
+        # --- Extended Textbook HVAC-R, Two-Phase, Psychrometric & Orifice Laws (+12 -> 72) ---
+        GoverningLaw(
+            law_id="coil_room_sensible_balance",
+            name="Coil-to-Room First-Law Sensible Energy Balance",
+            domain="thermo_hvac",
+            canonical_equation="Q_sup = m_dot_air_eff * c_p_air * (T_sup - T_room)",
+            canonical_symbols={
+                "Q_sup": "supply air sensible heat rate delivered to room",
+                "m_dot_air_eff": "effective air mass flow rate",
+                "c_p_air": "air constant pressure specific heat",
+                "T_sup": "supply air discharge temperature",
+                "T_room": "conditioned room air temperature",
+            },
+            required_assumptions=("steady_state", "single_phase_air", "constant_cp", "effective_delivered_mass_flow"),
+            positive_symbols=("m_dot_air_eff", "c_p_air"),
+        ),
+        GoverningLaw(
+            law_id="zeotropic_dew_superheat",
+            name="Zeotropic Refrigerant Dew-Point Suction Superheat",
+            domain="thermo_hvac",
+            canonical_equation="DeltaT_sh = T_suc - T_dew",
+            canonical_symbols={
+                "DeltaT_sh": "dew point suction superheat temperature difference",
+                "T_suc": "compressor suction vapor temperature",
+                "T_dew": "evaporator pressure dew point saturation temperature",
+            },
+            required_assumptions=("consistent_temperature_scale", "subcritical_pressure", "dew_point_reference_for_vapor_superheat"),
+            positive_symbols=(),
+        ),
+        GoverningLaw(
+            law_id="zeotropic_bubble_subcooling",
+            name="Zeotropic Refrigerant Bubble-Point Liquid Subcooling",
+            domain="thermo_hvac",
+            canonical_equation="DeltaT_sc = T_bubble - T_liq",
+            canonical_symbols={
+                "DeltaT_sc": "bubble point liquid subcooling temperature difference",
+                "T_bubble": "condenser pressure bubble point saturation temperature",
+                "T_liq": "condenser liquid line outlet temperature",
+            },
+            required_assumptions=("consistent_temperature_scale", "subcritical_pressure", "bubble_point_reference_for_liquid_subcooling"),
+            positive_symbols=(),
+        ),
+        GoverningLaw(
+            law_id="zeotropic_temperature_glide",
+            name="Isobaric Zeotropic Temperature Glide",
+            domain="thermo_hvac",
+            canonical_equation="DeltaT_glide = T_dew - T_bubble",
+            canonical_symbols={
+                "DeltaT_glide": "isobaric zeotropic temperature glide",
+                "T_dew": "isobaric dew point saturation temperature",
+                "T_bubble": "isobaric bubble point saturation temperature",
+            },
+            required_assumptions=("constant_pressure", "subcritical_pressure", "consistent_temperature_scale"),
+            positive_symbols=(),
+        ),
+        GoverningLaw(
+            law_id="gas_cooler_enthalpy_balance",
+            name="Supercritical Gas-Cooler First-Law Enthalpy Balance",
+            domain="thermo_hvac",
+            canonical_equation="Q_gc = m_dot_r * (h_in - h_out)",
+            canonical_symbols={
+                "Q_gc": "gas cooler heat rejection rate",
+                "m_dot_r": "refrigerant mass flow rate",
+                "h_in": "gas cooler inlet specific enthalpy",
+                "h_out": "gas cooler outlet specific enthalpy",
+            },
+            required_assumptions=("steady_flow", "supercritical_or_single_phase_heat_rejection", "negligible_ke_pe"),
+            positive_symbols=("m_dot_r",),
+        ),
+        GoverningLaw(
+            law_id="moist_air_enthalpy",
+            name="Psychrometric Moist-Air Specific Enthalpy",
+            domain="thermo_hvac",
+            canonical_equation="h_ma = c_p_a * T + W * (h_fg0 + c_p_v * T)",
+            canonical_symbols={
+                "h_ma": "moist air specific enthalpy per dry air mass",
+                "c_p_a": "dry air constant pressure specific heat",
+                "T": "dry bulb temperature relative to zero celsius enthalpy datum",
+                "W": "humidity ratio moisture mass per dry air mass",
+                "h_fg0": "water vaporization latent enthalpy at zero celsius datum",
+                "c_p_v": "water vapor constant pressure specific heat",
+            },
+            required_assumptions=("ideal_gas_air_vapor_mixture", "zero_celsius_enthalpy_datum", "constant_specific_heats"),
+            positive_symbols=("c_p_a", "h_fg0", "c_p_v"),
+            alternate_equations=("h_ma = c_p_a * (T_db - T_0) + W * (h_fg0 + c_p_v * (T_db - T_0))",),
+        ),
+        GoverningLaw(
+            law_id="coil_total_energy_balance",
+            name="Moist-Air Coil Total Energy Balance (Sensible + Latent)",
+            domain="thermo_hvac",
+            canonical_equation="Q_total = Q_sens + Q_lat",
+            canonical_symbols={
+                "Q_total": "total coil heat transfer rate",
+                "Q_sens": "sensible heat transfer rate",
+                "Q_lat": "latent heat transfer rate",
+            },
+            required_assumptions=("steady_state", "consistent_heat_sign_convention"),
+            positive_symbols=(),
+        ),
+        GoverningLaw(
+            law_id="sensible_heat_ratio",
+            name="Coil and Space Sensible Heat Ratio (SHR)",
+            domain="thermo_hvac",
+            canonical_equation="SHR = Q_sens / (Q_sens + Q_lat)",
+            canonical_symbols={
+                "SHR": "sensible heat ratio",
+                "Q_sens": "sensible heat transfer rate",
+                "Q_lat": "latent heat transfer rate",
+            },
+            required_assumptions=("nonzero_total_load",),
+            positive_symbols=(),
+            alternate_equations=("SHR = Q_sens / Q_total",),
+        ),
+        GoverningLaw(
+            law_id="airside_latent_load",
+            name="Airside Latent Heat Transfer Rate (Moisture Removal)",
+            domain="thermo_hvac",
+            canonical_equation="Q_lat = m_dot_da * h_fg * (W_in - W_out)",
+            canonical_symbols={
+                "Q_lat": "airside latent heat transfer rate",
+                "m_dot_da": "dry air mass flow rate",
+                "h_fg": "water latent enthalpy of vaporization",
+                "W_in": "inlet air humidity ratio",
+                "W_out": "outlet air humidity ratio",
+            },
+            required_assumptions=("steady_state", "constant_latent_heat"),
+            positive_symbols=("m_dot_da", "h_fg"),
+        ),
+        GoverningLaw(
+            law_id="two_phase_mixture_enthalpy",
+            name="Two-Phase Vapor-Liquid Mixture Specific Enthalpy",
+            domain="thermo_hvac",
+            canonical_equation="h_mix = h_f + x_q * (h_g - h_f)",
+            canonical_symbols={
+                "h_mix": "two phase mixture specific enthalpy",
+                "h_f": "saturated liquid specific enthalpy",
+                "h_g": "saturated vapor specific enthalpy",
+                "x_q": "vapor mass quality fraction",
+            },
+            required_assumptions=("subcritical_two_phase_equilibrium", "0_le_x_q_le_1"),
+            positive_symbols=(),
+        ),
+        GoverningLaw(
+            law_id="compressor_volumetric_mass_flow",
+            name="Positive-Displacement Compressor Mass Flow Rate",
+            domain="thermo_hvac",
+            canonical_equation="m_dot_r = eta_vol * rho_suc * V_disp * N_comp",
+            canonical_symbols={
+                "m_dot_r": "refrigerant mass flow rate",
+                "eta_vol": "compressor volumetric efficiency",
+                "rho_suc": "suction vapor density",
+                "V_disp": "compressor swept displacement volume per revolution",
+                "N_comp": "compressor rotational speed frequency",
+            },
+            required_assumptions=("positive_displacement_compressor", "steady_state"),
+            positive_symbols=("eta_vol", "rho_suc", "V_disp", "N_comp"),
+        ),
+        GoverningLaw(
+            law_id="expansion_valve_orifice_flow",
+            name="Incompressible Orifice and Expansion-Valve Mass Flow",
+            domain="fluid_systems",
+            canonical_equation="m_dot = C_d * A_orf * sqrt(2 * rho * dP)",
+            canonical_symbols={
+                "m_dot": "mass flow rate through orifice valve",
+                "C_d": "discharge flow coefficient",
+                "A_orf": "orifice effective flow area",
+                "rho": "upstream fluid density",
+                "dP": "pressure drop across orifice",
+            },
+            required_assumptions=("steady_incompressible_orifice_flow", "positive_pressure_drop"),
+            positive_symbols=("m_dot", "C_d", "A_orf", "rho", "dP"),
         ),
     ]
 

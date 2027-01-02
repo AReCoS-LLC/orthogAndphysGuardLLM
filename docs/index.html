@@ -648,7 +648,7 @@
 
           <div class="vars-strip" style="margin-top:12px; margin-bottom:6px;">
             <span class="var-chip"><strong>verify_engineering_equation</strong> &mdash; 5-stage SI, unit-convention, domain &amp; law check</span>
-            <span class="var-chip"><strong>verify_governing_law</strong> &mdash; 60 curated laws + opt-in Wikidata (0-numeric)</span>
+            <span class="var-chip"><strong>verify_governing_law</strong> &mdash; 72 curated laws + opt-in Wikidata (0-numeric)</span>
             <span class="var-chip"><strong>verify_role_bindings</strong> &mdash; Same-unit component-swap check</span>
             <span class="var-chip"><strong>verify_equation_chain</strong> &mdash; Coupled multi-step SI handoff audit</span>
             <span class="var-chip"><strong>verify_code_or_document</strong> &mdash; Python/MATLAB/LaTeX/MD gate</span>
@@ -889,7 +889,7 @@ orthog-physguard serve --host 127.0.0.1 --port 8080</pre>
 
         <div class="scope-box">
           <strong>Verification Coverage &amp; Honest Limits (v0.2.6 &middot; Ruleset <code>2026.12.v3</code>):</strong>
-          Covers exact &#8474;<sup>7</sup> SI unit algebra, ISO 80000-1 <code>numeric_value</code> / <code>quantity</code> unit conventions, 176 atomic units (including BIPM <code>C</code> coulomb &amp; <code>F</code> farad), gauge-pressure &amp; affine-temperature rules, 355 NIST CODATA 2022 constants, 4 engineering domain packs (CoolProp, Carnot, SF&ge;1, &eta;<sub>p</sub>&le;1), AST same-unit swap detection, and 60 curated Stage&nbsp;5 governing laws.
+          Covers exact &#8474;<sup>7</sup> SI unit algebra, ISO 80000-1 <code>numeric_value</code> / <code>quantity</code> unit conventions, 176 atomic units (including BIPM <code>C</code> coulomb &amp; <code>F</code> farad), gauge-pressure &amp; affine-temperature rules, 355 NIST CODATA 2022 constants, 4 engineering domain packs (CoolProp, Carnot, SF&ge;1, &eta;<sub>p</sub>&le;1), AST same-unit swap detection, and 72 curated Stage&nbsp;5 governing laws.
           <strong>What it does not replace:</strong> Orthog-PhysGuard verifies encoded physical and mathematical rules only&mdash;it does not catch wrong input data, unstated modeling assumptions, or dimensionally valid but physically wrong formulations outside its checked laws. Known <code>v0.2.6</code> limit: <code>LCS-31</code> affine <code>+273.15</code> offset triggered 1 false flag per arm in the 64-step pilot; reasoning <code>claude-sonnet-5-6</code> made 0/128 errors on that chain; the blind external-partner protocol has no collected results yet.
         </div>
 
@@ -1160,7 +1160,7 @@ orthog-physguard serve --host 127.0.0.1 --port 8080</pre>
                       <td><span class="cmp-tool">Orthog-PhysGuard v0.2.6</span><span class="cmp-sub">AReCoS LLC &middot; 5-stage gate + Cl(N,0)</span></td>
                       <td><span class="cmp-pill cmp-yes">Exact &#8474;<sup>7</sup> SI</span><span class="cmp-note-line">176 units, ISO 80000-1, gauge/affine</span></td>
                       <td><span class="cmp-pill cmp-yes">4 domains + AST</span><span class="cmp-note-line">CoolProp, Carnot, SF&ge;1, 32/32 swaps</span></td>
-                      <td><span class="cmp-pill cmp-yes">Opt-in Stage 5</span><span class="cmp-note-line">60 curated laws + Wikidata (p50 444.6 ms)</span></td>
+                      <td><span class="cmp-pill cmp-yes">Opt-in Stage 5</span><span class="cmp-note-line">72 curated laws + Wikidata (p50 444.6 ms)</span></td>
                       <td><span class="cmp-pill cmp-yes">Full gate stack</span><span class="cmp-note-line">10-tool MCP, SARIF CI, SHA-256 cert</span></td>
                       <td><span class="cmp-score">Routine p50 1.07&ndash;1.81 ms</span><span class="cmp-note-line">Stage 5 p50 444.6 ms; 253&ndash;388 KB RAM</span></td>
                       <td><span class="cmp-score">64/64 &middot; 240/240 &middot; 40/40 &middot; 48/48</span><span class="cmp-note-line">Planted fixtures; 12/12 ONNX; 0.00e+00 L2</span></td>
@@ -1287,11 +1287,11 @@ orthog-physguard serve --host 127.0.0.1 --port 8080</pre>
           </div>
         </details>
 
-        <!-- DRAWER 5: SEARCHABLE CATALOG OF 60 CURATED GOVERNING LAWS -->
+        <!-- DRAWER 5: SEARCHABLE CATALOG OF 72 CURATED GOVERNING LAWS -->
         <details class="tech-drawer">
-          <summary>Searchable Catalog: 60 Curated Canonical Governing Laws (Stage 5 Symbolic Verifier)</summary>
+          <summary>Searchable Catalog: 72 Curated Canonical Governing Laws (Stage 5 Symbolic Verifier)</summary>
           <div class="drawer-body">
-            <input id="lawSearchInput" class="eq-input" style="font-size:0.88rem; padding:9px 13px; margin-bottom:10px; width:100%;" type="text" placeholder="Filter 60 curated laws by name, domain, or equation (e.g. bernoulli, newton, lmtd, superheat, affinity, three_phase)..." oninput="renderLawCatalog()" />
+            <input id="lawSearchInput" class="eq-input" style="font-size:0.88rem; padding:9px 13px; margin-bottom:10px; width:100%;" type="text" placeholder="Filter 72 curated laws by name, domain, or equation (e.g. bernoulli, newton, lmtd, zeotropic, gas_cooler, moist_air, three_phase)..." oninput="renderLawCatalog()" />
             <div id="lawCatalogList" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(270px, 1fr)); gap:9px;"></div>
           </div>
         </details>
@@ -2652,7 +2652,7 @@ Q_dot = h_conv * A_area * (T1 - T2)`
       }
     }
 
-    const LAW_CATALOG_60 = [
+    const LAW_CATALOG_72 = [
       ["newton_second_law", "mechanics", "F = m * a"],
       ["kinetic_energy", "mechanics", "KE = (1/2) * m * v^2"],
       ["potential_energy", "mechanics", "PE = m * g * h"],
@@ -2689,6 +2689,17 @@ Q_dot = h_conv * A_area * (T1 - T2)`
       ["refrigeration_capacity_enthalpy", "thermo_hvac", "Q_evap = m_dot * (h_evap_out - h_evap_in)"],
       ["compressor_work_enthalpy", "thermo_hvac", "W_comp = m_dot * (h_dis - h_suc)"],
       ["airside_sensible_cooling", "thermo_hvac", "Q_sens = rho_air * V_dot * c_p_air * (T_ra - T_sa)"],
+      ["coil_room_sensible_balance", "thermo_hvac", "Q_sup = m_dot_air_eff * c_p_air * (T_sup - T_room)"],
+      ["zeotropic_dew_superheat", "thermo_hvac", "DeltaT_sh = T_suc - T_dew"],
+      ["zeotropic_bubble_subcooling", "thermo_hvac", "DeltaT_sc = T_bubble - T_liq"],
+      ["zeotropic_temperature_glide", "thermo_hvac", "DeltaT_glide = T_dew - T_bubble"],
+      ["gas_cooler_enthalpy_balance", "thermo_hvac", "Q_gc = m_dot_r * (h_in - h_out)"],
+      ["moist_air_enthalpy", "thermo_hvac", "h_ma = c_p_a * T + W * (h_fg0 + c_p_v * T)"],
+      ["coil_total_energy_balance", "thermo_hvac", "Q_total = Q_sens + Q_lat"],
+      ["sensible_heat_ratio", "thermo_hvac", "SHR = Q_sens / (Q_sens + Q_lat)"],
+      ["airside_latent_load", "thermo_hvac", "Q_lat = m_dot_da * h_fg * (W_in - W_out)"],
+      ["two_phase_mixture_enthalpy", "thermo_hvac", "h_mix = h_f + x_q * (h_g - h_f)"],
+      ["compressor_volumetric_mass_flow", "thermo_hvac", "m_dot_r = eta_vol * rho_suc * V_disp * N_comp"],
       ["ohms_law", "electrical", "V = I * R"],
       ["joule_power", "electrical", "P = I^2 * R"],
       ["resistive_power_v", "electrical", "P = V^2 / R"],
@@ -2712,7 +2723,8 @@ Q_dot = h_conv * A_area * (T1 - T2)`
       ["drag_force", "fluids", "F_drag = (1/2) * rho * v^2 * C_d * A_ref"],
       ["hydrostatic_pressure", "fluids", "P_abs = P_0 + rho * g * h_depth"],
       ["mach_number", "fluids", "Ma = v / sqrt(gamma_gas * R_spec * T_abs)"],
-      ["hagen_poiseuille_flow", "fluids", "Q_vol = pi * dP * r_pipe^4 / (8 * mu * L_pipe)"]
+      ["hagen_poiseuille_flow", "fluids", "Q_vol = pi * dP * r_pipe^4 / (8 * mu * L_pipe)"],
+      ["expansion_valve_orifice_flow", "fluids", "m_dot = C_d * A_orf * sqrt(2 * rho * dP)"]
     ];
 
     function renderLawCatalog() {
@@ -2720,7 +2732,7 @@ Q_dot = h_conv * A_area * (T1 - T2)`
       if (!box) return;
       const qEl = document.getElementById("lawSearchInput");
       const q = (qEl && qEl.value ? qEl.value : "").trim().toLowerCase();
-      const rows = LAW_CATALOG_60.filter(([id, dom, eq]) => !q || id.includes(q) || dom.includes(q) || eq.toLowerCase().includes(q));
+      const rows = LAW_CATALOG_72.filter(([id, dom, eq]) => !q || id.includes(q) || dom.includes(q) || eq.toLowerCase().includes(q));
       box.innerHTML = rows.map(([id, dom, eq]) => `
         <div style="background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:9px 11px;">
           <div style="font-size:0.72rem;font-weight:700;text-transform:uppercase;color:var(--teal);">${dom} &middot; <code>${id}</code></div>

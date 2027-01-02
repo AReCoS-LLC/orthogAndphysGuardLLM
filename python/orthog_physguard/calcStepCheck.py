@@ -55,7 +55,7 @@ import math
 from pathlib import Path
 import re
 import time
-from typing import Any, Callable, Dict, List, Mapping, Optional, Tuple, Union
+from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Tuple, Union
 
 from . import __version__
 from .verifier import StageCheckResult, VariableSpec, VerificationReport, verify_engineering_answer
@@ -340,6 +340,7 @@ class CalcSession:
         governingLaw: Optional[str] = None,
         lawSymbolMap: Optional[Mapping[str, str]] = None,
         assumptions: Optional[Mapping[str, Any]] = None,
+        roleSlotConstraints: Optional[Sequence[Any]] = None,
     ) -> float:
         """Verify one step with its actual values; return the computed result if it may be used."""
         if equation.count("=") != 1:
@@ -370,6 +371,7 @@ class CalcSession:
             {n: VariableSpec(v.unit) for n, v in variables.items()},
             domain=dom,
             assumptions=assumptions,
+            role_slot_constraints=roleSlotConstraints,
             unit_convention=stepConvention,
         )
         sSyntax = structure.checks.get("syntax")
@@ -402,6 +404,7 @@ class CalcSession:
             variables,
             domain=dom,
             assumptions=assumptions,
+            role_slot_constraints=roleSlotConstraints,
             governing_law=governingLaw,
             law_symbol_map=lawSymbolMap,
             unit_convention=pass2Convention,
@@ -461,6 +464,7 @@ class CalcSession:
         domain: Optional[str] = None,
         unitConvention: Optional[str] = None,
         assumptions: Optional[Mapping[str, Any]] = None,
+        roleSlotConstraints: Optional[Sequence[Any]] = None,
     ) -> Callable[[Callable[..., float]], Callable[..., float]]:
         """Decorate a function that computes one equation; every call is checked with its actual arguments.
 
@@ -497,6 +501,7 @@ class CalcSession:
                     governingLaw=governingLaw,
                     lawSymbolMap=lawSymbolMap,
                     assumptions=assumptions,
+                    roleSlotConstraints=roleSlotConstraints,
                 )
 
             return wrapper

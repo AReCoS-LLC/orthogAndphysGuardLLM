@@ -552,6 +552,59 @@ class TestHvacrUnitsAndCommissioningLaws(unittest.TestCase):
         )
         self.assertEqual(rep_winter_subcrit.status, "VERIFIED", rep_winter_subcrit.explanation)
 
+        # (e) Round-2 P0-1 regressions: gas_cooler + transcritical=True must check subcritical P_evap < P_crit
+        #     AND permit valid subcritical evaporator superheat while rejecting supercritical P_evap >= P_crit
+        rep_gc_tc_bad_evap = verify_engineering_answer(
+            "Q_gc = m_dot_r * (h_in - h_out)",
+            {
+                "Q_gc": VariableSpec("kW", 12.0),
+                "m_dot_r": VariableSpec("kg/s", 0.08),
+                "h_in": VariableSpec("kJ/kg", 480.0),
+                "h_out": VariableSpec("kJ/kg", 330.0),
+                "P_gc": VariableSpec("bar", 95.0),
+                "P_evap": VariableSpec("bar", 80.0),
+                "P_crit": VariableSpec("bar", 73.773),
+            },
+            domain="thermo_hvac",
+            assumptions={"transcritical": True},
+            equipment=EquipmentContext(equipment_type="gas_cooler", refrigerant="CO2"),
+        )
+        self.assertEqual(rep_gc_tc_bad_evap.status, "ERROR_DETECTED")
+        self.assertIn("evaporator", rep_gc_tc_bad_evap.explanation.lower())
+
+        rep_gc_tc_ok_evap = verify_engineering_answer(
+            "DeltaT_sh = T_suc - T_sat_evap",
+            {
+                "DeltaT_sh": VariableSpec("K", 6.0),
+                "T_suc": VariableSpec("K", 279.0),
+                "T_sat_evap": VariableSpec("K", 273.0),
+                "P_gc": VariableSpec("bar", 95.0),
+                "P_evap": VariableSpec("bar", 35.0),
+                "P_crit": VariableSpec("bar", 73.773),
+            },
+            domain="thermo_hvac",
+            assumptions={"transcritical": True},
+            equipment=EquipmentContext(equipment_type="gas_cooler", refrigerant="CO2"),
+        )
+        self.assertEqual(rep_gc_tc_ok_evap.status, "VERIFIED", rep_gc_tc_ok_evap.explanation)
+
+        rep_both_bad_evap = verify_engineering_answer(
+            "Q_gc = m_dot_r * (h_in - h_out)",
+            {
+                "Q_gc": VariableSpec("kW", 12.0),
+                "m_dot_r": VariableSpec("kg/s", 0.08),
+                "h_in": VariableSpec("kJ/kg", 480.0),
+                "h_out": VariableSpec("kJ/kg", 330.0),
+                "P_gc": VariableSpec("bar", 95.0),
+                "P_evap": VariableSpec("bar", 80.0),
+                "P_crit": VariableSpec("bar", 73.773),
+            },
+            domain="thermo_hvac",
+            assumptions={"supercritical": True, "transcritical": True},
+        )
+        self.assertEqual(rep_both_bad_evap.status, "ERROR_DETECTED")
+        self.assertIn("evaporator", rep_both_bad_evap.explanation.lower())
+
     def test_moist_air_enthalpy_sensible_latent_shr_and_orifice_laws(self) -> None:
         # 1. Psychrometric moist-air enthalpy: h_ma = c_p_a * T + W * (h_fg0 + c_p_v * T)
         # At T = 25 dC above 0 degC datum, W = 0.010 kg/kg -> h_ma = 1.006*25 + 0.010*(2501 + 1.86*25) = 50.625 kJ/kg
@@ -925,6 +978,70 @@ class TestHvacrUnitsAndCommissioningLaws(unittest.TestCase):
         )
         self.assertEqual(rep_subtriple.status, "ERROR_DETECTED")
         self.assertIn("triple", rep_subtriple.explanation.lower())
+
+        # 5. Round-2 P0-2 regressions: sub-triple-point CO2 liquid-vapor quality Q states MUST fail
+        #    and MUST NOT certify extrapolated metastable enthalpy in satisfied_constraints!
+        h_meta_p = float(PropsSI("H", "P", 1.0e5, "Q", 0.5, "CO2"))
+        ctx_co2_pq_sub = EngineeringContext(
+            equipment=EquipmentContext(equipment_type="general", refrigerant="CO2"),
+            state_points={
+                "evap": StatePointSpec("evap", "CO2", P=1.0e5, Q=0.5, reported_h=h_meta_p),
+            },
+        )
+        rep_pq_sub = verify_engineering_answer(
+            "Q_gc = m_dot_r * (h_in - h_out)",
+            {
+                "Q_gc": VariableSpec("W", m_dot * (h_in - h_out)),
+                "m_dot_r": VariableSpec("kg/s", m_dot),
+                "h_in": VariableSpec("J/kg", h_in),
+                "h_out": VariableSpec("J/kg", h_out),
+            },
+            context=ctx_co2_pq_sub,
+        )
+        self.assertEqual(rep_pq_sub.status, "ERROR_DETECTED")
+        self.assertIn("triple", rep_pq_sub.explanation.lower())
+        self.assertFalse(any("CoolProp verified evap.h" in s for s in rep_pq_sub.satisfied_constraints))
+
+        h_meta_t = float(PropsSI("H", "T", 200.0, "Q", 0.0, "CO2"))
+        ctx_co2_tq_sub = EngineeringContext(
+            equipment=EquipmentContext(equipment_type="general", refrigerant="CO2"),
+            state_points={
+                "evap": StatePointSpec("evap", "CO2", T=200.0, Q=0.0, reported_h=h_meta_t),
+            },
+        )
+        rep_tq_sub = verify_engineering_answer(
+            "Q_gc = m_dot_r * (h_in - h_out)",
+            {
+                "Q_gc": VariableSpec("W", m_dot * (h_in - h_out)),
+                "m_dot_r": VariableSpec("kg/s", m_dot),
+                "h_in": VariableSpec("J/kg", h_in),
+                "h_out": VariableSpec("J/kg", h_out),
+            },
+            context=ctx_co2_tq_sub,
+        )
+        self.assertEqual(rep_tq_sub.status, "ERROR_DETECTED")
+        self.assertIn("triple", rep_tq_sub.explanation.lower())
+        self.assertFalse(any("CoolProp verified evap.h" in s for s in rep_tq_sub.satisfied_constraints))
+
+        # Valid single-phase CO2 vapor below P_triple (P=1 bar, T=250 K, Q=None) MUST still pass VERIFIED!
+        h_gas_1bar = float(PropsSI("H", "P", 1.0e5, "T", 250.0, "CO2"))
+        ctx_co2_gas = EngineeringContext(
+            equipment=EquipmentContext(equipment_type="general", refrigerant="CO2"),
+            state_points={
+                "gas": StatePointSpec("gas", "CO2", P=1.0e5, T=250.0, reported_h=h_gas_1bar),
+            },
+        )
+        rep_gas_ok = verify_engineering_answer(
+            "Q_gc = m_dot_r * (h_in - h_out)",
+            {
+                "Q_gc": VariableSpec("W", m_dot * (h_in - h_out)),
+                "m_dot_r": VariableSpec("kg/s", m_dot),
+                "h_in": VariableSpec("J/kg", h_in),
+                "h_out": VariableSpec("J/kg", h_out),
+            },
+            context=ctx_co2_gas,
+        )
+        self.assertEqual(rep_gas_ok.status, "VERIFIED", rep_gas_ok.explanation)
 
     def test_p1_difference_convention_transient_coil_shr_tol_and_hg_hf_ordering(self) -> None:
         # P1-1: reference_convention="difference" allows 0 K or 0 Pa regardless of symbol prefix

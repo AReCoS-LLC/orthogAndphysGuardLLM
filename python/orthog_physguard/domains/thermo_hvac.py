@@ -727,11 +727,11 @@ class ThermoHVACDomain(DomainPackage):
         p_high = p_gc if p_gc is not None else p_cond
 
         is_gas_cooler_eq = equipment is not None and equipment.equipment_type.lower() == "gas_cooler"
+        is_transcrit_decl = bool(assumptions.get("transcritical", False))
         if "supercritical" in assumptions:
             is_supercrit_decl = bool(assumptions["supercritical"])
         else:
-            is_supercrit_decl = is_gas_cooler_eq
-        is_transcrit_decl = bool(assumptions.get("transcritical", False))
+            is_supercrit_decl = is_gas_cooler_eq and not is_transcrit_decl
 
         high_side_two_phase = {
             "t_sat_cond", "t_dew_cond", "t_bubble_cond", "t_bub_cond",
@@ -784,16 +784,6 @@ class ThermoHVACDomain(DomainPackage):
                     res.satisfied_constraints.append(
                         f"Transcritical supercritical high-side pressure satisfied (P_high = {p_high:g} Pa > P_crit = {p_crit:g} Pa)."
                     )
-            if p_crit is not None and p_evap is not None:
-                if p_evap >= p_crit:
-                    res.detected_errors.append(
-                        f"Transcritical evaporator pressure violation: evaporator pressure ({p_evap:g} Pa) "
-                        f">= critical pressure P_crit ({p_crit:g} Pa); transcritical evaporation must remain subcritical (P_evap < P_crit)."
-                    )
-                else:
-                    res.satisfied_constraints.append(
-                        f"Transcritical subcritical evaporator pressure satisfied (P_evap = {p_evap:g} Pa < P_crit = {p_crit:g} Pa)."
-                    )
             bad_high = sorted(used_low & high_side_two_phase)
             if bad_high:
                 res.detected_errors.append(
@@ -801,6 +791,19 @@ class ThermoHVACDomain(DomainPackage):
                     f"are undefined in a transcritical cycle (high side operates above P_crit; use gas-cooler enthalpy difference)."
                 )
                 reported_high_two_phase = True
+
+        # Transcritical cycles always require a subcritical evaporator (P_evap < P_crit),
+        # even when supercritical=True is also passed for the high-side component.
+        if is_transcrit_decl and p_crit is not None and p_evap is not None:
+            if p_evap >= p_crit:
+                res.detected_errors.append(
+                    f"Transcritical evaporator pressure violation: evaporator pressure ({p_evap:g} Pa) "
+                    f">= critical pressure P_crit ({p_crit:g} Pa); transcritical evaporation must remain subcritical (P_evap < P_crit)."
+                )
+            else:
+                res.satisfied_constraints.append(
+                    f"Transcritical subcritical evaporator pressure satisfied (P_evap = {p_evap:g} Pa < P_crit = {p_crit:g} Pa)."
+                )
 
         # Pressure-driven critical-point guards run unconditionally whenever P_crit is supplied
         if p_crit is not None:

@@ -411,8 +411,9 @@ class CalcSession:
         )
         latencyMs = (time.perf_counter() - t0) * 1000.0
 
+        structErrSet = set(structure.detected_errors)
         errors = [f"structure: {e}" for e in structure.detected_errors] if not structure.passed else []
-        errors += list(report.detected_errors)
+        errors += [e for e in report.detected_errors if not (not structure.passed and e in structErrSet)]
         effectiveReport = _combineReports(structure, report, errors)
 
         if not structure.passed:

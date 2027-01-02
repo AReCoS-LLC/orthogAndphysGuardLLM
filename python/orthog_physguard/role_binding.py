@@ -125,14 +125,10 @@ def _extract_signed_term_symbol_sets(node: ast.AST, sign: int = 1) -> List[Tuple
                 ]
             return [(sign, _collect_ast_symbols(node))]
         if isinstance(node.op, ast.Div):
-            den_node = node.right
-            den_sign = 1
-            while isinstance(den_node, ast.UnaryOp) and isinstance(den_node.op, (ast.UAdd, ast.USub)):
-                if isinstance(den_node.op, ast.USub):
-                    den_sign = -den_sign
-                den_node = den_node.operand
+            den_terms = _extract_signed_term_symbol_sets(node.right, 1)
+            den_sign = -1 if (den_terms and all(s == -1 for s, _ in den_terms)) else 1
             num_terms = _extract_signed_term_symbol_sets(node.left, sign * den_sign)
-            den_syms = _collect_ast_symbols(den_node)
+            den_syms = _collect_ast_symbols(node.right)
             if len(num_terms) == 1:
                 s0, syms0 = num_terms[0]
                 return [(s0, syms0 | den_syms)]
@@ -148,6 +144,8 @@ def _extract_num_den_factors(node: ast.AST, in_den: bool = False) -> Tuple[Set[s
     """Collect symbols appearing in numerator vs denominator positions of an AST subtree."""
     if isinstance(node, ast.Name):
         return (set(), {node.id}) if in_den else ({node.id}, set())
+    if isinstance(node, ast.UnaryOp) and isinstance(node.op, (ast.UAdd, ast.USub)):
+        return _extract_num_den_factors(node.operand, in_den)
     if isinstance(node, ast.BinOp):
         if isinstance(node.op, ast.Mult):
             ln, ld = _extract_num_den_factors(node.left, in_den)

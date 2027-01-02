@@ -484,6 +484,74 @@ class TestHvacrUnitsAndCommissioningLaws(unittest.TestCase):
         self.assertEqual(rep_bad_sc.status, "ERROR_DETECTED")
         self.assertIn("supercritical phase-boundary", rep_bad_sc.explanation.lower())
 
+        # 5. P0-2 regressions:
+        # (a) transcritical=True with supercritical evaporator P_evap >= P_crit MUST FAIL!
+        rep_tc_bad_evap = verify_engineering_answer(
+            "DeltaT_sh = T_suc - T_sat_evap",
+            {
+                "DeltaT_sh": VariableSpec("K", 6.0),
+                "T_suc": VariableSpec("K", 290.0),
+                "T_sat_evap": VariableSpec("K", 284.0),
+                "P_gc": VariableSpec("bar", 95.0),
+                "P_evap": VariableSpec("bar", 80.0),
+                "P_crit": VariableSpec("bar", 73.773),
+            },
+            domain="thermo_hvac",
+            assumptions={"transcritical": True},
+        )
+        self.assertEqual(rep_tc_bad_evap.status, "ERROR_DETECTED")
+        self.assertIn("evaporator", rep_tc_bad_evap.explanation.lower())
+
+        # (b) supercritical=True with generic P <= P_crit MUST FAIL!
+        rep_sup_gen_p = verify_engineering_answer(
+            "Q_gc = m_dot_r * (h_in - h_out)",
+            {
+                "Q_gc": VariableSpec("kW", 12.0),
+                "m_dot_r": VariableSpec("kg/s", 0.08),
+                "h_in": VariableSpec("kJ/kg", 480.0),
+                "h_out": VariableSpec("kJ/kg", 330.0),
+                "P": VariableSpec("bar", 60.0),
+                "P_crit": VariableSpec("bar", 73.773),
+            },
+            domain="thermo_hvac",
+            assumptions={"supercritical": True},
+        )
+        self.assertEqual(rep_sup_gen_p.status, "ERROR_DETECTED")
+        self.assertIn("supercritical pressure-regime", rep_sup_gen_p.explanation.lower())
+
+        # (c) Zeotropic condenser glide T_dew_cond / T_bubble_cond at supercritical P_cond >= P_crit MUST FAIL!
+        rep_sup_glide = verify_engineering_answer(
+            "DeltaT_glide = T_dew_cond - T_bubble_cond",
+            {
+                "DeltaT_glide": VariableSpec("K", 4.0),
+                "T_dew_cond": VariableSpec("K", 314.0),
+                "T_bubble_cond": VariableSpec("K", 310.0),
+                "P_cond": VariableSpec("bar", 95.0),
+                "P_crit": VariableSpec("bar", 73.773),
+            },
+            domain="thermo_hvac",
+        )
+        self.assertEqual(rep_sup_glide.status, "ERROR_DETECTED")
+        self.assertIn("supercritical phase-boundary", rep_sup_glide.explanation.lower())
+
+        # (d) equipment_type="gas_cooler" with explicit assumptions={"supercritical": False}
+        #     allows legitimate winter subcritical CO2 condensing operation!
+        rep_winter_subcrit = verify_engineering_answer(
+            "Q_gc = m_dot_r * (h_in - h_out)",
+            {
+                "Q_gc": VariableSpec("kW", 12.0),
+                "m_dot_r": VariableSpec("kg/s", 0.08),
+                "h_in": VariableSpec("kJ/kg", 480.0),
+                "h_out": VariableSpec("kJ/kg", 330.0),
+                "P_gc": VariableSpec("bar", 60.0),
+                "P_crit": VariableSpec("bar", 73.773),
+            },
+            domain="thermo_hvac",
+            assumptions={"supercritical": False},
+            equipment=EquipmentContext(equipment_type="gas_cooler", refrigerant="CO2"),
+        )
+        self.assertEqual(rep_winter_subcrit.status, "VERIFIED", rep_winter_subcrit.explanation)
+
     def test_moist_air_enthalpy_sensible_latent_shr_and_orifice_laws(self) -> None:
         # 1. Psychrometric moist-air enthalpy: h_ma = c_p_a * T + W * (h_fg0 + c_p_v * T)
         # At T = 25 dC above 0 degC datum, W = 0.010 kg/kg -> h_ma = 1.006*25 + 0.010*(2501 + 1.86*25) = 50.625 kJ/kg
@@ -808,6 +876,124 @@ class TestHvacrUnitsAndCommissioningLaws(unittest.TestCase):
         )
         self.assertEqual(rep_co2_sat.status, "ERROR_DETECTED")
         self.assertIn("supercritical", rep_co2_sat.explanation.lower())
+
+        # 3. P0-1 regression: (T, Q) state point WITHOUT explicit P must compute P(T, Q) and verify T_dew/T_bubble!
+        ctx_tq_ok = EngineeringContext(
+            equipment=EquipmentContext(equipment_type="evaporator", refrigerant="R407C"),
+            state_points={
+                "evap_dew": StatePointSpec("evap_dew", "R407C", T=t_dew, Q=1.0, reported_T_dew=t_dew, reported_T_bubble=t_bub),
+            },
+        )
+        rep_tq_ok = verify_engineering_answer(
+            "DeltaT_sh = T_suc - T_dew",
+            {"DeltaT_sh": VariableSpec("K", 6.0), "T_suc": VariableSpec("K", t_suc), "T_dew": VariableSpec("K", t_dew)},
+            context=ctx_tq_ok,
+        )
+        self.assertEqual(rep_tq_ok.status, "VERIFIED", rep_tq_ok.explanation)
+        self.assertIn("P_Pa", rep_tq_ok.coolprop_properties["evap_dew"])
+
+        ctx_tq_bad = EngineeringContext(
+            equipment=EquipmentContext(equipment_type="evaporator", refrigerant="R407C"),
+            state_points={
+                "evap_dew": StatePointSpec("evap_dew", "R407C", T=t_dew, Q=1.0, reported_T_dew=999.0),
+            },
+        )
+        rep_tq_bad = verify_engineering_answer(
+            "DeltaT_sh = T_suc - T_dew",
+            {"DeltaT_sh": VariableSpec("K", 6.0), "T_suc": VariableSpec("K", t_suc), "T_dew": VariableSpec("K", t_dew)},
+            context=ctx_tq_bad,
+        )
+        self.assertEqual(rep_tq_bad.status, "ERROR_DETECTED")
+        self.assertIn("T_dew", rep_tq_bad.explanation)
+
+        # 4. P2-1 regression: sub-triple-point CO2 (1 bar < P_triple = 5.18 bar) refuses liquid-vapor T_sat!
+        ctx_co2_subtriple = EngineeringContext(
+            equipment=EquipmentContext(equipment_type="general", refrigerant="CO2"),
+            state_points={
+                "low_p": StatePointSpec("low_p", "CO2", P=1.0e5, T=250.0, reported_T_sat=184.9),
+            },
+        )
+        rep_subtriple = verify_engineering_answer(
+            "Q_gc = m_dot_r * (h_in - h_out)",
+            {
+                "Q_gc": VariableSpec("W", m_dot * (h_in - h_out)),
+                "m_dot_r": VariableSpec("kg/s", m_dot),
+                "h_in": VariableSpec("J/kg", h_in),
+                "h_out": VariableSpec("J/kg", h_out),
+            },
+            context=ctx_co2_subtriple,
+        )
+        self.assertEqual(rep_subtriple.status, "ERROR_DETECTED")
+        self.assertIn("triple", rep_subtriple.explanation.lower())
+
+    def test_p1_difference_convention_transient_coil_shr_tol_and_hg_hf_ordering(self) -> None:
+        # P1-1: reference_convention="difference" allows 0 K or 0 Pa regardless of symbol prefix
+        rep_diff = verify_engineering_answer(
+            "SH = T_suc - T_dew",
+            {
+                "SH": VariableSpec("K", 0.0, reference_convention="difference"),
+                "T_suc": VariableSpec("K", 278.0),
+                "T_dew": VariableSpec("K", 278.0),
+            },
+            domain="thermo_hvac",
+        )
+        self.assertEqual(rep_diff.status, "VERIFIED", rep_diff.explanation)
+
+        rep_fl_diff = verify_engineering_answer(
+            "DeltaP_v = P_1 - P_2",
+            {
+                "DeltaP_v": VariableSpec("Pa", 0.0),
+                "P_1": VariableSpec("Pa", 200e3),
+                "P_2": VariableSpec("Pa", 200e3),
+            },
+            domain="fluid_systems",
+        )
+        self.assertEqual(rep_fl_diff.status, "VERIFIED", rep_fl_diff.explanation)
+
+        # P1-2: instantaneous Q_total = Q_sens + Q_lat checked in transient mode, strict rel_tol on SHR, h_g >= h_f
+        rep_tr_bad = verify_engineering_answer(
+            "dE_dt = Q_total - Q_loss",
+            {
+                "dE_dt": VariableSpec("W", 10000.0),
+                "Q_total": VariableSpec("W", 15000.0),
+                "Q_loss": VariableSpec("W", 5000.0),
+                "Q_sens": VariableSpec("W", 9000.0),
+                "Q_lat": VariableSpec("W", 3000.0),  # 9000 + 3000 = 12000 != 15000!
+            },
+            domain="thermo_hvac",
+            assumptions={"regime": "transient"},
+        )
+        self.assertEqual(rep_tr_bad.status, "ERROR_DETECTED")
+        self.assertIn("sensible/latent", rep_tr_bad.explanation.lower())
+
+        # Strict rel_tol=1e-4 catches 5e-4 SHR error (not masked by hardcoded 1e-3 floor)
+        rep_shr_tol = verify_engineering_answer(
+            "Q_total = Q_sens + Q_lat",
+            {
+                "Q_total": VariableSpec("W", 12000.0),
+                "Q_sens": VariableSpec("W", 9000.0),
+                "Q_lat": VariableSpec("W", 3000.0),
+                "SHR": VariableSpec("1", 0.7505),
+            },
+            domain="thermo_hvac",
+            rel_tol=1e-4,
+        )
+        self.assertEqual(rep_shr_tol.status, "ERROR_DETECTED")
+        self.assertIn("sensible heat ratio", rep_shr_tol.explanation.lower())
+
+        # Swapped h_g < h_f caught numerically
+        rep_hswap = verify_engineering_answer(
+            "h_mix = h_f + x_q * (h_g - h_f)",
+            {
+                "h_mix": VariableSpec("kJ/kg", 300.0),
+                "h_f": VariableSpec("kJ/kg", 400.0),
+                "h_g": VariableSpec("kJ/kg", 200.0),
+                "x_q": VariableSpec("1", 0.5),
+            },
+            domain="thermo_hvac",
+        )
+        self.assertEqual(rep_hswap.status, "ERROR_DETECTED")
+        self.assertIn("saturation enthalpy", rep_hswap.explanation.lower())
 
 
 if __name__ == "__main__":

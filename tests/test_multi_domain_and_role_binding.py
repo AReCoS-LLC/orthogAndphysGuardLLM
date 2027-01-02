@@ -120,6 +120,28 @@ class TestOrthogonalStructureStore(unittest.TestCase):
         self.assertFalse(ok_pol)
         self.assertTrue(any("sign-polarity" in e.lower() for e in errs_pol))
 
+        # P0-3 regressions: UnaryOp in numerator/denominator & negative product/sum denominators
+        self.assertTrue(hstore.verify_equation_role_tree("COP_c = -(Q_evap / W_comp)", cop_slots)[0])
+        self.assertFalse(hstore.verify_equation_role_tree("COP_c = -(W_comp / Q_evap)", cop_slots)[0])
+
+        tstore = OrthogonalStructureStore(payload_dim=8, seed=102)
+        tstore.bind("sup", "temp", "T_sup", "K", 310.0)
+        tstore.bind("room", "temp", "T_room", "K", 295.0)
+        tstore.bind("wall", "res1", "R_th", "K/W", 0.05)
+        tstore.bind("wall", "res2", "R_2", "K/W", 0.05)
+        tstore.build_superposition()
+        tslots = [
+            RoleSlotConstraint("sup", "temp", position="positive_term"),
+            RoleSlotConstraint("room", "temp", position="negative_term"),
+        ]
+        # Negative product/sum denominators invert numerator sign polarity!
+        self.assertFalse(tstore.verify_equation_role_tree("Q = (T_sup - T_room) / (-1 * R_th)", tslots)[0])
+        self.assertFalse(tstore.verify_equation_role_tree("Q = (T_sup - T_room) / (-2 * R_th)", tslots)[0])
+        self.assertFalse(tstore.verify_equation_role_tree("Q = (T_sup - T_room) / (-R_th - R_2)", tslots)[0])
+        # Double negation via negative denominator restores +(T_sup - T_room)/R_th -> PASSES!
+        self.assertTrue(tstore.verify_equation_role_tree("Q = (T_room - T_sup) / (-1 * R_th)", tslots)[0])
+        self.assertTrue(tstore.verify_equation_role_tree("Q = (T_sup - T_room) / ((-R_th) * (-R_2))", tslots)[0])
+
 
 class TestBatchCustomRulesAndRestAPI(unittest.TestCase):
     def test_custom_rules_and_batch_downloadable_report(self) -> None:

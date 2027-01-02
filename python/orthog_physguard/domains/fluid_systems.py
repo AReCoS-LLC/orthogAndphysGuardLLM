@@ -130,7 +130,12 @@ class FluidSystemsDomain(DomainPackage):
             if low in _POSITIVE_FLUID_SYMBOLS or dims in (_DENSITY_DIM, _VISC_DIM):
                 if val <= 0.0:
                     res.detected_errors.append(f"Physical limit violation: '{sym}' = {val:g} SI must be strictly > 0.")
-            if dims == _PRESS_DIM and not low.startswith(("dp", "delta_p")) and val <= 0.0:
+            if (
+                dims == _PRESS_DIM
+                and spec.reference_convention.lower() != "difference"
+                and not low.startswith(("dp", "delta_p", "deltap"))
+                and val <= 0.0
+            ):
                 res.detected_errors.append(f"Physical limit violation: absolute pressure '{sym}' = {val:g} Pa must be > 0.")
             if low in ("eta_p", "eta_pump", "eta_hyd"):
                 if val <= 0.0 or val > 1.0:

@@ -116,16 +116,101 @@ def verify_state_points_coolprop(
 
         try:
             k1, v1, k2, v2 = pair
+            computed: Dict[str, float] = {}
+            if p_si is None and k1 == "T" and k2 == "Q":
+                p_si = float(props_si("P", "T", v1, "Q", v2, fluid))
+                computed["P_Pa"] = p_si
+
+            is_supercritical = False
+            is_below_triple = False
+            t_bub_err: Optional[str] = None
+            t_dew_err: Optional[str] = None
+            if p_si is not None:
+                p_crit: Optional[float] = None
+                p_triple: Optional[float] = None
+                try:
+                    p_crit = float(props_si("Pcrit", fluid))
+                    computed["P_crit_Pa"] = p_crit
+                except Exception:
+                    p_crit = None
+                try:
+                    computed["T_crit_K"] = float(props_si("Tcrit", fluid))
+                except Exception:
+                    pass
+                try:
+                    p_triple = float(props_si("ptriple", fluid))
+                    computed["P_triple_Pa"] = p_triple
+                except Exception:
+                    p_triple = None
+
+                is_supercritical = (p_crit is not None and p_si >= p_crit)
+                is_below_triple = (p_triple is not None and p_si < p_triple)
+                if p_crit is not None:
+                    computed["is_supercritical"] = 1.0 if is_supercritical else 0.0
+                if p_triple is not None:
+                    computed["is_below_triple"] = 1.0 if is_below_triple else 0.0
+
+                if is_supercritical:
+                    if q_val is not None:
+                        res.errors.append(
+                            f"CoolProp supercritical regime violation on {name}.Q ({fluid}): "
+                            f"liquid-vapor two-phase quality Q = {q_val:g} is undefined at "
+                            f"P = {p_si:.6g} Pa >= P_crit = {p_crit:.6g} Pa."
+                        )
+                    for field_label, rep_val in (
+                        ("T_sat", sp.reported_T_sat),
+                        ("T_dew", sp.reported_T_dew),
+                        ("T_bubble", sp.reported_T_bubble),
+                    ):
+                        if rep_val is not None:
+                            res.errors.append(
+                                f"CoolProp supercritical regime violation on {name}.{field_label} ({fluid}): "
+                                f"P = {p_si:.6g} Pa >= P_crit = {p_crit:.6g} Pa; saturation temperature is undefined above P_crit."
+                            )
+                elif is_below_triple:
+                    if q_val is not None:
+                        res.errors.append(
+                            f"CoolProp sub-triple-point regime violation on {name}.Q ({fluid}): "
+                            f"liquid-vapor two-phase quality Q = {q_val:g} does not exist at "
+                            f"P = {p_si:.6g} Pa < P_triple = {p_triple:.6g} Pa (solid-vapor sublimation regime)."
+                        )
+                    for field_label, rep_val in (
+                        ("T_sat", sp.reported_T_sat),
+                        ("T_dew", sp.reported_T_dew),
+                        ("T_bubble", sp.reported_T_bubble),
+                    ):
+                        if rep_val is not None:
+                            res.errors.append(
+                                f"CoolProp sub-triple-point regime violation on {name}.{field_label} ({fluid}): "
+                                f"P = {p_si:.6g} Pa < P_triple = {p_triple:.6g} Pa; liquid-vapor saturation does not exist below triple pressure."
+                            )
+                else:
+                    try:
+                        t_bub = float(props_si("T", "P", p_si, "Q", 0.0, fluid))
+                        computed["T_bubble_K"] = t_bub
+                        computed["T_sat_K"] = t_bub
+                    except Exception as exc:
+                        t_bub_err = str(exc)
+                    try:
+                        t_dew = float(props_si("T", "P", p_si, "Q", 1.0, fluid))
+                        computed["T_dew_K"] = t_dew
+                    except Exception as exc:
+                        t_dew_err = str(exc)
+                    if "T_dew_K" in computed and "T_bubble_K" in computed:
+                        computed["glide_K"] = computed["T_dew_K"] - computed["T_bubble_K"]
+
+            # Refuse to evaluate or certify CoolProp's extrapolated metastable liquid-vapor properties
+            # when a two-phase quality Q is requested outside the physical vapor dome (P >= P_crit or P < P_triple).
+            if q_val is not None and (is_supercritical or is_below_triple):
+                res.computed_properties[name] = computed
+                continue
+
             h_exact = float(props_si("H", k1, v1, k2, v2, fluid))
             s_exact = float(props_si("S", k1, v1, k2, v2, fluid))
             rho_exact = float(props_si("D", k1, v1, k2, v2, fluid))
-            computed: Dict[str, float] = {"H_J_kg": h_exact, "S_J_kgK": s_exact, "rho_kg_m3": rho_exact}
-            if p_si is not None:
-                try:
-                    t_sat = float(props_si("T", "P", p_si, "Q", 0.0, fluid))
-                    computed["T_sat_K"] = t_sat
-                except Exception:
-                    pass
+            computed["H_J_kg"] = h_exact
+            computed["S_J_kgK"] = s_exact
+            computed["rho_kg_m3"] = rho_exact
             res.computed_properties[name] = computed
 
             if sp.reported_h is not None:
@@ -142,9 +227,28 @@ def verify_state_points_coolprop(
                 computed["cp_J_kgK"] = cp_exact
                 rep_cp = parse_unit(sp.cp_unit).to_si(sp.reported_cp)
                 _check_close(f"{name}.c_p ({fluid})", rep_cp, cp_exact, "J/(kg*K)", rel_tol, abs_tol, res)
-            if sp.reported_T_sat is not None and "T_sat_K" in computed:
-                rep_tsat = parse_unit(sp.T_sat_unit).to_si(sp.reported_T_sat)
-                _check_close(f"{name}.T_sat ({fluid})", rep_tsat, computed["T_sat_K"], "K", rel_tol, abs_tol, res)
+            if not is_supercritical and not is_below_triple:
+                if sp.reported_T_sat is not None:
+                    if "T_sat_K" in computed:
+                        rep_tsat = parse_unit(sp.T_sat_unit).to_si(sp.reported_T_sat)
+                        _check_close(f"{name}.T_sat ({fluid})", rep_tsat, computed["T_sat_K"], "K", rel_tol, abs_tol, res)
+                    else:
+                        detail = f" ({t_bub_err})" if t_bub_err else ""
+                        res.errors.append(f"CoolProp saturation temperature T_sat could not be verified for state '{name}' ({fluid}){detail}.")
+                if sp.reported_T_dew is not None:
+                    if "T_dew_K" in computed:
+                        rep_tdew = parse_unit(sp.T_dew_unit).to_si(sp.reported_T_dew)
+                        _check_close(f"{name}.T_dew ({fluid})", rep_tdew, computed["T_dew_K"], "K", rel_tol, abs_tol, res)
+                    else:
+                        detail = f" ({t_dew_err})" if t_dew_err else ""
+                        res.errors.append(f"CoolProp dew-point temperature T_dew could not be verified for state '{name}' ({fluid}){detail}.")
+                if sp.reported_T_bubble is not None:
+                    if "T_bubble_K" in computed:
+                        rep_tbub = parse_unit(sp.T_bubble_unit).to_si(sp.reported_T_bubble)
+                        _check_close(f"{name}.T_bubble ({fluid})", rep_tbub, computed["T_bubble_K"], "K", rel_tol, abs_tol, res)
+                    else:
+                        detail = f" ({t_bub_err})" if t_bub_err else ""
+                        res.errors.append(f"CoolProp bubble-point temperature T_bubble could not be verified for state '{name}' ({fluid}){detail}.")
         except Exception as exc:
             res.errors.append(f"CoolProp evaluation failed for state '{name}' ({fluid}): {exc}")
 

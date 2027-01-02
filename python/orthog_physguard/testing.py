@@ -36,6 +36,8 @@ def assert_physics_verified(
     governing_law: Optional[str] = None,
     law_symbol_map: Optional[Mapping[str, str]] = None,
     role_slot_constraints: Optional[Sequence[Any]] = None,
+    unit_convention: str = "numeric_value",
+    allow_external_lookup: bool = False,
     allow_unverified_numeric: bool = False,
 ) -> VerificationReport:
     """Assert that an engineering equation passes Orthog-PhysGuard verification."""
@@ -47,6 +49,8 @@ def assert_physics_verified(
         governing_law=governing_law,
         law_symbol_map=law_symbol_map,
         role_slot_constraints=role_slot_constraints,
+        unit_convention=unit_convention,
+        allow_external_lookup=allow_external_lookup,
     )
     allowed = ("VERIFIED", "DIMENSIONALLY_CONSISTENT_UNVERIFIED") if allow_unverified_numeric else ("VERIFIED",)
     if rep.status not in allowed:
@@ -91,7 +95,7 @@ class OrthogPhysGuardTestCase(unittest.TestCase):
         self.assertEqual(manifest["ruleset_version"], RULESET_VERSION)
         self.assertEqual(len(manifest["ruleset_sha256"]), 64)
         self.assertGreaterEqual(manifest["domains_count"], 4)
-        self.assertGreaterEqual(manifest["governing_laws_count"], 60)
+        self.assertGreaterEqual(manifest["governing_laws_count"], 72)
 
         # Core invariant self-check: incompatible units must fail Stage 2 and skip Stage 3
         bad = verify_engineering_answer(
@@ -133,6 +137,8 @@ class OrthogPhysGuardTestCase(unittest.TestCase):
         tools = [t["name"] for t in list_r["result"]["tools"]]  # type: ignore[index]
         self.assertEqual(len(tools), len(MCP_TOOLS))
         self.assertIn("verify_engineering_equation", tools)
+        self.assertIn("verify_governing_law", tools)
+        self.assertIn("verify_role_bindings", tools)
         self.assertIn("verify_code_or_document", tools)
         self.assertIn("verify_equation_chain", tools)
         # Ensure verify_engineering_equation schema avoids strict enum restrictions that break some MCP clients

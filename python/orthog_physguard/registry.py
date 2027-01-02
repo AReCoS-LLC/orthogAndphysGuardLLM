@@ -38,6 +38,10 @@ class StatePointSpec:
     cp_unit: str = "J/(kg*K)"
     reported_T_sat: Optional[float] = None
     T_sat_unit: str = "K"
+    reported_T_dew: Optional[float] = None
+    T_dew_unit: str = "K"
+    reported_T_bubble: Optional[float] = None
+    T_bubble_unit: str = "K"
 
 
 @dataclass

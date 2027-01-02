@@ -88,10 +88,64 @@ def _extract_signed_additive_terms(node: ast.AST, sign: int = 1) -> List[Tuple[i
     return [(sign, node)]
 
 
+_MAX_DISTRIBUTED_TERMS = 64
+
+
+def _extract_signed_term_symbol_sets(node: ast.AST, sign: int = 1) -> List[Tuple[int, Set[str]]]:
+    """Expand additive terms distributively over products and rational numerators.
+
+    Applying the algebraic distributive law (``A * (B - C) = +A*B - A*C`` and
+    ``(B - C) / D = +B/D - C/D``) allows ``positive_term`` / ``negative_term``
+    role constraints to verify sign polarity inside parenthesized thermodynamic
+    differences such as ``m_dot * c_p * (T_sup - T_room)`` or ``m_dot_r * (h_in - h_out)``.
+    """
+    if isinstance(node, ast.Name):
+        return [(sign, {node.id})]
+    if isinstance(node, ast.Constant):
+        if isinstance(node.value, (int, float)) and not isinstance(node.value, bool) and node.value < 0:
+            return [(-sign, set())]
+        return [(sign, set())]
+    if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.USub):
+        return _extract_signed_term_symbol_sets(node.operand, -sign)
+    if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.UAdd):
+        return _extract_signed_term_symbol_sets(node.operand, sign)
+    if isinstance(node, ast.BinOp):
+        if isinstance(node.op, ast.Add):
+            return _extract_signed_term_symbol_sets(node.left, sign) + _extract_signed_term_symbol_sets(node.right, sign)
+        if isinstance(node.op, ast.Sub):
+            return _extract_signed_term_symbol_sets(node.left, sign) + _extract_signed_term_symbol_sets(node.right, -sign)
+        if isinstance(node.op, ast.Mult):
+            left_terms = _extract_signed_term_symbol_sets(node.left, 1)
+            right_terms = _extract_signed_term_symbol_sets(node.right, 1)
+            if len(left_terms) * len(right_terms) <= _MAX_DISTRIBUTED_TERMS:
+                return [
+                    (sign * s1 * s2, syms1 | syms2)
+                    for s1, syms1 in left_terms
+                    for s2, syms2 in right_terms
+                ]
+            return [(sign, _collect_ast_symbols(node))]
+        if isinstance(node.op, ast.Div):
+            den_terms = _extract_signed_term_symbol_sets(node.right, 1)
+            den_sign = -1 if (den_terms and all(s == -1 for s, _ in den_terms)) else 1
+            num_terms = _extract_signed_term_symbol_sets(node.left, sign * den_sign)
+            den_syms = _collect_ast_symbols(node.right)
+            if len(num_terms) == 1:
+                s0, syms0 = num_terms[0]
+                return [(s0, syms0 | den_syms)]
+            all_num_syms: Set[str] = set()
+            for _, syms in num_terms:
+                all_num_syms |= syms
+            pure_den_syms = den_syms - all_num_syms
+            return [(s, syms | pure_den_syms) for s, syms in num_terms]
+    return [(sign, _collect_ast_symbols(node))]
+
+
 def _extract_num_den_factors(node: ast.AST, in_den: bool = False) -> Tuple[Set[str], Set[str]]:
     """Collect symbols appearing in numerator vs denominator positions of an AST subtree."""
     if isinstance(node, ast.Name):
         return (set(), {node.id}) if in_den else ({node.id}, set())
+    if isinstance(node, ast.UnaryOp) and isinstance(node.op, (ast.UAdd, ast.USub)):
+        return _extract_num_den_factors(node.operand, in_den)
     if isinstance(node, ast.BinOp):
         if isinstance(node.op, ast.Mult):
             ln, ld = _extract_num_den_factors(node.left, in_den)
@@ -113,12 +167,50 @@ def _extract_num_den_factors(node: ast.AST, in_den: bool = False) -> Tuple[Set[s
     return (set(), syms) if in_den else (syms, set())
 
 
+def _extract_pure_den_factors(node: ast.AST, in_den: bool = False) -> Set[str]:
+    """Collect direct multiplicative denominator factors (excluding additive denominator sums).
+
+    Distinguishes pure denominator placement (e.g. ``W_comp / Q_evap`` or ``Q_evap / Q_evap``)
+    from rational ratios where a numerator quantity legitimately reappears inside an additive
+    denominator sum (e.g. ``SHR = Q_sens / (Q_sens + Q_lat)``, ``V_out = V_in * R2 / (R1 + R2)``).
+    """
+    if isinstance(node, ast.Name):
+        return {node.id} if in_den else set()
+    if isinstance(node, ast.UnaryOp) and isinstance(node.op, (ast.UAdd, ast.USub)):
+        return _extract_pure_den_factors(node.operand, in_den)
+    if isinstance(node, ast.BinOp):
+        if isinstance(node.op, ast.Mult):
+            return _extract_pure_den_factors(node.left, in_den) | _extract_pure_den_factors(node.right, in_den)
+        if isinstance(node.op, ast.Div):
+            return _extract_pure_den_factors(node.left, in_den) | _extract_pure_den_factors(node.right, not in_den)
+        if isinstance(node.op, ast.Pow):
+            neg_exp = isinstance(node.right, ast.UnaryOp) and isinstance(node.right.op, ast.USub)
+            return _extract_pure_den_factors(node.left, (not in_den) if neg_exp else in_den)
+    return set()
+
+
 def _extract_product_clusters(node: ast.AST) -> List[Set[str]]:
-    """Return symbol sets for each additive term's multiplicative cluster."""
-    clusters: List[Set[str]] = []
-    for _, term in _extract_signed_additive_terms(node):
-        clusters.append(_collect_ast_symbols(term))
-    return clusters
+    """Return symbol sets for each distributively expanded multiplicative monomial cluster."""
+    if isinstance(node, ast.Name):
+        return [{node.id}]
+    if isinstance(node, ast.Constant):
+        return [set()]
+    if isinstance(node, ast.UnaryOp) and isinstance(node.op, (ast.UAdd, ast.USub)):
+        return _extract_product_clusters(node.operand)
+    if isinstance(node, ast.BinOp):
+        if isinstance(node.op, (ast.Add, ast.Sub)):
+            return _extract_product_clusters(node.left) + _extract_product_clusters(node.right)
+        if isinstance(node.op, ast.Mult):
+            lc = _extract_product_clusters(node.left)
+            rc = _extract_product_clusters(node.right)
+            if len(lc) * len(rc) <= _MAX_DISTRIBUTED_TERMS:
+                return [a | b for a in lc for b in rc]
+            return [_collect_ast_symbols(node)]
+        if isinstance(node.op, ast.Div):
+            lc = _extract_product_clusters(node.left)
+            rs = _collect_ast_symbols(node.right)
+            return [a | rs for a in lc]
+    return [_collect_ast_symbols(node)]
 
 
 @dataclass(frozen=True)
@@ -339,7 +431,8 @@ class OrthogonalStructureStore:
         all_syms = lhs_syms | rhs_syms
 
         rhs_num, rhs_den = _extract_num_den_factors(rhs_tree) if rhs_tree is not None else (set(), set())
-        rhs_terms = _extract_signed_additive_terms(rhs_tree) if rhs_tree is not None else []
+        rhs_pure_den = _extract_pure_den_factors(rhs_tree) if rhs_tree is not None else set()
+        rhs_signed_terms = _extract_signed_term_symbol_sets(rhs_tree) if rhs_tree is not None else []
         rhs_clusters = _extract_product_clusters(rhs_tree) if rhs_tree is not None else []
         lhs_clusters = _extract_product_clusters(lhs_tree) if lhs_tree is not None else []
         all_clusters = lhs_clusters + rhs_clusters
@@ -368,7 +461,7 @@ class OrthogonalStructureStore:
                         f"must appear on the RHS of '='."
                     )
             elif pos == "numerator":
-                if sym not in rhs_num or sym in rhs_den:
+                if sym not in rhs_num or sym in rhs_pure_den:
                     errors.append(
                         f"AST numerator/denominator swap: '{sym}' ({slot.component}.{slot.role}) [{rec.unit}] "
                         f"must be in the RHS numerator, not denominator (num={sorted(rhs_num)}, den={sorted(rhs_den)})."
@@ -394,7 +487,7 @@ class OrthogonalStructureStore:
                     )
             elif pos in ("positive_term", "negative_term"):
                 want_sign = 1 if pos == "positive_term" else -1
-                matched = any((sgn == want_sign and sym in _collect_ast_symbols(t)) for sgn, t in rhs_terms)
+                matched = any((sgn == want_sign and sym in syms) for sgn, syms in rhs_signed_terms)
                 if not matched:
                     label = "positive (+)" if want_sign == 1 else "negative (-)"
                     errors.append(

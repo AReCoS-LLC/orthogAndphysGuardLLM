@@ -17,7 +17,14 @@ PY_SRC = ROOT / "python"
 if str(PY_SRC) not in sys.path:
     sys.path.insert(0, str(PY_SRC))
 
-from orthog_physguard import CalcSession, PhysGuardRejection, __version__, verify_certificate_file
+from orthog_physguard import (
+    CalcSession,
+    OrthogonalStructureStore,
+    PhysGuardRejection,
+    RoleSlotConstraint,
+    __version__,
+    verify_certificate_file,
+)
 
 CFM = 0.00047194744320000004
 GPM = 6.30901964e-05
@@ -287,6 +294,87 @@ class TestCalcStepCheck(unittest.TestCase):
                              inputs=inputs, output=("Q_dot", q, "W"))
         self.assertEqual(cm.exception.record.outcome, "rejected")
         self.assertEqual(cm.exception.record.status, "DIMENSIONALLY_CONSISTENT_UNVERIFIED")
+
+    def test_calc_session_role_slot_constraints_catch_same_unit_mass_flow_swap(self) -> None:
+        store = OrthogonalStructureStore(payload_dim=8, seed=77)
+        store.bind("coil_air", "effective_mass_flow", "m_dot_air_eff", "kg/s", 0.42)
+        store.bind("coil_air", "nominal_mass_flow", "m_dot_air_nom", "kg/s", 0.60)
+        store.bind("air", "specific_heat", "c_p_air", "J/(kg*K)", 1006.0)
+        store.bind("supply_air", "temperature", "T_sup", "K", 308.15)
+        store.bind("room_air", "temperature", "T_room", "K", 294.15)
+        store.build_superposition()
+
+        slots = [
+            RoleSlotConstraint("coil_air", "effective_mass_flow", position="paired_with", partner_role=("air", "specific_heat")),
+            RoleSlotConstraint("supply_air", "temperature", position="positive_term"),
+            RoleSlotConstraint("room_air", "temperature", position="negative_term"),
+        ]
+
+        calc = CalcSession("coil_check", domain="thermo_hvac")
+        q_eff = 0.42 * 1006.0 * (308.15 - 294.15)
+        out = calc.check(
+            "coilSensibleOk",
+            "Q_sup = m_dot_air_eff * c_p_air * (T_sup - T_room)",
+            inputs={
+                "m_dot_air_eff": (0.42, "kg/s"),
+                "c_p_air": (1006.0, "J/(kg*K)"),
+                "T_sup": (308.15, "K"),
+                "T_room": (294.15, "K"),
+            },
+            output=("Q_sup", q_eff, "W"),
+            assumptions={"orthogonal_store": store},
+            roleSlotConstraints=slots,
+        )
+        self.assertAlmostEqual(out, q_eff)
+        self.assertEqual(calc.records[0].outcome, "verified")
+
+        # Even when computed code matches m_dot_air_nom numerically, Cl(N,0) AST rejects the role swap!
+        q_nom = 0.60 * 1006.0 * (308.15 - 294.15)
+        with self.assertRaises(PhysGuardRejection) as cm:
+            calc.check(
+                "coilSensibleSwapped",
+                "Q_sup = m_dot_air_nom * c_p_air * (T_sup - T_room)",
+                inputs={
+                    "m_dot_air_nom": (0.60, "kg/s"),
+                    "c_p_air": (1006.0, "J/(kg*K)"),
+                    "T_sup": (308.15, "K"),
+                    "T_room": (294.15, "K"),
+                },
+                output=("Q_sup", q_nom, "W"),
+                assumptions={"orthogonal_store": store},
+                roleSlotConstraints=slots,
+            )
+        self.assertEqual(cm.exception.record.outcome, "rejected")
+        self.assertEqual(cm.exception.record.status, "ERROR_DETECTED")
+        # P1-3 regression: Pass 1 & Pass 2 must not duplicate identical AST role errors
+        ast_errs = [e for e in cm.exception.record.errors if "AST term-pairing" in e]
+        self.assertEqual(len(ast_errs), 1, f"Duplicate AST role errors: {cm.exception.record.errors}")
+
+        # Decorator form @calc.equation(..., roleSlotConstraints=...) enforces the exact same guard
+        @calc.equation(
+            "Q_sup = m_dot_air_eff * c_p_air * (T_sup - T_room)",
+            units={"m_dot_air_eff": "kg/s", "c_p_air": "J/(kg*K)", "T_sup": "K", "T_room": "K"},
+            output=("Q_sup", "W"),
+            assumptions={"orthogonal_store": store},
+            roleSlotConstraints=slots,
+        )
+        def coilLoadOk(m_dot_air_eff: float, c_p_air: float, T_sup: float, T_room: float) -> float:
+            return m_dot_air_eff * c_p_air * (T_sup - T_room)
+
+        self.assertAlmostEqual(coilLoadOk(0.42, 1006.0, 308.15, 294.15), q_eff)
+
+        @calc.equation(
+            "Q_sup = m_dot_air_nom * c_p_air * (T_sup - T_room)",
+            units={"m_dot_air_nom": "kg/s", "c_p_air": "J/(kg*K)", "T_sup": "K", "T_room": "K"},
+            output=("Q_sup", "W"),
+            assumptions={"orthogonal_store": store},
+            roleSlotConstraints=slots,
+        )
+        def coilLoadSwapped(m_dot_air_nom: float, c_p_air: float, T_sup: float, T_room: float) -> float:
+            return m_dot_air_nom * c_p_air * (T_sup - T_room)
+
+        with self.assertRaises(PhysGuardRejection):
+            coilLoadSwapped(0.60, 1006.0, 308.15, 294.15)
 
 
 if __name__ == "__main__":
